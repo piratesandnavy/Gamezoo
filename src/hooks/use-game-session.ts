@@ -11,7 +11,7 @@ interface SaveSessionParams {
   gameId: string;
   score: number;
   durationSeconds?: number;
-  metadata?: Record<string, unknown>;
+  metadata?: Record<string, Json>;
 }
 
 /**
