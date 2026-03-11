@@ -192,7 +192,7 @@ export default function Index() {
             <br />
             <span style={{ background: "linear-gradient(135deg, hsl(185 100% 50%), hsl(270 100% 65%), hsl(320 100% 60%))", WebkitBackgroundClip: "text", backgroundClip: "text", WebkitTextFillColor: "transparent", color: "transparent" }}>INFINITE GAMES.</span>
             <br />
-            <span className="bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(135deg, hsl(230 25% 12%), hsl(230 25% 25%), hsl(230 25% 8%))", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", filter: "drop-shadow(0 1px 2px hsl(0 0% 100% / 0.15))" }}>
+            <span className="bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(135deg, hsl(43 80% 65%), hsl(43 90% 45%), hsl(43 70% 75%), hsl(43 90% 40%), hsl(43 80% 60%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", filter: "drop-shadow(0 1px 2px hsl(43 80% 30% / 0.4)) drop-shadow(0 0 8px hsl(43 80% 50% / 0.15))", opacity: 0.85 }}>
               ALL THE FUN!
             </span>
           </motion.h1>
