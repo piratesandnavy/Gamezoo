@@ -2,8 +2,10 @@ import { useParams, Navigate, Link } from "react-router-dom";
 import { useAuth } from "@/lib/auth-context";
 import { GAMES } from "@/lib/games-data";
 import { motion } from "framer-motion";
-import { ArrowLeft, Lock } from "lucide-react";
+import { ArrowLeft, Lock, Users, Play, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+import { useQuery } from "@tanstack/react-query";
 import PixelDungeonGame from "@/components/games/PixelDungeonGame";
 import NeonRacersGame from "@/components/games/NeonRacersGame";
 import SkyWarriorsGame from "@/components/games/SkyWarriorsGame";
@@ -26,6 +28,27 @@ export default function GamePage() {
   const game = GAMES.find((g) => g.id === gameId);
 
   if (!game) return <Navigate to="/" />;
+
+  // Fetch aggregate stats for this game
+  const { data: stats } = useQuery({
+    queryKey: ["game-stats", gameId],
+    queryFn: async () => {
+      const { count } = await supabase
+        .from("game_sessions")
+        .select("*", { count: "exact", head: true })
+        .eq("game_id", gameId!);
+
+      // "Playing now" = sessions in the last 10 minutes
+      const tenMinsAgo = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+      const { count: activeCount } = await supabase
+        .from("game_sessions")
+        .select("*", { count: "exact", head: true })
+        .eq("game_id", gameId!)
+        .gte("played_at", tenMinsAgo);
+
+      return { totalPlayed: count ?? 0, playingNow: activeCount ?? 0 };
+    },
+  });
 
   const canAccess =
     game.tier === "free" ||
@@ -72,6 +95,43 @@ export default function GamePage() {
                 </Button>
               </div>
             )}
+          </div>
+        </motion.div>
+
+        {/* Aggregate stats */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.15 }}
+          className="grid grid-cols-3 gap-4"
+        >
+          <div className="rounded-xl gradient-card border border-border/30 p-4 text-center space-y-1">
+            <Play className="mx-auto h-5 w-5 text-primary" />
+            <p className="font-display text-2xl font-black text-foreground">
+              {stats ? stats.totalPlayed.toLocaleString() : "—"}
+            </p>
+            <p className="text-[10px] font-display tracking-widest text-muted-foreground">TIMES PLAYED</p>
+          </div>
+
+          <div className="rounded-xl gradient-card border border-border/30 p-4 text-center space-y-1">
+            <Users className="mx-auto h-5 w-5 text-neon-green" />
+            <p className="font-display text-2xl font-black text-foreground">
+              {stats ? stats.playingNow : "—"}
+            </p>
+            <p className="text-[10px] font-display tracking-widest text-muted-foreground">PLAYING NOW</p>
+          </div>
+
+          <div className="rounded-xl gradient-card border border-border/30 p-4 text-center space-y-1">
+            <div className="flex justify-center gap-0.5">
+              {[1, 2, 3, 4, 5].map((s) => (
+                <Star
+                  key={s}
+                  className={`h-4 w-4 ${s <= Math.round(game.rating) ? "fill-neon-yellow text-neon-yellow" : "text-muted-foreground/30"}`}
+                />
+              ))}
+            </div>
+            <p className="font-display text-2xl font-black text-foreground">{game.rating}</p>
+            <p className="text-[10px] font-display tracking-widest text-muted-foreground">RATING</p>
           </div>
         </motion.div>
       </div>
