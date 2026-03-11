@@ -1,14 +1,64 @@
-import { useState } from "react";
+import { useState, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Crown, Zap, Gift } from "lucide-react";
+import { Crown, Zap, Gift, Check, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { UserProfile } from "@/lib/auth-context";
 
 const DAILY_GIFTS = ["🎁 +50 Bonus Points", "💎 Rare Collectible Chance", "⚡ 2x XP for 1 Hour", "🔥 +3 Streak Shield", "🎲 Mystery Loot Box"];
 
+// Claim sound using Web Audio API
+function playClaimSound() {
+  try {
+    const ctx = new AudioContext();
+    const now = ctx.currentTime;
+
+    // Rising sparkle tone
+    const osc1 = ctx.createOscillator();
+    const gain1 = ctx.createGain();
+    osc1.type = "sine";
+    osc1.frequency.setValueAtTime(600, now);
+    osc1.frequency.exponentialRampToValueAtTime(1200, now + 0.15);
+    gain1.gain.setValueAtTime(0.15, now);
+    gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+    osc1.connect(gain1).connect(ctx.destination);
+    osc1.start(now);
+    osc1.stop(now + 0.3);
+
+    // Chime
+    const osc2 = ctx.createOscillator();
+    const gain2 = ctx.createGain();
+    osc2.type = "triangle";
+    osc2.frequency.setValueAtTime(1400, now + 0.1);
+    gain2.gain.setValueAtTime(0.1, now + 0.1);
+    gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+    osc2.connect(gain2).connect(ctx.destination);
+    osc2.start(now + 0.1);
+    osc2.stop(now + 0.5);
+
+    // Success ding
+    const osc3 = ctx.createOscillator();
+    const gain3 = ctx.createGain();
+    osc3.type = "sine";
+    osc3.frequency.setValueAtTime(880, now + 0.2);
+    gain3.gain.setValueAtTime(0.12, now + 0.2);
+    gain3.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+    osc3.connect(gain3).connect(ctx.destination);
+    osc3.start(now + 0.2);
+    osc3.stop(now + 0.6);
+  } catch {
+    // Audio not available
+  }
+}
+
 export default function VipHeroBanner({ user }: { user: UserProfile }) {
   const [giftRevealed, setGiftRevealed] = useState(false);
+  const [giftClaimed, setGiftClaimed] = useState(false);
   const [dailyGift] = useState(() => DAILY_GIFTS[Math.floor(Math.random() * DAILY_GIFTS.length)]);
+
+  const handleClaim = useCallback(() => {
+    playClaimSound();
+    setGiftClaimed(true);
+  }, []);
   return (
     <div className="relative overflow-hidden border-b border-border/50">
       {/* Animated background glow */}
