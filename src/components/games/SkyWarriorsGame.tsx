@@ -176,8 +176,8 @@ export default function SkyWarriorsGame({ gameId, onGameOver }: GameComponentPro
   if (!started) {
     return (
       <div className="text-center space-y-4 py-8">
-        <p className="text-6xl animate-float">🛩️</p>
-        <p className="font-display text-lg text-foreground">SKY WARRIORS</p>
+        <p className="text-[11rem] leading-none animate-float">🛩️</p>
+        <p className="font-display text-4xl text-foreground">SKY WARRIORS</p>
         <p className="text-sm text-muted-foreground">Defend the skies! ← → to move, SPACE to shoot. Tap to shoot on mobile.</p>
         <button onClick={restart} className="rounded-lg bg-accent px-6 py-2 font-display text-sm text-accent-foreground tracking-wider hover:bg-accent/90 glow-purple">
           LAUNCH

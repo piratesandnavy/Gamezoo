@@ -117,8 +117,8 @@ export default function NeonRacersGame({ gameId, onGameOver }: GameComponentProp
   if (!started) {
     return (
       <div className="text-center space-y-4 py-8">
-        <p className="text-6xl animate-float">🏎️</p>
-        <p className="font-display text-lg text-foreground">NEON RACERS</p>
+        <p className="text-[11rem] leading-none animate-float">🏎️</p>
+        <p className="font-display text-4xl text-foreground">NEON RACERS</p>
         <p className="text-sm text-muted-foreground">Dodge traffic in the neon city. Use ← → or A/D keys. Tap lanes on mobile.</p>
         <button onClick={restart} className="rounded-lg bg-secondary px-6 py-2 font-display text-sm text-secondary-foreground tracking-wider hover:bg-secondary/90 glow-magenta">
           START RACE
