@@ -29,6 +29,27 @@ export default function GamePage() {
 
   if (!game) return <Navigate to="/" />;
 
+  // Fetch aggregate stats for this game
+  const { data: stats } = useQuery({
+    queryKey: ["game-stats", gameId],
+    queryFn: async () => {
+      const { count } = await supabase
+        .from("game_sessions")
+        .select("*", { count: "exact", head: true })
+        .eq("game_id", gameId!);
+
+      // "Playing now" = sessions in the last 10 minutes
+      const tenMinsAgo = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+      const { count: activeCount } = await supabase
+        .from("game_sessions")
+        .select("*", { count: "exact", head: true })
+        .eq("game_id", gameId!)
+        .gte("played_at", tenMinsAgo);
+
+      return { totalPlayed: count ?? 0, playingNow: activeCount ?? 0 };
+    },
+  });
+
   const canAccess =
     game.tier === "free" ||
     (isAuthenticated && user?.isSubscribed && (
