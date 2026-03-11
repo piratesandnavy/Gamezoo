@@ -35,6 +35,7 @@ interface AuthContextType {
   loginWithGoogle: () => Promise<string | null>;
   logout: () => Promise<void>;
   updateProfile: (updates: Partial<Pick<UserProfile, "username" | "avatarUrl">>) => Promise<void>;
+  refreshProfile: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
