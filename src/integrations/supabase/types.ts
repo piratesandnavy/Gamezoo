@@ -14,7 +14,78 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      collectibles: {
+        Row: {
+          earned_at: string
+          game_id: string
+          icon: string
+          id: string
+          name: string
+          rarity: string
+          user_id: string
+        }
+        Insert: {
+          earned_at?: string
+          game_id: string
+          icon: string
+          id?: string
+          name: string
+          rarity: string
+          user_id: string
+        }
+        Update: {
+          earned_at?: string
+          game_id?: string
+          icon?: string
+          id?: string
+          name?: string
+          rarity?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          id: string
+          is_subscribed: boolean
+          level: number
+          points: number
+          streak: number
+          subscription_tier: string
+          updated_at: string
+          user_id: string
+          username: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          id?: string
+          is_subscribed?: boolean
+          level?: number
+          points?: number
+          streak?: number
+          subscription_tier?: string
+          updated_at?: string
+          user_id: string
+          username?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          id?: string
+          is_subscribed?: boolean
+          level?: number
+          points?: number
+          streak?: number
+          subscription_tier?: string
+          updated_at?: string
+          user_id?: string
+          username?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

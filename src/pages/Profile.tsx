@@ -6,6 +6,7 @@ import { Calendar, Crown, Pencil, X, Check, Rocket, Zap, ArrowUpRight, Camera } 
 import StatsBar from "@/components/StatsBar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { toast } from "sonner";
 
 const rarityColors: Record<string, string> = {
   common: "bg-muted text-muted-foreground border-border",
@@ -21,34 +22,38 @@ const tierConfig: Record<string, { label: string; icon: React.ElementType; next:
 };
 
 export default function Profile() {
-  const { user, isAuthenticated, updateProfile } = useAuth();
+  const { user, isAuthenticated, loading, updateProfile } = useAuth();
   const [editing, setEditing] = useState(false);
   const [editUsername, setEditUsername] = useState("");
-  const [editEmail, setEditEmail] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 2 * 1024 * 1024) return;
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error("Image must be under 2MB");
+      return;
+    }
     const reader = new FileReader();
     reader.onloadend = () => {
       updateProfile({ avatarUrl: reader.result as string });
+      toast.success("Avatar updated!");
     };
     reader.readAsDataURL(file);
   };
 
+  if (loading) return <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center text-muted-foreground">Loading...</div>;
   if (!isAuthenticated || !user) return <Navigate to="/login" />;
 
   const startEdit = () => {
     setEditUsername(user.username);
-    setEditEmail(user.email);
     setEditing(true);
   };
 
-  const saveEdit = () => {
-    updateProfile({ username: editUsername.trim() || user.username, email: editEmail.trim() || user.email });
+  const saveEdit = async () => {
+    await updateProfile({ username: editUsername.trim() || user.username });
     setEditing(false);
+    toast.success("Profile updated!");
   };
 
   const tier = tierConfig[user.subscriptionTier] || tierConfig.free;
@@ -67,7 +72,7 @@ export default function Profile() {
               {user.avatarUrl ? (
                 <img src={user.avatarUrl} alt="Avatar" className="h-full w-full object-cover" />
               ) : (
-                user.username.charAt(0)
+                user.username.charAt(0).toUpperCase()
               )}
             </div>
             <button
@@ -91,12 +96,6 @@ export default function Profile() {
                   value={editUsername}
                   onChange={(e) => setEditUsername(e.target.value)}
                   placeholder="Username"
-                  className="h-8 text-sm bg-background/50"
-                />
-                <Input
-                  value={editEmail}
-                  onChange={(e) => setEditEmail(e.target.value)}
-                  placeholder="Email"
                   className="h-8 text-sm bg-background/50"
                 />
                 <div className="flex gap-2">
@@ -180,18 +179,22 @@ export default function Profile() {
           className="space-y-4"
         >
           <h2 className="font-display text-lg font-bold tracking-wide text-foreground">COLLECTIBLES</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            {user.collectibles.map((c) => (
-              <div
-                key={c.id}
-                className={`rounded-xl p-4 text-center space-y-1 ${rarityColors[c.rarity]}`}
-              >
-                <span className="text-3xl">{c.icon}</span>
-                <p className="text-sm font-medium">{c.name}</p>
-                <p className="text-[10px] font-display tracking-widest uppercase opacity-70">{c.rarity}</p>
-              </div>
-            ))}
-          </div>
+          {user.collectibles.length > 0 ? (
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {user.collectibles.map((c) => (
+                <div
+                  key={c.id}
+                  className={`rounded-xl p-4 text-center space-y-1 ${rarityColors[c.rarity]}`}
+                >
+                  <span className="text-3xl">{c.icon}</span>
+                  <p className="text-sm font-medium">{c.name}</p>
+                  <p className="text-[10px] font-display tracking-widest uppercase opacity-70">{c.rarity}</p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">Play games to earn collectibles!</p>
+          )}
         </motion.div>
       </div>
     </div>
