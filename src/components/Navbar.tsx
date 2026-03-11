@@ -7,9 +7,19 @@ export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
   const location = useLocation();
 
+  const subscribeLink = (() => {
+    if (!user || !user.isSubscribed || user.subscriptionTier === "free") {
+      return { to: "/subscribe", label: "Subscribe" };
+    }
+    if (user.subscriptionTier === "ultra") {
+      return { to: "/vip-club", label: "VIP Club" };
+    }
+    return { to: "/subscribe", label: "Upgrade" };
+  })();
+
   const navLinks = [
     { to: "/", label: "Games" },
-    { to: "/subscribe", label: "Subscribe" },
+    subscribeLink,
   ];
 
   return (
