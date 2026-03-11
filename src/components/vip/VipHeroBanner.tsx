@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Crown, Zap, Gift, Check, Sparkles } from "lucide-react";
+import { Crown, Zap, Gift, Check, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import type { UserProfile } from "@/lib/auth-context";
@@ -55,6 +55,7 @@ export default function VipHeroBanner({ user }: { user: UserProfile }) {
   const [todayGiftText, setTodayGiftText] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [dailyGift] = useState(() => DAILY_GIFTS[Math.floor(Math.random() * DAILY_GIFTS.length)]);
+  const [giftDismissed, setGiftDismissed] = useState(false);
 
   // Check if user already claimed today
   useEffect(() => {
@@ -160,13 +161,22 @@ export default function VipHeroBanner({ user }: { user: UserProfile }) {
           </motion.div>
 
           {/* Daily Gift */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.2 }}
-            className="shrink-0"
-          >
-            <div className="relative rounded-xl gradient-card neon-border p-5 text-center space-y-3 min-w-[160px]">
+          <AnimatePresence>
+            {!giftDismissed && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                transition={{ delay: 0.2 }}
+                className="shrink-0"
+              >
+                <div className="relative rounded-xl gradient-card neon-border p-5 text-center space-y-3 min-w-[160px]">
+                  <button
+                    onClick={() => setGiftDismissed(true)}
+                    className="absolute top-2 left-2 rounded-full p-0.5 text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
               <p className="text-[10px] font-display tracking-widest text-muted-foreground">DAILY GIFT</p>
               {loading ? (
                 <div className="text-4xl select-none animate-pulse">🎁</div>
@@ -237,6 +247,8 @@ export default function VipHeroBanner({ user }: { user: UserProfile }) {
               )}
             </div>
           </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
     </div>
