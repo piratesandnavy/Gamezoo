@@ -21,9 +21,9 @@ const SEGMENTS = [
 const EXTRA_SPIN_COST = 10;
 
 const GEM_PACKS = [
-  { amount: 50, price: "$0.99", popular: false },
-  { amount: 150, price: "$1.99", popular: true },
-  { amount: 500, price: "$4.99", popular: false },
+  { amount: 100, price: "$0.99", priceId: "price_1T9wRDJ1lLcvh7oPsA0a8729", popular: false },
+  { amount: 500, price: "$3.99", priceId: "price_1T9wRlJ1lLcvh7oP8tqB4Dlp", popular: true },
+  { amount: 1200, price: "$7.99", priceId: "price_1T9wSCJ1lLcvh7oP77yH7uXi", popular: false },
 ];
 
 export default function DailySpinWheel({ userPoints, userGems, userId, multiplier }: { userPoints: number; userGems: number; userId: string; multiplier: number }) {
