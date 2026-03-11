@@ -1,10 +1,11 @@
 import { useState, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Zap, Gift, Star, Flame, Check, RotateCw, Gem } from "lucide-react";
+import { Zap, Gift, Star, Flame, Check, RotateCw, Gem, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { useAuth } from "@/lib/auth-context";
 
 const SEGMENTS = [
   { label: "+100 pts", color: "hsl(185 100% 50%)", icon: "💎", rarity: "common" },
@@ -19,16 +20,25 @@ const SEGMENTS = [
 
 const EXTRA_SPIN_COST = 10;
 
+const GEM_PACKS = [
+  { amount: 50, price: "$0.99", popular: false },
+  { amount: 150, price: "$1.99", popular: true },
+  { amount: 500, price: "$4.99", popular: false },
+];
+
 export default function DailySpinWheel({ userPoints, userGems, userId, multiplier }: { userPoints: number; userGems: number; userId: string; multiplier: number }) {
   const navigate = useNavigate();
+  const { refreshProfile } = useAuth();
   const [spinning, setSpinning] = useState(false);
   const [result, setResult] = useState<typeof SEGMENTS[0] | null>(null);
   const [rotation, setRotation] = useState(0);
   const [hasSpun, setHasSpun] = useState(false);
   const [collected, setCollected] = useState(false);
   const [extraSpins, setExtraSpins] = useState(0);
-  const [gems, setGems] = useState(userGems);
+  const [showGemShop, setShowGemShop] = useState(false);
   const wheelRef = useRef<HTMLDivElement>(null);
+
+  const gems = userGems;
 
   const spin = () => {
     if (spinning) return;
@@ -55,20 +65,20 @@ export default function DailySpinWheel({ userPoints, userGems, userId, multiplie
   const handleSpinAgain = useCallback(async () => {
     if (extraSpins >= 3) return;
     if (gems < EXTRA_SPIN_COST) {
-      toast.error("Not enough gems!", { description: "Purchase gem packs to spin again." });
-      navigate("/subscribe");
+      setShowGemShop(true);
       return;
     }
     // Deduct gems
     const newGems = gems - EXTRA_SPIN_COST;
-    setGems(newGems);
     await supabase.from("profiles").update({ gems: newGems } as any).eq("user_id", userId);
+    await refreshProfile();
     setExtraSpins((p) => p + 1);
     setHasSpun(false);
     setResult(null);
     setCollected(false);
+    setShowGemShop(false);
     toast.success(`-${EXTRA_SPIN_COST} gems`, { description: `${newGems} gems remaining` });
-  }, [extraSpins, gems, userId, navigate]);
+  }, [extraSpins, gems, userId, refreshProfile]);
 
   const rarityColors: Record<string, string> = {
     common: "text-muted-foreground",
@@ -87,6 +97,9 @@ export default function DailySpinWheel({ userPoints, userGems, userId, multiplie
           <p className="text-sm text-muted-foreground flex items-center gap-2">
             Spin once per day for exclusive rewards.
           </p>
+        </div>
+        <div className="flex items-center gap-1.5 rounded-full bg-neon-yellow/10 border border-neon-yellow/30 px-3 py-1 text-xs font-display tracking-wider text-neon-yellow">
+          <Gem className="h-3.5 w-3.5" /> {gems} gems
         </div>
       </div>
 
@@ -198,7 +211,7 @@ export default function DailySpinWheel({ userPoints, userGems, userId, multiplie
               </motion.div>
             )}
 
-            {result && collected && (
+            {result && collected && !showGemShop && (
               <motion.div
                 key="collected-card"
                 initial={{ scale: 0, opacity: 0 }}
@@ -224,19 +237,83 @@ export default function DailySpinWheel({ userPoints, userGems, userId, multiplie
                       size="sm"
                       variant="outline"
                       onClick={handleSpinAgain}
-                      className={`w-full font-display text-[10px] tracking-widest ${gems >= EXTRA_SPIN_COST ? "border-accent/40 text-accent hover:bg-accent/10" : "border-destructive/40 text-destructive hover:bg-destructive/10"}`}
+                      className="w-full font-display text-[10px] tracking-widest border-accent/40 text-accent hover:bg-accent/10"
                     >
                       <RotateCw className="h-3 w-3 mr-1" />
-                      {gems >= EXTRA_SPIN_COST ? "SPIN AGAIN" : "GET GEMS TO SPIN"}
+                      SPIN AGAIN
                       <span className="ml-1.5 inline-flex items-center gap-0.5 rounded-full bg-neon-yellow/15 border border-neon-yellow/30 px-1.5 py-0.5 text-[9px] text-neon-yellow">
-                        <Gem className="h-2.5 w-2.5" /> 10
+                        <Gem className="h-2.5 w-2.5" /> {EXTRA_SPIN_COST}
                       </span>
                     </Button>
                     <p className="text-[10px] text-muted-foreground text-center flex items-center justify-center gap-1">
-                      <Gem className="h-3 w-3 text-neon-yellow" /> {gems} gems available
+                      <Gem className="h-3 w-3 text-neon-yellow" /> {gems} gems available · {3 - extraSpins} re-spins left
                     </p>
                   </div>
                 )}
+              </motion.div>
+            )}
+
+            {showGemShop && (
+              <motion.div
+                key="gem-shop"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                className="rounded-xl gradient-card neon-border p-6 space-y-4 max-w-xs"
+              >
+                <div className="text-center space-y-1">
+                  <p className="font-display text-sm tracking-widest text-neon-yellow flex items-center justify-center gap-2">
+                    <Gem className="h-4 w-4" /> NOT ENOUGH GEMS
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    You need {EXTRA_SPIN_COST} gems to spin again. You have <span className="text-neon-yellow font-bold">{gems}</span>.
+                  </p>
+                </div>
+
+                <div className="space-y-2">
+                  {GEM_PACKS.map((pack) => (
+                    <button
+                      key={pack.amount}
+                      onClick={() => {
+                        toast.info("Gem shop coming soon!", { description: "Gem packs will be available for purchase shortly." });
+                      }}
+                      className={`w-full flex items-center justify-between rounded-lg px-4 py-3 text-sm font-display tracking-wider transition-all ${
+                        pack.popular
+                          ? "bg-accent/15 border-2 border-accent/50 text-accent hover:bg-accent/25"
+                          : "bg-muted/30 border border-border/40 text-foreground hover:bg-muted/50"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2">
+                        <Gem className="h-4 w-4 text-neon-yellow" />
+                        {pack.amount} gems
+                        {pack.popular && (
+                          <span className="text-[9px] rounded-full bg-accent/20 border border-accent/40 px-1.5 py-0.5 tracking-widest text-accent">
+                            POPULAR
+                          </span>
+                        )}
+                      </span>
+                      <span className="text-xs text-muted-foreground">{pack.price}</span>
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex gap-2">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setShowGemShop(false)}
+                    className="flex-1 font-display text-[10px] tracking-widest text-muted-foreground"
+                  >
+                    BACK
+                  </Button>
+                  <Button
+                    size="sm"
+                    onClick={() => navigate("/subscribe")}
+                    className="flex-1 font-display text-[10px] tracking-widest bg-accent text-accent-foreground hover:bg-accent/90"
+                  >
+                    <ShoppingCart className="h-3 w-3 mr-1" /> VIEW ALL
+                  </Button>
+                </div>
               </motion.div>
             )}
           </AnimatePresence>
