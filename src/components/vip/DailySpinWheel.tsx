@@ -86,9 +86,6 @@ export default function DailySpinWheel({ userPoints, userGems, userId, multiplie
           </h2>
           <p className="text-sm text-muted-foreground flex items-center gap-2">
             Spin once per day for exclusive rewards.
-            <span className="inline-flex items-center gap-1 rounded-full bg-neon-yellow/10 border border-neon-yellow/30 px-2 py-0.5 text-[10px] font-display tracking-widest text-neon-yellow">
-              <Zap className="h-2.5 w-2.5" /> {multiplier}x APPLIES TO POINT REWARDS
-            </span>
           </p>
         </div>
       </div>
