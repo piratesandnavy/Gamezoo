@@ -113,6 +113,7 @@ export default function BugReportForm() {
       .eq("user_id", user.id);
     await refreshProfile?.();
     setGemsClaimed(true);
+    fireConfetti();
     toast.success(`+${BUG_REPORT_GEMS_REWARD} 💎 gems collected!`);
     setTimeout(() => {
       setOpen(false);
