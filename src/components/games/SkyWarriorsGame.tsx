@@ -99,14 +99,23 @@ export default function SkyWarriorsGame({ gameId, onGameOver }: GameComponentPro
 
   useEffect(() => {
     if (!started || gameOver) return;
+    let lastTime = performance.now();
 
     const loop = (now: number) => {
       if (gameOverRef.current) return;
+      const dt = Math.min(now - lastTime, 50) / 16.67; // normalize to ~60fps
+      lastTime = now;
 
-      // Continuous movement from held keys
+      // Continuous movement from held keys (ref-based for smoothness)
       const keys = keysRef.current;
-      if (keys.has("ArrowLeft") || keys.has("a")) setPlayerX(x => Math.max(5, x - 2.5));
-      if (keys.has("ArrowRight") || keys.has("d")) setPlayerX(x => Math.min(95, x + 2.5));
+      const speed = 3.5 * dt;
+      if (keys.has("ArrowLeft") || keys.has("a")) {
+        playerXRef.current = Math.max(5, playerXRef.current - speed);
+      }
+      if (keys.has("ArrowRight") || keys.has("d")) {
+        playerXRef.current = Math.min(95, playerXRef.current + speed);
+      }
+      setPlayerX(playerXRef.current);
 
       // Auto-fire when Space or ArrowUp is held
       if (keys.has(" ") || keys.has("ArrowUp")) shootRef.current();
