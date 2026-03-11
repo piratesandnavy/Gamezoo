@@ -21,9 +21,9 @@ const SEGMENTS = [
 const EXTRA_SPIN_COST = 10;
 
 const GEM_PACKS = [
-  { amount: 50, price: "$0.99", popular: false },
-  { amount: 150, price: "$1.99", popular: true },
-  { amount: 500, price: "$4.99", popular: false },
+  { amount: 100, price: "$0.99", priceId: "price_1T9wRDJ1lLcvh7oPsA0a8729", popular: false },
+  { amount: 500, price: "$3.99", priceId: "price_1T9wRlJ1lLcvh7oP8tqB4Dlp", popular: true },
+  { amount: 1200, price: "$7.99", priceId: "price_1T9wSCJ1lLcvh7oP77yH7uXi", popular: false },
 ];
 
 export default function DailySpinWheel({ userPoints, userGems, userId, multiplier }: { userPoints: number; userGems: number; userId: string; multiplier: number }) {
@@ -102,9 +102,13 @@ export default function DailySpinWheel({ userPoints, userGems, userId, multiplie
             Spin once per day for exclusive rewards.
           </p>
         </div>
-        <div className="flex items-center gap-1.5 rounded-full bg-neon-yellow/10 border border-neon-yellow/30 px-3 py-1 text-xs font-display tracking-wider text-neon-yellow">
+        <button
+          onClick={() => setShowGemShop(true)}
+          className="flex items-center gap-1.5 rounded-full bg-neon-yellow/10 border border-neon-yellow/30 px-3 py-1 text-xs font-display tracking-wider text-neon-yellow hover:bg-neon-yellow/20 transition-colors cursor-pointer"
+        >
           <Gem className="h-3.5 w-3.5" /> {gems} gems
-        </div>
+          <ShoppingCart className="h-3 w-3 ml-1 opacity-60" />
+        </button>
       </div>
 
       <div className="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-12">
@@ -278,8 +282,20 @@ export default function DailySpinWheel({ userPoints, userGems, userId, multiplie
                   {GEM_PACKS.map((pack) => (
                     <button
                       key={pack.amount}
-                      onClick={() => {
-                        toast.info("Gem shop coming soon!", { description: "Gem packs will be available for purchase shortly." });
+                      onClick={async () => {
+                        try {
+                          toast.loading("Opening checkout...");
+                          const { data, error } = await supabase.functions.invoke("create-gem-payment", {
+                            body: { priceId: pack.priceId },
+                          });
+                          toast.dismiss();
+                          if (error) throw error;
+                          if (data?.url) {
+                            window.open(data.url, "_blank");
+                          }
+                        } catch (err: any) {
+                          toast.error("Failed to start checkout", { description: err.message });
+                        }
                       }}
                       className={`w-full flex items-center justify-between rounded-lg px-4 py-3 text-sm font-display tracking-wider transition-all ${
                         pack.popular
