@@ -21,7 +21,7 @@ export default function StatsBar() {
     >
       {stats.map((s) => (
         <div key={s.label} className="flex items-center gap-3 rounded-lg bg-muted/50 neon-border px-4 py-3">
-          <s.icon className={`h-5 w-5 ${s.color}`} />
+          <s.icon className={`h-20 w-20 ${s.color}`} />
           <div>
             <p className="text-xs text-muted-foreground">{s.label}</p>
             <p className="font-display text-sm font-bold text-foreground">{s.value}</p>
