@@ -72,6 +72,9 @@ export default function SkyWarriorsGame({ gameId, onGameOver }: GameComponentPro
     setBullets(prev => [...prev, { id: idRef.current++, x: playerX, y: 85 }]);
   }, [playerX]);
 
+  const shootRef = useRef(shoot);
+  shootRef.current = shoot;
+
   const keysRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
@@ -102,6 +105,9 @@ export default function SkyWarriorsGame({ gameId, onGameOver }: GameComponentPro
       const keys = keysRef.current;
       if (keys.has("ArrowLeft") || keys.has("a")) setPlayerX(x => Math.max(5, x - 2.5));
       if (keys.has("ArrowRight") || keys.has("d")) setPlayerX(x => Math.min(95, x + 2.5));
+
+      // Auto-fire when Space or ArrowUp is held
+      if (keys.has(" ") || keys.has("ArrowUp")) shootRef.current();
 
       // Spawn enemies
       if (now - lastSpawnRef.current > Math.max(500, 1200 - wave * 50)) {
