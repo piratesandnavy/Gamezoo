@@ -57,6 +57,7 @@ async function fetchProfile(authUser: User): Promise<UserProfile> {
     email: authUser.email || "",
     avatarUrl: profile?.avatar_url || "",
     points: profile?.points || 0,
+    gems: (profile as any)?.gems ?? 50,
     streak: profile?.streak || 0,
     level: profile?.level || 1,
     isSubscribed: profile?.is_subscribed || false,
