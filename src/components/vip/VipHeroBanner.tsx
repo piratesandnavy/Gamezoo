@@ -1,8 +1,14 @@
-import { motion } from "framer-motion";
-import { Crown, Zap } from "lucide-react";
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Crown, Zap, Gift } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import type { UserProfile } from "@/lib/auth-context";
 
+const DAILY_GIFTS = ["🎁 +50 Bonus Points", "💎 Rare Collectible Chance", "⚡ 2x XP for 1 Hour", "🔥 +3 Streak Shield", "🎲 Mystery Loot Box"];
+
 export default function VipHeroBanner({ user }: { user: UserProfile }) {
+  const [giftRevealed, setGiftRevealed] = useState(false);
+  const [dailyGift] = useState(() => DAILY_GIFTS[Math.floor(Math.random() * DAILY_GIFTS.length)]);
   return (
     <div className="relative overflow-hidden border-b border-border/50">
       {/* Animated background glow */}
@@ -36,7 +42,7 @@ export default function VipHeroBanner({ user }: { user: UserProfile }) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="text-center md:text-left space-y-3"
+            className="flex-1 text-center md:text-left space-y-3"
           >
             <div className="space-y-1">
               <p className="text-sm text-muted-foreground font-display tracking-widest">WELCOME BACK</p>
@@ -68,6 +74,49 @@ export default function VipHeroBanner({ user }: { user: UserProfile }) {
               <div>
                 <span className="font-display text-xl font-bold text-foreground">Lv.{user.level}</span>
               </div>
+            </div>
+          </motion.div>
+
+          {/* Daily Gift */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.2 }}
+            className="shrink-0"
+          >
+            <div className="relative rounded-xl gradient-card neon-border p-5 text-center space-y-3 min-w-[160px]">
+              <p className="text-[10px] font-display tracking-widest text-muted-foreground">DAILY GIFT</p>
+              <AnimatePresence mode="wait">
+                {!giftRevealed ? (
+                  <motion.div key="box" exit={{ scale: 0, rotate: 15, opacity: 0 }} className="space-y-3">
+                    <motion.div
+                      animate={{ y: [0, -4, 0] }}
+                      transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
+                      className="text-4xl select-none"
+                    >
+                      🎁
+                    </motion.div>
+                    <Button
+                      size="sm"
+                      onClick={() => setGiftRevealed(true)}
+                      className="font-display text-[10px] tracking-widest bg-secondary text-secondary-foreground hover:bg-secondary/90 w-full"
+                    >
+                      <Gift className="h-3 w-3 mr-1" /> OPEN
+                    </Button>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="reward"
+                    initial={{ scale: 0, rotate: -10 }}
+                    animate={{ scale: 1, rotate: 0 }}
+                    className="space-y-1"
+                  >
+                    <div className="text-3xl">🎉</div>
+                    <p className="text-xs font-display font-bold tracking-wide text-foreground">{dailyGift}</p>
+                    <p className="text-[10px] text-muted-foreground">Come back tomorrow!</p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </motion.div>
         </div>
