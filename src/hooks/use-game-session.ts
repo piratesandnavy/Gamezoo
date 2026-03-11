@@ -23,7 +23,7 @@ interface SaveSessionParams {
  * Use in every game component's game-over handler.
  */
 export function useGameSession() {
-  const { user } = useAuth();
+  const { user, refreshProfile } = useAuth();
   const queryClient = useQueryClient();
 
   const saveSession = useCallback(
@@ -32,14 +32,13 @@ export function useGameSession() {
       try {
         const raw = localStorage.getItem(RECENT_GAMES_KEY);
         const recent: string[] = raw ? JSON.parse(raw) : [];
-        // Move this game to the front, deduplicate
         const updated = [gameId, ...recent.filter((id) => id !== gameId)].slice(0, MAX_RECENT);
         localStorage.setItem(RECENT_GAMES_KEY, JSON.stringify(updated));
       } catch {
         // localStorage unavailable — no-op
       }
 
-      // 2. Insert session to DB (single write)
+      // 2. Insert session to DB (single write — trigger updates profile automatically)
       if (!user?.id) return;
 
       const { error } = await supabase.from("game_sessions").insert([{
@@ -55,13 +54,16 @@ export function useGameSession() {
         return;
       }
 
-      // 3. Soft-invalidate queries (they won't refetch until staleTime expires)
+      // 3. Refresh profile to pick up trigger-updated points/streak/level
+      await refreshProfile();
+
+      // 4. Soft-invalidate queries
       queryClient.invalidateQueries({ queryKey: ["popular-games"] });
       queryClient.invalidateQueries({ queryKey: ["recently-played", user.id] });
       queryClient.invalidateQueries({ queryKey: ["game-stats", gameId] });
       queryClient.invalidateQueries({ queryKey: ["leaderboard", gameId] });
     },
-    [user?.id, queryClient]
+    [user?.id, queryClient, refreshProfile]
   );
 
   return { saveSession };
