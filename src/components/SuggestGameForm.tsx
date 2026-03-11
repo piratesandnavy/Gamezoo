@@ -180,9 +180,53 @@ export default function SuggestGameForm() {
               <p className="font-display text-base tracking-wider text-foreground text-center">
                 IDEA RECEIVED!
               </p>
-              <p className="text-sm text-muted-foreground text-center">
-                We'll credit you when it drops in the Zoo 🎮
-              </p>
+
+              {isAuthenticated && !gemsClaimed ? (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.4 }}
+                  className="flex flex-col items-center gap-3"
+                >
+                  <p className="text-sm text-muted-foreground text-center">
+                    You earned a reward!
+                  </p>
+                  <Button
+                    onClick={handleClaimGems}
+                    disabled={claiming}
+                    className="font-display text-xs tracking-wider bg-neon-yellow/20 text-neon-yellow border border-neon-yellow/30 hover:bg-neon-yellow/30"
+                    variant="outline"
+                  >
+                    {claiming ? (
+                      <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                    ) : (
+                      <Gem className="h-4 w-4 mr-2" />
+                    )}
+                    COLLECT {SUGGESTION_GEMS_REWARD} GEMS
+                  </Button>
+                </motion.div>
+              ) : gemsClaimed ? (
+                <motion.p
+                  initial={{ opacity: 0, scale: 0.5 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="font-display text-sm tracking-wider text-neon-green text-center"
+                >
+                  ✅ GEMS COLLECTED!
+                </motion.p>
+              ) : (
+                <div className="flex flex-col items-center gap-3">
+                  <p className="text-sm text-muted-foreground text-center">
+                    Sign in to earn gems for suggestions!
+                  </p>
+                  <Button
+                    onClick={handleDismiss}
+                    variant="ghost"
+                    className="font-display text-xs tracking-wider text-muted-foreground"
+                  >
+                    DISMISS
+                  </Button>
+                </div>
+              )}
             </motion.div>
           ) : (
             <motion.div key="form" initial={{ opacity: 1 }} exit={{ opacity: 0 }}>
