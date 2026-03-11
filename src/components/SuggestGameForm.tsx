@@ -89,7 +89,6 @@ export default function SuggestGameForm() {
     } else {
       // Award gems to authenticated users
       if (isAuthenticated && user?.id) {
-        await supabase.rpc ? null : null; // use direct update
         await supabase
           .from("profiles")
           .update({ gems: (user.gems || 0) + SUGGESTION_GEMS_REWARD })
