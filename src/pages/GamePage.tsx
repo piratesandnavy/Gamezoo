@@ -97,6 +97,43 @@ export default function GamePage() {
             )}
           </div>
         </motion.div>
+
+        {/* Aggregate stats */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.15 }}
+          className="grid grid-cols-3 gap-4"
+        >
+          <div className="rounded-xl gradient-card border border-border/30 p-4 text-center space-y-1">
+            <Play className="mx-auto h-5 w-5 text-primary" />
+            <p className="font-display text-2xl font-black text-foreground">
+              {stats ? stats.totalPlayed.toLocaleString() : "—"}
+            </p>
+            <p className="text-[10px] font-display tracking-widest text-muted-foreground">TIMES PLAYED</p>
+          </div>
+
+          <div className="rounded-xl gradient-card border border-border/30 p-4 text-center space-y-1">
+            <Users className="mx-auto h-5 w-5 text-neon-green" />
+            <p className="font-display text-2xl font-black text-foreground">
+              {stats ? stats.playingNow : "—"}
+            </p>
+            <p className="text-[10px] font-display tracking-widest text-muted-foreground">PLAYING NOW</p>
+          </div>
+
+          <div className="rounded-xl gradient-card border border-border/30 p-4 text-center space-y-1">
+            <div className="flex justify-center gap-0.5">
+              {[1, 2, 3, 4, 5].map((s) => (
+                <Star
+                  key={s}
+                  className={`h-4 w-4 ${s <= Math.round(game.rating) ? "fill-neon-yellow text-neon-yellow" : "text-muted-foreground/30"}`}
+                />
+              ))}
+            </div>
+            <p className="font-display text-2xl font-black text-foreground">{game.rating}</p>
+            <p className="text-[10px] font-display tracking-widest text-muted-foreground">RATING</p>
+          </div>
+        </motion.div>
       </div>
     </div>
   );
