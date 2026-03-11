@@ -56,6 +56,7 @@ export default function SkyWarriorsGame({ gameId, onGameOver }: GameComponentPro
     savedRef.current = false;
     setScore(0);
     setPlayerX(50);
+    playerXRef.current = 50;
     setEnemies([]);
     setBullets([]);
     setHp(5);
