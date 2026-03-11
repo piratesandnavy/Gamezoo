@@ -42,6 +42,7 @@ const SORT_LABELS: Record<SortOption, string> = {
 export default function Index() {
   const { isAuthenticated, user } = useAuth();
   const [sortBy, setSortBy] = useState<SortOption>("popular");
+  const [popularSort, setPopularSort] = useState<"plays" | "rating">("rating");
 
   // Fetch popular games by real session count
   const { data: popularGameIds } = useQuery({
@@ -95,10 +96,17 @@ export default function Index() {
     },
   });
 
-  // Popular games sorted by rating
   const popularGames = useMemo(() => {
-    return [...GAMES].sort((a, b) => b.rating - a.rating).slice(0, 3);
-  }, []);
+    if (popularSort === "rating") {
+      return [...GAMES].sort((a, b) => b.rating - a.rating).slice(0, 3);
+    }
+    if (popularGameIds && popularGameIds.length > 0) {
+      return popularGameIds
+        .map((id) => GAMES.find((g) => g.id === id))
+        .filter(Boolean) as typeof GAMES;
+    }
+    return [...GAMES].sort((a, b) => b.totalPlays - a.totalPlays).slice(0, 3);
+  }, [popularSort, popularGameIds]);
 
   const recentGames = useMemo(() => {
     if (!recentlyPlayedIds || recentlyPlayedIds.length === 0) return [];
@@ -240,7 +248,12 @@ export default function Index() {
         <div className="mb-6 flex items-center gap-2">
           <TrendingUp className="h-5 w-5 text-secondary" />
           <h2 className="font-display text-xl font-bold tracking-wide text-foreground">POPULAR GAMES</h2>
-          <span className="ml-auto text-xs text-muted-foreground font-display tracking-wider">BY RATING</span>
+          <button
+            onClick={() => setPopularSort(popularSort === "rating" ? "plays" : "rating")}
+            className="ml-auto text-xs text-muted-foreground font-display tracking-wider hover:text-primary transition-colors cursor-pointer"
+          >
+            {popularSort === "rating" ? "BY RATING" : "BY TOTAL PLAYS"} ↕
+          </button>
         </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {popularGames.map((game, i) => (
