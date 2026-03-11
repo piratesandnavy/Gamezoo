@@ -42,6 +42,7 @@ const SORT_LABELS: Record<SortOption, string> = {
 export default function Index() {
   const { isAuthenticated, user } = useAuth();
   const [sortBy, setSortBy] = useState<SortOption>("popular");
+  const [popularSort, setPopularSort] = useState<"plays" | "rating">("rating");
 
   // Fetch popular games by real session count
   const { data: popularGameIds } = useQuery({
