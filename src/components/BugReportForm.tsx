@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { Bug, Send, Loader2, ChevronDown, ImagePlus, X, CheckCircle } from "lucide-react";
+import { Bug, Send, Loader2, ChevronDown, ImagePlus, X, CheckCircle, Gem } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,8 +9,10 @@ import { useAuth } from "@/lib/auth-context";
 import { toast } from "sonner";
 import { GAMES } from "@/lib/games-data";
 
+const BUG_REPORT_GEMS_REWARD = 5;
+
 export default function BugReportForm() {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, refreshProfile } = useAuth();
   const [open, setOpen] = useState(false);
   const [gameName, setGameName] = useState("");
   const [description, setDescription] = useState("");
@@ -18,6 +20,8 @@ export default function BugReportForm() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [gemsClaimed, setGemsClaimed] = useState(false);
+  const [claiming, setClaiming] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -94,10 +98,29 @@ export default function BugReportForm() {
       setDescription("");
       clearScreenshot();
       setSubmitted(true);
+      setGemsClaimed(false);
       setOpen(true);
-      setTimeout(() => setSubmitted(false), 4000);
     }
   };
+
+  const handleClaimGems = async () => {
+    if (!isAuthenticated || !user?.id) return;
+    setClaiming(true);
+    await supabase
+      .from("profiles")
+      .update({ gems: (user.gems || 0) + BUG_REPORT_GEMS_REWARD })
+      .eq("user_id", user.id);
+    await refreshProfile?.();
+    setGemsClaimed(true);
+    toast.success(`+${BUG_REPORT_GEMS_REWARD} 💎 gems collected!`);
+    setTimeout(() => {
+      setSubmitted(false);
+      setGemsClaimed(false);
+      setClaiming(false);
+    }, 2000);
+  };
+
+  const handleDismiss = () => setSubmitted(false);
 
   return (
     <section className="container pb-10">
@@ -133,7 +156,7 @@ export default function BugReportForm() {
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.9 }}
-                    className="px-6 sm:px-8 pb-6 sm:pb-8 flex flex-col items-center justify-center py-8 gap-3"
+                    className="px-6 sm:px-8 pb-6 sm:pb-8 flex flex-col items-center justify-center py-8 gap-4"
                   >
                     <motion.div
                       animate={{ scale: [1, 1.2, 1] }}
@@ -147,6 +170,48 @@ export default function BugReportForm() {
                     <p className="text-sm text-muted-foreground text-center">
                       Thanks for helping us squash bugs! 🐛💚
                     </p>
+
+                    {isAuthenticated && !gemsClaimed ? (
+                      <motion.div
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.4 }}
+                        className="flex flex-col items-center gap-3"
+                      >
+                        <p className="text-sm text-muted-foreground text-center">
+                          You earned a reward!
+                        </p>
+                        <Button
+                          onClick={handleClaimGems}
+                          disabled={claiming}
+                          className="font-display text-xs tracking-wider bg-neon-yellow/20 text-neon-yellow border border-neon-yellow/30 hover:bg-neon-yellow/30"
+                          variant="outline"
+                        >
+                          {claiming ? (
+                            <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                          ) : (
+                            <Gem className="h-4 w-4 mr-2" />
+                          )}
+                          COLLECT {BUG_REPORT_GEMS_REWARD} GEMS
+                        </Button>
+                      </motion.div>
+                    ) : gemsClaimed ? (
+                      <motion.p
+                        initial={{ opacity: 0, scale: 0.5 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        className="font-display text-sm tracking-wider text-neon-green text-center"
+                      >
+                        ✅ GEMS COLLECTED!
+                      </motion.p>
+                    ) : (
+                      <Button
+                        onClick={handleDismiss}
+                        variant="ghost"
+                        className="font-display text-xs tracking-wider text-muted-foreground"
+                      >
+                        DISMISS
+                      </Button>
+                    )}
                   </motion.div>
                 ) : (
                   <motion.div
