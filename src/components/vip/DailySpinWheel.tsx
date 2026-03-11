@@ -102,9 +102,13 @@ export default function DailySpinWheel({ userPoints, userGems, userId, multiplie
             Spin once per day for exclusive rewards.
           </p>
         </div>
-        <div className="flex items-center gap-1.5 rounded-full bg-neon-yellow/10 border border-neon-yellow/30 px-3 py-1 text-xs font-display tracking-wider text-neon-yellow">
+        <button
+          onClick={() => setShowGemShop(true)}
+          className="flex items-center gap-1.5 rounded-full bg-neon-yellow/10 border border-neon-yellow/30 px-3 py-1 text-xs font-display tracking-wider text-neon-yellow hover:bg-neon-yellow/20 transition-colors cursor-pointer"
+        >
           <Gem className="h-3.5 w-3.5" /> {gems} gems
-        </div>
+          <ShoppingCart className="h-3 w-3 ml-1 opacity-60" />
+        </button>
       </div>
 
       <div className="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-12">
