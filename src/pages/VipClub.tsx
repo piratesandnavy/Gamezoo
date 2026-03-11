@@ -11,11 +11,10 @@ import UltraGamesShowcase from "@/components/vip/UltraGamesShowcase";
 import VipCommunity from "@/components/vip/VipCommunity";
 
 function TypewriterText() {
-  const text = useTypewriter(40, 2000);
+  const text = useTypewriter(30, 2000);
   return (
-    <p className="text-muted-foreground max-w-sm mx-auto h-12">
-      The VIP Club is an exclusive experience for Ultra subscribers.{" "}
-      <span className="text-foreground/80">{text}</span>
+    <p className="text-muted-foreground max-w-sm mx-auto h-16">
+      {text}
       <span className="animate-pulse text-accent">|</span>
     </p>
   );
