@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      bug_reports: {
+        Row: {
+          created_at: string
+          description: string
+          game_name: string
+          id: string
+          screenshot_url: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          description: string
+          game_name: string
+          id?: string
+          screenshot_url?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          game_name?: string
+          id?: string
+          screenshot_url?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       collectibles: {
         Row: {
           earned_at: string

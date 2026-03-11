@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/auth-context";
 import { GAMES } from "@/lib/games-data";
 import GameCard from "@/components/GameCard";
 import SuggestGameForm from "@/components/SuggestGameForm";
+import BugReportForm from "@/components/BugReportForm";
 import StatsBar from "@/components/StatsBar";
 import {
   Gamepad2, Sparkles, Clock, TrendingUp,
@@ -325,6 +326,7 @@ export default function Index() {
       </section>
 
       <SuggestGameForm />
+      <BugReportForm />
     </div>
   );
 }
