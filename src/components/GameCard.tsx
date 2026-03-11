@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Lock, Star, Users } from "lucide-react";
+import { Lock, Star, Users, Play } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import type { Game } from "@/lib/games-data";
 import { Button } from "@/components/ui/button";
