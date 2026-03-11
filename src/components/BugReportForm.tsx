@@ -9,8 +9,10 @@ import { useAuth } from "@/lib/auth-context";
 import { toast } from "sonner";
 import { GAMES } from "@/lib/games-data";
 
+const BUG_REPORT_GEMS_REWARD = 5;
+
 export default function BugReportForm() {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, refreshProfile } = useAuth();
   const [open, setOpen] = useState(false);
   const [gameName, setGameName] = useState("");
   const [description, setDescription] = useState("");
