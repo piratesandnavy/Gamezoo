@@ -15,7 +15,14 @@ import BlockBuilderGame from "@/components/games/BlockBuilderGame";
 import ShadowQuestGame from "@/components/games/ShadowQuestGame";
 import { toast } from "sonner";
 
-const GAME_COMPONENTS: Record<string, React.ComponentType> = {
+import { useGameSession } from "@/hooks/use-game-session";
+
+export interface GameComponentProps {
+  gameId: string;
+  onGameOver: (score: number, durationSeconds?: number) => void;
+}
+
+const GAME_COMPONENTS: Record<string, React.ComponentType<GameComponentProps>> = {
   game1: PixelDungeonGame,
   game2: NeonRacersGame,
   game3: SkyWarriorsGame,
