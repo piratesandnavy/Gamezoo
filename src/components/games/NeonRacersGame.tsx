@@ -14,7 +14,8 @@ interface Obstacle {
 
 const OBS_EMOJI: Record<string, string> = { car: "🚗", barrier: "🚧", oil: "🛢️" };
 
-export default function NeonRacersGame() {
+export default function NeonRacersGame({ gameId, onGameOver }: GameComponentProps) {
+  const startTimeRef = useRef<number>(0);
   const [playerLane, setPlayerLane] = useState(1);
   const [obstacles, setObstacles] = useState<Obstacle[]>([]);
   const [score, setScore] = useState(0);

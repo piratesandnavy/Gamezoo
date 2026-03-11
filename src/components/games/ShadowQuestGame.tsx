@@ -48,7 +48,8 @@ const ENEMIES: Enemy[] = [
   { name: "Ancient Dragon", emoji: "🐉", hp: 150, maxHp: 150, atk: 22, def: 10, xp: 150, gold: 120 },
 ];
 
-export default function ShadowQuestGame() {
+export default function ShadowQuestGame({ gameId, onGameOver }: GameComponentProps) {
+  const startTimeRef = useRef<number>(Date.now());
   const [player, setPlayer] = useState<Character>({
     name: "Shadow Knight",
     emoji: "🦇",

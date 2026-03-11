@@ -25,7 +25,8 @@ const ENEMY_TYPES = [
   { emoji: "☄️", hp: 1, speed: 3 },
 ];
 
-export default function SkyWarriorsGame() {
+export default function SkyWarriorsGame({ gameId, onGameOver }: GameComponentProps) {
+  const startTimeRef = useRef<number>(0);
   const [score, setScore] = useState(0);
   const [playerX, setPlayerX] = useState(50);
   const [enemies, setEnemies] = useState<Enemy[]>([]);

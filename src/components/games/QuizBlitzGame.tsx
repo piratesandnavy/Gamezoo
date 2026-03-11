@@ -58,6 +58,7 @@ export default function QuizBlitzGame({ gameId, onGameOver }: GameComponentProps
     setTimeLeft(10);
     setGameOver(false);
     setCorrect(null);
+    startTimeRef.current = Date.now();
     setStarted(true);
   };
 
