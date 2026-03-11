@@ -147,7 +147,7 @@ export default function Profile() {
               <div>
                 <p className="font-display text-base font-bold tracking-widest text-foreground">{tier.label}</p>
                 <p className="text-xs text-muted-foreground">
-                  {user.subscriptionTier === "free" ? "Free forever" : user.subscriptionTier === "pro" ? "$4.99/month" : "$9.99/month"}
+                  {user.subscriptionTier === "free" ? "Free forever" : user.subscriptionTier === "pro" ? "All Pro games + leaderboards" : "All games + VIP Club + early access"}
                 </p>
               </div>
             </div>
