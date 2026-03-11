@@ -20,7 +20,7 @@ const plans = [
     name: "PRO",
     price: "$4.99",
     period: "/month",
-    icon: Crown,
+    icon: Rocket,
     color: "secondary",
     border: "neon-border-magenta",
     glow: "glow-magenta",
