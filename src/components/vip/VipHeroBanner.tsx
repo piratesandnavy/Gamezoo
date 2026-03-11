@@ -55,6 +55,7 @@ export default function VipHeroBanner({ user }: { user: UserProfile }) {
   const [todayGiftText, setTodayGiftText] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [dailyGift] = useState(() => DAILY_GIFTS[Math.floor(Math.random() * DAILY_GIFTS.length)]);
+  const [giftDismissed, setGiftDismissed] = useState(false);
 
   // Check if user already claimed today
   useEffect(() => {
