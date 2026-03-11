@@ -282,8 +282,20 @@ export default function DailySpinWheel({ userPoints, userGems, userId, multiplie
                   {GEM_PACKS.map((pack) => (
                     <button
                       key={pack.amount}
-                      onClick={() => {
-                        toast.info("Gem shop coming soon!", { description: "Gem packs will be available for purchase shortly." });
+                      onClick={async () => {
+                        try {
+                          toast.loading("Opening checkout...");
+                          const { data, error } = await supabase.functions.invoke("create-gem-payment", {
+                            body: { priceId: pack.priceId },
+                          });
+                          toast.dismiss();
+                          if (error) throw error;
+                          if (data?.url) {
+                            window.open(data.url, "_blank");
+                          }
+                        } catch (err: any) {
+                          toast.error("Failed to start checkout", { description: err.message });
+                        }
                       }}
                       className={`w-full flex items-center justify-between rounded-lg px-4 py-3 text-sm font-display tracking-wider transition-all ${
                         pack.popular
