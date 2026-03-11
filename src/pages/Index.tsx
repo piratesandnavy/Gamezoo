@@ -1,3 +1,4 @@
+import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import { useAuth } from "@/lib/auth-context";
 import { GAMES } from "@/lib/games-data";
@@ -8,9 +9,18 @@ import {
   Sword, Shield, Trophy, Target, Zap, Flame, Crown, Dice1,
   Crosshair, Heart, Star, Rocket, Ghost, Skull, Gem, Bug,
   Puzzle, Joystick, Timer, Bomb, Wand2, Swords, CircleDot, Hexagon,
+  ArrowUpDown,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+import { useQuery } from "@tanstack/react-query";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const ICON_LIST = [
   Sword, Shield, Trophy, Target, Zap, Flame, Crown, Dice1,
@@ -18,14 +28,110 @@ const ICON_LIST = [
   Puzzle, Joystick, Timer, Bomb, Wand2, Swords, CircleDot, Hexagon, Gamepad2,
 ];
 
-// Mock recently played game IDs for the logged-in user
-const RECENTLY_PLAYED_IDS = ["game1", "game4", "game2"];
+type SortOption = "popular" | "rating" | "name-asc" | "name-desc" | "newest" | "genre";
 
-// Popular games sorted by total plays
-const POPULAR_GAMES = [...GAMES].sort((a, b) => b.totalPlays - a.totalPlays).slice(0, 3);
+const SORT_LABELS: Record<SortOption, string> = {
+  popular: "Most Played",
+  rating: "Highest Rated",
+  "name-asc": "Name A–Z",
+  "name-desc": "Name Z–A",
+  newest: "Newest First",
+  genre: "Genre",
+};
 
 export default function Index() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
+  const [sortBy, setSortBy] = useState<SortOption>("popular");
+
+  // Fetch popular games by real session count
+  const { data: popularGameIds } = useQuery({
+    queryKey: ["popular-games"],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("game_sessions")
+        .select("game_id")
+        .order("played_at", { ascending: false });
+
+      if (!data) return [];
+
+      // Count sessions per game
+      const counts: Record<string, number> = {};
+      data.forEach((s) => {
+        counts[s.game_id] = (counts[s.game_id] || 0) + 1;
+      });
+
+      return Object.entries(counts)
+        .sort(([, a], [, b]) => b - a)
+        .slice(0, 3)
+        .map(([id]) => id);
+    },
+  });
+
+  // Fetch recently played games for the current user
+  const { data: recentlyPlayedIds } = useQuery({
+    queryKey: ["recently-played", user?.id],
+    enabled: isAuthenticated && !!user?.id,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("game_sessions")
+        .select("game_id, played_at")
+        .eq("user_id", user!.id)
+        .order("played_at", { ascending: false })
+        .limit(20);
+
+      if (!data) return [];
+
+      // Deduplicate, keep most recent per game
+      const seen = new Set<string>();
+      const unique: string[] = [];
+      for (const s of data) {
+        if (!seen.has(s.game_id)) {
+          seen.add(s.game_id);
+          unique.push(s.game_id);
+        }
+        if (unique.length >= 3) break;
+      }
+      return unique;
+    },
+  });
+
+  // Fallback popular games to static data if no sessions yet
+  const popularGames = useMemo(() => {
+    if (popularGameIds && popularGameIds.length > 0) {
+      return popularGameIds
+        .map((id) => GAMES.find((g) => g.id === id))
+        .filter(Boolean) as typeof GAMES;
+    }
+    return [...GAMES].sort((a, b) => b.totalPlays - a.totalPlays).slice(0, 3);
+  }, [popularGameIds]);
+
+  const recentGames = useMemo(() => {
+    if (!recentlyPlayedIds || recentlyPlayedIds.length === 0) return [];
+    return recentlyPlayedIds
+      .map((id) => GAMES.find((g) => g.id === id))
+      .filter(Boolean) as typeof GAMES;
+  }, [recentlyPlayedIds]);
+
+  // Sorted all-games list
+  const sortedGames = useMemo(() => {
+    const list = [...GAMES];
+    switch (sortBy) {
+      case "popular":
+        return list.sort((a, b) => b.totalPlays - a.totalPlays);
+      case "rating":
+        return list.sort((a, b) => b.rating - a.rating);
+      case "name-asc":
+        return list.sort((a, b) => a.title.localeCompare(b.title));
+      case "name-desc":
+        return list.sort((a, b) => b.title.localeCompare(a.title));
+      case "newest":
+        return list.reverse();
+      case "genre":
+        return list.sort((a, b) => a.genre.localeCompare(b.genre));
+      default:
+        return list;
+    }
+  }, [sortBy]);
 
   return (
     <div className="min-h-screen">
@@ -115,15 +221,15 @@ export default function Index() {
         </section>
       )}
 
-      {/* Continue Playing - only when logged in */}
-      {isAuthenticated && (
+      {/* Continue Playing - only when logged in and has history */}
+      {isAuthenticated && recentGames.length > 0 && (
         <section className="container pb-10">
           <div className="mb-6 flex items-center gap-2">
             <Clock className="h-5 w-5 text-neon-yellow" />
             <h2 className="font-display text-xl font-bold tracking-wide text-foreground">CONTINUE PLAYING</h2>
           </div>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {GAMES.filter((g) => RECENTLY_PLAYED_IDS.includes(g.id)).map((game, i) => (
+            {recentGames.map((game, i) => (
               <GameCard key={game.id} game={game} index={i} />
             ))}
           </div>
@@ -138,7 +244,7 @@ export default function Index() {
           <span className="ml-auto text-xs text-muted-foreground font-display tracking-wider">BY TOTAL PLAYS</span>
         </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {POPULAR_GAMES.map((game, i) => (
+          {popularGames.map((game, i) => (
             <GameCard key={game.id} game={game} index={i} />
           ))}
         </div>
@@ -148,10 +254,31 @@ export default function Index() {
       <section className="container pb-20">
         <div className="mb-8 flex items-center justify-between">
           <h2 className="font-display text-xl font-bold tracking-wide text-foreground">ALL GAMES</h2>
-          <span className="text-sm text-muted-foreground">{GAMES.length} games</span>
+          <div className="flex items-center gap-3">
+            <span className="text-sm text-muted-foreground">{GAMES.length} games</span>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="gap-2 font-display text-xs tracking-wider border-border hover:bg-muted">
+                  <ArrowUpDown className="h-3.5 w-3.5" />
+                  {SORT_LABELS[sortBy]}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="font-display text-xs tracking-wider">
+                {(Object.keys(SORT_LABELS) as SortOption[]).map((key) => (
+                  <DropdownMenuItem
+                    key={key}
+                    onClick={() => setSortBy(key)}
+                    className={sortBy === key ? "bg-muted text-foreground" : ""}
+                  >
+                    {SORT_LABELS[key]}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {GAMES.map((game, i) => (
+          {sortedGames.map((game, i) => (
             <GameCard key={game.id} game={game} index={i} />
           ))}
         </div>
