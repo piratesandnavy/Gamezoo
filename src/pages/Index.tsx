@@ -211,15 +211,15 @@ export default function Index() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3, duration: 0.5 }}
-              className="flex items-center justify-center gap-4 w-full"
+              className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full max-w-md mx-auto"
             >
-              <Link to="/login">
-                <Button size="lg" className="font-display text-sm tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan">
+              <Link to="/login" className="w-full sm:w-auto">
+                <Button size="lg" className="w-full font-display text-sm tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan">
                   <Gamepad2 className="mr-2 h-4 w-4" /> GET STARTED
                 </Button>
               </Link>
-              <Link to="/subscribe">
-                <Button size="lg" variant="outline" className="font-display text-sm tracking-wider border-secondary/40 text-secondary hover:bg-secondary/10">
+              <Link to="/subscribe" className="w-full sm:w-auto">
+                <Button size="lg" variant="outline" className="w-full font-display text-sm tracking-wider border-secondary/40 text-secondary hover:bg-secondary/10">
                   VIEW PLANS
                 </Button>
               </Link>
