@@ -29,6 +29,7 @@ export default function SkyWarriorsGame({ gameId, onGameOver }: GameComponentPro
   const startTimeRef = useRef<number>(0);
   const [score, setScore] = useState(0);
   const [playerX, setPlayerX] = useState(50);
+  const playerXRef = useRef(50);
   const [enemies, setEnemies] = useState<Enemy[]>([]);
   const [bullets, setBullets] = useState<Bullet[]>([]);
   const [hp, setHp] = useState(5);
@@ -55,6 +56,7 @@ export default function SkyWarriorsGame({ gameId, onGameOver }: GameComponentPro
     savedRef.current = false;
     setScore(0);
     setPlayerX(50);
+    playerXRef.current = 50;
     setEnemies([]);
     setBullets([]);
     setHp(5);
@@ -69,8 +71,8 @@ export default function SkyWarriorsGame({ gameId, onGameOver }: GameComponentPro
     const now = Date.now();
     if (now - lastShootRef.current < 200) return;
     lastShootRef.current = now;
-    setBullets(prev => [...prev, { id: idRef.current++, x: playerX, y: 85 }]);
-  }, [playerX]);
+    setBullets(prev => [...prev, { id: idRef.current++, x: playerXRef.current, y: 85 }]);
+  }, []);
 
   const shootRef = useRef(shoot);
   shootRef.current = shoot;
@@ -97,14 +99,23 @@ export default function SkyWarriorsGame({ gameId, onGameOver }: GameComponentPro
 
   useEffect(() => {
     if (!started || gameOver) return;
+    let lastTime = performance.now();
 
     const loop = (now: number) => {
       if (gameOverRef.current) return;
+      const dt = Math.min(now - lastTime, 50) / 16.67; // normalize to ~60fps
+      lastTime = now;
 
-      // Continuous movement from held keys
+      // Continuous movement from held keys (ref-based for smoothness)
       const keys = keysRef.current;
-      if (keys.has("ArrowLeft") || keys.has("a")) setPlayerX(x => Math.max(5, x - 2.5));
-      if (keys.has("ArrowRight") || keys.has("d")) setPlayerX(x => Math.min(95, x + 2.5));
+      const speed = 3.5 * dt;
+      if (keys.has("ArrowLeft") || keys.has("a")) {
+        playerXRef.current = Math.max(5, playerXRef.current - speed);
+      }
+      if (keys.has("ArrowRight") || keys.has("d")) {
+        playerXRef.current = Math.min(95, playerXRef.current + speed);
+      }
+      setPlayerX(playerXRef.current);
 
       // Auto-fire when Space or ArrowUp is held
       if (keys.has(" ") || keys.has("ArrowUp")) shootRef.current();
