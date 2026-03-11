@@ -19,6 +19,8 @@ export default function SuggestGameForm() {
   const [listening, setListening] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [gemsClaimed, setGemsClaimed] = useState(false);
+  const [claiming, setClaiming] = useState(false);
   const recognitionRef = useRef<any>(null);
 
   const supportsSpeech = typeof window !== "undefined" && ("SpeechRecognition" in window || "webkitSpeechRecognition" in window);
