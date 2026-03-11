@@ -29,6 +29,7 @@ interface AuthContextType {
   login: (email: string, password: string) => void;
   signup: (email: string, username: string, password: string) => void;
   logout: () => void;
+  updateProfile: (updates: Partial<Pick<UserProfile, "username" | "email" | "avatarUrl">>) => void;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
