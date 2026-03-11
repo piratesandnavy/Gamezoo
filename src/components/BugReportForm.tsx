@@ -103,6 +103,25 @@ export default function BugReportForm() {
     }
   };
 
+  const handleClaimGems = async () => {
+    if (!isAuthenticated || !user?.id) return;
+    setClaiming(true);
+    await supabase
+      .from("profiles")
+      .update({ gems: (user.gems || 0) + BUG_REPORT_GEMS_REWARD })
+      .eq("user_id", user.id);
+    await refreshProfile?.();
+    setGemsClaimed(true);
+    toast.success(`+${BUG_REPORT_GEMS_REWARD} 💎 gems collected!`);
+    setTimeout(() => {
+      setSubmitted(false);
+      setGemsClaimed(false);
+      setClaiming(false);
+    }, 2000);
+  };
+
+  const handleDismiss = () => setSubmitted(false);
+
   return (
     <section className="container pb-10">
       <div className="mx-auto max-w-xl rounded-xl gradient-card neon-border overflow-hidden">
