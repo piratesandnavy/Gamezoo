@@ -187,22 +187,35 @@ export default function GamePage() {
           </div>
 
           <div className="flex items-center gap-0.5 ml-auto">
-            {[1, 2, 3, 4, 5].map((s) => (
-              <Star
-                key={s}
-                className={`h-3.5 w-3.5 transition-colors cursor-pointer ${
-                  s <= (hoverStar || (voteCount > 0 ? Math.round(displayRating) : activeStarValue))
-                    ? "fill-neon-yellow text-neon-yellow"
-                    : "text-muted-foreground/30 hover:text-neon-yellow/50"
-                }`}
-                onMouseEnter={() => isAuthenticated && setHoverStar(s)}
-                onMouseLeave={() => setHoverStar(0)}
-                onClick={() => isAuthenticated && rateMutation.mutate(s)}
-              />
-            ))}
-            <span className="text-[10px] text-muted-foreground ml-1 font-display">
-              {voteCount > 0 ? `${displayRating}` : "Be the first to rate!"}
-            </span>
+            {voteCount > 0 || showRatingStars ? (
+              <>
+                {[1, 2, 3, 4, 5].map((s) => (
+                  <Star
+                    key={s}
+                    className={`h-3.5 w-3.5 transition-colors cursor-pointer ${
+                      s <= (hoverStar || (voteCount > 0 ? Math.round(displayRating) : activeStarValue))
+                        ? "fill-neon-yellow text-neon-yellow"
+                        : "text-muted-foreground/30 hover:text-neon-yellow/50"
+                    }`}
+                    onMouseEnter={() => isAuthenticated && setHoverStar(s)}
+                    onMouseLeave={() => setHoverStar(0)}
+                    onClick={() => isAuthenticated && rateMutation.mutate(s)}
+                  />
+                ))}
+                {voteCount > 0 && (
+                  <span className="text-[10px] text-muted-foreground ml-1 font-display">
+                    {displayRating}
+                  </span>
+                )}
+              </>
+            ) : (
+              <button
+                onClick={() => setShowRatingStars(true)}
+                className="text-[10px] text-muted-foreground font-display hover:text-neon-yellow transition-colors flex items-center gap-1"
+              >
+                <Star className="h-3 w-3" /> Be the first to rate!
+              </button>
+            )}
           </div>
         </div>
 
