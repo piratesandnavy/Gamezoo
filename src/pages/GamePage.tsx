@@ -163,7 +163,7 @@ export default function GamePage() {
           <span className="text-2xl">{game.emoji}</span>
           <div className="min-w-0 flex-1">
             <h1 className="font-display text-base font-black tracking-wide text-foreground truncate">{game.title}</h1>
-            <p className="text-xs text-muted-foreground truncate">{game.description}</p>
+            <p className="text-xs text-muted-foreground">{game.description}</p>
           </div>
         </div>
 
