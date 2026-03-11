@@ -89,27 +89,35 @@ export default function SuggestGameForm() {
     if (error) {
       toast.error("Something went wrong. Try again!");
     } else {
-      // Award gems to authenticated users
-      if (isAuthenticated && user?.id) {
-        await supabase
-          .from("profiles")
-          .update({ gems: (user.gems || 0) + SUGGESTION_GEMS_REWARD })
-          .eq("user_id", user.id);
-        await refreshProfile?.();
-        toast.success(`🎮 Idea submitted! +${SUGGESTION_GEMS_REWARD} 💎 gems earned!`);
-      } else {
-        toast.success("🎮 Idea submitted! Sign in to earn gems for suggestions!");
-      }
       setName("");
       setEmail("");
       setIdea("");
       setShowConfetti(true);
       setSubmitted(true);
-      setTimeout(() => {
-        setShowConfetti(false);
-        setSubmitted(false);
-      }, 3000);
+      setGemsClaimed(false);
+      setTimeout(() => setShowConfetti(false), 2000);
     }
+  };
+
+  const handleClaimGems = async () => {
+    if (!isAuthenticated || !user?.id) return;
+    setClaiming(true);
+    await supabase
+      .from("profiles")
+      .update({ gems: (user.gems || 0) + SUGGESTION_GEMS_REWARD })
+      .eq("user_id", user.id);
+    await refreshProfile?.();
+    setGemsClaimed(true);
+    toast.success(`+${SUGGESTION_GEMS_REWARD} 💎 gems collected!`);
+    setTimeout(() => {
+      setSubmitted(false);
+      setGemsClaimed(false);
+      setClaiming(false);
+    }, 2000);
+  };
+
+  const handleDismiss = () => {
+    setSubmitted(false);
   };
 
   const confettiEmojis = ["🎮", "🎯", "🕹️", "⭐", "🚀", "💎", "🏆", "🎲", "✨", "🔥"];
