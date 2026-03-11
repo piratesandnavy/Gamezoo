@@ -52,7 +52,7 @@ export const GAMES: Game[] = [
     genre: "Trivia",
     tier: "free",
     playerCount: "22K",
-    rating: 4.3,
+    totalPlays: 310000,
     color: "yellow",
     emoji: "🧠",
   },
