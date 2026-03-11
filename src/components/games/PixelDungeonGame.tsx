@@ -166,6 +166,8 @@ export default function PixelDungeonGame({ gameId, onGameOver }: GameComponentPr
   }, [handleMove]);
 
   const restart = () => {
+    savedRef.current = false;
+    startTimeRef.current = Date.now();
     setLevel(1);
     setPlayerHp(10);
     setScore(0);

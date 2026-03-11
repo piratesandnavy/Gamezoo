@@ -164,6 +164,8 @@ export default function ShadowQuestGame({ gameId, onGameOver }: GameComponentPro
   };
 
   const restart = () => {
+    savedRef.current = false;
+    startTimeRef.current = Date.now();
     setPlayer({ name: "Shadow Knight", emoji: "🦇", hp: 100, maxHp: 100, atk: 12, def: 3, skills: PLAYER_SKILLS });
     setMp(50);
     setEnemy(null);
