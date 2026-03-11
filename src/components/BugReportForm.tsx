@@ -98,8 +98,8 @@ export default function BugReportForm() {
       setDescription("");
       clearScreenshot();
       setSubmitted(true);
+      setGemsClaimed(false);
       setOpen(true);
-      setTimeout(() => setSubmitted(false), 4000);
     }
   };
 
