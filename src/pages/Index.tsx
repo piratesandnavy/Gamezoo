@@ -113,11 +113,14 @@ export default function Index() {
   }, [popularSort, popularGameIds]);
 
   const recentGames = useMemo(() => {
-    if (!recentlyPlayedIds || recentlyPlayedIds.length === 0) return [];
-    return recentlyPlayedIds
+    // Prefer localStorage (zero DB calls), fallback to DB query
+    const ids = localRecent.length > 0 ? localRecent : recentlyPlayedIds;
+    if (!ids || ids.length === 0) return [];
+    return ids
+      .slice(0, 3)
       .map((id) => GAMES.find((g) => g.id === id))
       .filter(Boolean) as typeof GAMES;
-  }, [recentlyPlayedIds]);
+  }, [localRecent, recentlyPlayedIds]);
 
   // Sorted all-games list
   const sortedGames = useMemo(() => {
