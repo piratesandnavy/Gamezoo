@@ -20,12 +20,10 @@ export default function StatsBar() {
       className="grid grid-cols-2 md:grid-cols-4 gap-3"
     >
       {stats.map((s) => (
-        <div key={s.label} className="flex items-center gap-3 rounded-lg bg-muted/50 neon-border px-4 py-3">
-          <s.icon className={`h-20 w-20 ${s.color}`} />
-          <div>
-            <p className="text-xs text-muted-foreground">{s.label}</p>
-            <p className="font-display text-sm font-bold text-foreground">{s.value}</p>
-          </div>
+        <div key={s.label} className="flex flex-col items-center gap-2 rounded-xl bg-muted/50 neon-border px-4 py-5 text-center">
+          <s.icon className={`h-8 w-8 ${s.color}`} />
+          <p className="font-display text-2xl font-black text-foreground leading-none">{s.value}</p>
+          <p className="text-[10px] font-display tracking-widest text-muted-foreground uppercase">{s.label}</p>
         </div>
       ))}
     </motion.div>
