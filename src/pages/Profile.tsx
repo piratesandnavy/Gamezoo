@@ -1,8 +1,11 @@
+import { useState } from "react";
 import { useAuth } from "@/lib/auth-context";
-import { Navigate } from "react-router-dom";
+import { Navigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Flame, Zap, Trophy, Calendar, Crown } from "lucide-react";
+import { Calendar, Crown, Pencil, X, Check, Rocket, Zap, ArrowUpRight } from "lucide-react";
 import StatsBar from "@/components/StatsBar";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 const rarityColors: Record<string, string> = {
   common: "bg-muted text-muted-foreground border-border",
@@ -11,9 +14,32 @@ const rarityColors: Record<string, string> = {
   legendary: "bg-accent/10 text-accent border border-accent/30",
 };
 
+const tierConfig: Record<string, { label: string; icon: React.ElementType; next: string | null; nextLabel: string }> = {
+  free: { label: "FREE", icon: Zap, next: "pro", nextLabel: "Upgrade to PRO" },
+  pro: { label: "PRO", icon: Crown, next: "ultra", nextLabel: "Upgrade to ULTRA" },
+  ultra: { label: "ULTRA", icon: Rocket, next: null, nextLabel: "" },
+};
+
 export default function Profile() {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, updateProfile } = useAuth();
+  const [editing, setEditing] = useState(false);
+  const [editUsername, setEditUsername] = useState("");
+  const [editEmail, setEditEmail] = useState("");
+
   if (!isAuthenticated || !user) return <Navigate to="/login" />;
+
+  const startEdit = () => {
+    setEditUsername(user.username);
+    setEditEmail(user.email);
+    setEditing(true);
+  };
+
+  const saveEdit = () => {
+    updateProfile({ username: editUsername.trim() || user.username, email: editEmail.trim() || user.email });
+    setEditing(false);
+  };
+
+  const tier = tierConfig[user.subscriptionTier] || tierConfig.free;
 
   return (
     <div className="min-h-[calc(100vh-4rem)] py-12">
@@ -27,18 +53,87 @@ export default function Profile() {
           <div className="flex h-20 w-20 items-center justify-center rounded-full bg-primary/10 neon-border text-3xl font-display font-bold text-primary">
             {user.username.charAt(0)}
           </div>
-          <div className="space-y-1">
-            <h1 className="font-display text-2xl font-bold tracking-wide text-foreground">{user.username}</h1>
-            <p className="text-sm text-muted-foreground">{user.email}</p>
-            <div className="flex items-center gap-3 mt-1">
-              {user.isSubscribed && (
-                <span className="flex items-center gap-1 rounded-full bg-secondary/10 neon-border-magenta px-3 py-0.5 text-[10px] font-display text-secondary tracking-widest">
-                  <Crown className="h-3 w-3" /> {user.subscriptionTier.toUpperCase()}
-                </span>
+          <div className="flex-1 space-y-1">
+            {editing ? (
+              <div className="space-y-2">
+                <Input
+                  value={editUsername}
+                  onChange={(e) => setEditUsername(e.target.value)}
+                  placeholder="Username"
+                  className="h-8 text-sm bg-background/50"
+                />
+                <Input
+                  value={editEmail}
+                  onChange={(e) => setEditEmail(e.target.value)}
+                  placeholder="Email"
+                  className="h-8 text-sm bg-background/50"
+                />
+                <div className="flex gap-2">
+                  <Button size="sm" onClick={saveEdit} className="h-7 text-xs font-display tracking-wider">
+                    <Check className="h-3 w-3 mr-1" /> SAVE
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => setEditing(false)} className="h-7 text-xs">
+                    <X className="h-3 w-3 mr-1" /> CANCEL
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className="flex items-center gap-2">
+                  <h1 className="font-display text-2xl font-bold tracking-wide text-foreground">{user.username}</h1>
+                  <button onClick={startEdit} className="text-muted-foreground hover:text-primary transition-colors">
+                    <Pencil className="h-4 w-4" />
+                  </button>
+                </div>
+                <p className="text-sm text-muted-foreground">{user.email}</p>
+                <div className="flex items-center gap-3 mt-1">
+                  {user.isSubscribed && (
+                    <span className="flex items-center gap-1 rounded-full bg-secondary/10 neon-border-magenta px-3 py-0.5 text-[10px] font-display text-secondary tracking-widest">
+                      <Crown className="h-3 w-3" /> {user.subscriptionTier.toUpperCase()}
+                    </span>
+                  )}
+                  <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                    <Calendar className="h-3 w-3" /> Joined {new Date(user.joinedAt).toLocaleDateString()}
+                  </span>
+                </div>
+              </>
+            )}
+          </div>
+        </motion.div>
+
+        {/* Current Plan */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="rounded-2xl gradient-card neon-border p-6 space-y-4"
+        >
+          <h2 className="font-display text-lg font-bold tracking-wide text-foreground">CURRENT PLAN</h2>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 neon-border">
+                <tier.icon className="h-6 w-6 text-primary" />
+              </div>
+              <div>
+                <p className="font-display text-base font-bold tracking-widest text-foreground">{tier.label}</p>
+                <p className="text-xs text-muted-foreground">
+                  {user.subscriptionTier === "free" ? "Free forever" : user.subscriptionTier === "pro" ? "$4.99/month" : "$9.99/month"}
+                </p>
+              </div>
+            </div>
+            <div className="flex gap-2">
+              {tier.next && (
+                <Button asChild size="sm" className="font-display text-xs tracking-wider bg-secondary text-secondary-foreground hover:bg-secondary/90">
+                  <Link to="/subscribe">
+                    <ArrowUpRight className="h-3 w-3 mr-1" /> {tier.nextLabel}
+                  </Link>
+                </Button>
               )}
-              <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                <Calendar className="h-3 w-3" /> Joined {new Date(user.joinedAt).toLocaleDateString()}
-              </span>
+              {user.subscriptionTier !== "free" && (
+                <Button asChild variant="outline" size="sm" className="font-display text-xs tracking-wider">
+                  <Link to="/subscribe">MANAGE PLAN</Link>
+                </Button>
+              )}
             </div>
           </div>
         </motion.div>
