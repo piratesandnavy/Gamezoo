@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { motion } from "framer-motion";
+import type { GameComponentProps } from "@/pages/GamePage";
 
 const LANES = 3;
 const GAME_SPEED_START = 800;
