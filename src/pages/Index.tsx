@@ -277,9 +277,8 @@ export default function Index() {
           <h2 className="font-display text-xl font-bold tracking-wide text-foreground">ALL {GAMES.length} GAMES</h2>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="gap-2 font-display text-xs tracking-wider border-border hover:bg-muted">
+                <Button variant="outline" size="icon" className="h-8 w-8 border-border hover:bg-muted">
                   <ArrowUpDown className="h-3.5 w-3.5" />
-                  {SORT_LABELS[sortBy]}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="font-display text-xs tracking-wider">
