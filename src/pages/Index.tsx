@@ -315,7 +315,7 @@ export default function Index() {
           <div className="mt-8 flex justify-center">
             <Button
               variant="outline"
-              onClick={() => setVisibleCount((c) => Math.min(c + 6, sortedGames.length))}
+              onClick={() => setVisibleCount((c) => Math.min(c + 3, sortedGames.length))}
               className="font-display text-xs tracking-wider border-border hover:bg-muted gap-2"
             >
               SHOW {Math.min(3, sortedGames.length - visibleCount)} MORE
