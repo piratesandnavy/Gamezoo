@@ -168,7 +168,7 @@ export default function BugReportForm() {
                       BUG REPORTED!
                     </p>
                     <p className="text-sm text-muted-foreground text-center">
-                      Thanks for helping us squash bugs! 🐛💚
+                      Thanks for helping us squash bugs! 🐛✨
                     </p>
 
                     {isAuthenticated && !gemsClaimed ? (
