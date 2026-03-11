@@ -37,7 +37,8 @@ function shuffle<T>(arr: T[]): T[] {
   return copy;
 }
 
-export default function QuizBlitzGame() {
+export default function QuizBlitzGame({ gameId, onGameOver }: GameComponentProps) {
+  const startTimeRef = useRef<number>(0);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [current, setCurrent] = useState(0);
   const [score, setScore] = useState(0);
