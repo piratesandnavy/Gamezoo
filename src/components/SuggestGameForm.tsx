@@ -87,8 +87,20 @@ export default function SuggestGameForm() {
       setName("");
       setEmail("");
       setIdea("");
+      setShowConfetti(true);
+      setSubmitted(true);
+      setTimeout(() => {
+        setShowConfetti(false);
+        setSubmitted(false);
+      }, 3000);
     }
   };
+
+  const confettiEmojis = ["🎮", "🎯", "🕹️", "⭐", "🚀", "💎", "🏆", "🎲", "✨", "🔥"];
+  const confettiColors = [
+    "text-primary", "text-secondary", "text-accent",
+    "text-neon-yellow", "text-neon-green",
+  ];
 
   return (
     <section className="container pb-20">
