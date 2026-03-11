@@ -234,59 +234,58 @@ export default function GamePage() {
         </motion.div>
       </div>
 
-        {/* Leaderboard popup */}
-        {showLeaderboard && (
+      {/* Leaderboard popup */}
+      {showLeaderboard && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm"
+          onClick={() => setShowLeaderboard(false)}
+        >
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm"
-            onClick={() => setShowLeaderboard(false)}
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="w-full max-w-md rounded-2xl gradient-card neon-border p-6 space-y-4 mx-4"
+            onClick={(e) => e.stopPropagation()}
           >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="w-full max-w-md rounded-2xl gradient-card neon-border p-6 space-y-4 mx-4"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Trophy className="h-5 w-5 text-neon-yellow" />
-                  <h2 className="font-display text-lg font-bold tracking-wide text-foreground">LEADERBOARD</h2>
-                </div>
-                <button onClick={() => setShowLeaderboard(false)} className="text-muted-foreground hover:text-foreground">
-                  <X className="h-5 w-5" />
-                </button>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Trophy className="h-5 w-5 text-neon-yellow" />
+                <h2 className="font-display text-lg font-bold tracking-wide text-foreground">LEADERBOARD</h2>
               </div>
+              <button onClick={() => setShowLeaderboard(false)} className="text-muted-foreground hover:text-foreground">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
 
-              {leaderboard && leaderboard.length > 0 ? (
-                <div className="space-y-2">
-                  {leaderboard.map((entry, i) => (
-                    <div
-                      key={i}
-                      className={`flex items-center gap-3 rounded-lg px-4 py-3 ${
-                        i === 0 ? "bg-neon-yellow/10 border border-neon-yellow/20" :
-                        i === 1 ? "bg-muted/60 border border-border/30" :
-                        i === 2 ? "bg-accent/5 border border-accent/10" :
-                        "bg-muted/30"
-                      }`}
-                    >
-                      <span className={`font-display text-sm font-black w-6 text-center ${
-                        i === 0 ? "text-neon-yellow" : i === 1 ? "text-foreground" : i === 2 ? "text-accent" : "text-muted-foreground"
-                      }`}>
-                        {i + 1}
-                      </span>
-                      <span className="flex-1 text-sm text-foreground truncate">{entry.username}</span>
-                      <span className="font-display text-sm font-bold text-foreground">{entry.score.toLocaleString()}</span>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-sm text-muted-foreground text-center py-6">No scores yet. Be the first to play!</p>
-              )}
-            </motion.div>
+            {leaderboard && leaderboard.length > 0 ? (
+              <div className="space-y-2">
+                {leaderboard.map((entry, i) => (
+                  <div
+                    key={i}
+                    className={`flex items-center gap-3 rounded-lg px-4 py-3 ${
+                      i === 0 ? "bg-neon-yellow/10 border border-neon-yellow/20" :
+                      i === 1 ? "bg-muted/60 border border-border/30" :
+                      i === 2 ? "bg-accent/5 border border-accent/10" :
+                      "bg-muted/30"
+                    }`}
+                  >
+                    <span className={`font-display text-sm font-black w-6 text-center ${
+                      i === 0 ? "text-neon-yellow" : i === 1 ? "text-foreground" : i === 2 ? "text-accent" : "text-muted-foreground"
+                    }`}>
+                      {i + 1}
+                    </span>
+                    <span className="flex-1 text-sm text-foreground truncate">{entry.username}</span>
+                    <span className="font-display text-sm font-bold text-foreground">{entry.score.toLocaleString()}</span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground text-center py-6">No scores yet. Be the first to play!</p>
+            )}
           </motion.div>
-        )}
-      </div>
+        </motion.div>
+      )}
     </div>
   );
 }
