@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { getRecentGamesFromStorage } from "@/hooks/use-game-session";
 import { motion } from "framer-motion";
 import { useAuth } from "@/lib/auth-context";
