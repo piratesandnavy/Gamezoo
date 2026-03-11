@@ -36,6 +36,7 @@ export default function DailySpinWheel({ userPoints, userGems, userId, multiplie
   const [collected, setCollected] = useState(false);
   const [extraSpins, setExtraSpins] = useState(0);
   const [showGemShop, setShowGemShop] = useState(false);
+  const [selectedPack, setSelectedPack] = useState<typeof GEM_PACKS[0] | null>(null);
   const wheelRef = useRef<HTMLDivElement>(null);
 
   const gems = userGems;
@@ -282,25 +283,13 @@ export default function DailySpinWheel({ userPoints, userGems, userId, multiplie
                   {GEM_PACKS.map((pack) => (
                     <button
                       key={pack.amount}
-                      onClick={async () => {
-                        try {
-                          toast.loading("Opening checkout...");
-                          const { data, error } = await supabase.functions.invoke("create-gem-payment", {
-                            body: { priceId: pack.priceId },
-                          });
-                          toast.dismiss();
-                          if (error) throw error;
-                          if (data?.url) {
-                            window.open(data.url, "_blank");
-                          }
-                        } catch (err: any) {
-                          toast.error("Failed to start checkout", { description: err.message });
-                        }
-                      }}
+                      onClick={() => setSelectedPack(pack)}
                       className={`w-full flex items-center justify-between rounded-lg px-4 py-3 text-sm font-display tracking-wider transition-all ${
-                        pack.popular
-                          ? "bg-accent/15 border-2 border-accent/50 text-accent hover:bg-accent/25"
-                          : "bg-muted/30 border border-border/40 text-foreground hover:bg-muted/50"
+                        selectedPack?.amount === pack.amount
+                          ? "bg-accent/20 border-2 border-accent text-accent ring-1 ring-accent/30"
+                          : pack.popular
+                            ? "bg-accent/15 border-2 border-accent/50 text-accent hover:bg-accent/25"
+                            : "bg-muted/30 border border-border/40 text-foreground hover:bg-muted/50"
                       }`}
                     >
                       <span className="flex items-center gap-2">
@@ -328,10 +317,27 @@ export default function DailySpinWheel({ userPoints, userGems, userId, multiplie
                   </Button>
                   <Button
                     size="sm"
-                    onClick={() => navigate("/subscribe")}
-                    className="flex-1 font-display text-[10px] tracking-widest bg-accent text-accent-foreground hover:bg-accent/90"
+                    disabled={!selectedPack}
+                    onClick={async () => {
+                      if (!selectedPack) return;
+                      try {
+                        toast.loading("Opening checkout...");
+                        const { data, error } = await supabase.functions.invoke("create-gem-payment", {
+                          body: { priceId: selectedPack.priceId },
+                        });
+                        toast.dismiss();
+                        if (error) throw error;
+                        if (data?.url) {
+                          window.open(data.url, "_blank");
+                        }
+                      } catch (err: any) {
+                        toast.dismiss();
+                        toast.error("Failed to start checkout", { description: err.message });
+                      }
+                    }}
+                    className="flex-1 font-display text-[10px] tracking-widest bg-accent text-accent-foreground hover:bg-accent/90 disabled:opacity-40"
                   >
-                    <ShoppingCart className="h-3 w-3 mr-1" /> VIEW ALL
+                    <ShoppingCart className="h-3 w-3 mr-1" /> PURCHASE
                   </Button>
                 </div>
               </motion.div>
