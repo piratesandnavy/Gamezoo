@@ -26,8 +26,19 @@ export default function NeonRacersGame({ gameId, onGameOver }: GameComponentProp
   const frameRef = useRef<number>();
   const lastSpawnRef = useRef(0);
   const gameOverRef = useRef(false);
+  const savedRef = useRef(false);
+
+  // Save session on game over
+  useEffect(() => {
+    if (gameOver && !savedRef.current) {
+      savedRef.current = true;
+      const duration = Math.round((Date.now() - startTimeRef.current) / 1000);
+      onGameOver(score, duration);
+    }
+  }, [gameOver, score, onGameOver]);
 
   const restart = () => {
+    savedRef.current = false;
     setPlayerLane(1);
     setObstacles([]);
     setScore(0);
@@ -36,6 +47,7 @@ export default function NeonRacersGame({ gameId, onGameOver }: GameComponentProp
     gameOverRef.current = false;
     idRef.current = 0;
     lastSpawnRef.current = 0;
+    startTimeRef.current = Date.now();
     setStarted(true);
   };
 

@@ -73,6 +73,16 @@ export default function PixelDungeonGame({ gameId, onGameOver }: GameComponentPr
   const [monsters, setMonsters] = useState<Monster[]>([]);
   const [log, setLog] = useState<string[]>(["Welcome to Pixel Dungeon! Use arrow keys or WASD to move."]);
   const [gameOver, setGameOver] = useState(false);
+  const savedRef = useRef(false);
+
+  // Save session on game over
+  useEffect(() => {
+    if (gameOver && !savedRef.current) {
+      savedRef.current = true;
+      const duration = Math.round((Date.now() - startTimeRef.current) / 1000);
+      onGameOver(score, duration);
+    }
+  }, [gameOver, score, onGameOver]);
 
   const initLevel = useCallback((lvl: number) => {
     const { grid: newGrid, monsters: newMonsters } = generateLevel(lvl);

@@ -70,6 +70,16 @@ export default function ShadowQuestGame({ gameId, onGameOver }: GameComponentPro
   const [isPlayerTurn, setIsPlayerTurn] = useState(true);
   const [gameOver, setGameOver] = useState(false);
   const [animatingHit, setAnimatingHit] = useState<"player" | "enemy" | null>(null);
+  const savedRef = useRef(false);
+
+  // Save session on game over
+  useEffect(() => {
+    if (gameOver && !savedRef.current) {
+      savedRef.current = true;
+      const duration = Math.round((Date.now() - startTimeRef.current) / 1000);
+      onGameOver(gold + battleCount * 10, duration);
+    }
+  }, [gameOver, gold, battleCount, onGameOver]);
 
   const addLog = (msg: string) => setLog(prev => [msg, ...prev].slice(0, 6));
 

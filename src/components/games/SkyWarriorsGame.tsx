@@ -40,8 +40,19 @@ export default function SkyWarriorsGame({ gameId, onGameOver }: GameComponentPro
   const gameOverRef = useRef(false);
   const lastShootRef = useRef(0);
   const lastSpawnRef = useRef(0);
+  const savedRef = useRef(false);
+
+  // Save session on game over
+  useEffect(() => {
+    if (gameOver && !savedRef.current) {
+      savedRef.current = true;
+      const duration = Math.round((Date.now() - startTimeRef.current) / 1000);
+      onGameOver(score, duration);
+    }
+  }, [gameOver, score, onGameOver]);
 
   const restart = () => {
+    savedRef.current = false;
     setScore(0);
     setPlayerX(50);
     setEnemies([]);
@@ -50,6 +61,7 @@ export default function SkyWarriorsGame({ gameId, onGameOver }: GameComponentPro
     setGameOver(false);
     setWave(1);
     gameOverRef.current = false;
+    startTimeRef.current = Date.now();
     setStarted(true);
   };
 
