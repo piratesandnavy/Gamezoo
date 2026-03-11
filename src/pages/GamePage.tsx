@@ -193,12 +193,15 @@ export default function GamePage() {
             <p className="text-[10px] font-display tracking-widest text-muted-foreground">TIMES PLAYED</p>
           </div>
 
-          <div className="rounded-xl gradient-card border border-border/30 p-4 text-center space-y-1">
-            <Users className="mx-auto h-5 w-5 text-neon-green" />
+          <div
+            onClick={() => setShowLeaderboard(true)}
+            className="rounded-xl gradient-card border border-border/30 p-4 text-center space-y-1 cursor-pointer hover:border-neon-yellow/40 transition-colors"
+          >
+            <Crown className="mx-auto h-5 w-5 text-neon-yellow" />
             <p className="font-display text-2xl font-black text-foreground">
-              {stats ? stats.playingNow : "—"}
+              {leaderboard && leaderboard.length > 0 ? leaderboard[0].score.toLocaleString() : "—"}
             </p>
-            <p className="text-[10px] font-display tracking-widest text-muted-foreground">PLAYING NOW</p>
+            <p className="text-[10px] font-display tracking-widest text-muted-foreground">HIGH SCORE</p>
           </div>
 
           <div className="rounded-xl gradient-card border border-border/30 p-4 text-center space-y-1">
