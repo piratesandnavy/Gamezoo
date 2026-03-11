@@ -155,7 +155,7 @@ export default function GamePage() {
 
   return (
     <div className="h-[calc(100vh-4rem)] flex flex-col overflow-hidden">
-      <div className="container max-w-2xl flex flex-col flex-1 min-h-0 py-3 gap-3">
+      <div className="container max-w-2xl flex flex-col flex-1 min-h-0 py-3 gap-3 overflow-y-auto scrollbar-thin scrollbar-thumb-muted-foreground/20 scrollbar-track-transparent">
         {/* Compact header row */}
         <div className="flex items-center gap-3">
           <Link to="/" className="shrink-0 text-muted-foreground hover:text-foreground transition-colors">
