@@ -1,0 +1,230 @@
+import { useState, useEffect, useCallback } from "react";
+import { motion } from "framer-motion";
+
+const GRID_SIZE = 8;
+const TILE_TYPES = {
+  FLOOR: "floor",
+  WALL: "wall",
+  PLAYER: "player",
+  MONSTER: "monster",
+  TREASURE: "treasure",
+  EXIT: "exit",
+} as const;
+
+type Tile = typeof TILE_TYPES[keyof typeof TILE_TYPES];
+
+interface Monster {
+  x: number; y: number; hp: number; maxHp: number; name: string; emoji: string; atk: number;
+}
+
+const MONSTER_POOL = [
+  { name: "Slime", emoji: "🟢", hp: 2, atk: 1 },
+  { name: "Goblin", emoji: "👺", hp: 3, atk: 2 },
+  { name: "Skeleton", emoji: "💀", hp: 4, atk: 2 },
+  { name: "Oni", emoji: "👹", hp: 5, atk: 3 },
+  { name: "Dragon", emoji: "🐲", hp: 8, atk: 4 },
+];
+
+function generateLevel(level: number) {
+  const grid: Tile[][] = Array.from({ length: GRID_SIZE }, () =>
+    Array.from({ length: GRID_SIZE }, () => Math.random() < 0.2 ? "wall" : "floor")
+  );
+
+  grid[0][0] = "floor";
+  grid[GRID_SIZE - 1][GRID_SIZE - 1] = "exit";
+
+  const monsters: Monster[] = [];
+  const monsterCount = Math.min(2 + level, 5);
+  for (let i = 0; i < monsterCount; i++) {
+    let x: number, y: number;
+    do {
+      x = Math.floor(Math.random() * GRID_SIZE);
+      y = Math.floor(Math.random() * GRID_SIZE);
+    } while (grid[y][x] !== "floor" || (x === 0 && y === 0) || monsters.some(m => m.x === x && m.y === y));
+
+    const pool = MONSTER_POOL[Math.min(Math.floor(Math.random() * (1 + level)), MONSTER_POOL.length - 1)];
+    monsters.push({ x, y, hp: pool.hp, maxHp: pool.hp, name: pool.name, emoji: pool.emoji, atk: pool.atk });
+  }
+
+  // Add treasures
+  const treasureCount = Math.floor(Math.random() * 2) + 1;
+  for (let i = 0; i < treasureCount; i++) {
+    let x: number, y: number;
+    do {
+      x = Math.floor(Math.random() * GRID_SIZE);
+      y = Math.floor(Math.random() * GRID_SIZE);
+    } while (grid[y][x] !== "floor" || (x === 0 && y === 0) || monsters.some(m => m.x === x && m.y === y));
+    grid[y][x] = "treasure";
+  }
+
+  return { grid, monsters };
+}
+
+export default function PixelDungeonGame() {
+  const [level, setLevel] = useState(1);
+  const [playerPos, setPlayerPos] = useState({ x: 0, y: 0 });
+  const [playerHp, setPlayerHp] = useState(10);
+  const [playerMaxHp] = useState(10);
+  const [playerAtk] = useState(3);
+  const [score, setScore] = useState(0);
+  const [grid, setGrid] = useState<Tile[][]>([]);
+  const [monsters, setMonsters] = useState<Monster[]>([]);
+  const [log, setLog] = useState<string[]>(["Welcome to Pixel Dungeon! Use arrow keys or WASD to move."]);
+  const [gameOver, setGameOver] = useState(false);
+
+  const initLevel = useCallback((lvl: number) => {
+    const { grid: newGrid, monsters: newMonsters } = generateLevel(lvl);
+    setGrid(newGrid);
+    setMonsters(newMonsters);
+    setPlayerPos({ x: 0, y: 0 });
+  }, []);
+
+  useEffect(() => { initLevel(level); }, [level, initLevel]);
+
+  const addLog = (msg: string) => setLog(prev => [msg, ...prev].slice(0, 5));
+
+  const handleMove = useCallback((dx: number, dy: number) => {
+    if (gameOver) return;
+    const nx = playerPos.x + dx;
+    const ny = playerPos.y + dy;
+    if (nx < 0 || nx >= GRID_SIZE || ny < 0 || ny >= GRID_SIZE) return;
+    if (grid[ny]?.[nx] === "wall") return;
+
+    // Check monster collision
+    const monsterIdx = monsters.findIndex(m => m.x === nx && m.y === ny && m.hp > 0);
+    if (monsterIdx !== -1) {
+      const m = { ...monsters[monsterIdx] };
+      m.hp -= playerAtk;
+      addLog(`⚔️ You hit ${m.name} for ${playerAtk} dmg!`);
+
+      if (m.hp <= 0) {
+        addLog(`💥 ${m.name} defeated! +${m.maxHp * 10} pts`);
+        setScore(s => s + m.maxHp * 10);
+        const newMonsters = [...monsters];
+        newMonsters.splice(monsterIdx, 1);
+        setMonsters(newMonsters);
+      } else {
+        const newMonsters = [...monsters];
+        newMonsters[monsterIdx] = m;
+        setMonsters(newMonsters);
+        // Monster attacks back
+        const newHp = playerHp - m.atk;
+        setPlayerHp(newHp);
+        addLog(`${m.emoji} ${m.name} hits you for ${m.atk} dmg!`);
+        if (newHp <= 0) {
+          setGameOver(true);
+          addLog("💀 You died! Game Over.");
+        }
+      }
+      return;
+    }
+
+    // Move player
+    setPlayerPos({ x: nx, y: ny });
+
+    // Check treasure
+    if (grid[ny][nx] === "treasure") {
+      const pts = 50 + level * 10;
+      setScore(s => s + pts);
+      addLog(`💰 Found treasure! +${pts} pts`);
+      const newGrid = grid.map(r => [...r]);
+      newGrid[ny][nx] = "floor";
+      setGrid(newGrid);
+    }
+
+    // Check exit
+    if (grid[ny][nx] === "exit") {
+      addLog(`🚪 Level ${level} complete! Descending deeper...`);
+      setLevel(l => l + 1);
+      setScore(s => s + 100);
+    }
+  }, [playerPos, grid, monsters, playerHp, playerAtk, gameOver, level]);
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      const map: Record<string, [number, number]> = {
+        ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
+        w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0],
+      };
+      const dir = map[e.key];
+      if (dir) { e.preventDefault(); handleMove(dir[0], dir[1]); }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [handleMove]);
+
+  const restart = () => {
+    setLevel(1);
+    setPlayerHp(10);
+    setScore(0);
+    setGameOver(false);
+    setLog(["New adventure begins!"]);
+    initLevel(1);
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* HUD */}
+      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm">
+        <span className="font-display text-primary">LVL {level}</span>
+        <span>❤️ {playerHp}/{playerMaxHp}</span>
+        <span>⚔️ ATK {playerAtk}</span>
+        <span className="font-display text-neon-yellow">🏆 {score}</span>
+      </div>
+
+      {/* Grid */}
+      <div className="grid gap-0.5 mx-auto" style={{ gridTemplateColumns: `repeat(${GRID_SIZE}, 1fr)`, maxWidth: 400 }}>
+        {grid.map((row, y) =>
+          row.map((tile, x) => {
+            const isPlayer = playerPos.x === x && playerPos.y === y;
+            const monster = monsters.find(m => m.x === x && m.y === y && m.hp > 0);
+
+            return (
+              <div
+                key={`${x}-${y}`}
+                className={`aspect-square flex items-center justify-center rounded text-lg sm:text-xl transition-colors ${
+                  tile === "wall" ? "bg-muted-foreground/20" :
+                  tile === "exit" ? "bg-neon-green/20 border border-neon-green/40" :
+                  "bg-muted/30"
+                }`}
+              >
+                {isPlayer ? (
+                  <motion.span animate={{ scale: [1, 1.1, 1] }} transition={{ repeat: Infinity, duration: 1 }}>🧙</motion.span>
+                ) : monster ? (
+                  <span title={`${monster.name} HP:${monster.hp}`}>{monster.emoji}</span>
+                ) : tile === "treasure" ? "💎" : tile === "exit" ? "🚪" : tile === "wall" ? "🧱" : ""}
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Mobile controls */}
+      <div className="grid grid-cols-3 gap-2 max-w-[160px] mx-auto md:hidden">
+        <div />
+        <button onClick={() => handleMove(0, -1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↑</button>
+        <div />
+        <button onClick={() => handleMove(-1, 0)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">←</button>
+        <button onClick={() => handleMove(0, 1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↓</button>
+        <button onClick={() => handleMove(1, 0)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">→</button>
+      </div>
+
+      {/* Log */}
+      <div className="rounded-lg bg-muted/30 neon-border p-3 space-y-1 max-h-28 overflow-y-auto">
+        {log.map((msg, i) => (
+          <p key={i} className={`text-xs ${i === 0 ? "text-foreground" : "text-muted-foreground"}`}>{msg}</p>
+        ))}
+      </div>
+
+      {gameOver && (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center space-y-3">
+          <p className="font-display text-xl text-destructive">GAME OVER</p>
+          <p className="text-muted-foreground">Final Score: <span className="text-neon-yellow font-display">{score}</span></p>
+          <button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">
+            TRY AGAIN
+          </button>
+        </motion.div>
+      )}
+    </div>
+  );
+}

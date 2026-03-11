@@ -1,0 +1,213 @@
+import { useState, useEffect, useCallback, useRef } from "react";
+import { motion } from "framer-motion";
+
+interface Enemy {
+  id: number;
+  x: number;
+  y: number;
+  hp: number;
+  maxHp: number;
+  emoji: string;
+  speed: number;
+}
+
+interface Bullet {
+  id: number;
+  x: number;
+  y: number;
+}
+
+const ENEMY_TYPES = [
+  { emoji: "🛸", hp: 1, speed: 1.5 },
+  { emoji: "👾", hp: 2, speed: 1 },
+  { emoji: "🚀", hp: 3, speed: 2 },
+  { emoji: "☄️", hp: 1, speed: 3 },
+];
+
+export default function SkyWarriorsGame() {
+  const [score, setScore] = useState(0);
+  const [playerX, setPlayerX] = useState(50);
+  const [enemies, setEnemies] = useState<Enemy[]>([]);
+  const [bullets, setBullets] = useState<Bullet[]>([]);
+  const [hp, setHp] = useState(5);
+  const [gameOver, setGameOver] = useState(false);
+  const [started, setStarted] = useState(false);
+  const [wave, setWave] = useState(1);
+  const idRef = useRef(0);
+  const frameRef = useRef<number>();
+  const gameOverRef = useRef(false);
+  const lastShootRef = useRef(0);
+  const lastSpawnRef = useRef(0);
+
+  const restart = () => {
+    setScore(0);
+    setPlayerX(50);
+    setEnemies([]);
+    setBullets([]);
+    setHp(5);
+    setGameOver(false);
+    setWave(1);
+    gameOverRef.current = false;
+    setStarted(true);
+  };
+
+  const shoot = useCallback(() => {
+    const now = Date.now();
+    if (now - lastShootRef.current < 200) return;
+    lastShootRef.current = now;
+    setBullets(prev => [...prev, { id: idRef.current++, x: playerX, y: 85 }]);
+  }, [playerX]);
+
+  useEffect(() => {
+    if (!started || gameOver) return;
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === "ArrowLeft" || e.key === "a") setPlayerX(x => Math.max(5, x - 5));
+      if (e.key === "ArrowRight" || e.key === "d") setPlayerX(x => Math.min(95, x + 5));
+      if (e.key === " " || e.key === "ArrowUp") { e.preventDefault(); shoot(); }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [started, gameOver, shoot]);
+
+  useEffect(() => {
+    if (!started || gameOver) return;
+
+    const loop = (now: number) => {
+      if (gameOverRef.current) return;
+
+      // Spawn enemies
+      if (now - lastSpawnRef.current > Math.max(500, 1200 - wave * 50)) {
+        lastSpawnRef.current = now;
+        const type = ENEMY_TYPES[Math.floor(Math.random() * ENEMY_TYPES.length)];
+        setEnemies(prev => [...prev, {
+          id: idRef.current++,
+          x: 10 + Math.random() * 80,
+          y: -5,
+          hp: type.hp,
+          maxHp: type.hp,
+          emoji: type.emoji,
+          speed: type.speed + wave * 0.1,
+        }]);
+      }
+
+      // Move bullets
+      setBullets(prev => prev.map(b => ({ ...b, y: b.y - 3 })).filter(b => b.y > -5));
+
+      // Move enemies
+      setEnemies(prev => {
+        const updated = prev.map(e => ({ ...e, y: e.y + e.speed * 0.3 }));
+        // Check if any enemy reached bottom
+        const reached = updated.filter(e => e.y >= 95);
+        if (reached.length > 0) {
+          setHp(h => {
+            const newHp = h - reached.length;
+            if (newHp <= 0) {
+              gameOverRef.current = true;
+              setGameOver(true);
+            }
+            return Math.max(0, newHp);
+          });
+        }
+        return updated.filter(e => e.y < 95);
+      });
+
+      // Bullet-enemy collision
+      setBullets(prevBullets => {
+        const hitBulletIds = new Set<number>();
+        setEnemies(prevEnemies => {
+          const updated = prevEnemies.map(e => {
+            const hit = prevBullets.find(b => !hitBulletIds.has(b.id) && Math.abs(b.x - e.x) < 8 && Math.abs(b.y - e.y) < 8);
+            if (hit) {
+              hitBulletIds.add(hit.id);
+              return { ...e, hp: e.hp - 1 };
+            }
+            return e;
+          });
+          const killed = updated.filter(e => e.hp <= 0);
+          if (killed.length > 0) {
+            setScore(s => s + killed.reduce((acc, e) => acc + e.maxHp * 15, 0));
+          }
+          return updated.filter(e => e.hp > 0);
+        });
+        return prevBullets.filter(b => !hitBulletIds.has(b.id));
+      });
+
+      // Wave progression
+      setScore(s => {
+        if (s > 0 && s % 200 === 0) setWave(w => w + 1);
+        return s;
+      });
+
+      frameRef.current = requestAnimationFrame(loop);
+    };
+
+    frameRef.current = requestAnimationFrame(loop);
+    return () => { if (frameRef.current) cancelAnimationFrame(frameRef.current); };
+  }, [started, gameOver, wave]);
+
+  if (!started) {
+    return (
+      <div className="text-center space-y-4 py-8">
+        <p className="text-6xl animate-float">🛩️</p>
+        <p className="font-display text-lg text-foreground">SKY WARRIORS</p>
+        <p className="text-sm text-muted-foreground">Defend the skies! ← → to move, SPACE to shoot. Tap to shoot on mobile.</p>
+        <button onClick={restart} className="rounded-lg bg-accent px-6 py-2 font-display text-sm text-accent-foreground tracking-wider hover:bg-accent/90 glow-purple">
+          LAUNCH
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between rounded-lg bg-muted/50 border border-accent/30 px-4 py-2 text-sm">
+        <span>❤️ {"♥".repeat(hp)}</span>
+        <span className="font-display text-accent">WAVE {wave}</span>
+        <span className="font-display text-neon-yellow">🏆 {score}</span>
+      </div>
+
+      <div
+        className="relative mx-auto overflow-hidden rounded-xl bg-muted/10 border border-accent/20"
+        style={{ width: 300, height: 400 }}
+        onClick={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          const clickX = ((e.clientX - rect.left) / rect.width) * 100;
+          setPlayerX(clickX);
+          shoot();
+        }}
+      >
+        {/* Bullets */}
+        {bullets.map(b => (
+          <div key={b.id} className="absolute w-1 h-3 bg-neon-yellow rounded-full" style={{ left: `${b.x}%`, top: `${b.y}%`, transform: "translateX(-50%)" }} />
+        ))}
+
+        {/* Enemies */}
+        {enemies.map(e => (
+          <div key={e.id} className="absolute text-xl" style={{ left: `${e.x}%`, top: `${e.y}%`, transform: "translate(-50%, -50%)" }}>
+            {e.emoji}
+          </div>
+        ))}
+
+        {/* Player */}
+        <motion.div
+          animate={{ left: `${playerX}%` }}
+          transition={{ type: "spring", stiffness: 400, damping: 25 }}
+          className="absolute text-2xl"
+          style={{ bottom: 10, transform: "translateX(-50%)" }}
+        >
+          ✈️
+        </motion.div>
+      </div>
+
+      {gameOver && (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center space-y-3">
+          <p className="font-display text-xl text-destructive">DEFEATED!</p>
+          <p className="text-muted-foreground">Score: <span className="text-neon-yellow font-display">{score}</span> | Waves: {wave}</p>
+          <button onClick={restart} className="rounded-lg bg-accent px-6 py-2 font-display text-sm text-accent-foreground tracking-wider hover:bg-accent/90">
+            FLY AGAIN
+          </button>
+        </motion.div>
+      )}
+    </div>
+  );
+}
