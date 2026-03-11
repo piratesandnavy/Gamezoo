@@ -174,6 +174,7 @@ export default function GamePage() {
             <span className="font-display text-xs font-bold text-foreground">
               {stats ? stats.totalPlayed.toLocaleString() : "—"}
             </span>
+            <span className="text-[9px] text-muted-foreground font-display">played</span>
           </div>
 
           <div
