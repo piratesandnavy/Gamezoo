@@ -12,6 +12,7 @@ import VipClub from "./pages/VipClub";
 import Profile from "./pages/Profile";
 import GamePage from "./pages/GamePage";
 import NotFound from "./pages/NotFound";
+import AdminBugReports from "./pages/AdminBugReports";
 
 const queryClient = new QueryClient();
 
