@@ -2,6 +2,9 @@ import { useState, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Zap, Gift, Star, Flame, Check, RotateCw, Gem } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 
 const SEGMENTS = [
   { label: "+100 pts", color: "hsl(185 100% 50%)", icon: "💎", rarity: "common" },
