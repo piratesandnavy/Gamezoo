@@ -317,10 +317,27 @@ export default function DailySpinWheel({ userPoints, userGems, userId, multiplie
                   </Button>
                   <Button
                     size="sm"
-                    onClick={() => navigate("/subscribe")}
-                    className="flex-1 font-display text-[10px] tracking-widest bg-accent text-accent-foreground hover:bg-accent/90"
+                    disabled={!selectedPack}
+                    onClick={async () => {
+                      if (!selectedPack) return;
+                      try {
+                        toast.loading("Opening checkout...");
+                        const { data, error } = await supabase.functions.invoke("create-gem-payment", {
+                          body: { priceId: selectedPack.priceId },
+                        });
+                        toast.dismiss();
+                        if (error) throw error;
+                        if (data?.url) {
+                          window.open(data.url, "_blank");
+                        }
+                      } catch (err: any) {
+                        toast.dismiss();
+                        toast.error("Failed to start checkout", { description: err.message });
+                      }
+                    }}
+                    className="flex-1 font-display text-[10px] tracking-widest bg-accent text-accent-foreground hover:bg-accent/90 disabled:opacity-40"
                   >
-                    <ShoppingCart className="h-3 w-3 mr-1" /> VIEW ALL
+                    <ShoppingCart className="h-3 w-3 mr-1" /> PURCHASE
                   </Button>
                 </div>
               </motion.div>
