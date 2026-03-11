@@ -41,7 +41,7 @@ export default function VipClub() {
             {[
               { icon: "🎰", label: "Daily Spins" },
               { icon: "✨", label: "Legendaries" },
-              { icon: "🎮", label: "Ultra Games" },
+              { icon: "🚀", label: "Ultra Games" },
             ].map((perk) => (
               <div key={perk.label} className="rounded-xl gradient-card neon-border p-3 space-y-1">
                 <span className="text-2xl">{perk.icon}</span>
