@@ -58,6 +58,20 @@ export default function VipCommunity() {
           </div>
         </div>
       </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.3 }}
+        className="text-center pt-4 pb-2 space-y-2"
+      >
+        <p className="text-xs text-muted-foreground font-display tracking-widest">
+          👑 YOU'RE PART OF THE <span className="text-accent font-bold">TOP 1%</span> OF PLAYERS
+        </p>
+        <p className="text-[10px] text-muted-foreground/60 max-w-md mx-auto leading-relaxed">
+          Ultra members shape the future of GameZoo. Your feedback drives what we build next.
+        </p>
+      </motion.div>
     </section>
   );
 }
