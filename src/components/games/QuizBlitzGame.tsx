@@ -48,8 +48,20 @@ export default function QuizBlitzGame({ gameId, onGameOver }: GameComponentProps
   const [gameOver, setGameOver] = useState(false);
   const [started, setStarted] = useState(false);
   const [correct, setCorrect] = useState<boolean | null>(null);
+  const savedRef = useRef(false);
 
+  // Save session on game over
+  useEffect(() => {
+    if (gameOver && !savedRef.current) {
+      savedRef.current = true;
+      const duration = Math.round((Date.now() - startTimeRef.current) / 1000);
+      onGameOver(score, duration);
+    }
+  }, [gameOver, score, onGameOver]);
+
+  // Reset savedRef on new game
   const startGame = () => {
+    savedRef.current = false;
     setQuestions(shuffle(QUESTIONS).slice(0, 10));
     setCurrent(0);
     setScore(0);
