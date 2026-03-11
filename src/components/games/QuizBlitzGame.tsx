@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
+import type { GameComponentProps } from "@/pages/GamePage";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface Question {
