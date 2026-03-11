@@ -77,7 +77,7 @@ export default function VipClub() {
       <VipHeroBanner user={user} />
 
       <div className="container space-y-16 py-12">
-        <DailySpinWheel userPoints={user.points} multiplier={5} />
+        <DailySpinWheel userPoints={user.points} userGems={user.gems} userId={user.id} multiplier={5} />
         <LegendaryRewardsShop />
         <UltraGamesShowcase />
         <VipCommunity />
