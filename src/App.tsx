@@ -8,6 +8,7 @@ import Navbar from "@/components/Navbar";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
 import Subscribe from "./pages/Subscribe";
+import VipClub from "./pages/VipClub";
 import Profile from "./pages/Profile";
 import GamePage from "./pages/GamePage";
 import NotFound from "./pages/NotFound";
@@ -26,6 +27,7 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/login" element={<Login />} />
             <Route path="/subscribe" element={<Subscribe />} />
+            <Route path="/vip-club" element={<VipClub />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/game/:gameId" element={<GamePage />} />
             <Route path="*" element={<NotFound />} />

@@ -1,0 +1,160 @@
+import { useState, useRef } from "react";
+import { motion } from "framer-motion";
+import { Zap, Gift, Star, Flame } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+const SEGMENTS = [
+  { label: "+100 pts", color: "hsl(185 100% 50%)", icon: "💎", rarity: "common" },
+  { label: "+250 pts", color: "hsl(270 100% 65%)", icon: "⚡", rarity: "rare" },
+  { label: "Rare Collectible", color: "hsl(320 100% 60%)", icon: "🏆", rarity: "rare" },
+  { label: "+500 pts", color: "hsl(50 100% 55%)", icon: "🔥", rarity: "epic" },
+  { label: "Legendary!", color: "hsl(150 100% 45%)", icon: "✨", rarity: "legendary" },
+  { label: "+50 pts", color: "hsl(185 100% 50%)", icon: "🎯", rarity: "common" },
+  { label: "2x Boost (1hr)", color: "hsl(270 100% 65%)", icon: "🚀", rarity: "epic" },
+  { label: "+150 pts", color: "hsl(320 100% 60%)", icon: "💫", rarity: "common" },
+];
+
+export default function DailySpinWheel({ userPoints, multiplier }: { userPoints: number; multiplier: number }) {
+  const [spinning, setSpinning] = useState(false);
+  const [result, setResult] = useState<typeof SEGMENTS[0] | null>(null);
+  const [rotation, setRotation] = useState(0);
+  const [hasSpun, setHasSpun] = useState(false);
+  const wheelRef = useRef<HTMLDivElement>(null);
+
+  const spin = () => {
+    if (spinning || hasSpun) return;
+    setSpinning(true);
+    setResult(null);
+
+    const segmentAngle = 360 / SEGMENTS.length;
+    const winIndex = Math.floor(Math.random() * SEGMENTS.length);
+    const targetAngle = 360 * 5 + (360 - winIndex * segmentAngle - segmentAngle / 2);
+    setRotation(targetAngle);
+
+    setTimeout(() => {
+      setSpinning(false);
+      setResult(SEGMENTS[winIndex]);
+      setHasSpun(true);
+    }, 4000);
+  };
+
+  const rarityColors: Record<string, string> = {
+    common: "text-muted-foreground",
+    rare: "text-primary text-glow-cyan",
+    epic: "text-secondary text-glow-magenta",
+    legendary: "text-neon-yellow",
+  };
+
+  return (
+    <section className="space-y-6">
+      <div className="flex items-center justify-between flex-wrap gap-4">
+        <div className="space-y-1">
+          <h2 className="font-display text-xl md:text-2xl font-bold tracking-wider text-foreground flex items-center gap-2">
+            <Gift className="h-5 w-5 text-accent" /> DAILY SPIN
+          </h2>
+          <p className="text-sm text-muted-foreground flex items-center gap-2">
+            Spin once per day for exclusive rewards.
+            <span className="inline-flex items-center gap-1 rounded-full bg-neon-yellow/10 border border-neon-yellow/30 px-2 py-0.5 text-[10px] font-display tracking-widest text-neon-yellow">
+              <Zap className="h-2.5 w-2.5" /> {multiplier}x APPLIES TO POINT REWARDS
+            </span>
+          </p>
+        </div>
+      </div>
+
+      <div className="flex flex-col md:flex-row items-center gap-8 md:gap-12">
+        {/* Wheel */}
+        <div className="relative w-64 h-64 md:w-80 md:h-80 shrink-0">
+          {/* Pointer */}
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1 z-20">
+            <div className="w-0 h-0 border-l-[12px] border-r-[12px] border-t-[20px] border-l-transparent border-r-transparent border-t-accent" />
+          </div>
+
+          {/* Wheel body */}
+          <div
+            ref={wheelRef}
+            className="w-full h-full rounded-full border-4 border-accent/40 glow-purple overflow-hidden relative"
+            style={{
+              transform: `rotate(${rotation}deg)`,
+              transition: spinning ? "transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99)" : undefined,
+            }}
+          >
+            {SEGMENTS.map((seg, i) => {
+              const angle = (360 / SEGMENTS.length) * i;
+              return (
+                <div
+                  key={i}
+                  className="absolute w-full h-full"
+                  style={{ transform: `rotate(${angle}deg)` }}
+                >
+                  <div
+                    className="absolute left-1/2 top-0 -translate-x-1/2 origin-bottom h-1/2 flex flex-col items-center justify-start pt-4 gap-1"
+                    style={{ width: "60px" }}
+                  >
+                    <span className="text-lg">{seg.icon}</span>
+                    <span className="text-[8px] font-display tracking-wider text-foreground/80 text-center leading-tight whitespace-nowrap">
+                      {seg.label}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+            {/* Center circle */}
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-background border-2 border-accent/50 flex items-center justify-center">
+                <Star className="h-6 w-6 text-accent" />
+              </div>
+            </div>
+            {/* Segment lines */}
+            {SEGMENTS.map((_, i) => {
+              const angle = (360 / SEGMENTS.length) * i;
+              return (
+                <div
+                  key={`line-${i}`}
+                  className="absolute left-1/2 top-0 origin-bottom h-1/2 w-px bg-border/40"
+                  style={{ transform: `rotate(${angle}deg)` }}
+                />
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Controls & result */}
+        <div className="space-y-6 text-center md:text-left">
+          <Button
+            size="lg"
+            disabled={spinning || hasSpun}
+            onClick={spin}
+            className="font-display text-sm tracking-wider bg-accent text-accent-foreground hover:bg-accent/90 glow-purple disabled:opacity-50"
+          >
+            <Flame className="h-4 w-4 mr-2" />
+            {hasSpun ? "COME BACK TOMORROW" : spinning ? "SPINNING..." : "SPIN NOW"}
+          </Button>
+
+          {result && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="rounded-xl gradient-card neon-border p-6 space-y-2 max-w-xs"
+            >
+              <p className="text-sm text-muted-foreground font-display tracking-widest">YOU WON</p>
+              <div className="flex items-center gap-3">
+                <span className="text-4xl">{result.icon}</span>
+                <div>
+                  <p className={`font-display text-lg font-bold ${rarityColors[result.rarity]}`}>
+                    {result.label}
+                  </p>
+                  <p className="text-xs text-muted-foreground uppercase font-display tracking-widest">{result.rarity}</p>
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          <div className="text-xs text-muted-foreground space-y-1">
+            <p>🔥 Streak bonus: Spin 7 days in a row for a guaranteed Legendary!</p>
+            <p>✨ Legendary items can only be earned through spins and milestones.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
