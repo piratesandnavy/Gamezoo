@@ -152,35 +152,77 @@ export default function GamePage() {
   const activeStarValue = hoverStar || ratingData?.userRating || 0;
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] py-8">
-      <div className="container max-w-2xl space-y-6">
-        <Link to="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="h-4 w-4" /> Back to games
-        </Link>
+    <div className="h-[calc(100vh-4rem)] flex flex-col overflow-hidden">
+      <div className="container max-w-2xl flex flex-col flex-1 min-h-0 py-3 gap-3">
+        {/* Compact header row */}
+        <div className="flex items-center gap-3">
+          <Link to="/" className="shrink-0 text-muted-foreground hover:text-foreground transition-colors">
+            <ArrowLeft className="h-5 w-5" />
+          </Link>
+          <span className="text-2xl">{game.emoji}</span>
+          <div className="min-w-0 flex-1">
+            <h1 className="font-display text-base font-black tracking-wide text-foreground truncate">{game.title}</h1>
+            <p className="text-xs text-muted-foreground truncate">{game.description}</p>
+          </div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="rounded-2xl gradient-card neon-border overflow-hidden"
-        >
-          <div className="p-6 border-b border-border/30">
-            <div className="flex items-center gap-3">
-              <span className="text-3xl">{game.emoji}</span>
-              <div>
-                <h1 className="font-display text-xl font-black tracking-wide text-foreground">{game.title}</h1>
-                <p className="text-sm text-muted-foreground">{game.description}</p>
-              </div>
-            </div>
+        {/* Inline stats bar */}
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 rounded-lg bg-muted/40 px-3 py-1.5">
+            <Play className="h-3.5 w-3.5 text-primary" />
+            <span className="font-display text-xs font-bold text-foreground">
+              {stats ? stats.totalPlayed.toLocaleString() : "—"}
+            </span>
           </div>
 
-          <div className="p-6">
+          <div
+            onClick={() => setShowLeaderboard(true)}
+            className="flex items-center gap-1.5 rounded-lg bg-muted/40 px-3 py-1.5 cursor-pointer hover:bg-neon-yellow/10 transition-colors"
+          >
+            <Crown className="h-3.5 w-3.5 text-neon-yellow" />
+            <span className="font-display text-xs font-bold text-foreground">
+              {leaderboard && leaderboard.length > 0 ? leaderboard[0].score.toLocaleString() : "—"}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-0.5 ml-auto">
+            {[1, 2, 3, 4, 5].map((s) => (
+              <Star
+                key={s}
+                className={`h-3.5 w-3.5 transition-colors cursor-pointer ${
+                  s <= (hoverStar || (voteCount > 0 ? Math.round(displayRating) : activeStarValue))
+                    ? "fill-neon-yellow text-neon-yellow"
+                    : "text-muted-foreground/30 hover:text-neon-yellow/50"
+                }`}
+                onMouseEnter={() => isAuthenticated && setHoverStar(s)}
+                onMouseLeave={() => setHoverStar(0)}
+                onClick={() => isAuthenticated && rateMutation.mutate(s)}
+              />
+            ))}
+            <span className="text-[10px] text-muted-foreground ml-1 font-display">
+              {voteCount > 0 ? `${displayRating}` : ""}
+            </span>
+          </div>
+        </div>
+
+        {/* Game area - fills remaining space */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="flex-1 min-h-0 rounded-xl gradient-card neon-border overflow-hidden flex flex-col"
+        >
+          <div className="flex-1 min-h-0 p-3">
             {canAccess ? (
-              GameComponent ? <GameComponent gameId={gameId!} onGameOver={handleGameOver} /> : <p className="text-muted-foreground text-center">Game loading...</p>
+              GameComponent ? (
+                <GameComponent gameId={gameId!} onGameOver={handleGameOver} />
+              ) : (
+                <p className="text-muted-foreground text-center py-8">Game loading...</p>
+              )
             ) : (
-              <div className="rounded-xl bg-destructive/5 border border-destructive/20 p-6 text-center space-y-3">
-                <Lock className="mx-auto h-8 w-8 text-destructive" />
+              <div className="flex flex-col items-center justify-center h-full gap-3">
+                <Lock className="h-8 w-8 text-destructive" />
                 <p className="font-display text-sm tracking-wider text-destructive">SUBSCRIPTION REQUIRED</p>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm text-muted-foreground text-center">
                   This game requires a <span className="text-secondary font-medium">{game.tier.toUpperCase()}</span> subscription.
                 </p>
                 <Button asChild className="bg-secondary text-secondary-foreground hover:bg-secondary/90 font-display text-xs tracking-wider">
@@ -190,135 +232,60 @@ export default function GamePage() {
             )}
           </div>
         </motion.div>
-
-        {/* Aggregate stats */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15 }}
-          className="grid grid-cols-3 gap-4"
-        >
-          <div className="rounded-xl gradient-card border border-border/30 p-4 text-center space-y-1">
-            <Play className="mx-auto h-5 w-5 text-primary" />
-            <p className="font-display text-2xl font-black text-foreground">
-              {stats ? stats.totalPlayed.toLocaleString() : "—"}
-            </p>
-            <p className="text-[10px] font-display tracking-widest text-muted-foreground">TIMES PLAYED</p>
-          </div>
-
-          <div
-            onClick={() => setShowLeaderboard(true)}
-            className="rounded-xl gradient-card border border-border/30 p-4 text-center space-y-1 cursor-pointer hover:border-neon-yellow/40 transition-colors"
-          >
-            <Crown className="mx-auto h-5 w-5 text-neon-yellow" />
-            <p className="font-display text-2xl font-black text-foreground">
-              {leaderboard && leaderboard.length > 0 ? leaderboard[0].score.toLocaleString() : "—"}
-            </p>
-            <p className="text-[10px] font-display tracking-widest text-muted-foreground">HIGH SCORE</p>
-          </div>
-
-          <div className="rounded-xl gradient-card border border-border/30 p-4 text-center space-y-1">
-            {voteCount === 0 ? (
-              <>
-                <div className="flex justify-center gap-0.5">
-                  {[1, 2, 3, 4, 5].map((s) => (
-                    <Star
-                      key={s}
-                      className={`h-4 w-4 transition-colors cursor-pointer ${
-                        s <= activeStarValue
-                          ? "fill-neon-yellow text-neon-yellow"
-                          : "text-muted-foreground/30 hover:text-neon-yellow/50"
-                      }`}
-                      onMouseEnter={() => isAuthenticated && setHoverStar(s)}
-                      onMouseLeave={() => setHoverStar(0)}
-                      onClick={() => isAuthenticated && rateMutation.mutate(s)}
-                    />
-                  ))}
-                </div>
-                <p className="text-xs text-muted-foreground mt-1">
-                  {isAuthenticated ? "Be the first to rate this game!" : "Log in to rate"}
-                </p>
-                <p className="text-[10px] font-display tracking-widest text-muted-foreground">0 VOTES</p>
-              </>
-            ) : (
-              <>
-                <div className="flex justify-center gap-0.5">
-                  {[1, 2, 3, 4, 5].map((s) => (
-                    <Star
-                      key={s}
-                      className={`h-4 w-4 transition-colors cursor-pointer ${
-                        s <= (hoverStar || Math.round(displayRating))
-                          ? "fill-neon-yellow text-neon-yellow"
-                          : "text-muted-foreground/30 hover:text-neon-yellow/50"
-                      }`}
-                      onMouseEnter={() => isAuthenticated && setHoverStar(s)}
-                      onMouseLeave={() => setHoverStar(0)}
-                      onClick={() => isAuthenticated && rateMutation.mutate(s)}
-                    />
-                  ))}
-                </div>
-                <p className="font-display text-2xl font-black text-foreground">{displayRating}</p>
-                <p className="text-[10px] font-display tracking-widest text-muted-foreground">
-                  {voteCount} {voteCount === 1 ? "VOTE" : "VOTES"}
-                </p>
-              </>
-            )}
-          </div>
-        </motion.div>
-
-        {/* Leaderboard popup */}
-        {showLeaderboard && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm"
-            onClick={() => setShowLeaderboard(false)}
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="w-full max-w-md rounded-2xl gradient-card neon-border p-6 space-y-4 mx-4"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Trophy className="h-5 w-5 text-neon-yellow" />
-                  <h2 className="font-display text-lg font-bold tracking-wide text-foreground">LEADERBOARD</h2>
-                </div>
-                <button onClick={() => setShowLeaderboard(false)} className="text-muted-foreground hover:text-foreground">
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-
-              {leaderboard && leaderboard.length > 0 ? (
-                <div className="space-y-2">
-                  {leaderboard.map((entry, i) => (
-                    <div
-                      key={i}
-                      className={`flex items-center gap-3 rounded-lg px-4 py-3 ${
-                        i === 0 ? "bg-neon-yellow/10 border border-neon-yellow/20" :
-                        i === 1 ? "bg-muted/60 border border-border/30" :
-                        i === 2 ? "bg-accent/5 border border-accent/10" :
-                        "bg-muted/30"
-                      }`}
-                    >
-                      <span className={`font-display text-sm font-black w-6 text-center ${
-                        i === 0 ? "text-neon-yellow" : i === 1 ? "text-foreground" : i === 2 ? "text-accent" : "text-muted-foreground"
-                      }`}>
-                        {i + 1}
-                      </span>
-                      <span className="flex-1 text-sm text-foreground truncate">{entry.username}</span>
-                      <span className="font-display text-sm font-bold text-foreground">{entry.score.toLocaleString()}</span>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-sm text-muted-foreground text-center py-6">No scores yet. Be the first to play!</p>
-              )}
-            </motion.div>
-          </motion.div>
-        )}
       </div>
+
+      {/* Leaderboard popup */}
+      {showLeaderboard && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm"
+          onClick={() => setShowLeaderboard(false)}
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="w-full max-w-md rounded-2xl gradient-card neon-border p-6 space-y-4 mx-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Trophy className="h-5 w-5 text-neon-yellow" />
+                <h2 className="font-display text-lg font-bold tracking-wide text-foreground">LEADERBOARD</h2>
+              </div>
+              <button onClick={() => setShowLeaderboard(false)} className="text-muted-foreground hover:text-foreground">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {leaderboard && leaderboard.length > 0 ? (
+              <div className="space-y-2">
+                {leaderboard.map((entry, i) => (
+                  <div
+                    key={i}
+                    className={`flex items-center gap-3 rounded-lg px-4 py-3 ${
+                      i === 0 ? "bg-neon-yellow/10 border border-neon-yellow/20" :
+                      i === 1 ? "bg-muted/60 border border-border/30" :
+                      i === 2 ? "bg-accent/5 border border-accent/10" :
+                      "bg-muted/30"
+                    }`}
+                  >
+                    <span className={`font-display text-sm font-black w-6 text-center ${
+                      i === 0 ? "text-neon-yellow" : i === 1 ? "text-foreground" : i === 2 ? "text-accent" : "text-muted-foreground"
+                    }`}>
+                      {i + 1}
+                    </span>
+                    <span className="flex-1 text-sm text-foreground truncate">{entry.username}</span>
+                    <span className="font-display text-sm font-bold text-foreground">{entry.score.toLocaleString()}</span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground text-center py-6">No scores yet. Be the first to play!</p>
+            )}
+          </motion.div>
+        </motion.div>
+      )}
     </div>
   );
 }
