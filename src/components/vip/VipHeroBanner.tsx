@@ -159,11 +159,48 @@ export default function VipHeroBanner({ user }: { user: UserProfile }) {
                     key="reward"
                     initial={{ scale: 0, rotate: -10 }}
                     animate={{ scale: 1, rotate: 0 }}
-                    className="space-y-1"
+                    className="space-y-2"
                   >
-                    <div className="text-3xl">🎉</div>
+                    <motion.div
+                      className="text-3xl"
+                      animate={{ rotate: [0, -10, 10, -5, 5, 0] }}
+                      transition={{ duration: 0.5 }}
+                    >
+                      🎉
+                    </motion.div>
                     <p className="text-xs font-display font-bold tracking-wide text-foreground">{dailyGift}</p>
-                    <p className="text-[10px] text-muted-foreground">Come back tomorrow!</p>
+                    <AnimatePresence mode="wait">
+                      {!giftClaimed ? (
+                        <motion.div key="claim-btn" exit={{ scale: 0, opacity: 0 }}>
+                          <Button
+                            size="sm"
+                            onClick={handleClaim}
+                            className="font-display text-[10px] tracking-widest bg-accent text-accent-foreground hover:bg-accent/90 w-full"
+                          >
+                            <Sparkles className="h-3 w-3 mr-1" /> CLAIM
+                          </Button>
+                        </motion.div>
+                      ) : (
+                        <motion.div
+                          key="claimed"
+                          initial={{ scale: 0 }}
+                          animate={{ scale: [0, 1.2, 1] }}
+                          transition={{ duration: 0.4, ease: "easeOut" }}
+                          className="space-y-1"
+                        >
+                          <motion.div
+                            className="flex items-center justify-center gap-1 text-neon-green"
+                            initial={{ opacity: 0, y: 5 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.2 }}
+                          >
+                            <Check className="h-3.5 w-3.5" />
+                            <span className="text-[10px] font-display tracking-widest font-bold">CLAIMED!</span>
+                          </motion.div>
+                          <p className="text-[10px] text-muted-foreground">Come back tomorrow!</p>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </motion.div>
                 )}
               </AnimatePresence>
