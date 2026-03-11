@@ -136,7 +136,7 @@ export default function Index() {
   return (
     <div className="min-h-screen">
       {/* Hero */}
-      <section className="relative overflow-hidden py-10 md:py-14">
+      <section className="relative overflow-hidden py-20 md:py-28">
         {/* Glow blobs */}
         <div className="absolute inset-0 opacity-20">
           <div className="absolute top-1/4 left-1/4 h-64 w-64 rounded-full bg-primary/30 blur-[100px]" />
@@ -176,7 +176,7 @@ export default function Index() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1, duration: 0.5 }}
-            className="font-display text-2xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-tight relative"
+            className="font-display text-4xl md:text-6xl lg:text-7xl font-black tracking-tight relative"
           >
             <span className="text-foreground">ONE PORTAL.</span>
             <br />
