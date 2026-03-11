@@ -167,6 +167,7 @@ export default function ShadowQuestGame({ gameId, onGameOver }: GameComponentPro
   const restart = () => {
     savedRef.current = false;
     startTimeRef.current = Date.now();
+    setStarted(true);
     setPlayer({ name: "Shadow Knight", emoji: "🦇", hp: 100, maxHp: 100, atk: 12, def: 3, skills: PLAYER_SKILLS });
     setMp(50);
     setEnemy(null);
@@ -178,6 +179,20 @@ export default function ShadowQuestGame({ gameId, onGameOver }: GameComponentPro
     setIsPlayerTurn(true);
     setGameOver(false);
   };
+
+  if (!started) {
+    return (
+      <div className="text-center space-y-4 py-8">
+        <p className="text-6xl animate-float">🦇</p>
+        <p className="font-display text-lg text-foreground">SHADOW QUEST</p>
+        <p className="text-sm text-muted-foreground">Battle dark creatures in turn-based combat. Use skills wisely to survive!</p>
+        <button onClick={restart} className="rounded-lg bg-accent px-6 py-2 font-display text-sm text-accent-foreground tracking-wider hover:bg-accent/90 glow-purple">
+          BEGIN QUEST
+        </button>
+        <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Earn points from gold and battles, 💎 gems based on your score, and streak bonuses. Defeat more enemies for rare collectibles!</p>
+      </div>
+    );
+  }
 
   const hpBar = (current: number, max: number, color: string) => (
     <div className="h-2 rounded-full bg-muted overflow-hidden">
