@@ -69,7 +69,7 @@ export default function Navbar() {
                   <span className="hidden sm:inline">{user.username}</span>
                 </Button>
               </Link>
-              <Button variant="ghost" size="icon" onClick={logout} className="text-muted-foreground hover:text-destructive">
+              <Button variant="ghost" size="icon" onClick={logout} className="text-muted-foreground hover:text-foreground">
                 <LogOut className="h-4 w-4" />
               </Button>
             </>
