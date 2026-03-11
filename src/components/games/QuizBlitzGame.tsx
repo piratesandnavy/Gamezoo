@@ -102,7 +102,7 @@ export default function QuizBlitzGame() {
   if (!started) {
     return (
       <div className="text-center space-y-4 py-8">
-        <p className="text-6xl animate-float">🧠</p>
+        <p className="text-[11rem] leading-none animate-float">🧠</p>
         <p className="font-display text-lg text-foreground">QUIZ BLITZ</p>
         <p className="text-sm text-muted-foreground">10 questions. Answer fast for bonus points. Build streaks for multipliers!</p>
         <button onClick={startGame} className="rounded-lg bg-neon-yellow px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90">
