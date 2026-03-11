@@ -72,6 +72,9 @@ export default function SkyWarriorsGame({ gameId, onGameOver }: GameComponentPro
     setBullets(prev => [...prev, { id: idRef.current++, x: playerX, y: 85 }]);
   }, [playerX]);
 
+  const shootRef = useRef(shoot);
+  shootRef.current = shoot;
+
   const keysRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
