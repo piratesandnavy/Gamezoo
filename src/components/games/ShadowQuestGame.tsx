@@ -61,6 +61,7 @@ export default function ShadowQuestGame({ gameId, onGameOver }: GameComponentPro
   });
   const [mp, setMp] = useState(50);
   const [maxMp] = useState(50);
+  const [started, setStarted] = useState(false);
   const [enemy, setEnemy] = useState<Enemy | null>(null);
   const [log, setLog] = useState<string[]>(["Your dark quest begins..."]);
   const [xp, setXp] = useState(0);
