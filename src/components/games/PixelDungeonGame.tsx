@@ -92,7 +92,7 @@ export default function PixelDungeonGame({ gameId, onGameOver }: GameComponentPr
     setPlayerPos({ x: 0, y: 0 });
   }, []);
 
-  useEffect(() => { initLevel(level); }, [level, initLevel]);
+  useEffect(() => { if (started) initLevel(level); }, [level, initLevel, started]);
 
   const addLog = (msg: string) => setLog(prev => [msg, ...prev].slice(0, 5));
 
