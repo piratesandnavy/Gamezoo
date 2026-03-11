@@ -19,6 +19,8 @@ export default function SuggestGameForm() {
   const [listening, setListening] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [gemsClaimed, setGemsClaimed] = useState(false);
+  const [claiming, setClaiming] = useState(false);
   const recognitionRef = useRef<any>(null);
 
   const supportsSpeech = typeof window !== "undefined" && ("SpeechRecognition" in window || "webkitSpeechRecognition" in window);
@@ -87,27 +89,35 @@ export default function SuggestGameForm() {
     if (error) {
       toast.error("Something went wrong. Try again!");
     } else {
-      // Award gems to authenticated users
-      if (isAuthenticated && user?.id) {
-        await supabase
-          .from("profiles")
-          .update({ gems: (user.gems || 0) + SUGGESTION_GEMS_REWARD })
-          .eq("user_id", user.id);
-        await refreshProfile?.();
-        toast.success(`🎮 Idea submitted! +${SUGGESTION_GEMS_REWARD} 💎 gems earned!`);
-      } else {
-        toast.success("🎮 Idea submitted! Sign in to earn gems for suggestions!");
-      }
       setName("");
       setEmail("");
       setIdea("");
       setShowConfetti(true);
       setSubmitted(true);
-      setTimeout(() => {
-        setShowConfetti(false);
-        setSubmitted(false);
-      }, 3000);
+      setGemsClaimed(false);
+      setTimeout(() => setShowConfetti(false), 2000);
     }
+  };
+
+  const handleClaimGems = async () => {
+    if (!isAuthenticated || !user?.id) return;
+    setClaiming(true);
+    await supabase
+      .from("profiles")
+      .update({ gems: (user.gems || 0) + SUGGESTION_GEMS_REWARD })
+      .eq("user_id", user.id);
+    await refreshProfile?.();
+    setGemsClaimed(true);
+    toast.success(`+${SUGGESTION_GEMS_REWARD} 💎 gems collected!`);
+    setTimeout(() => {
+      setSubmitted(false);
+      setGemsClaimed(false);
+      setClaiming(false);
+    }, 2000);
+  };
+
+  const handleDismiss = () => {
+    setSubmitted(false);
   };
 
   const confettiEmojis = ["🎮", "🎯", "🕹️", "⭐", "🚀", "💎", "🏆", "🎲", "✨", "🔥"];
@@ -170,9 +180,53 @@ export default function SuggestGameForm() {
               <p className="font-display text-base tracking-wider text-foreground text-center">
                 IDEA RECEIVED!
               </p>
-              <p className="text-sm text-muted-foreground text-center">
-                We'll credit you when it drops in the Zoo 🎮
-              </p>
+
+              {isAuthenticated && !gemsClaimed ? (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.4 }}
+                  className="flex flex-col items-center gap-3"
+                >
+                  <p className="text-sm text-muted-foreground text-center">
+                    You earned a reward!
+                  </p>
+                  <Button
+                    onClick={handleClaimGems}
+                    disabled={claiming}
+                    className="font-display text-xs tracking-wider bg-neon-yellow/20 text-neon-yellow border border-neon-yellow/30 hover:bg-neon-yellow/30"
+                    variant="outline"
+                  >
+                    {claiming ? (
+                      <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                    ) : (
+                      <Gem className="h-4 w-4 mr-2" />
+                    )}
+                    COLLECT {SUGGESTION_GEMS_REWARD} GEMS
+                  </Button>
+                </motion.div>
+              ) : gemsClaimed ? (
+                <motion.p
+                  initial={{ opacity: 0, scale: 0.5 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="font-display text-sm tracking-wider text-neon-green text-center"
+                >
+                  ✅ GEMS COLLECTED!
+                </motion.p>
+              ) : (
+                <div className="flex flex-col items-center gap-3">
+                  <p className="text-sm text-muted-foreground text-center">
+                    Sign in to earn gems for suggestions!
+                  </p>
+                  <Button
+                    onClick={handleDismiss}
+                    variant="ghost"
+                    className="font-display text-xs tracking-wider text-muted-foreground"
+                  >
+                    DISMISS
+                  </Button>
+                </div>
+              )}
             </motion.div>
           ) : (
             <motion.div key="form" initial={{ opacity: 1 }} exit={{ opacity: 0 }}>
