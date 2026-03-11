@@ -191,6 +191,7 @@ export default function GamePage() {
             <span className="font-display text-xs font-bold text-foreground">
               {leaderboard && leaderboard.length > 0 ? leaderboard[0].score.toLocaleString() : "—"}
             </span>
+            <span className="text-[9px] text-muted-foreground font-display">PTS</span>
           </div>
 
           <div className="flex items-center gap-0.5 ml-auto">
