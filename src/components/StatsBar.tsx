@@ -1,5 +1,5 @@
 import { useAuth } from "@/lib/auth-context";
-import { Flame, Zap, Trophy, Star } from "lucide-react";
+import { Flame, Zap, Trophy, Star, Gem } from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function StatsBar() {
@@ -8,9 +8,9 @@ export default function StatsBar() {
 
   const stats = [
     { icon: Zap, label: "Points", value: user.points.toLocaleString(), color: "text-primary" },
+    { icon: Gem, label: "Gems", value: user.gems.toLocaleString(), color: "text-neon-yellow" },
     { icon: Flame, label: "Streak", value: `${user.streak} days`, color: "text-secondary" },
-    { icon: Trophy, label: "Level", value: user.level, color: "text-neon-yellow" },
-    { icon: Star, label: "Collectibles", value: user.collectibles.length, color: "text-accent" },
+    { icon: Trophy, label: "Level", value: user.level, color: "text-accent" },
   ];
 
   return (
