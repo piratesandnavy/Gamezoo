@@ -162,13 +162,13 @@ export default function BugReportForm() {
                       animate={{ scale: [1, 1.2, 1] }}
                       transition={{ duration: 0.5 }}
                     >
-                      <CheckCircle className="h-12 w-12 text-neon-green" />
+                      <CheckCircle className="h-12 w-12 text-neon-yellow" />
                     </motion.div>
                     <p className="font-display text-base tracking-wider text-foreground text-center">
                       BUG REPORTED!
                     </p>
                     <p className="text-sm text-muted-foreground text-center">
-                      Thanks for helping us squash bugs! 🐛💚
+                      Thanks for helping us squash bugs! 🐛✨
                     </p>
 
                     {isAuthenticated && !gemsClaimed ? (
@@ -199,7 +199,7 @@ export default function BugReportForm() {
                       <motion.p
                         initial={{ opacity: 0, scale: 0.5 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        className="font-display text-sm tracking-wider text-neon-green text-center"
+                        className="font-display text-sm tracking-wider text-neon-yellow text-center"
                       >
                         ✅ GEMS COLLECTED!
                       </motion.p>
