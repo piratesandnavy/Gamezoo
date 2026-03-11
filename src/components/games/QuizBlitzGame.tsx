@@ -76,11 +76,6 @@ export default function QuizBlitzGame({ gameId, onGameOver }: GameComponentProps
   const nextQuestion = useCallback(() => {
     if (current + 1 >= questions.length) {
       setGameOver(true);
-      // score is stale in this closure, so we use a timeout to let state settle
-      setTimeout(() => {
-        const duration = Math.round((Date.now() - startTimeRef.current) / 1000);
-        // We need to read score from the DOM or pass it; use a ref workaround
-      }, 0);
     } else {
       setCurrent(c => c + 1);
       setSelected(null);
