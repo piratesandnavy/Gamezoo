@@ -30,6 +30,7 @@ export default function GamePage() {
   const queryClient = useQueryClient();
   const game = GAMES.find((g) => g.id === gameId);
   const [hoverStar, setHoverStar] = useState(0);
+  const [showLeaderboard, setShowLeaderboard] = useState(false);
 
   if (!game) return <Navigate to="/" />;
 
