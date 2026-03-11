@@ -248,7 +248,12 @@ export default function Index() {
         <div className="mb-6 flex items-center gap-2">
           <TrendingUp className="h-5 w-5 text-secondary" />
           <h2 className="font-display text-xl font-bold tracking-wide text-foreground">POPULAR GAMES</h2>
-          <span className="ml-auto text-xs text-muted-foreground font-display tracking-wider">BY RATING</span>
+          <button
+            onClick={() => setPopularSort(popularSort === "rating" ? "plays" : "rating")}
+            className="ml-auto text-xs text-muted-foreground font-display tracking-wider hover:text-primary transition-colors cursor-pointer"
+          >
+            {popularSort === "rating" ? "BY RATING" : "BY TOTAL PLAYS"} ↕
+          </button>
         </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {popularGames.map((game, i) => (
