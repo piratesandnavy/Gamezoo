@@ -42,7 +42,7 @@ export default function Index() {
             transition={{ delay: 0.1, duration: 0.5 }}
             className="font-display text-4xl md:text-6xl lg:text-7xl font-black tracking-tight"
           >
-            <span className="text-foreground">ONE PORTAL.</span>
+            <span className="bg-clip-text text-transparent gradient-hero">ONE PORTAL.</span>
             <br />
             <span className="bg-clip-text text-transparent gradient-hero">INFINITE GAMES.</span>
           </motion.h1>
