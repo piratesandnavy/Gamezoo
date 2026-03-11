@@ -119,6 +119,30 @@ export type Database = {
         }
         Relationships: []
       }
+      game_suggestions: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          idea: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          idea: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          idea?: string
+          name?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
