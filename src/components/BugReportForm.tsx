@@ -1,0 +1,215 @@
+import { useState, useRef } from "react";
+import { Bug, Send, Loader2, ChevronDown, ImagePlus, X } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth-context";
+import { toast } from "sonner";
+import { GAMES } from "@/lib/games-data";
+
+export default function BugReportForm() {
+  const { user, isAuthenticated } = useAuth();
+  const [open, setOpen] = useState(false);
+  const [gameName, setGameName] = useState("");
+  const [description, setDescription] = useState("");
+  const [screenshot, setScreenshot] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Screenshot must be under 5MB");
+      return;
+    }
+    setScreenshot(file);
+    setPreviewUrl(URL.createObjectURL(file));
+  };
+
+  const clearScreenshot = () => {
+    setScreenshot(null);
+    setPreviewUrl(null);
+    if (fileRef.current) fileRef.current.value = "";
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!isAuthenticated || !user?.id) {
+      toast.error("Please sign in to report a bug");
+      return;
+    }
+
+    if (!gameName.trim() || !description.trim()) {
+      toast.error("Please fill in the game name and description");
+      return;
+    }
+
+    if (description.trim().length > 2000) {
+      toast.error("Description must be less than 2000 characters");
+      return;
+    }
+
+    setLoading(true);
+
+    let screenshotUrl: string | null = null;
+
+    if (screenshot) {
+      const ext = screenshot.name.split(".").pop();
+      const path = `${user.id}/${Date.now()}.${ext}`;
+      const { error: uploadError } = await supabase.storage
+        .from("bug-screenshots")
+        .upload(path, screenshot);
+
+      if (uploadError) {
+        toast.error("Failed to upload screenshot");
+        setLoading(false);
+        return;
+      }
+
+      const { data: urlData } = supabase.storage
+        .from("bug-screenshots")
+        .getPublicUrl(path);
+      screenshotUrl = urlData.publicUrl;
+    }
+
+    const { error } = await supabase.from("bug_reports").insert({
+      user_id: user.id,
+      game_name: gameName.trim().slice(0, 200),
+      description: description.trim().slice(0, 2000),
+      screenshot_url: screenshotUrl,
+    });
+
+    setLoading(false);
+
+    if (error) {
+      toast.error("Something went wrong. Try again!");
+    } else {
+      setGameName("");
+      setDescription("");
+      clearScreenshot();
+      toast.success("Bug report submitted! Thanks for helping us improve.");
+    }
+  };
+
+  return (
+    <section className="container pb-10">
+      <div className="mx-auto max-w-xl rounded-xl gradient-card neon-border overflow-hidden">
+        <button
+          onClick={() => setOpen(!open)}
+          className="w-full flex items-center justify-between p-6 sm:px-8"
+        >
+          <div className="flex items-center gap-3">
+            <Bug className="h-5 w-5 text-destructive" />
+            <h2 className="font-display text-lg font-bold tracking-wide text-foreground">
+              REPORT A BUG
+            </h2>
+          </div>
+          <motion.div animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.2 }}>
+            <ChevronDown className="h-5 w-5 text-muted-foreground" />
+          </motion.div>
+        </button>
+
+        <AnimatePresence>
+          {open && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              className="overflow-hidden"
+            >
+              <div className="px-6 sm:px-8 pb-6 sm:pb-8 space-y-4">
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  Found something broken? Let us know and we'll squash it! 🐛
+                </p>
+
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  <div>
+                    <select
+                      value={gameName}
+                      onChange={(e) => setGameName(e.target.value)}
+                      className="w-full rounded-md bg-muted/50 border border-border px-3 py-2 text-sm text-foreground font-body"
+                    >
+                      <option value="">Select a game...</option>
+                      {GAMES.map((g) => (
+                        <option key={g.id} value={g.title}>
+                          {g.emoji} {g.title}
+                        </option>
+                      ))}
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+
+                  <Textarea
+                    placeholder="Describe the bug... What happened? What did you expect?"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    maxLength={2000}
+                    rows={4}
+                    className="bg-muted/50 border-border font-body resize-none"
+                  />
+
+                  {/* Screenshot upload */}
+                  <div>
+                    <input
+                      ref={fileRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleFileChange}
+                      className="hidden"
+                    />
+                    {previewUrl ? (
+                      <div className="relative inline-block">
+                        <img
+                          src={previewUrl}
+                          alt="Screenshot preview"
+                          className="h-20 w-auto rounded-lg border border-border"
+                        />
+                        <button
+                          type="button"
+                          onClick={clearScreenshot}
+                          className="absolute -top-2 -right-2 rounded-full bg-destructive text-destructive-foreground p-0.5"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </div>
+                    ) : (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => fileRef.current?.click()}
+                        className="font-display text-[10px] tracking-wider text-muted-foreground border-border gap-1.5"
+                      >
+                        <ImagePlus className="h-3.5 w-3.5" />
+                        ATTACH SCREENSHOT (OPTIONAL)
+                      </Button>
+                    )}
+                  </div>
+
+                  <Button
+                    type="submit"
+                    disabled={loading || !isAuthenticated}
+                    className="w-full font-display text-xs tracking-wider bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  >
+                    {loading ? (
+                      <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                    ) : (
+                      <Send className="h-4 w-4 mr-2" />
+                    )}
+                    {isAuthenticated ? "SUBMIT BUG REPORT" : "SIGN IN TO REPORT"}
+                  </Button>
+                </form>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </section>
+  );
+}
