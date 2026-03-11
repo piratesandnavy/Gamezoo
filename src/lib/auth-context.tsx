@@ -57,12 +57,22 @@ const MOCK_USER: UserProfile = {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
 
-  const login = (_email: string, _password: string) => {
-    setUser(MOCK_USER);
+  const login = (email: string, _password: string) => {
+    // nex3 user gets ultra access
+    const username = email.split("@")[0];
+    if (username.toLowerCase() === "nex3" || email.toLowerCase().includes("nex3")) {
+      setUser({ ...MOCK_USER, username: "nex3", email, subscriptionTier: "ultra", isSubscribed: true });
+    } else {
+      setUser({ ...MOCK_USER, email });
+    }
   };
 
-  const signup = (_email: string, username: string, _password: string) => {
-    setUser({ ...MOCK_USER, username, isSubscribed: false, subscriptionTier: "free", points: 0, streak: 0, level: 1, collectibles: [] });
+  const signup = (email: string, username: string, _password: string) => {
+    if (username.toLowerCase() === "nex3") {
+      setUser({ ...MOCK_USER, username: "nex3", email, subscriptionTier: "ultra", isSubscribed: true, points: 0, streak: 0, level: 1, collectibles: [] });
+    } else {
+      setUser({ ...MOCK_USER, username, email, isSubscribed: false, subscriptionTier: "free", points: 0, streak: 0, level: 1, collectibles: [] });
+    }
   };
 
   const logout = () => setUser(null);
