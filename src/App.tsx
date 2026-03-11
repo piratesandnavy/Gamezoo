@@ -12,6 +12,7 @@ import VipClub from "./pages/VipClub";
 import Profile from "./pages/Profile";
 import GamePage from "./pages/GamePage";
 import NotFound from "./pages/NotFound";
+import AdminBugReports from "./pages/AdminBugReports";
 
 const queryClient = new QueryClient();
 
@@ -30,6 +31,7 @@ const App = () => (
             <Route path="/vip-club" element={<VipClub />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/game/:gameId" element={<GamePage />} />
+            <Route path="/admin/bugs" element={<AdminBugReports />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
