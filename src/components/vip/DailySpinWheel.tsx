@@ -288,7 +288,7 @@ export default function DailySpinWheel({ userPoints, userGems, userId, multiplie
                         selectedPack?.amount === pack.amount
                           ? "bg-accent/20 border-2 border-accent text-accent ring-1 ring-accent/30"
                           : pack.popular
-                            ? "bg-accent/15 border-2 border-accent/50 text-accent hover:bg-accent/25"
+                            ? "bg-accent/10 border border-accent/30 text-accent hover:bg-accent/20"
                             : "bg-muted/30 border border-border/40 text-foreground hover:bg-muted/50"
                       }`}
                     >
