@@ -156,7 +156,7 @@ export default function BugReportForm() {
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.9 }}
-                    className="px-6 sm:px-8 pb-6 sm:pb-8 flex flex-col items-center justify-center py-8 gap-3"
+                    className="px-6 sm:px-8 pb-6 sm:pb-8 flex flex-col items-center justify-center py-8 gap-4"
                   >
                     <motion.div
                       animate={{ scale: [1, 1.2, 1] }}
@@ -170,6 +170,48 @@ export default function BugReportForm() {
                     <p className="text-sm text-muted-foreground text-center">
                       Thanks for helping us squash bugs! 🐛💚
                     </p>
+
+                    {isAuthenticated && !gemsClaimed ? (
+                      <motion.div
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.4 }}
+                        className="flex flex-col items-center gap-3"
+                      >
+                        <p className="text-sm text-muted-foreground text-center">
+                          You earned a reward!
+                        </p>
+                        <Button
+                          onClick={handleClaimGems}
+                          disabled={claiming}
+                          className="font-display text-xs tracking-wider bg-neon-yellow/20 text-neon-yellow border border-neon-yellow/30 hover:bg-neon-yellow/30"
+                          variant="outline"
+                        >
+                          {claiming ? (
+                            <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                          ) : (
+                            <Gem className="h-4 w-4 mr-2" />
+                          )}
+                          COLLECT {BUG_REPORT_GEMS_REWARD} GEMS
+                        </Button>
+                      </motion.div>
+                    ) : gemsClaimed ? (
+                      <motion.p
+                        initial={{ opacity: 0, scale: 0.5 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        className="font-display text-sm tracking-wider text-neon-green text-center"
+                      >
+                        ✅ GEMS COLLECTED!
+                      </motion.p>
+                    ) : (
+                      <Button
+                        onClick={handleDismiss}
+                        variant="ghost"
+                        className="font-display text-xs tracking-wider text-muted-foreground"
+                      >
+                        DISMISS
+                      </Button>
+                    )}
                   </motion.div>
                 ) : (
                   <motion.div
