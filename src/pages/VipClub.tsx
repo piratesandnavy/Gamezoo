@@ -3,11 +3,23 @@ import { Crown, Lock, Rocket } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
+import { useTypewriter } from "@/hooks/use-typewriter";
 import VipHeroBanner from "@/components/vip/VipHeroBanner";
 import DailySpinWheel from "@/components/vip/DailySpinWheel";
 import LegendaryRewardsShop from "@/components/vip/LegendaryRewardsShop";
 import UltraGamesShowcase from "@/components/vip/UltraGamesShowcase";
 import VipCommunity from "@/components/vip/VipCommunity";
+
+function TypewriterText() {
+  const text = useTypewriter(40, 2000);
+  return (
+    <p className="text-muted-foreground max-w-sm mx-auto h-12">
+      The VIP Club is an exclusive experience for Ultra subscribers.{" "}
+      <span className="text-foreground/80">{text}</span>
+      <span className="animate-pulse text-accent">|</span>
+    </p>
+  );
+}
 
 export default function VipClub() {
   const { user, isAuthenticated } = useAuth();
@@ -34,9 +46,7 @@ export default function VipClub() {
             <h1 className="font-display text-3xl md:text-4xl font-black tracking-tight text-foreground">
               VIP <span className="text-accent">CLUB</span>
             </h1>
-            <p className="text-muted-foreground max-w-sm mx-auto">
-              The VIP Club is an exclusive experience for Ultra subscribers. Daily spins, legendary collectibles, and Ultra-only games await.
-            </p>
+            <TypewriterText />
           </div>
 
           <div className="grid grid-cols-3 gap-4 max-w-xs mx-auto text-center">
