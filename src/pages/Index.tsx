@@ -85,7 +85,36 @@ export default function Index() {
         </section>
       )}
 
-      {/* Games Grid */}
+      {/* Continue Playing - only when logged in */}
+      {isAuthenticated && (
+        <section className="container pb-10">
+          <div className="mb-6 flex items-center gap-2">
+            <Clock className="h-5 w-5 text-neon-yellow" />
+            <h2 className="font-display text-xl font-bold tracking-wide text-foreground">CONTINUE PLAYING</h2>
+          </div>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {GAMES.filter((g) => RECENTLY_PLAYED_IDS.includes(g.id)).map((game, i) => (
+              <GameCard key={game.id} game={game} index={i} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Popular Games */}
+      <section className="container pb-12">
+        <div className="mb-6 flex items-center gap-2">
+          <TrendingUp className="h-5 w-5 text-secondary" />
+          <h2 className="font-display text-xl font-bold tracking-wide text-foreground">POPULAR GAMES</h2>
+          <span className="ml-auto text-xs text-muted-foreground font-display tracking-wider">BY TOTAL PLAYS</span>
+        </div>
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {POPULAR_GAMES.map((game, i) => (
+            <GameCard key={game.id} game={game} index={i} />
+          ))}
+        </div>
+      </section>
+
+      {/* All Games Grid */}
       <section className="container pb-20">
         <div className="mb-8 flex items-center justify-between">
           <h2 className="font-display text-xl font-bold tracking-wide text-foreground">ALL GAMES</h2>
