@@ -1,0 +1,73 @@
+import { Link, useLocation } from "react-router-dom";
+import { useAuth } from "@/lib/auth-context";
+import { Gamepad2, User, LogOut, Crown } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+export default function Navbar() {
+  const { user, isAuthenticated, logout } = useAuth();
+  const location = useLocation();
+
+  const navLinks = [
+    { to: "/", label: "Games" },
+    { to: "/subscribe", label: "Subscribe" },
+  ];
+
+  return (
+    <nav className="sticky top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
+      <div className="container flex h-16 items-center justify-between">
+        <Link to="/" className="flex items-center gap-2 group">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 neon-border group-hover:glow-cyan transition-shadow">
+            <Gamepad2 className="h-5 w-5 text-primary" />
+          </div>
+          <span className="font-display text-lg font-bold tracking-wider text-foreground">
+            GAME<span className="text-primary">ZOO</span>
+          </span>
+        </Link>
+
+        <div className="hidden md:flex items-center gap-1">
+          {navLinks.map((link) => (
+            <Link
+              key={link.to}
+              to={link.to}
+              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                location.pathname === link.to
+                  ? "text-primary bg-primary/10"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
+              }`}
+            >
+              {link.label}
+            </Link>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-3">
+          {isAuthenticated && user ? (
+            <>
+              {user.isSubscribed && (
+                <span className="hidden sm:flex items-center gap-1 rounded-full bg-secondary/10 neon-border-magenta px-3 py-1 text-xs font-display text-secondary uppercase tracking-wider">
+                  <Crown className="h-3 w-3" />
+                  {user.subscriptionTier}
+                </span>
+              )}
+              <Link to="/profile">
+                <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground">
+                  <User className="h-4 w-4" />
+                  <span className="hidden sm:inline">{user.username}</span>
+                </Button>
+              </Link>
+              <Button variant="ghost" size="icon" onClick={logout} className="text-muted-foreground hover:text-destructive">
+                <LogOut className="h-4 w-4" />
+              </Button>
+            </>
+          ) : (
+            <Link to="/login">
+              <Button size="sm" className="font-display text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan">
+                SIGN IN
+              </Button>
+            </Link>
+          )}
+        </div>
+      </div>
+    </nav>
+  );
+}

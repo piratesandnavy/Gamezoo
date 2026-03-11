@@ -1,0 +1,75 @@
+import { motion } from "framer-motion";
+import { Lock, Star, Users } from "lucide-react";
+import { useAuth } from "@/lib/auth-context";
+import type { Game } from "@/lib/games-data";
+import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
+
+const colorMap: Record<string, string> = {
+  cyan: "neon-border glow-cyan",
+  magenta: "neon-border-magenta glow-magenta",
+  purple: "border border-accent/30 glow-purple",
+  yellow: "border border-neon-yellow/30",
+  green: "border border-neon-green/30",
+};
+
+const tierBadge: Record<string, { label: string; cls: string }> = {
+  free: { label: "FREE", cls: "bg-neon-green/20 text-neon-green" },
+  pro: { label: "PRO", cls: "bg-secondary/20 text-secondary" },
+  ultra: { label: "ULTRA", cls: "bg-accent/20 text-accent" },
+};
+
+export default function GameCard({ game, index }: { game: Game; index: number }) {
+  const { user, isAuthenticated } = useAuth();
+
+  const canAccess =
+    game.tier === "free" ||
+    (isAuthenticated && user?.isSubscribed && (
+      game.tier === "pro" || (game.tier === "ultra" && user.subscriptionTier === "ultra")
+    ));
+
+  const badge = tierBadge[game.tier];
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 30 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: index * 0.08, duration: 0.4 }}
+      className={`group relative overflow-hidden rounded-xl gradient-card ${colorMap[game.color] || "neon-border"} transition-all duration-300 hover:scale-[1.02]`}
+    >
+      {/* Emoji hero */}
+      <div className="flex h-40 items-center justify-center bg-muted/30 text-6xl select-none">
+        {game.emoji}
+      </div>
+
+      <div className="p-5 space-y-3">
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="font-display text-base font-bold tracking-wide text-foreground">{game.title}</h3>
+          <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-display tracking-widest ${badge.cls}`}>
+            {badge.label}
+          </span>
+        </div>
+
+        <p className="text-sm text-muted-foreground leading-relaxed line-clamp-2">{game.description}</p>
+
+        <div className="flex items-center gap-4 text-xs text-muted-foreground">
+          <span className="flex items-center gap-1"><Users className="h-3 w-3" /> {game.playerCount}</span>
+          <span className="flex items-center gap-1"><Star className="h-3 w-3 text-neon-yellow" /> {game.rating}</span>
+          <span className="rounded bg-muted px-2 py-0.5">{game.genre}</span>
+        </div>
+
+        {canAccess ? (
+          <Button asChild className="w-full font-display text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90">
+            <Link to={`/game/${game.id}`}>PLAY NOW</Link>
+          </Button>
+        ) : (
+          <Button asChild variant="outline" className="w-full font-display text-xs tracking-wider border-secondary/40 text-secondary hover:bg-secondary/10">
+            <Link to="/subscribe" className="flex items-center gap-2">
+              <Lock className="h-3 w-3" /> UNLOCK WITH {game.tier.toUpperCase()}
+            </Link>
+          </Button>
+        )}
+      </div>
+    </motion.div>
+  );
+}

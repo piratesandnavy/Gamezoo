@@ -1,14 +1,96 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { motion } from "framer-motion";
+import { useAuth } from "@/lib/auth-context";
+import { GAMES } from "@/lib/games-data";
+import GameCard from "@/components/GameCard";
+import StatsBar from "@/components/StatsBar";
+import { Gamepad2, Sparkles } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 
-const Index = () => {
+export default function Index() {
+  const { isAuthenticated } = useAuth();
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
-      </div>
+    <div className="min-h-screen">
+      {/* Hero */}
+      <section className="relative overflow-hidden py-20 md:py-28">
+        <div className="absolute inset-0 opacity-20">
+          <div className="absolute top-1/4 left-1/4 h-64 w-64 rounded-full bg-primary/30 blur-[100px]" />
+          <div className="absolute bottom-1/4 right-1/4 h-64 w-64 rounded-full bg-secondary/30 blur-[100px]" />
+          <div className="absolute top-1/2 left-1/2 h-48 w-48 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/20 blur-[80px]" />
+        </div>
+
+        <div className="container relative text-center space-y-6">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5 }}
+            className="inline-flex items-center gap-2 rounded-full bg-primary/10 neon-border px-4 py-1.5 text-xs font-display tracking-widest text-primary"
+          >
+            <Sparkles className="h-3 w-3" /> YOUR GAME UNIVERSE
+          </motion.div>
+
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1, duration: 0.5 }}
+            className="font-display text-4xl md:text-6xl lg:text-7xl font-black tracking-tight"
+          >
+            <span className="text-foreground">ONE PORTAL.</span>
+            <br />
+            <span className="bg-clip-text text-transparent gradient-hero">INFINITE GAMES.</span>
+          </motion.h1>
+
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2, duration: 0.5 }}
+            className="mx-auto max-w-lg text-muted-foreground"
+          >
+            Your central hub for all games. One account, one subscription, endless fun. Track your progress across every game.
+          </motion.p>
+
+          {!isAuthenticated && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3, duration: 0.5 }}
+              className="flex items-center justify-center gap-4"
+            >
+              <Link to="/login">
+                <Button size="lg" className="font-display text-sm tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan">
+                  <Gamepad2 className="mr-2 h-4 w-4" /> GET STARTED
+                </Button>
+              </Link>
+              <Link to="/subscribe">
+                <Button size="lg" variant="outline" className="font-display text-sm tracking-wider border-secondary/40 text-secondary hover:bg-secondary/10">
+                  VIEW PLANS
+                </Button>
+              </Link>
+            </motion.div>
+          )}
+        </div>
+      </section>
+
+      {/* Stats */}
+      {isAuthenticated && (
+        <section className="container pb-8">
+          <StatsBar />
+        </section>
+      )}
+
+      {/* Games Grid */}
+      <section className="container pb-20">
+        <div className="mb-8 flex items-center justify-between">
+          <h2 className="font-display text-xl font-bold tracking-wide text-foreground">ALL GAMES</h2>
+          <span className="text-sm text-muted-foreground">{GAMES.length} games</span>
+        </div>
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {GAMES.map((game, i) => (
+            <GameCard key={game.id} game={game} index={i} />
+          ))}
+        </div>
+      </section>
     </div>
   );
-};
-
-export default Index;
+}
