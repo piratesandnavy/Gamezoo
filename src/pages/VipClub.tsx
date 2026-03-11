@@ -48,7 +48,7 @@ export default function VipClub() {
             <TypewriterText />
           </div>
 
-          <div className="grid grid-cols-3 gap-4 max-w-xs mx-auto text-center">
+          <div className="grid grid-cols-3 gap-4 max-w-xs mx-auto text-center mb-4">
             {[
               { icon: "🎰", label: "Daily Spins" },
               { icon: "✨", label: "Legendaries" },
