@@ -35,9 +35,7 @@ export default function VipClub() {
             <h1 className="font-display text-3xl md:text-4xl font-black tracking-tight text-foreground">
               VIP <span className="text-accent">CLUB</span>
             </h1>
-            <p className="text-muted-foreground max-w-sm mx-auto">
-              The VIP Club is an exclusive experience for Ultra subscribers. Daily spins, legendary collectibles, and Ultra-only games await.
-            </p>
+            <TypewriterText />
           </div>
 
           <div className="grid grid-cols-3 gap-4 max-w-xs mx-auto text-center">
