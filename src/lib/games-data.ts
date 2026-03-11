@@ -30,7 +30,7 @@ export const GAMES: Game[] = [
     genre: "Racing",
     tier: "pro",
     playerCount: "8.3K",
-    rating: 4.5,
+    totalPlays: 92000,
     color: "magenta",
     emoji: "🏎️",
   },
