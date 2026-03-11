@@ -1,6 +1,6 @@
-import { useState, useRef } from "react";
-import { motion } from "framer-motion";
-import { Zap, Gift, Star, Flame } from "lucide-react";
+import { useState, useCallback, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Zap, Gift, Star, Flame, Check, RotateCw, Gem } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const SEGMENTS = [
@@ -19,16 +19,19 @@ export default function DailySpinWheel({ userPoints, multiplier }: { userPoints:
   const [result, setResult] = useState<typeof SEGMENTS[0] | null>(null);
   const [rotation, setRotation] = useState(0);
   const [hasSpun, setHasSpun] = useState(false);
+  const [collected, setCollected] = useState(false);
+  const [extraSpins, setExtraSpins] = useState(0);
   const wheelRef = useRef<HTMLDivElement>(null);
 
   const spin = () => {
-    if (spinning || hasSpun) return;
+    if (spinning) return;
     setSpinning(true);
     setResult(null);
+    setCollected(false);
 
     const segmentAngle = 360 / SEGMENTS.length;
     const winIndex = Math.floor(Math.random() * SEGMENTS.length);
-    const targetAngle = 360 * 5 + (360 - winIndex * segmentAngle - segmentAngle / 2);
+    const targetAngle = rotation + 360 * 5 + (360 - winIndex * segmentAngle - segmentAngle / 2);
     setRotation(targetAngle);
 
     setTimeout(() => {
@@ -37,6 +40,18 @@ export default function DailySpinWheel({ userPoints, multiplier }: { userPoints:
       setHasSpun(true);
     }, 4000);
   };
+
+  const handleCollect = useCallback(() => {
+    setCollected(true);
+  }, []);
+
+  const handleSpinAgain = useCallback(() => {
+    if (extraSpins >= 3) return; // max 3 extra spins
+    setExtraSpins((p) => p + 1);
+    setHasSpun(false);
+    setResult(null);
+    setCollected(false);
+  }, [extraSpins]);
 
   const rarityColors: Record<string, string> = {
     common: "text-muted-foreground",
@@ -122,32 +137,87 @@ export default function DailySpinWheel({ userPoints, multiplier }: { userPoints:
         <div className="space-y-6 text-center md:text-left">
           <Button
             size="lg"
-            disabled={spinning || hasSpun}
+            disabled={spinning || (hasSpun && !collected)}
             onClick={spin}
             className="font-display text-sm tracking-wider bg-accent text-accent-foreground hover:bg-accent/90 glow-purple disabled:opacity-50"
           >
             <Flame className="h-4 w-4 mr-2" />
-            {hasSpun ? "COME BACK TOMORROW" : spinning ? "SPINNING..." : "SPIN NOW"}
+            {spinning ? "SPINNING..." : hasSpun && collected ? "SPIN COMPLETE" : "SPIN NOW"}
           </Button>
 
-          {result && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="rounded-xl gradient-card neon-border p-6 space-y-2 max-w-xs"
-            >
-              <p className="text-sm text-muted-foreground font-display tracking-widest">YOU WON</p>
-              <div className="flex items-center gap-3">
-                <span className="text-4xl">{result.icon}</span>
-                <div>
-                  <p className={`font-display text-lg font-bold ${rarityColors[result.rarity]}`}>
-                    {result.label}
-                  </p>
-                  <p className="text-xs text-muted-foreground uppercase font-display tracking-widest">{result.rarity}</p>
+          <AnimatePresence mode="wait">
+            {result && !collected && (
+              <motion.div
+                key="result-card"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                onClick={handleCollect}
+                className="rounded-xl gradient-card neon-border p-6 space-y-3 max-w-xs cursor-pointer hover:scale-[1.02] transition-transform active:scale-[0.98]"
+              >
+                <p className="text-sm text-muted-foreground font-display tracking-widest">YOU WON</p>
+                <div className="flex items-center gap-3">
+                  <motion.span
+                    className="text-4xl"
+                    animate={{ scale: [1, 1.2, 1] }}
+                    transition={{ repeat: Infinity, duration: 1.5 }}
+                  >
+                    {result.icon}
+                  </motion.span>
+                  <div>
+                    <p className={`font-display text-lg font-bold ${rarityColors[result.rarity]}`}>
+                      {result.label}
+                    </p>
+                    <p className="text-xs text-muted-foreground uppercase font-display tracking-widest">{result.rarity}</p>
+                  </div>
                 </div>
-              </div>
-            </motion.div>
-          )}
+                <Button
+                  size="sm"
+                  onClick={(e) => { e.stopPropagation(); handleCollect(); }}
+                  className="w-full font-display text-[10px] tracking-widest bg-neon-green/90 text-background hover:bg-neon-green"
+                >
+                  <Check className="h-3 w-3 mr-1" /> COLLECT
+                </Button>
+              </motion.div>
+            )}
+
+            {result && collected && (
+              <motion.div
+                key="collected-card"
+                initial={{ scale: 0, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                className="rounded-xl gradient-card neon-border p-6 space-y-4 max-w-xs"
+              >
+                <motion.div
+                  initial={{ scale: 0 }}
+                  animate={{ scale: [0, 1.3, 1] }}
+                  transition={{ duration: 0.4 }}
+                  className="flex items-center justify-center gap-2 text-neon-green"
+                >
+                  <Check className="h-5 w-5" />
+                  <span className="font-display text-sm tracking-widest font-bold">COLLECTED!</span>
+                </motion.div>
+                <div className="flex items-center gap-3 justify-center">
+                  <span className="text-3xl">{result.icon}</span>
+                  <p className={`font-display text-base font-bold ${rarityColors[result.rarity]}`}>{result.label}</p>
+                </div>
+                {extraSpins < 3 && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={handleSpinAgain}
+                    className="w-full font-display text-[10px] tracking-widest border-accent/40 text-accent hover:bg-accent/10"
+                  >
+                    <RotateCw className="h-3 w-3 mr-1" />
+                    SPIN AGAIN
+                    <span className="ml-1.5 inline-flex items-center gap-0.5 rounded-full bg-neon-yellow/15 border border-neon-yellow/30 px-1.5 py-0.5 text-[9px] text-neon-yellow">
+                      <Gem className="h-2.5 w-2.5" /> 10
+                    </span>
+                  </Button>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           <div className="text-xs text-muted-foreground space-y-1">
             <p>🔥 Streak bonus: Spin 7 days in a row for a guaranteed Legendary!</p>
