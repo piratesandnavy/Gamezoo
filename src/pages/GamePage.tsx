@@ -3,7 +3,7 @@ import { useParams, Navigate, Link } from "react-router-dom";
 import { useAuth } from "@/lib/auth-context";
 import { GAMES } from "@/lib/games-data";
 import { motion } from "framer-motion";
-import { ArrowLeft, Lock, Crown, Play, Star, Trophy, X, Hash } from "lucide-react";
+import { ArrowLeft, Lock, Crown, Play, Star, Trophy, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -163,15 +163,15 @@ export default function GamePage() {
           <span className="text-2xl">{game.emoji}</span>
           <div className="min-w-0 flex-1">
             <h1 className="font-display text-base font-black tracking-wide text-foreground truncate">{game.title}</h1>
-            <p className="text-xs text-muted-foreground">{game.description}</p>
+            <p className="text-xs text-muted-foreground truncate">{game.description}</p>
           </div>
         </div>
 
         {/* Inline stats bar */}
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1 rounded-md bg-muted/40 px-2 py-1">
-            <Hash className="h-3 w-3 text-primary" />
-            <span className="font-display text-[11px] font-bold text-foreground">
+          <div className="flex items-center gap-1.5 rounded-lg bg-muted/40 px-3 py-1.5">
+            <Play className="h-3.5 w-3.5 text-primary" />
+            <span className="font-display text-xs font-bold text-foreground">
               {stats ? stats.totalPlayed.toLocaleString() : "—"}
             </span>
           </div>
