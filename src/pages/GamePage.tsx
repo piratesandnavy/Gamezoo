@@ -3,7 +3,7 @@ import { useParams, Navigate, Link } from "react-router-dom";
 import { useAuth } from "@/lib/auth-context";
 import { GAMES } from "@/lib/games-data";
 import { motion } from "framer-motion";
-import { ArrowLeft, Lock, Users, Play, Star } from "lucide-react";
+import { ArrowLeft, Lock, Crown, Play, Star, Trophy, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -30,6 +30,7 @@ export default function GamePage() {
   const queryClient = useQueryClient();
   const game = GAMES.find((g) => g.id === gameId);
   const [hoverStar, setHoverStar] = useState(0);
+  const [showLeaderboard, setShowLeaderboard] = useState(false);
 
   if (!game) return <Navigate to="/" />;
 
@@ -49,7 +50,38 @@ export default function GamePage() {
         .eq("game_id", gameId!)
         .gte("played_at", tenMinsAgo);
 
-      return { totalPlayed: count ?? 0, playingNow: activeCount ?? 0 };
+      return { totalPlayed: count ?? 0 };
+    },
+  });
+
+  // Fetch leaderboard
+  const { data: leaderboard } = useQuery({
+    queryKey: ["game-leaderboard", gameId],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("game_sessions")
+        .select("score, user_id, played_at")
+        .eq("game_id", gameId!)
+        .order("score", { ascending: false })
+        .limit(10);
+
+      if (!data || data.length === 0) return [];
+
+      // Fetch usernames
+      const userIds = [...new Set(data.map((d) => d.user_id))];
+      const { data: profiles } = await supabase
+        .from("profiles")
+        .select("user_id, username")
+        .in("user_id", userIds);
+
+      const nameMap = new Map(profiles?.map((p) => [p.user_id, p.username]) ?? []);
+
+      return data.map((d) => ({
+        score: d.score,
+        username: nameMap.get(d.user_id) || "Anonymous",
+        played_at: d.played_at,
+        user_id: d.user_id,
+      }));
     },
   });
 
@@ -161,12 +193,15 @@ export default function GamePage() {
             <p className="text-[10px] font-display tracking-widest text-muted-foreground">TIMES PLAYED</p>
           </div>
 
-          <div className="rounded-xl gradient-card border border-border/30 p-4 text-center space-y-1">
-            <Users className="mx-auto h-5 w-5 text-neon-green" />
+          <div
+            onClick={() => setShowLeaderboard(true)}
+            className="rounded-xl gradient-card border border-border/30 p-4 text-center space-y-1 cursor-pointer hover:border-neon-yellow/40 transition-colors"
+          >
+            <Crown className="mx-auto h-5 w-5 text-neon-yellow" />
             <p className="font-display text-2xl font-black text-foreground">
-              {stats ? stats.playingNow : "—"}
+              {leaderboard && leaderboard.length > 0 ? leaderboard[0].score.toLocaleString() : "—"}
             </p>
-            <p className="text-[10px] font-display tracking-widest text-muted-foreground">PLAYING NOW</p>
+            <p className="text-[10px] font-display tracking-widest text-muted-foreground">HIGH SCORE</p>
           </div>
 
           <div className="rounded-xl gradient-card border border-border/30 p-4 text-center space-y-1">
@@ -217,6 +252,59 @@ export default function GamePage() {
             )}
           </div>
         </motion.div>
+
+        {/* Leaderboard popup */}
+        {showLeaderboard && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm"
+            onClick={() => setShowLeaderboard(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="w-full max-w-md rounded-2xl gradient-card neon-border p-6 space-y-4 mx-4"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Trophy className="h-5 w-5 text-neon-yellow" />
+                  <h2 className="font-display text-lg font-bold tracking-wide text-foreground">LEADERBOARD</h2>
+                </div>
+                <button onClick={() => setShowLeaderboard(false)} className="text-muted-foreground hover:text-foreground">
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              {leaderboard && leaderboard.length > 0 ? (
+                <div className="space-y-2">
+                  {leaderboard.map((entry, i) => (
+                    <div
+                      key={i}
+                      className={`flex items-center gap-3 rounded-lg px-4 py-3 ${
+                        i === 0 ? "bg-neon-yellow/10 border border-neon-yellow/20" :
+                        i === 1 ? "bg-muted/60 border border-border/30" :
+                        i === 2 ? "bg-accent/5 border border-accent/10" :
+                        "bg-muted/30"
+                      }`}
+                    >
+                      <span className={`font-display text-sm font-black w-6 text-center ${
+                        i === 0 ? "text-neon-yellow" : i === 1 ? "text-foreground" : i === 2 ? "text-accent" : "text-muted-foreground"
+                      }`}>
+                        {i + 1}
+                      </span>
+                      <span className="flex-1 text-sm text-foreground truncate">{entry.username}</span>
+                      <span className="font-display text-sm font-bold text-foreground">{entry.score.toLocaleString()}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground text-center py-6">No scores yet. Be the first to play!</p>
+              )}
+            </motion.div>
+          </motion.div>
+        )}
       </div>
     </div>
   );
