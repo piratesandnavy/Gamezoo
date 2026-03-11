@@ -154,7 +154,7 @@ export default function GamePage() {
   const activeStarValue = hoverStar || ratingData?.userRating || 0;
 
   return (
-    <div className="h-[calc(100vh-4rem)] overflow-y-auto scrollbar-thin scrollbar-thumb-muted-foreground/20 scrollbar-track-transparent">
+    <div className="h-[calc(100vh-4rem)] overflow-y-auto scrollbar-none">
       <div className="container max-w-2xl flex flex-col py-3 gap-3">
         {/* Compact header row */}
         <div className="flex items-center gap-3">
