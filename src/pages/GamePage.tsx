@@ -38,6 +38,12 @@ export default function GamePage() {
   const game = GAMES.find((g) => g.id === gameId);
   const [hoverStar, setHoverStar] = useState(0);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
+  const { saveSession } = useGameSession();
+
+  const handleGameOver = useCallback((score: number, durationSeconds?: number) => {
+    if (!gameId) return;
+    saveSession({ gameId, score, durationSeconds });
+  }, [gameId, saveSession]);
 
   if (!game) return <Navigate to="/" />;
 
