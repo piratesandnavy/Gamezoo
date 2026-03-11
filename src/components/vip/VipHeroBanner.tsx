@@ -4,7 +4,11 @@ import { Crown, Zap, Gift } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { UserProfile } from "@/lib/auth-context";
 
+const DAILY_GIFTS = ["🎁 +50 Bonus Points", "💎 Rare Collectible Chance", "⚡ 2x XP for 1 Hour", "🔥 +3 Streak Shield", "🎲 Mystery Loot Box"];
+
 export default function VipHeroBanner({ user }: { user: UserProfile }) {
+  const [giftRevealed, setGiftRevealed] = useState(false);
+  const [dailyGift] = useState(() => DAILY_GIFTS[Math.floor(Math.random() * DAILY_GIFTS.length)]);
   return (
     <div className="relative overflow-hidden border-b border-border/50">
       {/* Animated background glow */}
