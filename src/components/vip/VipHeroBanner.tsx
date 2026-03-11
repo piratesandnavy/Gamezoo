@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Crown, Zap, Gift, Check, Sparkles } from "lucide-react";
+import { Crown, Zap, Gift, Check, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import type { UserProfile } from "@/lib/auth-context";
