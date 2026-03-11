@@ -247,6 +247,8 @@ export default function VipHeroBanner({ user }: { user: UserProfile }) {
               )}
             </div>
           </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
     </div>
