@@ -3,9 +3,20 @@ import { useAuth } from "@/lib/auth-context";
 import { GAMES } from "@/lib/games-data";
 import GameCard from "@/components/GameCard";
 import StatsBar from "@/components/StatsBar";
-import { Gamepad2, Sparkles, Clock, TrendingUp } from "lucide-react";
+import {
+  Gamepad2, Sparkles, Clock, TrendingUp,
+  Sword, Shield, Trophy, Target, Zap, Flame, Crown, Dice1,
+  Crosshair, Heart, Star, Rocket, Ghost, Skull, Gem, Bug,
+  Puzzle, Joystick, Timer, Bomb, Wand2, Swords, CircleDot, Hexagon,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+
+const ICON_LIST = [
+  Sword, Shield, Trophy, Target, Zap, Flame, Crown, Dice1,
+  Crosshair, Heart, Star, Rocket, Ghost, Skull, Gem, Bug,
+  Puzzle, Joystick, Timer, Bomb, Wand2, Swords, CircleDot, Hexagon, Gamepad2,
+];
 
 // Mock recently played game IDs for the logged-in user
 const RECENTLY_PLAYED_IDS = ["game1", "game4", "game2"];
@@ -20,10 +31,29 @@ export default function Index() {
     <div className="min-h-screen">
       {/* Hero */}
       <section className="relative overflow-hidden py-20 md:py-28">
+        {/* Glow blobs */}
         <div className="absolute inset-0 opacity-20">
           <div className="absolute top-1/4 left-1/4 h-64 w-64 rounded-full bg-primary/30 blur-[100px]" />
           <div className="absolute bottom-1/4 right-1/4 h-64 w-64 rounded-full bg-secondary/30 blur-[100px]" />
           <div className="absolute top-1/2 left-1/2 h-48 w-48 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/20 blur-[80px]" />
+        </div>
+
+        {/* Infinite scrolling icon marquee rows */}
+        <div className="pointer-events-none absolute inset-0 flex flex-col justify-between overflow-hidden opacity-[0.07]">
+          {[0, 1, 2].map((row) => (
+            <div key={row} className="flex whitespace-nowrap" style={{ animationDirection: row % 2 === 0 ? 'normal' : 'reverse' }}>
+              <div className={`flex shrink-0 items-center gap-10 py-4 ${row % 2 === 0 ? 'animate-marquee' : 'animate-marquee-reverse'}`}>
+                {[...ICON_LIST, ...ICON_LIST].map((Icon, i) => (
+                  <Icon key={`${row}-a-${i}`} className="h-10 w-10 stroke-foreground stroke-[1.2]" fill="none" />
+                ))}
+              </div>
+              <div className={`flex shrink-0 items-center gap-10 py-4 ${row % 2 === 0 ? 'animate-marquee' : 'animate-marquee-reverse'}`} aria-hidden>
+                {[...ICON_LIST, ...ICON_LIST].map((Icon, i) => (
+                  <Icon key={`${row}-b-${i}`} className="h-10 w-10 stroke-foreground stroke-[1.2]" fill="none" />
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
 
         <div className="container relative text-center space-y-6">
