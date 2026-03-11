@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useParams, Navigate, Link } from "react-router-dom";
 import { useAuth } from "@/lib/auth-context";
 import { GAMES } from "@/lib/games-data";
@@ -5,13 +6,14 @@ import { motion } from "framer-motion";
 import { ArrowLeft, Lock, Users, Play, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import PixelDungeonGame from "@/components/games/PixelDungeonGame";
 import NeonRacersGame from "@/components/games/NeonRacersGame";
 import SkyWarriorsGame from "@/components/games/SkyWarriorsGame";
 import QuizBlitzGame from "@/components/games/QuizBlitzGame";
 import BlockBuilderGame from "@/components/games/BlockBuilderGame";
 import ShadowQuestGame from "@/components/games/ShadowQuestGame";
+import { toast } from "sonner";
 
 const GAME_COMPONENTS: Record<string, React.ComponentType> = {
   game1: PixelDungeonGame,
@@ -25,11 +27,13 @@ const GAME_COMPONENTS: Record<string, React.ComponentType> = {
 export default function GamePage() {
   const { gameId } = useParams();
   const { user, isAuthenticated } = useAuth();
+  const queryClient = useQueryClient();
   const game = GAMES.find((g) => g.id === gameId);
+  const [hoverStar, setHoverStar] = useState(0);
 
   if (!game) return <Navigate to="/" />;
 
-  // Fetch aggregate stats for this game
+  // Fetch play stats
   const { data: stats } = useQuery({
     queryKey: ["game-stats", gameId],
     queryFn: async () => {
@@ -38,7 +42,6 @@ export default function GamePage() {
         .select("*", { count: "exact", head: true })
         .eq("game_id", gameId!);
 
-      // "Playing now" = sessions in the last 10 minutes
       const tenMinsAgo = new Date(Date.now() - 10 * 60 * 1000).toISOString();
       const { count: activeCount } = await supabase
         .from("game_sessions")
@@ -50,6 +53,48 @@ export default function GamePage() {
     },
   });
 
+  // Fetch real ratings
+  const { data: ratingData } = useQuery({
+    queryKey: ["game-ratings", gameId],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("game_ratings")
+        .select("rating, user_id")
+        .eq("game_id", gameId!);
+
+      if (!data || data.length === 0) {
+        return { avg: 0, count: 0, userRating: 0 };
+      }
+
+      const sum = data.reduce((a, r) => a + r.rating, 0);
+      const avg = sum / data.length;
+      const userRating = user?.id
+        ? data.find((r) => r.user_id === user.id)?.rating ?? 0
+        : 0;
+
+      return { avg: Math.round(avg * 10) / 10, count: data.length, userRating };
+    },
+  });
+
+  // Submit rating
+  const rateMutation = useMutation({
+    mutationFn: async (rating: number) => {
+      if (!user?.id) throw new Error("Not logged in");
+      const { error } = await supabase
+        .from("game_ratings")
+        .upsert(
+          { user_id: user.id, game_id: gameId!, rating },
+          { onConflict: "user_id,game_id" }
+        );
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["game-ratings", gameId] });
+      toast.success("Rating saved!");
+    },
+    onError: () => toast.error("Failed to save rating"),
+  });
+
   const canAccess =
     game.tier === "free" ||
     (isAuthenticated && user?.isSubscribed && (
@@ -57,6 +102,9 @@ export default function GamePage() {
     ));
 
   const GameComponent = gameId ? GAME_COMPONENTS[gameId] : null;
+  const displayRating = ratingData?.avg || 0;
+  const voteCount = ratingData?.count || 0;
+  const activeStarValue = hoverStar || ratingData?.userRating || 0;
 
   return (
     <div className="min-h-[calc(100vh-4rem)] py-8">
@@ -122,16 +170,51 @@ export default function GamePage() {
           </div>
 
           <div className="rounded-xl gradient-card border border-border/30 p-4 text-center space-y-1">
-            <div className="flex justify-center gap-0.5">
-              {[1, 2, 3, 4, 5].map((s) => (
-                <Star
-                  key={s}
-                  className={`h-4 w-4 ${s <= Math.round(game.rating) ? "fill-neon-yellow text-neon-yellow" : "text-muted-foreground/30"}`}
-                />
-              ))}
-            </div>
-            <p className="font-display text-2xl font-black text-foreground">{game.rating}</p>
-            <p className="text-[10px] font-display tracking-widest text-muted-foreground">RATING</p>
+            {voteCount === 0 ? (
+              <>
+                <div className="flex justify-center gap-0.5">
+                  {[1, 2, 3, 4, 5].map((s) => (
+                    <Star
+                      key={s}
+                      className={`h-4 w-4 transition-colors cursor-pointer ${
+                        s <= activeStarValue
+                          ? "fill-neon-yellow text-neon-yellow"
+                          : "text-muted-foreground/30 hover:text-neon-yellow/50"
+                      }`}
+                      onMouseEnter={() => isAuthenticated && setHoverStar(s)}
+                      onMouseLeave={() => setHoverStar(0)}
+                      onClick={() => isAuthenticated && rateMutation.mutate(s)}
+                    />
+                  ))}
+                </div>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {isAuthenticated ? "Be the first to rate this game!" : "Log in to rate"}
+                </p>
+                <p className="text-[10px] font-display tracking-widest text-muted-foreground">0 VOTES</p>
+              </>
+            ) : (
+              <>
+                <div className="flex justify-center gap-0.5">
+                  {[1, 2, 3, 4, 5].map((s) => (
+                    <Star
+                      key={s}
+                      className={`h-4 w-4 transition-colors cursor-pointer ${
+                        s <= (hoverStar || Math.round(displayRating))
+                          ? "fill-neon-yellow text-neon-yellow"
+                          : "text-muted-foreground/30 hover:text-neon-yellow/50"
+                      }`}
+                      onMouseEnter={() => isAuthenticated && setHoverStar(s)}
+                      onMouseLeave={() => setHoverStar(0)}
+                      onClick={() => isAuthenticated && rateMutation.mutate(s)}
+                    />
+                  ))}
+                </div>
+                <p className="font-display text-2xl font-black text-foreground">{displayRating}</p>
+                <p className="text-[10px] font-display tracking-widest text-muted-foreground">
+                  {voteCount} {voteCount === 1 ? "VOTE" : "VOTES"}
+                </p>
+              </>
+            )}
           </div>
         </motion.div>
       </div>
