@@ -199,7 +199,7 @@ export default function BugReportForm() {
                       <motion.p
                         initial={{ opacity: 0, scale: 0.5 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        className="font-display text-sm tracking-wider text-neon-green text-center"
+                        className="font-display text-sm tracking-wider text-neon-yellow text-center"
                       >
                         ✅ GEMS COLLECTED!
                       </motion.p>
