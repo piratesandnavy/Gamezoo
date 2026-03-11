@@ -25,6 +25,18 @@ export default function Profile() {
   const [editing, setEditing] = useState(false);
   const [editUsername, setEditUsername] = useState("");
   const [editEmail, setEditEmail] = useState("");
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) return;
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      updateProfile({ avatarUrl: reader.result as string });
+    };
+    reader.readAsDataURL(file);
+  };
 
   if (!isAuthenticated || !user) return <Navigate to="/login" />;
 
