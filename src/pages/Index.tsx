@@ -263,13 +263,22 @@ export default function Index() {
             {popularSort === "rating" ? "BY RATING" : "BY TOTAL PLAYS"}
           </button>
         </div>
-        <div className="flex gap-6 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-hide">
-          {popularGames.map((game, i) => (
-            <div key={game.id} className="w-[280px] sm:w-[300px] snap-start shrink-0">
-              <GameCard game={game} index={i} />
-            </div>
-          ))}
-        </div>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={popularSort}
+            initial={{ opacity: 0, x: 30 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -30 }}
+            transition={{ duration: 0.3, ease: "easeInOut" }}
+            className="flex gap-6 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-hide"
+          >
+            {popularGames.map((game, i) => (
+              <div key={game.id} className="w-[280px] sm:w-[300px] snap-start shrink-0">
+                <GameCard game={game} index={i} />
+              </div>
+            ))}
+          </motion.div>
+        </AnimatePresence>
       </section>
 
       {/* All Games Grid */}
