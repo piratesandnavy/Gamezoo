@@ -41,13 +41,13 @@ export function useGameSession() {
       // 2. Insert session to DB (single write)
       if (!user?.id) return;
 
-      const { error } = await supabase.from("game_sessions").insert({
+      const { error } = await supabase.from("game_sessions").insert([{
         user_id: user.id,
         game_id: gameId,
         score,
         duration_seconds: durationSeconds ?? 0,
         metadata: metadata ?? {},
-      });
+      }]);
 
       if (error) {
         console.error("Failed to save game session:", error.message);
