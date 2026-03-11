@@ -17,6 +17,7 @@ export interface UserProfile {
   email: string;
   avatarUrl: string;
   points: number;
+  gems: number;
   streak: number;
   level: number;
   isSubscribed: boolean;
