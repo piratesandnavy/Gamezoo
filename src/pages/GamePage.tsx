@@ -39,6 +39,7 @@ export default function GamePage() {
   const [hoverStar, setHoverStar] = useState(0);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
   const [showRatingStars, setShowRatingStars] = useState(false);
+  const [expandDesc, setExpandDesc] = useState(false);
   const { saveSession } = useGameSession();
 
   const handleGameOver = useCallback((score: number, durationSeconds?: number) => {
@@ -163,7 +164,12 @@ export default function GamePage() {
           <span className="text-2xl">{game.emoji}</span>
           <div className="min-w-0 flex-1">
             <h1 className="font-display text-base font-black tracking-wide text-foreground truncate">{game.title}</h1>
-            <p className="text-xs text-muted-foreground truncate">{game.description}</p>
+            <p
+              className={`text-xs text-muted-foreground cursor-pointer transition-all ${expandDesc ? '' : 'truncate'}`}
+              onClick={() => setExpandDesc(!expandDesc)}
+            >
+              {game.description}
+            </p>
           </div>
         </div>
 
