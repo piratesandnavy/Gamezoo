@@ -48,7 +48,11 @@ export default function DailySpinWheel({ userPoints, userGems, userId, multiplie
 
     const segmentAngle = 360 / SEGMENTS.length;
     const winIndex = Math.floor(Math.random() * SEGMENTS.length);
-    const targetAngle = rotation + 360 * 5 + (360 - winIndex * segmentAngle - segmentAngle / 2);
+    // The wheel renders segment i rotated by i*segmentAngle, with labels at the top.
+    // Pointer is at top (0°). To land on winIndex, we need that segment's center at 0°.
+    // Segment i center is at i*segmentAngle + segmentAngle/2.
+    // So we rotate by -(winIndex*segmentAngle + segmentAngle/2) + full spins.
+    const targetAngle = rotation + 360 * 5 + (360 - (winIndex * segmentAngle + segmentAngle / 2));
     setRotation(targetAngle);
 
     setTimeout(() => {
