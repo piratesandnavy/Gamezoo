@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { Navigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
