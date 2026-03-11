@@ -63,6 +63,7 @@ function generateLevel(level: number) {
 
 export default function PixelDungeonGame({ gameId, onGameOver }: GameComponentProps) {
   const startTimeRef = useRef<number>(Date.now());
+  const [started, setStarted] = useState(false);
   const [level, setLevel] = useState(1);
   const [playerPos, setPlayerPos] = useState({ x: 0, y: 0 });
   const [playerHp, setPlayerHp] = useState(10);
@@ -91,7 +92,7 @@ export default function PixelDungeonGame({ gameId, onGameOver }: GameComponentPr
     setPlayerPos({ x: 0, y: 0 });
   }, []);
 
-  useEffect(() => { initLevel(level); }, [level, initLevel]);
+  useEffect(() => { if (started) initLevel(level); }, [level, initLevel, started]);
 
   const addLog = (msg: string) => setLog(prev => [msg, ...prev].slice(0, 5));
 
@@ -168,6 +169,7 @@ export default function PixelDungeonGame({ gameId, onGameOver }: GameComponentPr
   const restart = () => {
     savedRef.current = false;
     startTimeRef.current = Date.now();
+    setStarted(true);
     setLevel(1);
     setPlayerHp(10);
     setScore(0);
@@ -175,6 +177,20 @@ export default function PixelDungeonGame({ gameId, onGameOver }: GameComponentPr
     setLog(["New adventure begins!"]);
     initLevel(1);
   };
+
+  if (!started) {
+    return (
+      <div className="text-center space-y-4 py-8">
+        <p className="text-6xl animate-float">⚔️</p>
+        <p className="font-display text-lg text-foreground">PIXEL DUNGEON</p>
+        <p className="text-sm text-muted-foreground">Explore dungeons, slay monsters, and collect treasure. Arrow keys or WASD to move.</p>
+        <button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90 glow-cyan">
+          ENTER DUNGEON
+        </button>
+        <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Earn points for defeating monsters, 💎 gems based on your score, and streak bonuses. Clear deeper levels for bigger rewards!</p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">

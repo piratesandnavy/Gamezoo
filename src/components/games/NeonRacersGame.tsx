@@ -123,6 +123,7 @@ export default function NeonRacersGame({ gameId, onGameOver }: GameComponentProp
         <button onClick={restart} className="rounded-lg bg-secondary px-6 py-2 font-display text-sm text-secondary-foreground tracking-wider hover:bg-secondary/90 glow-magenta">
           START RACE
         </button>
+        <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Earn points for distance traveled, 💎 gems based on your score, and streak bonuses. Survive longer for bigger rewards!</p>
       </div>
     );
   }

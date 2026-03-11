@@ -17,6 +17,7 @@ const COLORS = [
 type Cell = string | null;
 
 export default function BlockBuilderGame({ gameId, onGameOver }: GameComponentProps) {
+  const [started, setStarted] = useState(false);
   const [grid, setGrid] = useState<Cell[][]>(
     Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null))
   );
@@ -91,6 +92,20 @@ export default function BlockBuilderGame({ gameId, onGameOver }: GameComponentPr
       },
     },
   ];
+
+  if (!started) {
+    return (
+      <div className="text-center space-y-4 py-8">
+        <p className="text-6xl animate-float">🧱</p>
+        <p className="font-display text-lg text-foreground">BLOCK BUILDER</p>
+        <p className="text-sm text-muted-foreground">Create pixel art with colorful blocks. Use templates or go freestyle!</p>
+        <button onClick={() => setStarted(true)} className="rounded-lg bg-neon-green px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90">
+          START BUILDING
+        </button>
+        <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Earn points for blocks placed, 💎 gems for creative builds, and streak bonuses. Share your art with the community!</p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">

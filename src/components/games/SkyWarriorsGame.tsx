@@ -168,6 +168,7 @@ export default function SkyWarriorsGame({ gameId, onGameOver }: GameComponentPro
         <button onClick={restart} className="rounded-lg bg-accent px-6 py-2 font-display text-sm text-accent-foreground tracking-wider hover:bg-accent/90 glow-purple">
           LAUNCH
         </button>
+        <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Earn points per wave cleared, 💎 gems based on your score, and streak bonuses. High scorers unlock rare collectibles!</p>
       </div>
     );
   }
