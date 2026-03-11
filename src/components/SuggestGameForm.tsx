@@ -11,6 +11,7 @@ import { toast } from "sonner";
 const SUGGESTION_GEMS_REWARD = 10;
 
 export default function SuggestGameForm() {
+  const { user, isAuthenticated, refreshProfile } = useAuth();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [idea, setIdea] = useState("");
