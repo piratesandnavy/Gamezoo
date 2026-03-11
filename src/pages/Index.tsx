@@ -95,15 +95,10 @@ export default function Index() {
     },
   });
 
-  // Fallback popular games to static data if no sessions yet
+  // Popular games sorted by rating
   const popularGames = useMemo(() => {
-    if (popularGameIds && popularGameIds.length > 0) {
-      return popularGameIds
-        .map((id) => GAMES.find((g) => g.id === id))
-        .filter(Boolean) as typeof GAMES;
-    }
-    return [...GAMES].sort((a, b) => b.totalPlays - a.totalPlays).slice(0, 3);
-  }, [popularGameIds]);
+    return [...GAMES].sort((a, b) => b.rating - a.rating).slice(0, 3);
+  }, []);
 
   const recentGames = useMemo(() => {
     if (!recentlyPlayedIds || recentlyPlayedIds.length === 0) return [];
