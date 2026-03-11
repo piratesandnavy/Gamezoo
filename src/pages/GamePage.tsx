@@ -200,7 +200,7 @@ export default function GamePage() {
               />
             ))}
             <span className="text-[10px] text-muted-foreground ml-1 font-display">
-              {voteCount > 0 ? `${displayRating}` : ""}
+              {voteCount > 0 ? `${displayRating}` : "Be the first to rate!"}
             </span>
           </div>
         </div>
