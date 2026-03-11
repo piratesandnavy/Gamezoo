@@ -5,6 +5,7 @@ export interface Game {
   genre: string;
   tier: "free" | "pro" | "ultra";
   playerCount: string;
+  totalPlays: number;
   rating: number;
   color: string;
   emoji: string;

@@ -3,9 +3,15 @@ import { useAuth } from "@/lib/auth-context";
 import { GAMES } from "@/lib/games-data";
 import GameCard from "@/components/GameCard";
 import StatsBar from "@/components/StatsBar";
-import { Gamepad2, Sparkles } from "lucide-react";
+import { Gamepad2, Sparkles, Clock, TrendingUp } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+
+// Mock recently played game IDs for the logged-in user
+const RECENTLY_PLAYED_IDS = ["game1", "game4", "game2"];
+
+// Popular games sorted by total plays
+const POPULAR_GAMES = [...GAMES].sort((a, b) => b.totalPlays - a.totalPlays).slice(0, 3);
 
 export default function Index() {
   const { isAuthenticated } = useAuth();
