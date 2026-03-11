@@ -106,6 +106,9 @@ export default function SkyWarriorsGame({ gameId, onGameOver }: GameComponentPro
       if (keys.has("ArrowLeft") || keys.has("a")) setPlayerX(x => Math.max(5, x - 2.5));
       if (keys.has("ArrowRight") || keys.has("d")) setPlayerX(x => Math.min(95, x + 2.5));
 
+      // Auto-fire when Space or ArrowUp is held
+      if (keys.has(" ") || keys.has("ArrowUp")) shootRef.current();
+
       // Spawn enemies
       if (now - lastSpawnRef.current > Math.max(500, 1200 - wave * 50)) {
         lastSpawnRef.current = now;
