@@ -1,11 +1,14 @@
 import { useState, useRef, useCallback } from "react";
-import { Lightbulb, Mic, MicOff, Send, Loader2, PartyPopper } from "lucide-react";
+import { Lightbulb, Mic, MicOff, Send, Loader2, PartyPopper, Gem } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth-context";
 import { toast } from "sonner";
+
+const SUGGESTION_GEMS_REWARD = 10;
 
 export default function SuggestGameForm() {
   const [name, setName] = useState("");
