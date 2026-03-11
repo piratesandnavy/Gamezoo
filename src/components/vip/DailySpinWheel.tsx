@@ -219,18 +219,23 @@ export default function DailySpinWheel({ userPoints, userGems, userId, multiplie
                   <p className={`font-display text-base font-bold ${rarityColors[result.rarity]}`}>{result.label}</p>
                 </div>
                 {extraSpins < 3 && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={handleSpinAgain}
-                    className="w-full font-display text-[10px] tracking-widest border-accent/40 text-accent hover:bg-accent/10"
-                  >
-                    <RotateCw className="h-3 w-3 mr-1" />
-                    SPIN AGAIN
-                    <span className="ml-1.5 inline-flex items-center gap-0.5 rounded-full bg-neon-yellow/15 border border-neon-yellow/30 px-1.5 py-0.5 text-[9px] text-neon-yellow">
-                      <Gem className="h-2.5 w-2.5" /> 10
-                    </span>
-                  </Button>
+                  <div className="space-y-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={handleSpinAgain}
+                      className={`w-full font-display text-[10px] tracking-widest ${gems >= EXTRA_SPIN_COST ? "border-accent/40 text-accent hover:bg-accent/10" : "border-destructive/40 text-destructive hover:bg-destructive/10"}`}
+                    >
+                      <RotateCw className="h-3 w-3 mr-1" />
+                      {gems >= EXTRA_SPIN_COST ? "SPIN AGAIN" : "GET GEMS TO SPIN"}
+                      <span className="ml-1.5 inline-flex items-center gap-0.5 rounded-full bg-neon-yellow/15 border border-neon-yellow/30 px-1.5 py-0.5 text-[9px] text-neon-yellow">
+                        <Gem className="h-2.5 w-2.5" /> 10
+                      </span>
+                    </Button>
+                    <p className="text-[10px] text-muted-foreground text-center flex items-center justify-center gap-1">
+                      <Gem className="h-3 w-3 text-neon-yellow" /> {gems} gems available
+                    </p>
+                  </div>
                 )}
               </motion.div>
             )}
