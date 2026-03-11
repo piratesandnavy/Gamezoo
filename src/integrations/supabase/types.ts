@@ -150,6 +150,7 @@ export type Database = {
           gems: number
           id: string
           is_subscribed: boolean
+          last_played_at: string | null
           level: number
           points: number
           streak: number
@@ -164,6 +165,7 @@ export type Database = {
           gems?: number
           id?: string
           is_subscribed?: boolean
+          last_played_at?: string | null
           level?: number
           points?: number
           streak?: number
@@ -178,6 +180,7 @@ export type Database = {
           gems?: number
           id?: string
           is_subscribed?: boolean
+          last_played_at?: string | null
           level?: number
           points?: number
           streak?: number
