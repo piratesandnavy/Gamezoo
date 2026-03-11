@@ -63,7 +63,7 @@ export const GAMES: Game[] = [
     genre: "Sandbox",
     tier: "ultra",
     playerCount: "15K",
-    rating: 4.9,
+    totalPlays: 205000,
     color: "green",
     emoji: "🧱",
   },
