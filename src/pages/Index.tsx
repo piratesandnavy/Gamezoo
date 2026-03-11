@@ -155,7 +155,7 @@ export default function Index() {
         </div>
 
         {/* Infinite scrolling icon marquee rows */}
-        <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-between overflow-hidden opacity-[0.07]">
+        <div className="pointer-events-none absolute inset-0 flex flex-col justify-between overflow-hidden opacity-[0.07]">
           {[0, 1, 2].map((row) => (
             <div key={row} className="flex whitespace-nowrap" style={{ animationDirection: row % 2 === 0 ? 'normal' : 'reverse' }}>
               <div className={`flex shrink-0 items-center gap-10 py-4 ${row % 2 === 0 ? 'animate-marquee' : 'animate-marquee-reverse'}`}>
