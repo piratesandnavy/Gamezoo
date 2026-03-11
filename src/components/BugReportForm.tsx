@@ -1,4 +1,5 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useCallback } from "react";
+import { fireConfetti } from "@/lib/confetti";
 import { Bug, Send, Loader2, ChevronDown, ImagePlus, X, CheckCircle, Gem } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -112,6 +113,7 @@ export default function BugReportForm() {
       .eq("user_id", user.id);
     await refreshProfile?.();
     setGemsClaimed(true);
+    fireConfetti();
     toast.success(`+${BUG_REPORT_GEMS_REWARD} 💎 gems collected!`);
     setTimeout(() => {
       setOpen(false);
