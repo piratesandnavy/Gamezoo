@@ -1,5 +1,6 @@
-import { useState, useRef } from "react";
-import { Lightbulb, Mic, MicOff, Send, Loader2 } from "lucide-react";
+import { useState, useRef, useCallback } from "react";
+import { Lightbulb, Mic, MicOff, Send, Loader2, PartyPopper } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
