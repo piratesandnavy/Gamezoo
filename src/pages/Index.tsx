@@ -300,6 +300,8 @@ export default function Index() {
           ))}
         </div>
       </section>
+
+      <SuggestGameForm />
     </div>
   );
 }
