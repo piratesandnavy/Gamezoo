@@ -326,6 +326,7 @@ export default function Index() {
       </section>
 
       <SuggestGameForm />
+      <BugReportForm />
     </div>
   );
 }
