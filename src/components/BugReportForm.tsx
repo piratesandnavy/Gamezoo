@@ -162,7 +162,7 @@ export default function BugReportForm() {
                       animate={{ scale: [1, 1.2, 1] }}
                       transition={{ duration: 0.5 }}
                     >
-                      <CheckCircle className="h-12 w-12 text-neon-green" />
+                      <CheckCircle className="h-12 w-12 text-neon-yellow" />
                     </motion.div>
                     <p className="font-display text-base tracking-wider text-foreground text-center">
                       BUG REPORTED!
