@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
 
 const PHRASES = [
-  "Daily spins, legendary collectibles, and Ultra-only games await.",
-  "Earn exclusive rewards you can't get anywhere else.",
-  "Spin the wheel. Collect legendaries. Dominate.",
+  "The VIP Club is an exclusive experience for Ultra subscribers. Daily spins, legendary collectibles, and Ultra-only games await.",
+  "The VIP Club is an exclusive experience for Ultra subscribers. Earn exclusive rewards you can't get anywhere else.",
+  "The VIP Club is an exclusive experience for Ultra subscribers. Spin the wheel. Collect legendaries. Dominate.",
 ];
 
 export function useTypewriter(speed = 40, pause = 2000) {
