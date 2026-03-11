@@ -176,11 +176,15 @@ export default function Index() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1, duration: 0.5 }}
-            className="font-display text-4xl md:text-6xl lg:text-7xl font-black tracking-tight"
+            className="font-display text-4xl md:text-6xl lg:text-7xl font-black tracking-tight relative"
           >
             <span className="text-foreground">ONE PORTAL.</span>
             <br />
             <span className="bg-clip-text text-transparent gradient-hero">INFINITE GAMES.</span>
+            <br />
+            <span className="bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(135deg, hsl(230 25% 12%), hsl(230 25% 25%), hsl(230 25% 8%))", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", filter: "drop-shadow(0 1px 2px hsl(0 0% 100% / 0.15))" }}>
+              ALL THE FUN!
+            </span>
           </motion.h1>
 
           <motion.p
