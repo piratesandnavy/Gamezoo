@@ -29,6 +29,7 @@ export default function SkyWarriorsGame({ gameId, onGameOver }: GameComponentPro
   const startTimeRef = useRef<number>(0);
   const [score, setScore] = useState(0);
   const [playerX, setPlayerX] = useState(50);
+  const playerXRef = useRef(50);
   const [enemies, setEnemies] = useState<Enemy[]>([]);
   const [bullets, setBullets] = useState<Bullet[]>([]);
   const [hp, setHp] = useState(5);
