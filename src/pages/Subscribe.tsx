@@ -32,7 +32,7 @@ const plans = [
     name: "ULTRA",
     price: "$9.99",
     period: "/month",
-    icon: Rocket,
+    icon: Crown,
     color: "accent",
     border: "border border-accent/30",
     glow: "glow-purple",
