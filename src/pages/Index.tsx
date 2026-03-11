@@ -206,7 +206,7 @@ export default function Index() {
             transition={{ delay: 0.2, duration: 0.5 }}
             className="mx-auto max-w-lg text-muted-foreground"
           >
-            Your central hub for all games. One account, one subscription, endless fun. Track your progress across every game.
+            Your central hub for internet's weirdest games. One account, one subscription, endless fun. Track your progress across every game.
           </motion.p>
 
           {!isAuthenticated && (
