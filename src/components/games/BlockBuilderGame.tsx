@@ -1,5 +1,6 @@
 import { useState, useCallback } from "react";
 import { motion } from "framer-motion";
+import type { GameComponentProps } from "@/pages/GamePage";
 
 const GRID_SIZE = 12;
 const COLORS = [
