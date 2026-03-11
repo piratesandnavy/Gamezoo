@@ -211,7 +211,7 @@ export default function Index() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3, duration: 0.5 }}
-              className="flex items-center justify-center gap-4"
+              className="flex items-center justify-center gap-4 w-full"
             >
               <Link to="/login">
                 <Button size="lg" className="font-display text-sm tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan">
