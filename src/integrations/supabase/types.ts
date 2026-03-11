@@ -44,6 +44,36 @@ export type Database = {
         }
         Relationships: []
       }
+      game_sessions: {
+        Row: {
+          duration_seconds: number | null
+          game_id: string
+          id: string
+          metadata: Json | null
+          played_at: string
+          score: number
+          user_id: string
+        }
+        Insert: {
+          duration_seconds?: number | null
+          game_id: string
+          id?: string
+          metadata?: Json | null
+          played_at?: string
+          score?: number
+          user_id: string
+        }
+        Update: {
+          duration_seconds?: number | null
+          game_id?: string
+          id?: string
+          metadata?: Json | null
+          played_at?: string
+          score?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
