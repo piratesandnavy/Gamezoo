@@ -3,7 +3,7 @@ import { useParams, Navigate, Link } from "react-router-dom";
 import { useAuth } from "@/lib/auth-context";
 import { GAMES } from "@/lib/games-data";
 import { motion } from "framer-motion";
-import { ArrowLeft, Lock, Crown, Play, Star, Trophy, X } from "lucide-react";
+import { ArrowLeft, Lock, Crown, Play, Star, Trophy, X, Hash } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -170,6 +170,7 @@ export default function GamePage() {
         {/* Inline stats bar */}
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1.5 rounded-lg bg-muted/40 px-3 py-1.5">
+            <Hash className="h-3.5 w-3.5 text-primary" />
             <Play className="h-3.5 w-3.5 text-primary" />
             <span className="font-display text-xs font-bold text-foreground">
               {stats ? stats.totalPlayed.toLocaleString() : "—"}
