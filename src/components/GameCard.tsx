@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Lock, Star, Users, Play } from "lucide-react";
+import { Lock, Star, Users, Play, ExternalLink } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import type { Game } from "@/lib/games-data";
 import { Button } from "@/components/ui/button";
@@ -29,6 +29,19 @@ export default function GameCard({ game, index }: { game: Game; index: number })
     ));
 
   const badge = tierBadge[game.tier];
+  const isExternal = !!game.externalUrl;
+
+  const playButton = isExternal ? (
+    <Button asChild className="w-full font-display text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90">
+      <a href={game.externalUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
+        PLAY NOW <ExternalLink className="h-3 w-3" />
+      </a>
+    </Button>
+  ) : (
+    <Button asChild className="w-full font-display text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90">
+      <Link to={`/game/${game.id}`}>PLAY NOW</Link>
+    </Button>
+  );
 
   return (
     <motion.div
@@ -37,6 +50,13 @@ export default function GameCard({ game, index }: { game: Game; index: number })
       transition={{ delay: index * 0.08, duration: 0.4 }}
       className={`group relative overflow-hidden rounded-xl gradient-card ${colorMap[game.color] || "neon-border"} transition-all duration-300 hover:scale-[1.02]`}
     >
+      {/* External badge */}
+      {isExternal && (
+        <div className="absolute top-2 right-2 z-10 rounded-full bg-muted/80 backdrop-blur px-2 py-0.5 text-[9px] font-display tracking-widest text-muted-foreground flex items-center gap-1">
+          <ExternalLink className="h-2.5 w-2.5" /> EXTERNAL
+        </div>
+      )}
+
       {/* Emoji hero */}
       <div className="flex h-40 items-center justify-center bg-muted/30 text-6xl select-none">
         {game.emoji}
@@ -60,9 +80,7 @@ export default function GameCard({ game, index }: { game: Game; index: number })
         </div>
 
         {canAccess ? (
-          <Button asChild className="w-full font-display text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90">
-            <Link to={`/game/${game.id}`}>PLAY NOW</Link>
-          </Button>
+          playButton
         ) : (
           <Button asChild variant="outline" className="w-full font-display text-xs tracking-wider border-secondary/40 text-secondary hover:bg-secondary/10">
             <Link to="/subscribe" className="flex items-center gap-2">
