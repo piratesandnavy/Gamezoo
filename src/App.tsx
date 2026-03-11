@@ -8,6 +8,7 @@ import Navbar from "@/components/Navbar";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
 import Subscribe from "./pages/Subscribe";
+import VipClub from "./pages/VipClub";
 import Profile from "./pages/Profile";
 import GamePage from "./pages/GamePage";
 import NotFound from "./pages/NotFound";
