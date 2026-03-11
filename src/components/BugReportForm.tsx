@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { Bug, Send, Loader2, ChevronDown, ImagePlus, X } from "lucide-react";
+import { Bug, Send, Loader2, ChevronDown, ImagePlus, X, CheckCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
