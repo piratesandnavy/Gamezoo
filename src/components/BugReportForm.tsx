@@ -93,7 +93,9 @@ export default function BugReportForm() {
       setGameName("");
       setDescription("");
       clearScreenshot();
-      toast.success("Bug report submitted! Thanks for helping us improve.");
+      setSubmitted(true);
+      setOpen(true);
+      setTimeout(() => setSubmitted(false), 4000);
     }
   };
 
