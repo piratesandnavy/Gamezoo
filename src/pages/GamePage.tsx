@@ -39,6 +39,7 @@ export default function GamePage() {
   const [hoverStar, setHoverStar] = useState(0);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
   const [showRatingStars, setShowRatingStars] = useState(false);
+  const [expandDesc, setExpandDesc] = useState(false);
   const { saveSession } = useGameSession();
 
   const handleGameOver = useCallback((score: number, durationSeconds?: number) => {
