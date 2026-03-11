@@ -123,6 +123,7 @@ export type Database = {
         Row: {
           avatar_url: string | null
           created_at: string
+          gems: number
           id: string
           is_subscribed: boolean
           level: number
@@ -136,6 +137,7 @@ export type Database = {
         Insert: {
           avatar_url?: string | null
           created_at?: string
+          gems?: number
           id?: string
           is_subscribed?: boolean
           level?: number
@@ -149,6 +151,7 @@ export type Database = {
         Update: {
           avatar_url?: string | null
           created_at?: string
+          gems?: number
           id?: string
           is_subscribed?: boolean
           level?: number

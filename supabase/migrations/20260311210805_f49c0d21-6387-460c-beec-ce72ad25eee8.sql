@@ -1,0 +1,1 @@
+ALTER TABLE public.profiles ADD COLUMN gems integer NOT NULL DEFAULT 50;
