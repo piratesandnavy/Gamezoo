@@ -3,7 +3,7 @@ import { Lock, Star, Users, Play, ExternalLink } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import type { Game } from "@/lib/games-data";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 const colorMap: Record<string, string> = {
   cyan: "neon-border glow-cyan",
@@ -21,6 +21,7 @@ const tierBadge: Record<string, { label: string; cls: string }> = {
 
 export default function GameCard({ game, index }: { game: Game; index: number }) {
   const { user, isAuthenticated } = useAuth();
+  const navigate = useNavigate();
 
   const canAccess =
     game.tier === "free" ||
@@ -31,24 +32,25 @@ export default function GameCard({ game, index }: { game: Game; index: number })
   const badge = tierBadge[game.tier];
   const isExternal = !!game.externalUrl;
 
-  const playButton = isExternal ? (
-    <Button asChild className="w-full font-display text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90">
-      <a href={game.externalUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
-        PLAY NOW <ExternalLink className="h-3 w-3" />
-      </a>
-    </Button>
-  ) : (
-    <Button asChild className="w-full font-display text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90">
-      <Link to={`/game/${game.id}`}>PLAY NOW</Link>
-    </Button>
-  );
+  const handleCardClick = () => {
+    if (canAccess) {
+      if (isExternal) {
+        window.open(game.externalUrl, "_blank", "noopener,noreferrer");
+      } else {
+        navigate(`/game/${game.id}`);
+      }
+    } else {
+      navigate("/subscribe");
+    }
+  };
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.08, duration: 0.4 }}
-      className={`group relative overflow-hidden rounded-xl gradient-card ${colorMap[game.color] || "neon-border"} transition-all duration-300 hover:scale-[1.02]`}
+      onClick={handleCardClick}
+      className={`group relative overflow-hidden rounded-xl gradient-card ${colorMap[game.color] || "neon-border"} transition-all duration-300 hover:scale-[1.02] cursor-pointer`}
     >
       {/* External badge */}
       {isExternal && (
@@ -80,9 +82,26 @@ export default function GameCard({ game, index }: { game: Game; index: number })
         </div>
 
         {canAccess ? (
-          playButton
+          <Button
+            className="w-full font-display text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90"
+            onClick={(e) => e.stopPropagation()}
+            asChild
+          >
+            {isExternal ? (
+              <a href={game.externalUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
+                PLAY NOW <ExternalLink className="h-3 w-3" />
+              </a>
+            ) : (
+              <Link to={`/game/${game.id}`}>PLAY NOW</Link>
+            )}
+          </Button>
         ) : (
-          <Button asChild variant="outline" className="w-full font-display text-xs tracking-wider border-secondary/40 text-secondary hover:bg-secondary/10">
+          <Button
+            asChild
+            variant="outline"
+            className="w-full font-display text-xs tracking-wider border-secondary/40 text-secondary hover:bg-secondary/10"
+            onClick={(e) => e.stopPropagation()}
+          >
             <Link to="/subscribe" className="flex items-center gap-2">
               <Lock className="h-3 w-3" /> UNLOCK WITH {game.tier.toUpperCase()}
             </Link>
