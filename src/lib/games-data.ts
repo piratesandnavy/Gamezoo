@@ -56,6 +56,7 @@ export const GAMES: Game[] = [
     tier: "free",
     playerCount: "22K",
     totalPlays: 310000,
+    rating: 4.3,
     color: "yellow",
     emoji: "🧠",
   },
