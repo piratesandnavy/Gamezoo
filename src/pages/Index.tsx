@@ -259,7 +259,7 @@ export default function Index() {
             onClick={() => setPopularSort(popularSort === "rating" ? "plays" : "rating")}
             className="ml-auto text-xs text-muted-foreground font-display tracking-wider hover:text-primary transition-colors cursor-pointer"
           >
-            {popularSort === "rating" ? "BY RATING" : "BY TOTAL PLAYS"} ↕
+            {popularSort === "rating" ? "BY RATING" : "BY TOTAL PLAYS"}
           </button>
         </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
