@@ -104,7 +104,33 @@ export default function SuggestGameForm() {
 
   return (
     <section className="container pb-20">
-      <div className="mx-auto max-w-xl rounded-xl gradient-card neon-border p-6 sm:p-8 space-y-6">
+      <div className="relative mx-auto max-w-xl rounded-xl gradient-card neon-border p-6 sm:p-8 space-y-6 overflow-hidden">
+        {/* Confetti burst */}
+        <AnimatePresence>
+          {showConfetti && (
+            <>
+              {Array.from({ length: 24 }).map((_, i) => {
+                const angle = (i / 24) * 360;
+                const distance = 80 + Math.random() * 120;
+                const x = Math.cos((angle * Math.PI) / 180) * distance;
+                const y = Math.sin((angle * Math.PI) / 180) * distance - 40;
+                return (
+                  <motion.span
+                    key={i}
+                    initial={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+                    animate={{ opacity: 0, x, y, scale: 0.5, rotate: Math.random() * 360 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 1.2 + Math.random() * 0.5, ease: "easeOut" }}
+                    className={`absolute left-1/2 top-1/2 text-lg pointer-events-none z-20 ${confettiColors[i % confettiColors.length]}`}
+                  >
+                    {confettiEmojis[i % confettiEmojis.length]}
+                  </motion.span>
+                );
+              })}
+            </>
+          )}
+        </AnimatePresence>
+
         <div className="flex items-center gap-3">
           <Lightbulb className="h-6 w-6 text-neon-yellow" />
           <h2 className="font-display text-xl font-bold tracking-wide text-foreground">
@@ -112,67 +138,94 @@ export default function SuggestGameForm() {
           </h2>
         </div>
 
-        <p className="text-sm text-muted-foreground leading-relaxed">
-          Got a game idea? Share it below and we'll credit you when it pops into the Zoo!
-        </p>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Input
-              placeholder="Your name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              maxLength={100}
-              className="bg-muted/50 border-border font-body"
-            />
-            <Input
-              type="email"
-              placeholder="Your email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              maxLength={255}
-              className="bg-muted/50 border-border font-body"
-            />
-          </div>
-
-          <div className="relative">
-            <Textarea
-              placeholder="Describe your game idea… tap the mic to dictate!"
-              value={idea}
-              onChange={(e) => setIdea(e.target.value)}
-              maxLength={2000}
-              rows={4}
-              className="bg-muted/50 border-border font-body pr-12 resize-none"
-            />
-            {supportsSpeech && (
-              <button
-                type="button"
-                onClick={toggleDictation}
-                className={`absolute right-3 top-3 rounded-full p-1.5 transition-colors ${
-                  listening
-                    ? "bg-destructive/20 text-destructive animate-pulse"
-                    : "bg-muted text-muted-foreground hover:text-foreground"
-                }`}
-                title={listening ? "Stop dictation" : "Start dictation"}
+        <AnimatePresence mode="wait">
+          {submitted ? (
+            <motion.div
+              key="success"
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.8 }}
+              className="flex flex-col items-center justify-center py-8 gap-4"
+            >
+              <motion.div
+                animate={{ rotate: [0, -10, 10, -10, 0] }}
+                transition={{ duration: 0.6, delay: 0.2 }}
               >
-                {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-              </button>
-            )}
-          </div>
+                <PartyPopper className="h-12 w-12 text-neon-yellow" />
+              </motion.div>
+              <p className="font-display text-base tracking-wider text-foreground text-center">
+                IDEA RECEIVED!
+              </p>
+              <p className="text-sm text-muted-foreground text-center">
+                We'll credit you when it drops in the Zoo 🎮
+              </p>
+            </motion.div>
+          ) : (
+            <motion.div key="form" initial={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <p className="text-sm text-muted-foreground leading-relaxed mb-4">
+                Got a game idea? Share it below and we'll credit you when it pops into the Zoo!
+              </p>
 
-          <Button
-            type="submit"
-            disabled={loading}
-            className="w-full font-display text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan"
-          >
-            {loading ? (
-              <Loader2 className="h-4 w-4 animate-spin mr-2" />
-            ) : (
-              <Send className="h-4 w-4 mr-2" />
-            )}
-            SUBMIT IDEA
-          </Button>
-        </form>
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Input
+                    placeholder="Your name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    maxLength={100}
+                    className="bg-muted/50 border-border font-body"
+                  />
+                  <Input
+                    type="email"
+                    placeholder="Your email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    maxLength={255}
+                    className="bg-muted/50 border-border font-body"
+                  />
+                </div>
+
+                <div className="relative">
+                  <Textarea
+                    placeholder="Describe your game idea… tap the mic to dictate!"
+                    value={idea}
+                    onChange={(e) => setIdea(e.target.value)}
+                    maxLength={2000}
+                    rows={4}
+                    className="bg-muted/50 border-border font-body pr-12 resize-none"
+                  />
+                  {supportsSpeech && (
+                    <button
+                      type="button"
+                      onClick={toggleDictation}
+                      className={`absolute right-3 top-3 rounded-full p-1.5 transition-colors ${
+                        listening
+                          ? "bg-destructive/20 text-destructive animate-pulse"
+                          : "bg-muted text-muted-foreground hover:text-foreground"
+                      }`}
+                      title={listening ? "Stop dictation" : "Start dictation"}
+                    >
+                      {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                    </button>
+                  )}
+                </div>
+
+                <Button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full font-display text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan"
+                >
+                  {loading ? (
+                    <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                  ) : (
+                    <Send className="h-4 w-4 mr-2" />
+                  )}
+                  SUBMIT IDEA
+                </Button>
+              </form>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </section>
   );
