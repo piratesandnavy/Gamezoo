@@ -1,0 +1,1 @@
+UPDATE profiles SET is_subscribed = true WHERE user_id = '7a16bc87-6037-469f-9c6a-20f1c012b7f6';
