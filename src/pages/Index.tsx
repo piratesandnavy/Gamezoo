@@ -95,15 +95,10 @@ export default function Index() {
     },
   });
 
-  // Fallback popular games to static data if no sessions yet
+  // Popular games sorted by rating
   const popularGames = useMemo(() => {
-    if (popularGameIds && popularGameIds.length > 0) {
-      return popularGameIds
-        .map((id) => GAMES.find((g) => g.id === id))
-        .filter(Boolean) as typeof GAMES;
-    }
-    return [...GAMES].sort((a, b) => b.totalPlays - a.totalPlays).slice(0, 3);
-  }, [popularGameIds]);
+    return [...GAMES].sort((a, b) => b.rating - a.rating).slice(0, 3);
+  }, []);
 
   const recentGames = useMemo(() => {
     if (!recentlyPlayedIds || recentlyPlayedIds.length === 0) return [];
@@ -245,7 +240,7 @@ export default function Index() {
         <div className="mb-6 flex items-center gap-2">
           <TrendingUp className="h-5 w-5 text-secondary" />
           <h2 className="font-display text-xl font-bold tracking-wide text-foreground">POPULAR GAMES</h2>
-          <span className="ml-auto text-xs text-muted-foreground font-display tracking-wider">BY TOTAL PLAYS</span>
+          <span className="ml-auto text-xs text-muted-foreground font-display tracking-wider">BY RATING</span>
         </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {popularGames.map((game, i) => (
