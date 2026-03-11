@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { motion } from "framer-motion";
+import type { GameComponentProps } from "@/pages/GamePage";
 
 interface Enemy {
   id: number;
@@ -24,7 +25,8 @@ const ENEMY_TYPES = [
   { emoji: "☄️", hp: 1, speed: 3 },
 ];
 
-export default function SkyWarriorsGame() {
+export default function SkyWarriorsGame({ gameId, onGameOver }: GameComponentProps) {
+  const startTimeRef = useRef<number>(0);
   const [score, setScore] = useState(0);
   const [playerX, setPlayerX] = useState(50);
   const [enemies, setEnemies] = useState<Enemy[]>([]);
@@ -38,8 +40,19 @@ export default function SkyWarriorsGame() {
   const gameOverRef = useRef(false);
   const lastShootRef = useRef(0);
   const lastSpawnRef = useRef(0);
+  const savedRef = useRef(false);
+
+  // Save session on game over
+  useEffect(() => {
+    if (gameOver && !savedRef.current) {
+      savedRef.current = true;
+      const duration = Math.round((Date.now() - startTimeRef.current) / 1000);
+      onGameOver(score, duration);
+    }
+  }, [gameOver, score, onGameOver]);
 
   const restart = () => {
+    savedRef.current = false;
     setScore(0);
     setPlayerX(50);
     setEnemies([]);
@@ -48,6 +61,7 @@ export default function SkyWarriorsGame() {
     setGameOver(false);
     setWave(1);
     gameOverRef.current = false;
+    startTimeRef.current = Date.now();
     setStarted(true);
   };
 

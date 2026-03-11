@@ -1,5 +1,6 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { motion } from "framer-motion";
+import type { GameComponentProps } from "@/pages/GamePage";
 
 const GRID_SIZE = 8;
 const TILE_TYPES = {
@@ -60,7 +61,8 @@ function generateLevel(level: number) {
   return { grid, monsters };
 }
 
-export default function PixelDungeonGame() {
+export default function PixelDungeonGame({ gameId, onGameOver }: GameComponentProps) {
+  const startTimeRef = useRef<number>(Date.now());
   const [level, setLevel] = useState(1);
   const [playerPos, setPlayerPos] = useState({ x: 0, y: 0 });
   const [playerHp, setPlayerHp] = useState(10);
@@ -71,6 +73,16 @@ export default function PixelDungeonGame() {
   const [monsters, setMonsters] = useState<Monster[]>([]);
   const [log, setLog] = useState<string[]>(["Welcome to Pixel Dungeon! Use arrow keys or WASD to move."]);
   const [gameOver, setGameOver] = useState(false);
+  const savedRef = useRef(false);
+
+  // Save session on game over
+  useEffect(() => {
+    if (gameOver && !savedRef.current) {
+      savedRef.current = true;
+      const duration = Math.round((Date.now() - startTimeRef.current) / 1000);
+      onGameOver(score, duration);
+    }
+  }, [gameOver, score, onGameOver]);
 
   const initLevel = useCallback((lvl: number) => {
     const { grid: newGrid, monsters: newMonsters } = generateLevel(lvl);
@@ -154,6 +166,8 @@ export default function PixelDungeonGame() {
   }, [handleMove]);
 
   const restart = () => {
+    savedRef.current = false;
+    startTimeRef.current = Date.now();
     setLevel(1);
     setPlayerHp(10);
     setScore(0);

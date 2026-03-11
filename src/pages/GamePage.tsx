@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { useParams, Navigate, Link } from "react-router-dom";
 import { useAuth } from "@/lib/auth-context";
 import { GAMES } from "@/lib/games-data";
@@ -15,7 +15,14 @@ import BlockBuilderGame from "@/components/games/BlockBuilderGame";
 import ShadowQuestGame from "@/components/games/ShadowQuestGame";
 import { toast } from "sonner";
 
-const GAME_COMPONENTS: Record<string, React.ComponentType> = {
+import { useGameSession } from "@/hooks/use-game-session";
+
+export interface GameComponentProps {
+  gameId: string;
+  onGameOver: (score: number, durationSeconds?: number) => void;
+}
+
+const GAME_COMPONENTS: Record<string, React.ComponentType<GameComponentProps>> = {
   game1: PixelDungeonGame,
   game2: NeonRacersGame,
   game3: SkyWarriorsGame,
@@ -31,6 +38,12 @@ export default function GamePage() {
   const game = GAMES.find((g) => g.id === gameId);
   const [hoverStar, setHoverStar] = useState(0);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
+  const { saveSession } = useGameSession();
+
+  const handleGameOver = useCallback((score: number, durationSeconds?: number) => {
+    if (!gameId) return;
+    saveSession({ gameId, score, durationSeconds });
+  }, [gameId, saveSession]);
 
   if (!game) return <Navigate to="/" />;
 
@@ -162,7 +175,7 @@ export default function GamePage() {
 
           <div className="p-6">
             {canAccess ? (
-              GameComponent ? <GameComponent /> : <p className="text-muted-foreground text-center">Game loading...</p>
+              GameComponent ? <GameComponent gameId={gameId!} onGameOver={handleGameOver} /> : <p className="text-muted-foreground text-center">Game loading...</p>
             ) : (
               <div className="rounded-xl bg-destructive/5 border border-destructive/20 p-6 text-center space-y-3">
                 <Lock className="mx-auto h-8 w-8 text-destructive" />

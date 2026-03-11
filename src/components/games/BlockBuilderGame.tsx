@@ -1,5 +1,6 @@
 import { useState, useCallback } from "react";
 import { motion } from "framer-motion";
+import type { GameComponentProps } from "@/pages/GamePage";
 
 const GRID_SIZE = 12;
 const COLORS = [
@@ -15,7 +16,7 @@ const COLORS = [
 
 type Cell = string | null;
 
-export default function BlockBuilderGame() {
+export default function BlockBuilderGame({ gameId, onGameOver }: GameComponentProps) {
   const [grid, setGrid] = useState<Cell[][]>(
     Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null))
   );

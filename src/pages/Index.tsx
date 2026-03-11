@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { getRecentGamesFromStorage } from "@/hooks/use-game-session";
 import { motion } from "framer-motion";
 import { useAuth } from "@/lib/auth-context";
 import { GAMES } from "@/lib/games-data";
@@ -44,9 +45,10 @@ export default function Index() {
   const [sortBy, setSortBy] = useState<SortOption>("popular");
   const [popularSort, setPopularSort] = useState<"plays" | "rating">("rating");
 
-  // Fetch popular games by real session count
+  // Fetch popular games by real session count (staleTime: 5 min)
   const { data: popularGameIds } = useQuery({
     queryKey: ["popular-games"],
+    staleTime: 5 * 60 * 1000, // 5 minutes — reduces reads at scale
     queryFn: async () => {
       const { data } = await supabase
         .from("game_sessions")
@@ -55,7 +57,6 @@ export default function Index() {
 
       if (!data) return [];
 
-      // Count sessions per game
       const counts: Record<string, number> = {};
       data.forEach((s) => {
         counts[s.game_id] = (counts[s.game_id] || 0) + 1;
@@ -68,10 +69,14 @@ export default function Index() {
     },
   });
 
-  // Fetch recently played games for the current user
+  // "Continue Playing" — read from localStorage first (zero DB calls)
+  const localRecent = useMemo(() => getRecentGamesFromStorage(), []);
+
+  // DB fallback for recently played (staleTime: 3 min, only if localStorage empty)
   const { data: recentlyPlayedIds } = useQuery({
     queryKey: ["recently-played", user?.id],
-    enabled: isAuthenticated && !!user?.id,
+    enabled: isAuthenticated && !!user?.id && localRecent.length === 0,
+    staleTime: 3 * 60 * 1000,
     queryFn: async () => {
       const { data } = await supabase
         .from("game_sessions")
@@ -82,7 +87,6 @@ export default function Index() {
 
       if (!data) return [];
 
-      // Deduplicate, keep most recent per game
       const seen = new Set<string>();
       const unique: string[] = [];
       for (const s of data) {
@@ -109,11 +113,14 @@ export default function Index() {
   }, [popularSort, popularGameIds]);
 
   const recentGames = useMemo(() => {
-    if (!recentlyPlayedIds || recentlyPlayedIds.length === 0) return [];
-    return recentlyPlayedIds
+    // Prefer localStorage (zero DB calls), fallback to DB query
+    const ids = localRecent.length > 0 ? localRecent : recentlyPlayedIds;
+    if (!ids || ids.length === 0) return [];
+    return ids
+      .slice(0, 3)
       .map((id) => GAMES.find((g) => g.id === id))
       .filter(Boolean) as typeof GAMES;
-  }, [recentlyPlayedIds]);
+  }, [localRecent, recentlyPlayedIds]);
 
   // Sorted all-games list
   const sortedGames = useMemo(() => {

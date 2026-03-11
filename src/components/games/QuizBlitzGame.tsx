@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
+import type { GameComponentProps } from "@/pages/GamePage";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface Question {
@@ -36,7 +37,8 @@ function shuffle<T>(arr: T[]): T[] {
   return copy;
 }
 
-export default function QuizBlitzGame() {
+export default function QuizBlitzGame({ gameId, onGameOver }: GameComponentProps) {
+  const startTimeRef = useRef<number>(0);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [current, setCurrent] = useState(0);
   const [score, setScore] = useState(0);
@@ -46,8 +48,20 @@ export default function QuizBlitzGame() {
   const [gameOver, setGameOver] = useState(false);
   const [started, setStarted] = useState(false);
   const [correct, setCorrect] = useState<boolean | null>(null);
+  const savedRef = useRef(false);
 
+  // Save session on game over
+  useEffect(() => {
+    if (gameOver && !savedRef.current) {
+      savedRef.current = true;
+      const duration = Math.round((Date.now() - startTimeRef.current) / 1000);
+      onGameOver(score, duration);
+    }
+  }, [gameOver, score, onGameOver]);
+
+  // Reset savedRef on new game
   const startGame = () => {
+    savedRef.current = false;
     setQuestions(shuffle(QUESTIONS).slice(0, 10));
     setCurrent(0);
     setScore(0);
@@ -56,6 +70,7 @@ export default function QuizBlitzGame() {
     setTimeLeft(10);
     setGameOver(false);
     setCorrect(null);
+    startTimeRef.current = Date.now();
     setStarted(true);
   };
 

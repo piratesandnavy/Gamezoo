@@ -1,5 +1,6 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import type { GameComponentProps } from "@/pages/GamePage";
 
 interface Character {
   name: string;
@@ -47,7 +48,8 @@ const ENEMIES: Enemy[] = [
   { name: "Ancient Dragon", emoji: "🐉", hp: 150, maxHp: 150, atk: 22, def: 10, xp: 150, gold: 120 },
 ];
 
-export default function ShadowQuestGame() {
+export default function ShadowQuestGame({ gameId, onGameOver }: GameComponentProps) {
+  const startTimeRef = useRef<number>(Date.now());
   const [player, setPlayer] = useState<Character>({
     name: "Shadow Knight",
     emoji: "🦇",
@@ -68,6 +70,16 @@ export default function ShadowQuestGame() {
   const [isPlayerTurn, setIsPlayerTurn] = useState(true);
   const [gameOver, setGameOver] = useState(false);
   const [animatingHit, setAnimatingHit] = useState<"player" | "enemy" | null>(null);
+  const savedRef = useRef(false);
+
+  // Save session on game over
+  useEffect(() => {
+    if (gameOver && !savedRef.current) {
+      savedRef.current = true;
+      const duration = Math.round((Date.now() - startTimeRef.current) / 1000);
+      onGameOver(gold + battleCount * 10, duration);
+    }
+  }, [gameOver, gold, battleCount, onGameOver]);
 
   const addLog = (msg: string) => setLog(prev => [msg, ...prev].slice(0, 6));
 
@@ -152,6 +164,8 @@ export default function ShadowQuestGame() {
   };
 
   const restart = () => {
+    savedRef.current = false;
+    startTimeRef.current = Date.now();
     setPlayer({ name: "Shadow Knight", emoji: "🦇", hp: 100, maxHp: 100, atk: 12, def: 3, skills: PLAYER_SKILLS });
     setMp(50);
     setEnemy(null);
