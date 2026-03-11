@@ -63,6 +63,7 @@ function generateLevel(level: number) {
 
 export default function PixelDungeonGame({ gameId, onGameOver }: GameComponentProps) {
   const startTimeRef = useRef<number>(Date.now());
+  const [started, setStarted] = useState(false);
   const [level, setLevel] = useState(1);
   const [playerPos, setPlayerPos] = useState({ x: 0, y: 0 });
   const [playerHp, setPlayerHp] = useState(10);
