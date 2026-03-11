@@ -17,13 +17,17 @@ const SEGMENTS = [
   { label: "+150 pts", color: "hsl(320 100% 60%)", icon: "💫", rarity: "common" },
 ];
 
-export default function DailySpinWheel({ userPoints, multiplier }: { userPoints: number; multiplier: number }) {
+const EXTRA_SPIN_COST = 10;
+
+export default function DailySpinWheel({ userPoints, userGems, userId, multiplier }: { userPoints: number; userGems: number; userId: string; multiplier: number }) {
+  const navigate = useNavigate();
   const [spinning, setSpinning] = useState(false);
   const [result, setResult] = useState<typeof SEGMENTS[0] | null>(null);
   const [rotation, setRotation] = useState(0);
   const [hasSpun, setHasSpun] = useState(false);
   const [collected, setCollected] = useState(false);
   const [extraSpins, setExtraSpins] = useState(0);
+  const [gems, setGems] = useState(userGems);
   const wheelRef = useRef<HTMLDivElement>(null);
 
   const spin = () => {
@@ -48,13 +52,23 @@ export default function DailySpinWheel({ userPoints, multiplier }: { userPoints:
     setCollected(true);
   }, []);
 
-  const handleSpinAgain = useCallback(() => {
-    if (extraSpins >= 3) return; // max 3 extra spins
+  const handleSpinAgain = useCallback(async () => {
+    if (extraSpins >= 3) return;
+    if (gems < EXTRA_SPIN_COST) {
+      toast.error("Not enough gems!", { description: "Purchase gem packs to spin again." });
+      navigate("/subscribe");
+      return;
+    }
+    // Deduct gems
+    const newGems = gems - EXTRA_SPIN_COST;
+    setGems(newGems);
+    await supabase.from("profiles").update({ gems: newGems } as any).eq("user_id", userId);
     setExtraSpins((p) => p + 1);
     setHasSpun(false);
     setResult(null);
     setCollected(false);
-  }, [extraSpins]);
+    toast.success(`-${EXTRA_SPIN_COST} gems`, { description: `${newGems} gems remaining` });
+  }, [extraSpins, gems, userId, navigate]);
 
   const rarityColors: Record<string, string> = {
     common: "text-muted-foreground",
