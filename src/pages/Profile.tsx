@@ -139,9 +139,9 @@ export default function Profile() {
           className="rounded-2xl gradient-card neon-border p-6 space-y-4"
         >
           <h2 className="font-display text-lg font-bold tracking-wide text-foreground">CURRENT PLAN</h2>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 neon-border">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 neon-border shrink-0">
                 <tier.icon className="h-6 w-6 text-primary" />
               </div>
               <div>
@@ -151,16 +151,16 @@ export default function Profile() {
                 </p>
               </div>
             </div>
-            <div className="flex gap-2">
+            <div className="flex gap-2 shrink-0">
               {tier.next && (
-                <Button asChild size="sm" className="font-display text-xs tracking-wider bg-secondary text-secondary-foreground hover:bg-secondary/90">
+                <Button asChild size="sm" className="font-display text-[10px] tracking-wider bg-secondary text-secondary-foreground hover:bg-secondary/90 whitespace-nowrap">
                   <Link to="/subscribe">
                     <ArrowUpRight className="h-3 w-3 mr-1" /> {tier.nextLabel}
                   </Link>
                 </Button>
               )}
               {user.subscriptionTier !== "free" && (
-                <Button asChild variant="outline" size="sm" className="font-display text-xs tracking-wider">
+                <Button asChild variant="outline" size="sm" className="font-display text-[10px] tracking-wider whitespace-nowrap">
                   <Link to="/subscribe">MANAGE PLAN</Link>
                 </Button>
               )}
