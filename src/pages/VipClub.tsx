@@ -62,7 +62,7 @@ export default function VipClub() {
             ))}
           </div>
 
-          <Link to="/subscribe">
+          <Link to="/subscribe" className="mt-4">
             <Button size="lg" className="font-display text-sm tracking-wider bg-accent text-accent-foreground hover:bg-accent/90 glow-purple">
               <Rocket className="h-4 w-4 mr-2" />
               UPGRADE TO ULTRA
