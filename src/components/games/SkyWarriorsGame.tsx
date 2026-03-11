@@ -72,15 +72,24 @@ export default function SkyWarriorsGame({ gameId, onGameOver }: GameComponentPro
     setBullets(prev => [...prev, { id: idRef.current++, x: playerX, y: 85 }]);
   }, [playerX]);
 
+  const keysRef = useRef<Set<string>>(new Set());
+
   useEffect(() => {
     if (!started || gameOver) return;
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === "ArrowLeft" || e.key === "a") setPlayerX(x => Math.max(5, x - 5));
-      if (e.key === "ArrowRight" || e.key === "d") setPlayerX(x => Math.min(95, x + 5));
+    const onDown = (e: KeyboardEvent) => {
+      keysRef.current.add(e.key);
       if (e.key === " " || e.key === "ArrowUp") { e.preventDefault(); shoot(); }
     };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
+    const onUp = (e: KeyboardEvent) => {
+      keysRef.current.delete(e.key);
+    };
+    window.addEventListener("keydown", onDown);
+    window.addEventListener("keyup", onUp);
+    return () => {
+      window.removeEventListener("keydown", onDown);
+      window.removeEventListener("keyup", onUp);
+      keysRef.current.clear();
+    };
   }, [started, gameOver, shoot]);
 
   useEffect(() => {
