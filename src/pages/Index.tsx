@@ -306,10 +306,22 @@ export default function Index() {
             </DropdownMenu>
         </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {sortedGames.map((game, i) => (
+          {sortedGames.slice(0, visibleCount).map((game, i) => (
             <GameCard key={game.id} game={game} index={i} />
           ))}
         </div>
+
+        {visibleCount < sortedGames.length && (
+          <div className="mt-8 flex justify-center">
+            <Button
+              variant="outline"
+              onClick={() => setVisibleCount((c) => Math.min(c + 6, sortedGames.length))}
+              className="font-display text-xs tracking-wider border-border hover:bg-muted gap-2"
+            >
+              SHOW {Math.min(6, sortedGames.length - visibleCount)} MORE
+            </Button>
+          </div>
+        )}
       </section>
 
       <SuggestGameForm />
