@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { Bug, Send, Loader2, ChevronDown, ImagePlus, X } from "lucide-react";
+import { Bug, Send, Loader2, ChevronDown, ImagePlus, X, CheckCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,6 +17,7 @@ export default function BugReportForm() {
   const [screenshot, setScreenshot] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -92,7 +93,9 @@ export default function BugReportForm() {
       setGameName("");
       setDescription("");
       clearScreenshot();
-      toast.success("Bug report submitted! Thanks for helping us improve.");
+      setSubmitted(true);
+      setOpen(true);
+      setTimeout(() => setSubmitted(false), 4000);
     }
   };
 
@@ -114,7 +117,7 @@ export default function BugReportForm() {
           </motion.div>
         </button>
 
-        <AnimatePresence>
+        <AnimatePresence mode="wait">
           {open && (
             <motion.div
               initial={{ height: 0, opacity: 0 }}
@@ -123,89 +126,119 @@ export default function BugReportForm() {
               transition={{ duration: 0.25 }}
               className="overflow-hidden"
             >
-              <div className="px-6 sm:px-8 pb-6 sm:pb-8 space-y-4">
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  Found something broken? Let us know and we'll squash it! 🐛
-                </p>
-
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  <div>
-                    <select
-                      value={gameName}
-                      onChange={(e) => setGameName(e.target.value)}
-                      className="w-full rounded-md bg-muted/50 border border-border px-3 py-2 text-sm text-foreground font-body"
-                    >
-                      <option value="">Select a game...</option>
-                      {GAMES.map((g) => (
-                        <option key={g.id} value={g.title}>
-                          {g.emoji} {g.title}
-                        </option>
-                      ))}
-                      <option value="Other">Other</option>
-                    </select>
-                  </div>
-
-                  <Textarea
-                    placeholder="Describe the bug... What happened? What did you expect?"
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    maxLength={2000}
-                    rows={4}
-                    className="bg-muted/50 border-border font-body resize-none"
-                  />
-
-                  {/* Screenshot upload */}
-                  <div>
-                    <input
-                      ref={fileRef}
-                      type="file"
-                      accept="image/*"
-                      onChange={handleFileChange}
-                      className="hidden"
-                    />
-                    {previewUrl ? (
-                      <div className="relative inline-block">
-                        <img
-                          src={previewUrl}
-                          alt="Screenshot preview"
-                          className="h-20 w-auto rounded-lg border border-border"
-                        />
-                        <button
-                          type="button"
-                          onClick={clearScreenshot}
-                          className="absolute -top-2 -right-2 rounded-full bg-destructive text-destructive-foreground p-0.5"
-                        >
-                          <X className="h-3 w-3" />
-                        </button>
-                      </div>
-                    ) : (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => fileRef.current?.click()}
-                        className="font-display text-[10px] tracking-wider text-muted-foreground border-border gap-1.5"
-                      >
-                        <ImagePlus className="h-3.5 w-3.5" />
-                        ATTACH SCREENSHOT (OPTIONAL)
-                      </Button>
-                    )}
-                  </div>
-
-                  <Button
-                    type="submit"
-                    disabled={loading || !isAuthenticated}
-                    className="w-full font-display text-xs tracking-wider bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              <AnimatePresence mode="wait">
+                {submitted ? (
+                  <motion.div
+                    key="thanks"
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.9 }}
+                    className="px-6 sm:px-8 pb-6 sm:pb-8 flex flex-col items-center justify-center py-8 gap-3"
                   >
-                    {loading ? (
-                      <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                    ) : (
-                      <Send className="h-4 w-4 mr-2" />
-                    )}
-                    {isAuthenticated ? "SUBMIT BUG REPORT" : "SIGN IN TO REPORT"}
-                  </Button>
-                </form>
-              </div>
+                    <motion.div
+                      animate={{ scale: [1, 1.2, 1] }}
+                      transition={{ duration: 0.5 }}
+                    >
+                      <CheckCircle className="h-12 w-12 text-neon-green" />
+                    </motion.div>
+                    <p className="font-display text-base tracking-wider text-foreground text-center">
+                      BUG REPORTED!
+                    </p>
+                    <p className="text-sm text-muted-foreground text-center">
+                      Thanks for helping us squash bugs! 🐛💚
+                    </p>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="form"
+                    initial={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="px-6 sm:px-8 pb-6 sm:pb-8 space-y-4"
+                  >
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      Found something broken? Let us know and we'll squash it! 🐛
+                    </p>
+
+                    <form onSubmit={handleSubmit} className="space-y-4">
+                      <div>
+                        <select
+                          value={gameName}
+                          onChange={(e) => setGameName(e.target.value)}
+                          className="w-full rounded-md bg-muted/50 border border-border px-3 py-2 text-sm text-foreground font-body"
+                        >
+                          <option value="">Select a game...</option>
+                          {GAMES.map((g) => (
+                            <option key={g.id} value={g.title}>
+                              {g.emoji} {g.title}
+                            </option>
+                          ))}
+                          <option value="Other">Other</option>
+                        </select>
+                      </div>
+
+                      <Textarea
+                        placeholder="Describe the bug... What happened? What did you expect?"
+                        value={description}
+                        onChange={(e) => setDescription(e.target.value)}
+                        maxLength={2000}
+                        rows={4}
+                        className="bg-muted/50 border-border font-body resize-none"
+                      />
+
+                      {/* Screenshot upload */}
+                      <div>
+                        <input
+                          ref={fileRef}
+                          type="file"
+                          accept="image/*"
+                          onChange={handleFileChange}
+                          className="hidden"
+                        />
+                        {previewUrl ? (
+                          <div className="relative inline-block">
+                            <img
+                              src={previewUrl}
+                              alt="Screenshot preview"
+                              className="h-20 w-auto rounded-lg border border-border"
+                            />
+                            <button
+                              type="button"
+                              onClick={clearScreenshot}
+                              className="absolute -top-2 -right-2 rounded-full bg-destructive text-destructive-foreground p-0.5"
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          </div>
+                        ) : (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => fileRef.current?.click()}
+                            className="font-display text-[10px] tracking-wider text-muted-foreground border-border gap-1.5"
+                          >
+                            <ImagePlus className="h-3.5 w-3.5" />
+                            ATTACH SCREENSHOT (OPTIONAL)
+                          </Button>
+                        )}
+                      </div>
+
+                      <Button
+                        type="submit"
+                        disabled={loading || !isAuthenticated}
+                        className="w-full font-display text-xs tracking-wider bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                      >
+                        {loading ? (
+                          <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                        ) : (
+                          <Send className="h-4 w-4 mr-2" />
+                        )}
+                        {isAuthenticated ? "SUBMIT BUG REPORT" : "SIGN IN TO REPORT"}
+                      </Button>
+                    </form>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </motion.div>
           )}
         </AnimatePresence>
