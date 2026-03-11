@@ -19,7 +19,7 @@ export const GAMES: Game[] = [
     genre: "Roguelike",
     tier: "free",
     playerCount: "12.5K",
-    rating: 4.7,
+    totalPlays: 185000,
     color: "cyan",
     emoji: "⚔️",
   },
