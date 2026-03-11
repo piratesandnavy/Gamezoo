@@ -96,8 +96,8 @@ export default function BlockBuilderGame({ gameId, onGameOver }: GameComponentPr
   if (!started) {
     return (
       <div className="text-center space-y-4 py-8">
-        <p className="text-6xl animate-float">🧱</p>
-        <p className="font-display text-lg text-foreground">BLOCK BUILDER</p>
+        <p className="text-[11rem] leading-none animate-float">🧱</p>
+        <p className="font-display text-4xl text-foreground">BLOCK BUILDER</p>
         <p className="text-sm text-muted-foreground">Create pixel art with colorful blocks. Use templates or go freestyle!</p>
         <button onClick={() => setStarted(true)} className="rounded-lg bg-neon-green px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90">
           START BUILDING

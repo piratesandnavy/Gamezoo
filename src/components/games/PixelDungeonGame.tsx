@@ -181,8 +181,8 @@ export default function PixelDungeonGame({ gameId, onGameOver }: GameComponentPr
   if (!started) {
     return (
       <div className="text-center space-y-4 py-8">
-        <p className="text-6xl animate-float">⚔️</p>
-        <p className="font-display text-lg text-foreground">PIXEL DUNGEON</p>
+        <p className="text-[11rem] leading-none animate-float">⚔️</p>
+        <p className="font-display text-4xl text-foreground">PIXEL DUNGEON</p>
         <p className="text-sm text-muted-foreground">Explore dungeons, slay monsters, and collect treasure. Arrow keys or WASD to move.</p>
         <button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90 glow-cyan">
           ENTER DUNGEON
