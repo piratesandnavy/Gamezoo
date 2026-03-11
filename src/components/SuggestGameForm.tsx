@@ -87,7 +87,18 @@ export default function SuggestGameForm() {
     if (error) {
       toast.error("Something went wrong. Try again!");
     } else {
-      toast.success("🎮 Idea submitted! We'll credit you when it lands in the Zoo!");
+      // Award gems to authenticated users
+      if (isAuthenticated && user?.id) {
+        await supabase.rpc ? null : null; // use direct update
+        await supabase
+          .from("profiles")
+          .update({ gems: (user.gems || 0) + SUGGESTION_GEMS_REWARD })
+          .eq("user_id", user.id);
+        await refreshProfile?.();
+        toast.success(`🎮 Idea submitted! +${SUGGESTION_GEMS_REWARD} 💎 gems earned!`);
+      } else {
+        toast.success("🎮 Idea submitted! Sign in to earn gems for suggestions!");
+      }
       setName("");
       setEmail("");
       setIdea("");
