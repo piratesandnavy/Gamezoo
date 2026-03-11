@@ -175,7 +175,7 @@ export default function GamePage() {
 
           <div className="p-6">
             {canAccess ? (
-              GameComponent ? <GameComponent /> : <p className="text-muted-foreground text-center">Game loading...</p>
+              GameComponent ? <GameComponent gameId={gameId!} onGameOver={handleGameOver} /> : <p className="text-muted-foreground text-center">Game loading...</p>
             ) : (
               <div className="rounded-xl bg-destructive/5 border border-destructive/20 p-6 text-center space-y-3">
                 <Lock className="mx-auto h-8 w-8 text-destructive" />
