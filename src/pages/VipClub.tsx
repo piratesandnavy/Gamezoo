@@ -21,8 +21,10 @@ export default function VipClub() {
           animate={{ opacity: 1, scale: 1 }}
           className="max-w-lg w-full text-center space-y-8 py-20"
         >
-          <div className="relative mx-auto w-24 h-24 flex items-center justify-center">
-            <div className="absolute inset-0 rounded-full bg-accent/10 animate-pulse" />
+          <div className="relative mx-auto w-28 h-28 flex items-center justify-center">
+            <div className="absolute inset-0 rounded-full bg-accent/20 animate-ping opacity-30" />
+            <div className="absolute inset-2 rounded-full bg-accent/15 animate-pulse" />
+            <div className="absolute inset-0 rounded-full bg-accent/10 blur-xl animate-pulse" />
             <div className="relative rounded-full bg-accent/20 neon-border p-5 glow-purple">
               <Lock className="h-10 w-10 text-accent" />
             </div>
