@@ -17,6 +17,7 @@ const COLORS = [
 type Cell = string | null;
 
 export default function BlockBuilderGame({ gameId, onGameOver }: GameComponentProps) {
+  const [started, setStarted] = useState(false);
   const [grid, setGrid] = useState<Cell[][]>(
     Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null))
   );
