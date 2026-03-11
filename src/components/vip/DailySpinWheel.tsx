@@ -93,7 +93,7 @@ export default function DailySpinWheel({ userPoints, userGems, userId, multiplie
         </div>
       </div>
 
-      <div className="flex flex-col md:flex-row items-center gap-8 md:gap-12">
+      <div className="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-12">
         {/* Wheel */}
         <div className="relative w-64 h-64 md:w-80 md:h-80 shrink-0">
           {/* Pointer */}
