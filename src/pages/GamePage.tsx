@@ -50,7 +50,38 @@ export default function GamePage() {
         .eq("game_id", gameId!)
         .gte("played_at", tenMinsAgo);
 
-      return { totalPlayed: count ?? 0, playingNow: activeCount ?? 0 };
+      return { totalPlayed: count ?? 0 };
+    },
+  });
+
+  // Fetch leaderboard
+  const { data: leaderboard } = useQuery({
+    queryKey: ["game-leaderboard", gameId],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("game_sessions")
+        .select("score, user_id, played_at")
+        .eq("game_id", gameId!)
+        .order("score", { ascending: false })
+        .limit(10);
+
+      if (!data || data.length === 0) return [];
+
+      // Fetch usernames
+      const userIds = [...new Set(data.map((d) => d.user_id))];
+      const { data: profiles } = await supabase
+        .from("profiles")
+        .select("user_id, username")
+        .in("user_id", userIds);
+
+      const nameMap = new Map(profiles?.map((p) => [p.user_id, p.username]) ?? []);
+
+      return data.map((d) => ({
+        score: d.score,
+        username: nameMap.get(d.user_id) || "Anonymous",
+        played_at: d.played_at,
+        user_id: d.user_id,
+      }));
     },
   });
 
