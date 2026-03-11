@@ -231,7 +231,7 @@ export default function GamePage() {
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex-1 min-h-0 rounded-xl gradient-card neon-border overflow-hidden flex flex-col"
+          className="min-h-[400px] rounded-xl gradient-card neon-border overflow-hidden flex flex-col"
         >
           <div className="flex-1 min-h-0 p-3">
             {canAccess ? (
