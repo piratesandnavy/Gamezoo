@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Lock, Star, Users } from "lucide-react";
+import { Lock, Star, Users, Play } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import type { Game } from "@/lib/games-data";
 import { Button } from "@/components/ui/button";
@@ -52,9 +52,10 @@ export default function GameCard({ game, index }: { game: Game; index: number })
 
         <p className="text-sm text-muted-foreground leading-relaxed line-clamp-2">{game.description}</p>
 
-        <div className="flex items-center gap-4 text-xs text-muted-foreground">
+        <div className="flex items-center gap-3 text-xs text-muted-foreground flex-wrap">
           <span className="flex items-center gap-1"><Users className="h-3 w-3" /> {game.playerCount}</span>
           <span className="flex items-center gap-1"><Star className="h-3 w-3 text-neon-yellow" /> {game.rating}</span>
+          <span className="flex items-center gap-1"><Play className="h-3 w-3" /> {(game.totalPlays / 1000).toFixed(0)}K plays</span>
           <span className="rounded bg-muted px-2 py-0.5">{game.genre}</span>
         </div>
 

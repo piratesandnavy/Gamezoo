@@ -5,6 +5,7 @@ export interface Game {
   genre: string;
   tier: "free" | "pro" | "ultra";
   playerCount: string;
+  totalPlays: number;
   rating: number;
   color: string;
   emoji: string;
@@ -18,6 +19,7 @@ export const GAMES: Game[] = [
     genre: "Roguelike",
     tier: "free",
     playerCount: "12.5K",
+    totalPlays: 185000,
     rating: 4.7,
     color: "cyan",
     emoji: "⚔️",
@@ -29,6 +31,7 @@ export const GAMES: Game[] = [
     genre: "Racing",
     tier: "pro",
     playerCount: "8.3K",
+    totalPlays: 92000,
     rating: 4.5,
     color: "magenta",
     emoji: "🏎️",
@@ -40,6 +43,7 @@ export const GAMES: Game[] = [
     genre: "Strategy",
     tier: "pro",
     playerCount: "6.1K",
+    totalPlays: 67000,
     rating: 4.8,
     color: "purple",
     emoji: "🛩️",
@@ -51,6 +55,7 @@ export const GAMES: Game[] = [
     genre: "Trivia",
     tier: "free",
     playerCount: "22K",
+    totalPlays: 310000,
     rating: 4.3,
     color: "yellow",
     emoji: "🧠",
@@ -62,6 +67,7 @@ export const GAMES: Game[] = [
     genre: "Sandbox",
     tier: "ultra",
     playerCount: "15K",
+    totalPlays: 205000,
     rating: 4.9,
     color: "green",
     emoji: "🧱",
@@ -73,6 +79,7 @@ export const GAMES: Game[] = [
     genre: "RPG",
     tier: "ultra",
     playerCount: "9.7K",
+    totalPlays: 128000,
     rating: 4.6,
     color: "purple",
     emoji: "🗡️",
