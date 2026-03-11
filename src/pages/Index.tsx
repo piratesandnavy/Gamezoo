@@ -262,9 +262,11 @@ export default function Index() {
             {popularSort === "rating" ? "BY RATING" : "BY TOTAL PLAYS"}
           </button>
         </div>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="flex gap-6 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-hide">
           {popularGames.map((game, i) => (
-            <GameCard key={game.id} game={game} index={i} />
+            <div key={game.id} className="min-w-[280px] sm:min-w-[300px] snap-start shrink-0">
+              <GameCard game={game} index={i} />
+            </div>
           ))}
         </div>
       </section>
