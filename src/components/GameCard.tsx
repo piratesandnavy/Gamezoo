@@ -60,7 +60,7 @@ export default function GameCard({ game, index }: { game: Game; index: number })
       )}
 
       {/* Emoji hero */}
-      <div className="flex h-40 items-center justify-center bg-muted/30 text-6xl select-none">
+      <div className="flex h-40 items-center justify-center bg-muted/30 text-8xl select-none">
         {game.emoji}
       </div>
 
