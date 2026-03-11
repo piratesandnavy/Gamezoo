@@ -1,5 +1,7 @@
-import { motion } from "framer-motion";
-import { Crown, Zap } from "lucide-react";
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Crown, Zap, Gift } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import type { UserProfile } from "@/lib/auth-context";
 
 export default function VipHeroBanner({ user }: { user: UserProfile }) {
