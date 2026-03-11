@@ -44,6 +44,7 @@ export const GAMES: Game[] = [
     tier: "pro",
     playerCount: "6.1K",
     totalPlays: 67000,
+    rating: 4.8,
     color: "purple",
     emoji: "🛩️",
   },
