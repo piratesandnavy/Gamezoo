@@ -3,9 +3,20 @@ import { useAuth } from "@/lib/auth-context";
 import { GAMES } from "@/lib/games-data";
 import GameCard from "@/components/GameCard";
 import StatsBar from "@/components/StatsBar";
-import { Gamepad2, Sparkles, Clock, TrendingUp } from "lucide-react";
+import {
+  Gamepad2, Sparkles, Clock, TrendingUp,
+  Sword, Shield, Trophy, Target, Zap, Flame, Crown, Dice1,
+  Crosshair, Heart, Star, Rocket, Ghost, Skull, Gem, Bug,
+  Puzzle, Joystick, Timer, Bomb, Wand2, Swords, CircleDot, Hexagon,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+
+const ICON_LIST = [
+  Sword, Shield, Trophy, Target, Zap, Flame, Crown, Dice1,
+  Crosshair, Heart, Star, Rocket, Ghost, Skull, Gem, Bug,
+  Puzzle, Joystick, Timer, Bomb, Wand2, Swords, CircleDot, Hexagon, Gamepad2,
+];
 
 // Mock recently played game IDs for the logged-in user
 const RECENTLY_PLAYED_IDS = ["game1", "game4", "game2"];
