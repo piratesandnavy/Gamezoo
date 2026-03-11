@@ -44,6 +44,27 @@ export type Database = {
         }
         Relationships: []
       }
+      daily_gift_claims: {
+        Row: {
+          claimed_at: string
+          gift_text: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          claimed_at?: string
+          gift_text: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          claimed_at?: string
+          gift_text?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       game_ratings: {
         Row: {
           created_at: string
