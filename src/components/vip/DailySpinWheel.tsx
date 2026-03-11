@@ -36,6 +36,7 @@ export default function DailySpinWheel({ userPoints, userGems, userId, multiplie
   const [collected, setCollected] = useState(false);
   const [extraSpins, setExtraSpins] = useState(0);
   const [showGemShop, setShowGemShop] = useState(false);
+  const [selectedPack, setSelectedPack] = useState<typeof GEM_PACKS[0] | null>(null);
   const wheelRef = useRef<HTMLDivElement>(null);
 
   const gems = userGems;
