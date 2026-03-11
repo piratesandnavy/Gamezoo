@@ -1,13 +1,17 @@
 import { useState, useRef, useCallback } from "react";
-import { Lightbulb, Mic, MicOff, Send, Loader2, PartyPopper } from "lucide-react";
+import { Lightbulb, Mic, MicOff, Send, Loader2, PartyPopper, Gem } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth-context";
 import { toast } from "sonner";
 
+const SUGGESTION_GEMS_REWARD = 10;
+
 export default function SuggestGameForm() {
+  const { user, isAuthenticated, refreshProfile } = useAuth();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [idea, setIdea] = useState("");
@@ -83,7 +87,17 @@ export default function SuggestGameForm() {
     if (error) {
       toast.error("Something went wrong. Try again!");
     } else {
-      toast.success("🎮 Idea submitted! We'll credit you when it lands in the Zoo!");
+      // Award gems to authenticated users
+      if (isAuthenticated && user?.id) {
+        await supabase
+          .from("profiles")
+          .update({ gems: (user.gems || 0) + SUGGESTION_GEMS_REWARD })
+          .eq("user_id", user.id);
+        await refreshProfile?.();
+        toast.success(`🎮 Idea submitted! +${SUGGESTION_GEMS_REWARD} 💎 gems earned!`);
+      } else {
+        toast.success("🎮 Idea submitted! Sign in to earn gems for suggestions!");
+      }
       setName("");
       setEmail("");
       setIdea("");
