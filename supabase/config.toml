@@ -1,1 +1,4 @@
 project_id = "fwuwiztsebzejfimeueh"
+
+[functions.stripe-gem-webhook]
+verify_jwt = false
