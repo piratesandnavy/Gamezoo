@@ -294,7 +294,6 @@ export default function Index() {
                 ))}
               </DropdownMenuContent>
             </DropdownMenu>
-          </div>
         </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {sortedGames.map((game, i) => (
