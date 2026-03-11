@@ -318,7 +318,7 @@ export default function Index() {
               onClick={() => setVisibleCount((c) => Math.min(c + 6, sortedGames.length))}
               className="font-display text-xs tracking-wider border-border hover:bg-muted gap-2"
             >
-              SHOW {Math.min(6, sortedGames.length - visibleCount)} MORE
+              SHOW {Math.min(3, sortedGames.length - visibleCount)} MORE
             </Button>
           </div>
         )}
