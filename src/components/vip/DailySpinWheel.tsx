@@ -19,16 +19,19 @@ export default function DailySpinWheel({ userPoints, multiplier }: { userPoints:
   const [result, setResult] = useState<typeof SEGMENTS[0] | null>(null);
   const [rotation, setRotation] = useState(0);
   const [hasSpun, setHasSpun] = useState(false);
+  const [collected, setCollected] = useState(false);
+  const [extraSpins, setExtraSpins] = useState(0);
   const wheelRef = useRef<HTMLDivElement>(null);
 
   const spin = () => {
-    if (spinning || hasSpun) return;
+    if (spinning) return;
     setSpinning(true);
     setResult(null);
+    setCollected(false);
 
     const segmentAngle = 360 / SEGMENTS.length;
     const winIndex = Math.floor(Math.random() * SEGMENTS.length);
-    const targetAngle = 360 * 5 + (360 - winIndex * segmentAngle - segmentAngle / 2);
+    const targetAngle = rotation + 360 * 5 + (360 - winIndex * segmentAngle - segmentAngle / 2);
     setRotation(targetAngle);
 
     setTimeout(() => {
@@ -37,6 +40,18 @@ export default function DailySpinWheel({ userPoints, multiplier }: { userPoints:
       setHasSpun(true);
     }, 4000);
   };
+
+  const handleCollect = useCallback(() => {
+    setCollected(true);
+  }, []);
+
+  const handleSpinAgain = useCallback(() => {
+    if (extraSpins >= 3) return; // max 3 extra spins
+    setExtraSpins((p) => p + 1);
+    setHasSpun(false);
+    setResult(null);
+    setCollected(false);
+  }, [extraSpins]);
 
   const rarityColors: Record<string, string> = {
     common: "text-muted-foreground",
