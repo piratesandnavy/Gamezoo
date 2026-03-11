@@ -80,6 +80,7 @@ export const GAMES: Game[] = [
     tier: "ultra",
     playerCount: "9.7K",
     totalPlays: 128000,
+    rating: 4.6,
     color: "purple",
     emoji: "🗡️",
   },
