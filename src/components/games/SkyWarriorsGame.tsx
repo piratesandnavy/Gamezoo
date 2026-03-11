@@ -71,8 +71,8 @@ export default function SkyWarriorsGame({ gameId, onGameOver }: GameComponentPro
     const now = Date.now();
     if (now - lastShootRef.current < 200) return;
     lastShootRef.current = now;
-    setBullets(prev => [...prev, { id: idRef.current++, x: playerX, y: 85 }]);
-  }, [playerX]);
+    setBullets(prev => [...prev, { id: idRef.current++, x: playerXRef.current, y: 85 }]);
+  }, []);
 
   const shootRef = useRef(shoot);
   shootRef.current = shoot;
