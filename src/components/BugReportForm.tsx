@@ -114,10 +114,13 @@ export default function BugReportForm() {
     setGemsClaimed(true);
     toast.success(`+${BUG_REPORT_GEMS_REWARD} 💎 gems collected!`);
     setTimeout(() => {
-      setSubmitted(false);
-      setGemsClaimed(false);
-      setClaiming(false);
-    }, 2000);
+      setOpen(false);
+      setTimeout(() => {
+        setSubmitted(false);
+        setGemsClaimed(false);
+        setClaiming(false);
+      }, 400);
+    }, 1400);
   };
 
   const handleDismiss = () => setSubmitted(false);
