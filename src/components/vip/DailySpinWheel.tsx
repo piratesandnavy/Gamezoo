@@ -1,6 +1,6 @@
-import { useState, useRef } from "react";
-import { motion } from "framer-motion";
-import { Zap, Gift, Star, Flame } from "lucide-react";
+import { useState, useCallback, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Zap, Gift, Star, Flame, Check, RotateCw, Gem } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const SEGMENTS = [
