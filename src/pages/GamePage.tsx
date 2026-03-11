@@ -179,7 +179,7 @@ export default function GamePage() {
             onClick={() => setShowLeaderboard(true)}
             className="flex items-center gap-1.5 rounded-lg bg-muted/40 px-3 py-1.5 cursor-pointer hover:bg-neon-yellow/10 transition-colors"
           >
-            <Crown className="h-3.5 w-3.5 text-neon-yellow" />
+            <Trophy className="h-3.5 w-3.5 text-neon-yellow" />
             <span className="font-display text-xs font-bold text-foreground">
               {leaderboard && leaderboard.length > 0 ? leaderboard[0].score.toLocaleString() : "—"}
             </span>
