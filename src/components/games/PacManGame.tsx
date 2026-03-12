@@ -134,25 +134,27 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
   }
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm">
+    <div className="flex flex-col h-full">
+      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm flex-shrink-0">
         <span>{"❤️".repeat(lives)}</span>
         <DifficultyBadge difficulty={difficulty} />
         <span className="font-display text-neon-yellow">🏆 {score}</span>
       </div>
-      <div className="grid gap-px mx-auto rounded-lg overflow-hidden" style={{gridTemplateColumns:`repeat(${COLS},1fr)`,maxWidth:320}}>
-        {GRID.map((row, y) => row.split("").map((cell, x) => {
-          const isPlayer = px === x && py === y;
-          const ghost = ghosts.find(g => g.x === x && g.y === y);
-          const isDot = dots.has(`${x},${y}`);
-          return (
-            <div key={`${x}-${y}`} className={`aspect-square flex items-center justify-center text-sm ${cell === "#" ? "bg-primary/20" : "bg-muted/10"}`}>
-              {isPlayer ? "🤪" : ghost ? "👻" : isDot ? <span className="w-1.5 h-1.5 rounded-full bg-neon-yellow" /> : ""}
-            </div>
-          );
-        }))}
+      <div className="flex-1 min-h-0 flex items-center justify-center py-2">
+        <div className="grid gap-px rounded-lg overflow-hidden w-full h-full" style={{gridTemplateColumns:`repeat(${COLS},1fr)`, gridTemplateRows:`repeat(${GRID.length},1fr)`, aspectRatio:`${COLS}/${GRID.length}`, maxHeight:'100%', maxWidth:'100%', margin:'0 auto'}}>
+          {GRID.map((row, y) => row.split("").map((cell, x) => {
+            const isPlayer = px === x && py === y;
+            const ghost = ghosts.find(g => g.x === x && g.y === y);
+            const isDot = dots.has(`${x},${y}`);
+            return (
+              <div key={`${x}-${y}`} className={`flex items-center justify-center text-xs sm:text-sm ${cell === "#" ? "bg-primary/20" : "bg-muted/10"}`}>
+                {isPlayer ? "🤪" : ghost ? "👻" : isDot ? <span className="w-1.5 h-1.5 rounded-full bg-neon-yellow" /> : ""}
+              </div>
+            );
+          }))}
+        </div>
       </div>
-      <div className="grid grid-cols-3 gap-2 max-w-[160px] mx-auto md:hidden">
+      <div className="grid grid-cols-3 gap-2 max-w-[160px] mx-auto md:hidden flex-shrink-0">
         <div/><button onClick={() => movePlayer(0,-1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↑</button><div/>
         <button onClick={() => movePlayer(-1,0)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">←</button>
         <button onClick={() => movePlayer(0,1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↓</button>
