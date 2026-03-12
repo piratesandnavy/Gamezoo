@@ -83,8 +83,9 @@ export default function FroggerGame({ gameId, onGameOver }: GameComponentProps) 
       if (lane.type === "road") {
         const hit = lane.obstacles.some(o => Math.abs(Math.round(o.x) - p.x) < 1);
         if (hit) {
-          if (lives <= 1) { setGameOver(true); setLives(0); }
-          else { setLives(l => l-1); pRef.current = {x:4,y:0}; setPx(4); setPy(0); }
+          playHit();
+          if (lives <= 1) { playGameOver(); setGameOver(true); setLives(0); }
+          else { playLoseLife(); setLives(l => l-1); pRef.current = {x:4,y:0}; setPx(4); setPy(0); }
         }
       }
       if (lane.type === "water") {
