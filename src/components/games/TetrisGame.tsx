@@ -5,6 +5,7 @@ import GameOverScreen from "@/components/games/GameOverScreen";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
+import { playMove, playDrop, playCapture, playLevelUp, playGameOver } from "@/lib/game-sounds";
 
 const COLS = 10;
 const ROWS = 20;
