@@ -110,4 +110,24 @@
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
   }
+
+  /* Themed scrollbar for dialogs and scrollable areas */
+  .themed-scrollbar::-webkit-scrollbar {
+    width: 6px;
+  }
+  .themed-scrollbar::-webkit-scrollbar-track {
+    background: hsl(230 25% 10%);
+    border-radius: 3px;
+  }
+  .themed-scrollbar::-webkit-scrollbar-thumb {
+    background: hsl(185 100% 50% / 0.3);
+    border-radius: 3px;
+  }
+  .themed-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: hsl(185 100% 50% / 0.5);
+  }
+  .themed-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(185 100% 50% / 0.3) hsl(230 25% 10%);
+  }
 }
