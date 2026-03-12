@@ -245,6 +245,7 @@ export const GAMES: Game[] = [
     rating: 4.3,
     color: "cyan",
     emoji: "🏓",
+    keywords: ["pong"],
   },
   {
     id: "missile-command",
