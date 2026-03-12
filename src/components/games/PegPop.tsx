@@ -105,7 +105,7 @@ export default function PegPop({ onGameOver }: GameComponentProps) {
           // check end
           if (st.shots <= 0 || st.pegs.every(p => p.hit)) {
             if (!st.over) {
-              if (st.pegs.every(p => p.hit)) st.score += 1000;
+              if (st.pegs.every(p => p.hit)) { st.score += 1000; playVictory(); } else { playGameOver(); }
               st.over = true; setScore(st.score); setGameOver(true);
               if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
             }

@@ -82,15 +82,14 @@ export default function GemSwap({ onGameOver }: GameComponentProps) {
       const r = rect(); const mx = (e.clientX - r.left) * (W / r.width); const my = (e.clientY - r.top) * (H / r.height) - 40;
       const col = Math.floor(mx / CS); const row = Math.floor(my / CS);
       if (row < 0 || row >= ROWS || col < 0 || col >= COLS) return;
-      if (!st.sel) { st.sel = [row, col]; return; }
+      if (!st.sel) { st.sel = [row, col]; playSelect(); return; }
       const [sr, sc] = st.sel;
       if (Math.abs(sr - row) + Math.abs(sc - col) === 1) {
-        // swap
         [st.grid[sr][sc], st.grid[row][col]] = [st.grid[row][col], st.grid[sr][sc]];
         const matches = findMatches(st.grid);
         if (matches.length > 0) { st.moves--; st.sel = null; processMatches(); }
-        else { [st.grid[sr][sc], st.grid[row][col]] = [st.grid[row][col], st.grid[sr][sc]]; st.sel = null; }
-      } else { st.sel = [row, col]; }
+        else { [st.grid[sr][sc], st.grid[row][col]] = [st.grid[row][col], st.grid[sr][sc]]; playInvalid(); st.sel = null; }
+      } else { st.sel = [row, col]; playSelect(); }
     };
     c.addEventListener("click", onClick);
 

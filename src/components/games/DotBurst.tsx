@@ -87,7 +87,7 @@ export default function DotBurst({ onGameOver }: GameComponentProps) {
         // bonus for clearing board
         let remaining = 0;
         st.grid.forEach(row => row.forEach(v => { if (v >= 0) remaining++; }));
-        if (remaining === 0) st.score += 500;
+        if (remaining === 0) { st.score += 500; playVictory(); } else { playGameOver(); }
         st.over = true; setGameOver(true); setScore(st.score);
         if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
       }

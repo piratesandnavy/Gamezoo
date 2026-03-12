@@ -68,7 +68,7 @@ export default function CrystalChain({ onGameOver }: GameComponentProps) {
     const timer = setInterval(() => {
       st.timeLeft--;
       if (st.timeLeft <= 0 && !st.over) {
-        st.over = true; setGameOver(true);
+        st.over = true; playGameOver(); setGameOver(true);
         if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
       }
     }, 1000);

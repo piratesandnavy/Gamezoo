@@ -75,9 +75,10 @@ export default function MergeMania({ onGameOver }: GameComponentProps) {
     const result = move(grid, dir);
     if (!result.moved) return;
     const ng = addTwo(result.grid); const ns = score + result.pts;
+    if (result.pts > 0) playScore(); else playMove();
     setGrid(ng); setScore(ns);
     if (!canMove(ng)) {
-      setGameOver(true);
+      playGameOver(); setGameOver(true);
       if (!savedRef.current) { savedRef.current = true; onGameOver(ns, Math.floor((Date.now() - startRef.current) / 1000)); }
     }
   };
