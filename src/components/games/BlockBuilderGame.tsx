@@ -1,26 +1,161 @@
 import { useState, useCallback } from "react";
-import { motion } from "framer-motion";
+import { Share2 } from "lucide-react";
+import { toast } from "sonner";
 import type { GameComponentProps } from "@/pages/GamePage";
 
 const GRID_SIZE = 12;
 const COLORS = [
-  { name: "Cyan", class: "bg-primary", hex: "hsl(185 100% 50%)" },
-  { name: "Magenta", class: "bg-secondary", hex: "hsl(320 100% 60%)" },
-  { name: "Purple", class: "bg-accent", hex: "hsl(270 100% 65%)" },
-  { name: "Yellow", class: "bg-neon-yellow", hex: "hsl(50 100% 55%)" },
-  { name: "Green", class: "bg-neon-green", hex: "hsl(150 100% 45%)" },
-  { name: "White", class: "bg-foreground", hex: "hsl(210 40% 96%)" },
-  { name: "Dark", class: "bg-muted-foreground", hex: "hsl(215 16% 47%)" },
+  { name: "Cyan", class: "bg-primary", hex: "#00e5ff" },
+  { name: "Magenta", class: "bg-secondary", hex: "#ff3d9a" },
+  { name: "Purple", class: "bg-accent", hex: "#a855f7" },
+  { name: "Yellow", class: "bg-neon-yellow", hex: "#eab308" },
+  { name: "Green", class: "bg-neon-green", hex: "#22c55e" },
+  { name: "White", class: "bg-foreground", hex: "#e2e8f0" },
+  { name: "Dark", class: "bg-muted-foreground", hex: "#64748b" },
   { name: "Erase", class: "bg-transparent", hex: "" },
 ];
 
+const COLOR_TO_HEX: Record<string, string> = {};
+COLORS.forEach(c => { if (c.class && c.class !== "bg-transparent") COLOR_TO_HEX[c.class] = c.hex; });
+
 type Cell = string | null;
+
+const emptyGrid = (): Cell[][] => Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
+
+const applyTemplate = (setter: (g: Cell[][]) => void, counter: (n: number) => void, drawFn: (g: Cell[][]) => void) => {
+  const g = emptyGrid();
+  drawFn(g);
+  setter(g);
+  counter(g.flat().filter(Boolean).length);
+};
+
+// Template drawing functions
+const drawHouse = (g: Cell[][]) => {
+  for (let i = 3; i <= 8; i++) g[2][i] = "bg-secondary";
+  for (let i = 4; i <= 7; i++) g[1][i] = "bg-secondary";
+  g[0][5] = "bg-secondary"; g[0][6] = "bg-secondary";
+  for (let y = 3; y <= 8; y++) { g[y][3] = "bg-primary"; g[y][8] = "bg-primary"; }
+  for (let x = 3; x <= 8; x++) g[8][x] = "bg-primary";
+  g[6][5] = "bg-neon-yellow"; g[7][5] = "bg-neon-yellow"; g[6][6] = "bg-neon-yellow"; g[7][6] = "bg-neon-yellow";
+  g[4][4] = "bg-accent"; g[4][7] = "bg-accent";
+};
+
+const drawHeart = (g: Cell[][]) => {
+  const h = [
+    [0,0,1,1,0,0,1,1,0,0,0,0],
+    [0,1,1,1,1,1,1,1,1,0,0,0],
+    [0,1,1,1,1,1,1,1,1,0,0,0],
+    [0,0,1,1,1,1,1,1,0,0,0,0],
+    [0,0,0,1,1,1,1,0,0,0,0,0],
+    [0,0,0,0,1,1,0,0,0,0,0,0],
+  ];
+  h.forEach((row, y) => row.forEach((v, x) => { if (v) g[y + 2][x + 1] = "bg-secondary"; }));
+};
+
+const drawStar = (g: Cell[][]) => {
+  const pts = [[5,0],[6,0],[4,1],[5,1],[6,1],[7,1],[3,2],[4,2],[5,2],[6,2],[7,2],[8,2],
+    [2,3],[3,3],[4,3],[5,3],[6,3],[7,3],[8,3],[9,3],
+    [3,4],[4,4],[5,4],[6,4],[7,4],[8,4],
+    [4,5],[5,5],[6,5],[7,5],
+    [3,6],[4,6],[5,6],[6,6],[7,6],[8,6],
+    [2,7],[3,7],[8,7],[9,7],
+    [1,8],[2,8],[9,8],[10,8]];
+  pts.forEach(([x, y]) => { if (y < 12 && x < 12) g[y + 1][x] = "bg-neon-yellow"; });
+};
+
+const drawTree = (g: Cell[][]) => {
+  // trunk
+  for (let y = 8; y <= 11; y++) { g[y][5] = "bg-muted-foreground"; g[y][6] = "bg-muted-foreground"; }
+  // leaves
+  for (let x = 3; x <= 8; x++) g[7][x] = "bg-neon-green";
+  for (let x = 3; x <= 8; x++) g[6][x] = "bg-neon-green";
+  for (let x = 4; x <= 7; x++) g[5][x] = "bg-neon-green";
+  for (let x = 4; x <= 7; x++) g[4][x] = "bg-neon-green";
+  for (let x = 5; x <= 6; x++) g[3][x] = "bg-neon-green";
+  g[2][5] = "bg-neon-green"; g[2][6] = "bg-neon-green";
+};
+
+const drawSmiley = (g: Cell[][]) => {
+  // face circle (rough)
+  for (let x = 3; x <= 8; x++) { g[1][x] = "bg-neon-yellow"; g[9][x] = "bg-neon-yellow"; }
+  for (let y = 2; y <= 8; y++) { g[y][2] = "bg-neon-yellow"; g[y][9] = "bg-neon-yellow"; }
+  // fill
+  for (let y = 2; y <= 8; y++) for (let x = 3; x <= 8; x++) g[y][x] = "bg-neon-yellow";
+  // eyes
+  g[4][4] = "bg-muted-foreground"; g[4][7] = "bg-muted-foreground";
+  // mouth
+  g[7][4] = "bg-muted-foreground"; g[7][7] = "bg-muted-foreground";
+  for (let x = 5; x <= 6; x++) g[7][x] = "bg-muted-foreground";
+};
+
+const drawRocket = (g: Cell[][]) => {
+  g[0][5] = "bg-secondary"; g[0][6] = "bg-secondary";
+  g[1][5] = "bg-foreground"; g[1][6] = "bg-foreground";
+  for (let y = 2; y <= 7; y++) { g[y][5] = "bg-foreground"; g[y][6] = "bg-foreground"; }
+  g[3][4] = "bg-primary"; g[3][7] = "bg-primary";
+  g[4][4] = "bg-primary"; g[4][7] = "bg-primary";
+  // window
+  g[3][5] = "bg-primary"; g[3][6] = "bg-primary";
+  // fins
+  g[6][4] = "bg-secondary"; g[6][7] = "bg-secondary";
+  g[7][4] = "bg-secondary"; g[7][7] = "bg-secondary";
+  // flame
+  g[8][5] = "bg-neon-yellow"; g[8][6] = "bg-neon-yellow";
+  g[9][5] = "bg-secondary"; g[9][6] = "bg-secondary";
+  g[10][5] = "bg-neon-yellow";
+};
+
+const drawSword = (g: Cell[][]) => {
+  g[0][6] = "bg-foreground"; g[1][6] = "bg-foreground"; g[2][6] = "bg-foreground";
+  g[3][6] = "bg-foreground"; g[4][6] = "bg-foreground"; g[5][6] = "bg-foreground";
+  g[6][6] = "bg-foreground"; g[7][6] = "bg-foreground";
+  // crossguard
+  g[7][4] = "bg-neon-yellow"; g[7][5] = "bg-neon-yellow"; g[7][7] = "bg-neon-yellow"; g[7][8] = "bg-neon-yellow";
+  // handle
+  g[8][6] = "bg-muted-foreground"; g[9][6] = "bg-muted-foreground"; g[10][6] = "bg-muted-foreground";
+  // pommel
+  g[11][6] = "bg-secondary";
+};
+
+const drawCrown = (g: Cell[][]) => {
+  // base
+  for (let x = 2; x <= 9; x++) g[8][x] = "bg-neon-yellow";
+  for (let x = 2; x <= 9; x++) g[7][x] = "bg-neon-yellow";
+  // peaks
+  g[4][2] = "bg-neon-yellow"; g[5][2] = "bg-neon-yellow"; g[6][2] = "bg-neon-yellow";
+  g[4][9] = "bg-neon-yellow"; g[5][9] = "bg-neon-yellow"; g[6][9] = "bg-neon-yellow";
+  g[3][5] = "bg-neon-yellow"; g[3][6] = "bg-neon-yellow";
+  g[4][5] = "bg-neon-yellow"; g[4][6] = "bg-neon-yellow";
+  g[5][3] = "bg-neon-yellow"; g[5][4] = "bg-neon-yellow"; g[5][7] = "bg-neon-yellow"; g[5][8] = "bg-neon-yellow";
+  g[6][3] = "bg-neon-yellow"; g[6][4] = "bg-neon-yellow"; g[6][5] = "bg-neon-yellow"; g[6][6] = "bg-neon-yellow"; g[6][7] = "bg-neon-yellow"; g[6][8] = "bg-neon-yellow";
+  // gems
+  g[7][4] = "bg-secondary"; g[7][7] = "bg-accent";
+};
+
+const drawAlien = (g: Cell[][]) => {
+  // head
+  for (let x = 4; x <= 7; x++) g[1][x] = "bg-neon-green";
+  for (let x = 3; x <= 8; x++) g[2][x] = "bg-neon-green";
+  for (let x = 3; x <= 8; x++) g[3][x] = "bg-neon-green";
+  for (let x = 3; x <= 8; x++) g[4][x] = "bg-neon-green";
+  for (let x = 4; x <= 7; x++) g[5][x] = "bg-neon-green";
+  // eyes
+  g[3][4] = "bg-foreground"; g[3][7] = "bg-foreground";
+  // antennae
+  g[0][4] = "bg-primary"; g[0][7] = "bg-primary";
+  // body
+  for (let x = 5; x <= 6; x++) { g[6][x] = "bg-neon-green"; g[7][x] = "bg-neon-green"; }
+  // arms
+  g[6][4] = "bg-neon-green"; g[6][7] = "bg-neon-green";
+  g[7][3] = "bg-neon-green"; g[7][8] = "bg-neon-green";
+  // legs
+  g[8][5] = "bg-neon-green"; g[8][6] = "bg-neon-green";
+  g[9][4] = "bg-neon-green"; g[9][7] = "bg-neon-green";
+};
 
 export default function BlockBuilderGame({ gameId, onGameOver }: GameComponentProps) {
   const [started, setStarted] = useState(false);
-  const [grid, setGrid] = useState<Cell[][]>(
-    Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null))
-  );
+  const [grid, setGrid] = useState<Cell[][]>(emptyGrid());
   const [selectedColor, setSelectedColor] = useState(0);
   const [isDrawing, setIsDrawing] = useState(false);
   const [blockCount, setBlockCount] = useState(0);
@@ -38,10 +173,7 @@ export default function BlockBuilderGame({ gameId, onGameOver }: GameComponentPr
     });
   }, [selectedColor]);
 
-  const clearAll = () => {
-    setGrid(Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null)));
-    setBlockCount(0);
-  };
+  const clearAll = () => { setGrid(emptyGrid()); setBlockCount(0); };
 
   const fillRandom = () => {
     const newGrid = Array.from({ length: GRID_SIZE }, () =>
@@ -53,44 +185,71 @@ export default function BlockBuilderGame({ gameId, onGameOver }: GameComponentPr
     setBlockCount(newGrid.flat().filter(Boolean).length);
   };
 
-  // Preset templates
+  const shareCanvas = async () => {
+    // Render grid to a canvas element and share/download
+    const cellSize = 32;
+    const canvas = document.createElement("canvas");
+    canvas.width = GRID_SIZE * cellSize;
+    canvas.height = GRID_SIZE * cellSize;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    grid.forEach((row, y) => {
+      row.forEach((cell, x) => {
+        if (cell) {
+          ctx.fillStyle = COLOR_TO_HEX[cell] || "#64748b";
+          ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+        }
+      });
+    });
+
+    // Draw grid lines
+    ctx.strokeStyle = "rgba(255,255,255,0.06)";
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= GRID_SIZE; i++) {
+      ctx.beginPath(); ctx.moveTo(i * cellSize, 0); ctx.lineTo(i * cellSize, canvas.height); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i * cellSize); ctx.lineTo(canvas.width, i * cellSize); ctx.stroke();
+    }
+
+    try {
+      const blob = await new Promise<Blob | null>(res => canvas.toBlob(res, "image/png"));
+      if (!blob) throw new Error("Failed to create image");
+
+      if (navigator.share && navigator.canShare?.({ files: [new File([blob], "block-art.png", { type: "image/png" })] })) {
+        await navigator.share({
+          title: "My Block Builder Art",
+          text: "Check out my pixel art from Block Builder! 🧱",
+          files: [new File([blob], "block-art.png", { type: "image/png" })],
+        });
+      } else {
+        // Fallback: download
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = "block-art.png"; a.click();
+        URL.revokeObjectURL(url);
+        toast.success("Image downloaded!");
+      }
+    } catch (e: any) {
+      if (e.name !== "AbortError") toast.error("Share failed");
+    }
+  };
+
+  const setTemplate = (drawFn: (g: Cell[][]) => void) => applyTemplate(setGrid, setBlockCount, drawFn);
+
   const templates = [
-    {
-      name: "🏠 House",
-      draw: () => {
-        const g: Cell[][] = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
-        // Roof
-        for (let i = 3; i <= 8; i++) g[2][i] = "bg-secondary";
-        for (let i = 4; i <= 7; i++) g[1][i] = "bg-secondary";
-        g[0][5] = "bg-secondary"; g[0][6] = "bg-secondary";
-        // Walls
-        for (let y = 3; y <= 8; y++) { g[y][3] = "bg-primary"; g[y][8] = "bg-primary"; }
-        for (let x = 3; x <= 8; x++) g[8][x] = "bg-primary";
-        // Door
-        g[6][5] = "bg-neon-yellow"; g[7][5] = "bg-neon-yellow"; g[6][6] = "bg-neon-yellow"; g[7][6] = "bg-neon-yellow";
-        // Window
-        g[4][4] = "bg-accent"; g[4][7] = "bg-accent";
-        setGrid(g);
-        setBlockCount(g.flat().filter(Boolean).length);
-      },
-    },
-    {
-      name: "❤️ Heart",
-      draw: () => {
-        const g: Cell[][] = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
-        const heart = [
-          [0,0,1,1,0,0,1,1,0,0,0,0],
-          [0,1,1,1,1,1,1,1,1,0,0,0],
-          [0,1,1,1,1,1,1,1,1,0,0,0],
-          [0,0,1,1,1,1,1,1,0,0,0,0],
-          [0,0,0,1,1,1,1,0,0,0,0,0],
-          [0,0,0,0,1,1,0,0,0,0,0,0],
-        ];
-        heart.forEach((row, y) => row.forEach((v, x) => { if (v) g[y + 2][x + 1] = "bg-secondary"; }));
-        setGrid(g);
-        setBlockCount(g.flat().filter(Boolean).length);
-      },
-    },
+    { name: "🎲 Random", action: fillRandom },
+    { name: "🏠 House", action: () => setTemplate(drawHouse) },
+    { name: "❤️ Heart", action: () => setTemplate(drawHeart) },
+    { name: "⭐ Star", action: () => setTemplate(drawStar) },
+    { name: "🌳 Tree", action: () => setTemplate(drawTree) },
+    { name: "😊 Smiley", action: () => setTemplate(drawSmiley) },
+    { name: "🚀 Rocket", action: () => setTemplate(drawRocket) },
+    { name: "⚔️ Sword", action: () => setTemplate(drawSword) },
+    { name: "👑 Crown", action: () => setTemplate(drawCrown) },
+    { name: "👾 Alien", action: () => setTemplate(drawAlien) },
   ];
 
   if (!started) {
@@ -149,15 +308,19 @@ export default function BlockBuilderGame({ gameId, onGameOver }: GameComponentPr
         )}
       </div>
 
-      {/* Actions */}
-      <div className="flex items-center gap-2 flex-wrap">
+      {/* Templates */}
+      <div className="flex items-center gap-1.5 flex-wrap">
         {templates.map(t => (
-          <button key={t.name} onClick={t.draw} className="rounded-lg bg-muted px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted/80">
+          <button key={t.name} onClick={t.action} className="rounded-lg bg-muted px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-muted/80">
             {t.name}
           </button>
         ))}
-        <button onClick={fillRandom} className="rounded-lg bg-muted px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted/80">
-          🎲 Random
+      </div>
+
+      {/* Actions */}
+      <div className="flex items-center gap-2">
+        <button onClick={shareCanvas} className="rounded-lg bg-primary/20 px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/30 flex items-center gap-1.5">
+          <Share2 size={14} /> Share
         </button>
         <button onClick={clearAll} className="rounded-lg bg-destructive/20 px-3 py-1.5 text-xs font-medium text-destructive hover:bg-destructive/30 ml-auto">
           🗑️ Clear
