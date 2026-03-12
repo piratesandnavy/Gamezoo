@@ -50,7 +50,7 @@ export default function Navbar() {
           ))}
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1.5">
           {isAuthenticated && user ? (
             <>
               {user.isSubscribed && (
