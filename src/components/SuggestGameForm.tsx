@@ -294,6 +294,5 @@ export default function SuggestGameForm() {
           )}
         </AnimatePresence>
       </div>
-    </section>
   );
 }
