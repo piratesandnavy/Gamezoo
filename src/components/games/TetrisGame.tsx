@@ -181,8 +181,8 @@ export default function TetrisGame({ gameId, onGameOver }: GameComponentProps) {
         display[piece.y + y][piece.x + x] = piece.color;
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm">
+    <div className="flex flex-col h-full w-full gap-2">
+      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm flex-shrink-0">
         <span className="font-display text-primary">LVL {level}</span>
         <DifficultyBadge difficulty={difficulty} />
         <span className="font-display text-neon-yellow">🏆 {score}</span>
@@ -192,7 +192,7 @@ export default function TetrisGame({ gameId, onGameOver }: GameComponentProps) {
           <div key={`${x}-${y}`} className={`aspect-square ${cell || "bg-muted/10"} border border-border/5`} />
         )))}
       </div>
-      <div className="grid grid-cols-4 gap-2 max-w-[200px] mx-auto md:hidden">
+      <div className="grid grid-cols-4 gap-2 max-w-[200px] mx-auto flex-shrink-0">
         <button onClick={() => move(-1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">←</button>
         <button onClick={rotatePiece} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↻</button>
         <button onClick={() => move(1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">→</button>

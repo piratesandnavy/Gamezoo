@@ -94,8 +94,8 @@ export default function BombermanGame({gameId,onGameOver}:GameComponentProps){
   <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} />
   if(!started)return(<div className="text-center space-y-4 py-8"><p className="text-[11rem] leading-none animate-float">💥</p><p className="font-display text-4xl text-foreground">BOOM BOY</p><p className="text-sm text-muted-foreground">Place bombs with Space, move with arrows. Blast enemies!</p><button onClick={restart} className="rounded-lg bg-neon-yellow px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90">BOOM!</button><p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Enemies get smarter and faster as you score!</p></div>);
 
-  return(<div className="space-y-3">
-    <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm"><span className="font-display text-neon-yellow">💥 BOOM BOY</span><DifficultyBadge difficulty={difficulty} /><span className="font-display text-neon-yellow">🏆 {score}</span></div>
+  return(<div className="flex flex-col h-full w-full gap-2">
+    <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm flex-shrink-0"><span className="font-display text-neon-yellow">💥 BOOM BOY</span><DifficultyBadge difficulty={difficulty} /><span className="font-display text-neon-yellow">🏆 {score}</span></div>
     <div className="grid gap-px mx-auto rounded-lg overflow-hidden" style={{gridTemplateColumns:`repeat(${SIZE},1fr)`,maxWidth:300}}>
       {grid.map((row,y)=>row.map((cell,x)=>{
         const isP=px===x&&py===y;const enemy=enemies.find(e=>e.alive&&e.x===x&&e.y===y);
@@ -104,7 +104,7 @@ export default function BombermanGame({gameId,onGameOver}:GameComponentProps){
         </div>;
       }))}
     </div>
-    <div className="flex flex-wrap gap-2 justify-center md:hidden">
+    <div className="flex flex-wrap gap-2 justify-center flex-shrink-0">
       <button onClick={()=>move(0,-1)} className="rounded bg-muted px-3 py-2 font-bold">↑</button>
       <button onClick={()=>move(-1,0)} className="rounded bg-muted px-3 py-2 font-bold">←</button>
       <button onClick={()=>move(0,1)} className="rounded bg-muted px-3 py-2 font-bold">↓</button>

@@ -50,7 +50,7 @@ export default function CrosswordGame({gameId,onGameOver}:GameComponentProps){
 
   if(!started)return(<div className="text-center space-y-4 py-8"><p className="text-[11rem] leading-none animate-float">✏️</p><p className="font-display text-4xl text-foreground">CROSS PUZZLE</p><p className="text-sm text-muted-foreground">Fill in the crossword! Click a cell and type letters.</p><button onClick={()=>setStarted(true)} className="rounded-lg bg-neon-yellow px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90">SOLVE</button></div>);
 
-  return(<div className="space-y-3">
+  return(<div className="flex flex-col h-full w-full gap-2">
     <div className="grid gap-0 mx-auto border border-neon-yellow/30 rounded-lg overflow-hidden" style={{gridTemplateColumns:`repeat(${puzzle.size},1fr)`,maxWidth:320}}>
       {puzzle.grid.map((row,r)=>row.map((cell,c)=>{
         const isEmpty=cell===" ";const isSel=selected?.[0]===r&&selected?.[1]===c;const isCorrect=userGrid[r][c]===cell&&cell!==" ";
@@ -63,7 +63,7 @@ export default function CrosswordGame({gameId,onGameOver}:GameComponentProps){
       <div><p className="font-display text-[10px] text-muted-foreground mb-1">ACROSS</p>{puzzle.clues.across.map((c,i)=><p key={i} className="text-muted-foreground">{c}</p>)}</div>
       <div><p className="font-display text-[10px] text-muted-foreground mb-1">DOWN</p>{puzzle.clues.down.map((c,i)=><p key={i} className="text-muted-foreground">{c}</p>)}</div>
     </div>
-    <div className="grid grid-cols-9 gap-1 mx-auto md:hidden" style={{maxWidth:320}}>
+    <div className="grid grid-cols-9 gap-1 mx-auto flex-shrink-0" style={{maxWidth:320}}>
       {"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(l=><button key={l} onClick={()=>handleInput(l)} className="rounded bg-muted py-1.5 text-xs font-bold text-foreground active:bg-primary/20">{l}</button>)}
     </div>
     {won&&<motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3"><p className="font-display text-xl text-neon-green">SOLVED! 🎉</p></motion.div>}

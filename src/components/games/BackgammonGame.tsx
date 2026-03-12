@@ -51,8 +51,8 @@ export default function BackgammonGame({gameId,onGameOver}:GameComponentProps){
   if(!started)return(<div className="text-center space-y-4 py-8"><p className="text-[11rem] leading-none animate-float">🎲</p><p className="font-display text-4xl text-foreground">GLOW GAMMON</p><p className="text-sm text-muted-foreground">Roll dice and race your pieces home before the AI!</p><button onClick={restart} className="rounded-lg bg-neon-yellow px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90">ROLL!</button></div>);
 
   const positions=Array.from({length:14},(_, i)=>i);
-  return(<div className="space-y-3">
-    <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm">
+  return(<div className="flex flex-col h-full w-full gap-2">
+    <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm flex-shrink-0">
       <span className="font-display text-neon-yellow">🎲 {dice[0]}+{dice[1]}</span>
       <span className="text-xs text-muted-foreground">{turn==="player"?"Your turn":"AI thinking..."}</span>
       <span className="font-display text-neon-yellow">🏆 {score}</span>

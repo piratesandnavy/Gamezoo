@@ -136,8 +136,8 @@ export default function ChessGame({ gameId, onGameOver }: GameComponentProps) {
 
   const validSet=new Set(validMoves.map(([r,c])=>`${r},${c}`));
   return(
-    <div className="space-y-3">
-      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm">
+    <div className="flex flex-col h-full w-full gap-2">
+      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm flex-shrink-0">
         <span className={`font-display ${whiteTurn?"text-foreground":"text-muted-foreground"}`}>
           {whiteTurn?"⬜ Your turn":"⬛ AI thinking..."}
         </span>

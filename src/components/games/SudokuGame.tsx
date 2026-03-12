@@ -43,7 +43,7 @@ export default function SudokuGame({gameId,onGameOver}:GameComponentProps){
 
   if(!started)return(<div className="text-center space-y-4 py-8"><p className="text-[11rem] leading-none animate-float">9️⃣</p><p className="font-display text-4xl text-foreground">SUDO GRID</p><p className="text-sm text-muted-foreground">Fill the 9×9 grid. Every row, column, and box must have 1-9.</p><button onClick={()=>setStarted(true)} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90 glow-cyan">SOLVE</button></div>);
 
-  return(<div className="space-y-3">
+  return(<div className="flex flex-col h-full w-full gap-2">
     <div className="grid gap-0 mx-auto border border-primary/30 rounded-lg overflow-hidden" style={{gridTemplateColumns:"repeat(9,1fr)",maxWidth:320}}>
       {grid.map((row,r)=>row.map((cell,c)=>{
         const isFixed=puzzle.grid[r][c]!==0;const isSel=selected?.[0]===r&&selected?.[1]===c;const isErr=errors.has(`${r},${c}`);

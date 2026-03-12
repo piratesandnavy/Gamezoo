@@ -47,8 +47,8 @@ export default function MahjongGame({gameId,onGameOver}:GameComponentProps){
   );
 
   return(
-    <div className="space-y-3">
-      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm">
+    <div className="flex flex-col h-full w-full gap-2">
+      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm flex-shrink-0">
         <span className="font-display text-neon-yellow">Moves: {moves}</span>
         <span className="font-display text-neon-green">Pairs: {matches}/{TILES.length}</span>
       </div>

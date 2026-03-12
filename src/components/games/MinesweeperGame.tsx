@@ -91,8 +91,8 @@ export default function MinesweeperGame({ gameId, onGameOver }: GameComponentPro
   }
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm">
+    <div className="flex flex-col h-full w-full gap-2">
+      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm flex-shrink-0">
         <span className="font-display text-neon-green">💣 {MINES - flagCount}</span>
         <button onClick={() => setFlagMode(!flagMode)} className={`rounded px-3 py-1 text-xs font-display ${flagMode ? "bg-neon-yellow text-background" : "bg-muted text-foreground"}`}>
           {flagMode ? "🚩 FLAG" : "👆 REVEAL"}

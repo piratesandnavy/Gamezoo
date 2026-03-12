@@ -121,8 +121,8 @@ export default function FroggerGame({ gameId, onGameOver }: GameComponentProps) 
   }
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm">
+    <div className="flex flex-col h-full w-full gap-2">
+      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm flex-shrink-0">
         <span>{"❤️".repeat(lives)}</span>
         <DifficultyBadge difficulty={difficulty} />
         <span className="font-display text-neon-yellow">🏆 {score}</span>
@@ -143,7 +143,7 @@ export default function FroggerGame({ gameId, onGameOver }: GameComponentProps) 
           });
         })}
       </div>
-      <div className="grid grid-cols-3 gap-2 max-w-[160px] mx-auto md:hidden">
+      <div className="grid grid-cols-3 gap-2 max-w-[160px] mx-auto flex-shrink-0">
         <div/><button onClick={() => move(0,1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↑</button><div/>
         <button onClick={() => move(-1,0)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">←</button>
         <button onClick={() => move(0,-1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↓</button>

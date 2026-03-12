@@ -101,8 +101,8 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
   const snakeSet = new Set(snake.map(s => `${s.x},${s.y}`));
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm">
+    <div className="flex flex-col h-full w-full gap-2">
+      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm flex-shrink-0">
         <span className="font-display text-neon-green">🐍 {snake.length}</span>
         <DifficultyBadge difficulty={difficulty} />
         <span className="font-display text-neon-yellow">🏆 {score}</span>
@@ -115,7 +115,7 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
           return <div key={`${x}-${y}`} className={`aspect-square ${isHead?"bg-neon-green":isSnake?"bg-neon-green/50":isFood?"bg-neon-yellow":"bg-muted/10"} rounded-sm`} />;
         }))}
       </div>
-      <div className="grid grid-cols-3 gap-2 max-w-[160px] mx-auto md:hidden">
+      <div className="grid grid-cols-3 gap-2 max-w-[160px] mx-auto flex-shrink-0">
         <div/><button onClick={() => changeDir({x:0,y:-1})} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↑</button><div/>
         <button onClick={() => changeDir({x:-1,y:0})} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">←</button>
         <button onClick={() => changeDir({x:0,y:1})} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↓</button>

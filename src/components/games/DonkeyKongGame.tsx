@@ -59,8 +59,8 @@ export default function DonkeyKongGame({gameId,onGameOver}:GameComponentProps){
   <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} />
   if(!started)return(<div className="text-center space-y-4 py-8"><p className="text-[11rem] leading-none animate-float">🛢️</p><p className="font-display text-4xl text-foreground">BARREL DASH</p><p className="text-sm text-muted-foreground">Dodge barrels and climb to the top! Arrows to move, ↑ to jump.</p><button onClick={restart} className="rounded-lg bg-secondary px-6 py-2 font-display text-sm text-secondary-foreground tracking-wider hover:bg-secondary/90">CLIMB!</button><p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Barrels get faster and more frequent as you score!</p></div>);
 
-  return(<div className="space-y-3">
-    <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm"><span className="font-display text-secondary">🛢️ BARREL DASH</span><DifficultyBadge difficulty={difficulty} /><span className="font-display text-neon-yellow">🏆 {score}</span></div>
+  return(<div className="flex flex-col h-full w-full gap-2">
+    <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm flex-shrink-0"><span className="font-display text-secondary">🛢️ BARREL DASH</span><DifficultyBadge difficulty={difficulty} /><span className="font-display text-neon-yellow">🏆 {score}</span></div>
     <div className="grid gap-px mx-auto rounded-lg overflow-hidden bg-border/10" style={{gridTemplateColumns:`repeat(${COLS},1fr)`,maxWidth:280}}>
       {Array.from({length:ROWS},(_,y)=>Array.from({length:COLS},(_,x)=>{
         const isP=px===x&&py===y;const isB=barrels.some(b=>b.x===x&&b.y===y);
@@ -68,7 +68,7 @@ export default function DonkeyKongGame({gameId,onGameOver}:GameComponentProps){
         return <div key={`${x}-${y}`} className={`aspect-square flex items-center justify-center text-xs ${isPlatform?"bg-neon-yellow/10":"bg-muted/5"}`}>{isApe?"🦍":isP?"🏃":isB?"🛢️":""}</div>;
       }))}
     </div>
-    <div className="flex gap-2 justify-center md:hidden">
+    <div className="flex gap-2 justify-center flex-shrink-0">
       <button onClick={()=>{pRef.current.x=Math.max(0,pRef.current.x-1);setPx(pRef.current.x);}} className="rounded bg-muted px-4 py-2 font-bold">←</button>
       <button onClick={()=>{if(!jumping){setJumping(true);pRef.current.y-=3;setPy(pRef.current.y);setScore(s=>s+10);setTimeout(()=>{setJumping(false);},300);}}} className="rounded bg-primary px-4 py-2 text-primary-foreground font-display text-sm">JUMP</button>
       <button onClick={()=>{pRef.current.x=Math.min(COLS-1,pRef.current.x+1);setPx(pRef.current.x);}} className="rounded bg-muted px-4 py-2 font-bold">→</button>
