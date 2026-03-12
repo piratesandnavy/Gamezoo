@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playSelect, playScore, playMatch, playGameOver } from "@/lib/game-sounds";
 
 const COLS = 6, ROWS = 6, CS = 50;
 const W = COLS * CS, H = ROWS * CS + 40;
