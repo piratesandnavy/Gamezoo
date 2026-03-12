@@ -74,7 +74,7 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
   }, [started, gameOver, speed]);
 
   useEffect(() => {
-    if (gameOver && !savedRef.current) { savedRef.current = true; onGameOver(score, Math.round((Date.now() - startRef.current) / 1000)); }
+    if (gameOver && !savedRef.current) { savedRef.current = true; playGameOver(); onGameOver(score, Math.round((Date.now() - startRef.current) / 1000)); }
   }, [gameOver, score, onGameOver]);
 
   const restart = () => {
