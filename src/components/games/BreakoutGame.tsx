@@ -75,6 +75,7 @@ export default function BreakoutGame({ gameId, onGameOver }: GameComponentProps)
         b.dy=-Math.abs(b.dy); b.dx+=(b.x-s.px)*0.1;
       }
       if (b.y>H) {
+        playLoseLife();
         setLives(l => { if(l<=1){setGameOver(true);return 0;} return l-1; });
         b.x=W/2;b.y=H-40;b.dx=2;b.dy=-2;
       }
