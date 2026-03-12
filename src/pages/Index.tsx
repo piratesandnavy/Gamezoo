@@ -73,7 +73,7 @@ export default function Index() {
 
       return Object.entries(counts)
         .sort(([, a], [, b]) => b - a)
-        .slice(0, 3)
+        .slice(0, 6)
         .map(([id]) => id);
     },
   });
