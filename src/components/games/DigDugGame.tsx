@@ -4,6 +4,7 @@ import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
+import { playDig, playCapture, playHit, playVictory, playGameOver } from "@/lib/game-sounds";
 
 const SIZE=10;type Cell="dirt"|"tunnel"|"player"|"enemy"|"empty";
 interface Enemy{x:number;y:number;alive:boolean;inflating:number;}
