@@ -118,10 +118,10 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
         {/* Player */}
         <div className="absolute text-xl" style={{left:s.x-cx-10,top:s.y-8,transform:s.facingLeft?"scaleX(-1)":"scaleX(1)"}}>🏃</div>
       </div>
-      <div className="flex gap-2 justify-center md:hidden">
-        <button onTouchStart={()=>keysRef.current.add("ArrowLeft")} onTouchEnd={()=>keysRef.current.delete("ArrowLeft")} className="rounded bg-muted px-4 py-2 font-bold active:bg-primary/20">←</button>
-        <button onTouchStart={()=>keysRef.current.add("ArrowUp")} onTouchEnd={()=>keysRef.current.delete("ArrowUp")} className="rounded bg-primary px-4 py-2 font-display text-sm text-primary-foreground">JUMP</button>
-        <button onTouchStart={()=>keysRef.current.add("ArrowRight")} onTouchEnd={()=>keysRef.current.delete("ArrowRight")} className="rounded bg-muted px-4 py-2 font-bold active:bg-primary/20">→</button>
+      <div className="flex gap-3 justify-center md:hidden">
+        <button onTouchStart={()=>keysRef.current.add("ArrowLeft")} onTouchEnd={()=>keysRef.current.delete("ArrowLeft")} className="rounded-lg bg-muted px-6 py-4 text-xl font-bold active:bg-primary/20 select-none">←</button>
+        <button onTouchStart={()=>keysRef.current.add("ArrowUp")} onTouchEnd={()=>keysRef.current.delete("ArrowUp")} className="rounded-lg bg-primary px-8 py-4 font-display text-base text-primary-foreground active:bg-primary/80 select-none">JUMP</button>
+        <button onTouchStart={()=>keysRef.current.add("ArrowRight")} onTouchEnd={()=>keysRef.current.delete("ArrowRight")} className="rounded-lg bg-muted px-6 py-4 text-xl font-bold active:bg-primary/20 select-none">→</button>
       </div>
       {gameOver&&(
         <motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3">
