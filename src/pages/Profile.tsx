@@ -196,6 +196,151 @@ export default function Profile() {
             <p className="text-sm text-muted-foreground">Play games to earn collectibles!</p>
           )}
         </motion.div>
+
+        {/* Invite Friends */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+          className="rounded-2xl overflow-hidden"
+        >
+          {/* Hero banner */}
+          <div className="relative bg-gradient-to-br from-accent/30 via-secondary/20 to-primary/20 border border-accent/30 rounded-2xl p-6 sm:p-8 space-y-6">
+            {/* Floating decorations */}
+            <motion.div
+              animate={{ y: [-4, 4, -4], rotate: [0, 10, 0] }}
+              transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+              className="absolute top-4 right-6 text-neon-yellow text-2xl opacity-60"
+            >
+              ✨
+            </motion.div>
+            <motion.div
+              animate={{ y: [3, -3, 3], rotate: [0, -8, 0] }}
+              transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
+              className="absolute top-12 right-16 text-secondary text-lg opacity-50"
+            >
+              🎁
+            </motion.div>
+            <motion.div
+              animate={{ scale: [1, 1.15, 1] }}
+              transition={{ duration: 2, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+              className="absolute bottom-6 right-8 text-primary text-xl opacity-40"
+            >
+              💎
+            </motion.div>
+
+            {/* Header */}
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/20 border border-accent/40">
+                  <Users className="h-5 w-5 text-accent" />
+                </div>
+                <div>
+                  <h2 className="font-display text-xl font-bold tracking-wider text-foreground flex items-center gap-2">
+                    INVITE FRIENDS
+                    <span className="text-[9px] rounded-full bg-secondary/20 border border-secondary/40 px-2 py-0.5 tracking-widest text-secondary font-display">
+                      2X REWARDS
+                    </span>
+                  </h2>
+                  <p className="text-xs text-muted-foreground">Every friend = free rewards for both of you</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Reward tiers */}
+            <div className="grid grid-cols-3 gap-3">
+              {[
+                { count: 1, reward: "50 Gems", icon: Gem, color: "text-neon-yellow", bg: "bg-neon-yellow/10 border-neon-yellow/30" },
+                { count: 3, reward: "Rare Badge", icon: Trophy, color: "text-primary", bg: "bg-primary/10 border-primary/30" },
+                { count: 5, reward: "500 Gems + Epic Loot", icon: Sparkles, color: "text-secondary", bg: "bg-secondary/10 border-secondary/30" },
+              ].map((tier, i) => (
+                <motion.div
+                  key={tier.count}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.4 + i * 0.1 }}
+                  className={`rounded-xl border p-3 text-center space-y-1 ${tier.bg}`}
+                >
+                  <tier.icon className={`h-5 w-5 mx-auto ${tier.color}`} />
+                  <p className="font-display text-[10px] tracking-widest text-muted-foreground">{tier.count} FRIEND{tier.count > 1 ? "S" : ""}</p>
+                  <p className={`font-display text-xs tracking-wider font-bold ${tier.color}`}>{tier.reward}</p>
+                </motion.div>
+              ))}
+            </div>
+
+            {/* Referral link */}
+            <div className="space-y-3">
+              <p className="text-[10px] font-display tracking-widest text-muted-foreground uppercase">Your unique invite link</p>
+              <div className="flex gap-2">
+                <div className="flex-1 rounded-lg bg-background/60 border border-border/40 px-4 py-2.5 text-sm text-muted-foreground font-mono truncate">
+                  gamezoo.lovable.app/invite/{user.username}
+                </div>
+                <Button
+                  onClick={() => {
+                    navigator.clipboard.writeText(`https://gamezoo.lovable.app/invite/${user.username}`);
+                    toast.success("Link copied! Share it with friends 🎉");
+                  }}
+                  className="font-display text-xs tracking-wider shrink-0 bg-accent hover:bg-accent/90 text-accent-foreground"
+                >
+                  <Copy className="h-4 w-4 mr-1" /> COPY
+                </Button>
+              </div>
+            </div>
+
+            {/* Share buttons */}
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                className="font-display text-[10px] tracking-wider border-border/40"
+                onClick={() => {
+                  window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(`🎮 Join me on GameZoo! Play games, earn gems, and collect epic rewards. Use my link: https://gamezoo.lovable.app/invite/${user.username}`)}`, "_blank");
+                }}
+              >
+                𝕏 SHARE ON X
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="font-display text-[10px] tracking-wider border-border/40"
+                onClick={() => {
+                  window.open(`https://wa.me/?text=${encodeURIComponent(`🎮 Join me on GameZoo and we both get FREE gems! https://gamezoo.lovable.app/invite/${user.username}`)}`, "_blank");
+                }}
+              >
+                💬 WHATSAPP
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="font-display text-[10px] tracking-wider border-border/40"
+                onClick={() => {
+                  navigator.clipboard.writeText(`https://gamezoo.lovable.app/invite/${user.username}`);
+                  toast.success("Link copied!");
+                }}
+              >
+                <Gift className="h-3 w-3 mr-1" /> MORE
+              </Button>
+            </div>
+
+            {/* Progress bar */}
+            <div className="space-y-2 pt-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-display tracking-wider text-muted-foreground">0 / 5 FRIENDS INVITED</span>
+                <span className="font-display tracking-wider text-accent flex items-center gap-1">
+                  <Star className="h-3 w-3" /> UNLOCK ALL REWARDS
+                </span>
+              </div>
+              <div className="h-2 rounded-full bg-muted/50 overflow-hidden">
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: "0%" }}
+                  transition={{ delay: 0.8, duration: 0.6 }}
+                  className="h-full rounded-full bg-gradient-to-r from-accent via-secondary to-primary"
+                />
+              </div>
+            </div>
+          </div>
+        </motion.div>
       </div>
     </div>
   );
