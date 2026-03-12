@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { useAuth } from "@/lib/auth-context";
-import { Flame, Zap, Trophy, Star, Gem, Lock, Check, ChevronRight } from "lucide-react";
+import { Flame, Zap, Trophy, Star, Gem, Lock, Check, ChevronRight, Sparkles, ShoppingCart } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 const LEVEL_ROADMAP = [
   { level: 1, name: "Newcomer", points: 0, reward: "Welcome bonus: 50 💎", icon: "🌱" },
@@ -17,15 +19,44 @@ const LEVEL_ROADMAP = [
   { level: 50, name: "Legend", points: 49000, reward: "Hall of Fame entry", icon: "⭐" },
 ];
 
+const GEM_PACKS = [
+  { amount: 100, price: "$0.99", priceId: "price_1T9wRDJ1lLcvh7oPsA0a8729", popular: false, emoji: "💎" },
+  { amount: 500, price: "$3.99", priceId: "price_1T9wRlJ1lLcvh7oP8tqB4Dlp", popular: true, emoji: "💎💎" },
+  { amount: 1200, price: "$7.99", priceId: "price_1T9wSCJ1lLcvh7oP77yH7uXi", popular: false, emoji: "💎💎💎" },
+];
+
 export default function StatsBar() {
-  const { user } = useAuth();
+  const { user, isAuthenticated } = useAuth();
   const [showLevels, setShowLevels] = useState(false);
+  const [showGemShop, setShowGemShop] = useState(false);
+  const [purchasing, setPurchasing] = useState<string | null>(null);
 
   if (!user) return null;
 
+  const handleBuyGems = async (priceId: string) => {
+    if (!isAuthenticated) {
+      toast.error("Log in to purchase gems");
+      return;
+    }
+    setPurchasing(priceId);
+    try {
+      const { data, error } = await supabase.functions.invoke("create-gem-payment", {
+        body: { priceId },
+      });
+      if (error) throw error;
+      if (data?.url) {
+        window.open(data.url, "_blank");
+      }
+    } catch (e: any) {
+      toast.error("Failed to start purchase");
+    } finally {
+      setPurchasing(null);
+    }
+  };
+
   const stats = [
     { icon: Zap, label: "Points", value: user.points.toLocaleString(), color: "text-primary", onClick: undefined },
-    { icon: Gem, label: "Gems", value: user.gems.toLocaleString(), color: "text-neon-yellow", onClick: undefined },
+    { icon: Gem, label: "Gems", value: user.gems.toLocaleString(), color: "text-neon-yellow", onClick: () => setShowGemShop(true) },
     { icon: Flame, label: "Streak", value: `${user.streak} days`, color: "text-secondary", onClick: undefined },
     { icon: Trophy, label: "Level", value: user.level, color: "text-accent", onClick: () => setShowLevels(true) },
   ];
