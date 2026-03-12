@@ -158,7 +158,7 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
           s.y=p.y-16;s.vy=0;s.onGround=true;
         }
       });
-      if(s.y>H+50){setGameOver(true);return;}
+      if(s.y>H+50){playFallSound();setGameOver(true);return;}
       s.cameraX=s.x-W/3;
       s.coins.forEach(c=>{if(!c.collected&&Math.hypot(s.x-c.x,s.y-c.y)<20){c.collected=true;setScore(sc=>sc+50);}});
       // Enemy speed scales with difficulty
