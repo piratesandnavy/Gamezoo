@@ -197,11 +197,7 @@ export default function TetrisGame({ gameId, onGameOver }: GameComponentProps) {
         <button onClick={moveDown} className="col-span-4 rounded bg-muted p-2 text-center font-bold active:bg-primary/20 text-xs">SOFT DROP</button>
       </div>
       {gameOver && (
-        <motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3">
-          <p className="font-display text-xl text-destructive">GAME OVER</p>
-          <p className="text-muted-foreground">Score: <span className="text-neon-yellow font-display">{score}</span> · Lines: {lines}</p>
-          <button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">TRY AGAIN</button>
-        </motion.div>
+        <GameOverScreen gameId="tetris" score={score} statLine={`Lines: ${lines}`} onRestart={restart} />
       )}
     </div>
   );

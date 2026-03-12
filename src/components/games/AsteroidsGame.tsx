@@ -121,12 +121,8 @@ export default function AsteroidsGame({ gameId, onGameOver }: GameComponentProps
         {s.bullets.map((b,i)=><div key={i} className="absolute w-1 h-1 bg-neon-yellow rounded-full" style={{left:b.x,top:b.y}} />)}
         {s.asteroids.map(a=><div key={a.id} className="absolute" style={{left:a.x-sizeMap[a.size]/2,top:a.y-sizeMap[a.size]/2,fontSize:sizeMap[a.size]}}>☄️</div>)}
       </div>
-      {gameOver&&(
-        <motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3">
-          <p className="font-display text-xl text-destructive">DESTROYED!</p>
-          <p className="text-muted-foreground">Score: <span className="text-neon-yellow font-display">{score}</span></p>
-          <button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">TRY AGAIN</button>
-        </motion.div>
+      {gameOver && (
+        <GameOverScreen gameId="asteroids" score={score} onRestart={restart} />
       )}
     </div>
   );
