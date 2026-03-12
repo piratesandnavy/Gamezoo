@@ -79,18 +79,30 @@ export default function StatsBar({ compact = false }: { compact?: boolean }) {
       <motion.div
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="grid grid-cols-2 md:grid-cols-4 gap-3"
+        className={compact ? "flex items-center gap-2 justify-center" : "grid grid-cols-2 md:grid-cols-4 gap-3"}
       >
         {stats.map((s) => (
-          <div
-            key={s.label}
-            onClick={s.onClick}
-            className={`flex flex-col items-center gap-2 rounded-xl bg-muted/50 neon-border px-4 py-5 text-center ${s.onClick ? "cursor-pointer hover:bg-muted/70 transition-colors" : ""}`}
-          >
-            <s.icon className={`h-8 w-8 ${s.color}`} />
-            <p className="font-display text-2xl font-black text-foreground leading-none">{s.value}</p>
-            <p className="text-[10px] font-display tracking-widest text-muted-foreground uppercase">{s.label}</p>
-          </div>
+          compact ? (
+            <div
+              key={s.label}
+              onClick={s.onClick}
+              className="flex items-center gap-1 rounded-lg bg-muted/40 px-2.5 py-1 cursor-pointer hover:bg-muted/60 transition-colors"
+            >
+              <s.icon className={`h-3.5 w-3.5 ${s.color}`} />
+              <span className="font-display text-xs font-bold text-foreground">{s.value}</span>
+              <span className="text-[8px] font-display tracking-wider text-muted-foreground uppercase">{s.label}</span>
+            </div>
+          ) : (
+            <div
+              key={s.label}
+              onClick={s.onClick}
+              className={`flex flex-col items-center gap-2 rounded-xl bg-muted/50 neon-border px-4 py-5 text-center ${s.onClick ? "cursor-pointer hover:bg-muted/70 transition-colors" : ""}`}
+            >
+              <s.icon className={`h-8 w-8 ${s.color}`} />
+              <p className="font-display text-2xl font-black text-foreground leading-none">{s.value}</p>
+              <p className="text-[10px] font-display tracking-widest text-muted-foreground uppercase">{s.label}</p>
+            </div>
+          )
         ))}
       </motion.div>
 
