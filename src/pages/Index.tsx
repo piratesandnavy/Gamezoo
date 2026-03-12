@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback } from "react";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { getRecentGamesFromStorage } from "@/hooks/use-game-session";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/lib/auth-context";
@@ -45,6 +46,7 @@ const SORT_LABELS: Record<SortOption, string> = {
 
 export default function Index() {
   const { isAuthenticated, user } = useAuth();
+  const isMobile = useIsMobile();
   const [sortBy, setSortBy] = useState<SortOption>("popular");
   const [popularSort, setPopularSort] = useState<"plays" | "rating">("rating");
   const [visibleCount, setVisibleCount] = useState(6);
@@ -357,10 +359,10 @@ export default function Index() {
           <div className="mt-8 flex justify-center">
             <Button
               variant="outline"
-              onClick={() => setVisibleCount((c) => Math.min(c + 3, sortedGames.length))}
+              onClick={() => setVisibleCount((c) => Math.min(c + (isMobile ? 4 : 3), sortedGames.length))}
               className="font-display text-xs tracking-wider border-border hover:bg-muted gap-2"
             >
-              SHOW {Math.min(3, sortedGames.length - visibleCount)} MORE
+              SHOW MORE GAMES
             </Button>
           </div>
         )}
