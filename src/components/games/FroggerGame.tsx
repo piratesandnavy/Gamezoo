@@ -53,8 +53,9 @@ export default function FroggerGame({ gameId, onGameOver }: GameComponentProps) 
     const ny = Math.max(0, Math.min(ROWS-1, pRef.current.y + dy));
     pRef.current = {x:nx, y:ny};
     setPx(nx); setPy(ny);
-    if (ny > maxRow) { setMaxRow(ny); setScore(s => s + 10); }
-    if (ny === ROWS - 1) { setScore(s => s + 100); pRef.current = {x:4,y:0}; setPx(4); setPy(0); setMaxRow(0); }
+    playJump();
+    if (ny > maxRow) { setMaxRow(ny); playScore(); setScore(s => s + 10); }
+    if (ny === ROWS - 1) { playVictory(); setScore(s => s + 100); pRef.current = {x:4,y:0}; setPx(4); setPy(0); setMaxRow(0); }
   }, [gameOver, maxRow]);
 
   useEffect(() => {
