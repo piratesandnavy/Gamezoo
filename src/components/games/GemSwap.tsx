@@ -54,7 +54,7 @@ export default function GemSwap({ onGameOver }: GameComponentProps) {
     }
     st.animating = true;
     matches.forEach(([r, c]) => { st.grid[r][c] = -1; });
-    st.score += matches.length * 30; setScore(st.score);
+    st.score += matches.length * 30; playMatch(); setScore(st.score);
     // gravity
     setTimeout(() => {
       for (let c = 0; c < COLS; c++) {
