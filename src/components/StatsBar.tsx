@@ -30,6 +30,7 @@ export default function StatsBar() {
   const [showLevels, setShowLevels] = useState(false);
   const [showGemShop, setShowGemShop] = useState(false);
   const [showPointsMilestone, setShowPointsMilestone] = useState(false);
+  const [showStreak, setShowStreak] = useState(false);
   const [purchasing, setPurchasing] = useState<string | null>(null);
 
   if (!user) return null;
