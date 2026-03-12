@@ -48,8 +48,8 @@ export default function GalagaGame({gameId,onGameOver}:GameComponentProps){
         a=a.map(al=>al.alive?{...al,x:al.x+d}:al);
         if(Math.random()<swoopChance){const sw=alive[Math.floor(Math.random()*alive.length)];if(sw)sw.swooping=true;}
         a.forEach(al=>{if(al.swooping){al.sy+=0.5;if(al.y+al.sy>ROWS){al.swooping=false;al.sy=0;}}});
-        setBullets(bp=>{let nb=[...bp];a.forEach(al=>{if(!al.alive)return;const hi=nb.findIndex(b=>b.x===al.x&&(b.y===al.y||b.y===Math.floor(al.y+al.sy)));if(hi!==-1){al.alive=false;nb.splice(hi,1);setScore(s=>s+50);}});return nb;});
-        if(a.some(al=>al.alive&&(al.y>=ROWS-1||Math.floor(al.y+al.sy)>=ROWS-1)))setGameOver(true);
+        setBullets(bp=>{let nb=[...bp];a.forEach(al=>{if(!al.alive)return;const hi=nb.findIndex(b=>b.x===al.x&&(b.y===al.y||b.y===Math.floor(al.y+al.sy)));if(hi!==-1){al.alive=false;nb.splice(hi,1);playCapture();setScore(s=>s+50);}});return nb;});
+        if(a.some(al=>al.alive&&(al.y>=ROWS-1||Math.floor(al.y+al.sy)>=ROWS-1)){playGameOver();setGameOver(true);}
         return a;
       });
     },loopSpeed);
