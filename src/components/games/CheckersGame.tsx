@@ -99,7 +99,7 @@ export default function CheckersGame({gameId,onGameOver}:GameComponentProps){
         <span className="text-xs text-muted-foreground">{whiteTurn?"Your turn":"AI thinking..."}</span>
       </div>
       <div className="flex-1 min-h-0 flex items-center justify-center">
-        <div className="grid gap-0 rounded-lg overflow-hidden border border-secondary/30" style={{gridTemplateColumns:"repeat(8,1fr)",aspectRatio:'8/8',maxHeight:'100%',maxWidth:'100%'}}>
+        <div className="grid gap-0 rounded-lg overflow-hidden border border-secondary/30" style={{gridTemplateColumns:"repeat(8,1fr)",aspectRatio:'8/8',height:'100%',maxWidth:'100%'}}>
           {board.map((row,r)=>row.map((cell,c)=>{
             const light=(r+c)%2===0;const isSel=selected?.[0]===r&&selected?.[1]===c;const isV=validSet.has(`${r},${c}`);
             return(
