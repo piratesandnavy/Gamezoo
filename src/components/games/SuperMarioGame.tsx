@@ -150,7 +150,7 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
       let speed=3;
       if(keys.has("ArrowLeft")||keys.has("a")){s.x-=speed;s.facingLeft=true;}
       if(keys.has("ArrowRight")||keys.has("d")){s.x+=speed;s.facingLeft=false;}
-      if((keys.has("ArrowUp")||keys.has("w")||keys.has(" "))&&s.onGround){s.vy=-10;s.onGround=false;}
+      if((keys.has("ArrowUp")||keys.has("w")||keys.has(" "))&&s.onGround){s.vy=-10;s.onGround=false;playJumpSound();}
       s.vy+=GRAVITY;s.y+=s.vy;
       s.onGround=false;
       s.platforms.forEach(p=>{
