@@ -28,7 +28,7 @@ export default function GalagaGame({gameId,onGameOver}:GameComponentProps){
   };
 
   useEffect(()=>{if(!started||gameOver)return;
-    const kd=(e:KeyboardEvent)=>{if(e.key==="ArrowLeft")setPx(p=>Math.max(0,p-1));if(e.key==="ArrowRight")setPx(p=>Math.min(COLS-1,p+1));if(e.key===" "){e.preventDefault();setBullets(b=>b.length<3?[...b,{x:pxRef.current,y:ROWS-2}]:b);}};
+    const kd=(e:KeyboardEvent)=>{if(e.key==="ArrowLeft")setPx(p=>Math.max(0,p-1));if(e.key==="ArrowRight")setPx(p=>Math.min(COLS-1,p+1));if(e.key===" "){e.preventDefault();playShoot();setBullets(b=>b.length<3?[...b,{x:pxRef.current,y:ROWS-2}]:b);}};
     window.addEventListener("keydown",kd);return()=>window.removeEventListener("keydown",kd);
   },[started,gameOver]);
 
