@@ -221,6 +221,7 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
         }
       }
       setSelected(null);
+      playInvalid();
     } else {
       if (col[cardIdx]?.faceUp) setSelected({ from: "column", col: colIdx, idx: cardIdx });
     }
