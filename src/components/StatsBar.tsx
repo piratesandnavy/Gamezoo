@@ -25,7 +25,7 @@ const GEM_PACKS = [
   { amount: 1200, price: "$7.99", priceId: "price_1T9wSCJ1lLcvh7oP77yH7uXi", popular: false, emoji: "💎💎💎" },
 ];
 
-export default function StatsBar() {
+export default function StatsBar({ compact = false }: { compact?: boolean }) {
   const { user, isAuthenticated } = useAuth();
   const [showLevels, setShowLevels] = useState(false);
   const [showGemShop, setShowGemShop] = useState(false);
