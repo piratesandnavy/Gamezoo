@@ -53,7 +53,7 @@ export default function DonkeyKongGame({gameId,onGameOver}:GameComponentProps){
     return()=>{clearInterval(interval);clearInterval(spawn);};
   },[started,gameOver,difficulty.speedMultiplier]);
 
-  useEffect(()=>{if(pRef.current.y<=1){setScore(s=>s+500);setGameOver(true);}},[py]);
+  useEffect(()=>{if(pRef.current.y<=1){playVictory();setScore(s=>s+500);setGameOver(true);}},[py]);
   useEffect(()=>{if(gameOver&&!savedRef.current){savedRef.current=true;onGameOver(score,Math.round((Date.now()-startRef.current)/1000));}},[gameOver,score,onGameOver]);
 
   const restart=()=>{savedRef.current=false;startRef.current=Date.now();setPx(1);setPy(ROWS-1);pRef.current={x:1,y:ROWS-1};setScore(0);setBarrels([]);setGameOver(false);setStarted(true);};
