@@ -41,6 +41,12 @@ import BackgammonGame from "@/components/games/BackgammonGame";
 import SudokuGame from "@/components/games/SudokuGame";
 import CrosswordGame from "@/components/games/CrosswordGame";
 import PushTheRockGame from "@/components/games/PushTheRockGame";
+import FuriousFlings from "@/components/games/FuriousFlings";
+import CannonCritters from "@/components/games/CannonCritters";
+import ScribbleLeap from "@/components/games/ScribbleLeap";
+import SkyHopper from "@/components/games/SkyHopper";
+import SliceStorm from "@/components/games/SliceStorm";
+import ChopBlitz from "@/components/games/ChopBlitz";
 import { toast } from "sonner";
 
 import { useGameSession } from "@/hooks/use-game-session";
