@@ -60,7 +60,7 @@ export default function SugarSmash({ onGameOver }: GameComponentProps) {
     st.animating = true;
     const bonus = matches.length > 3 ? matches.length * 10 : 0;
     matches.forEach(([r, c]) => { st.grid[r][c] = -1; });
-    st.score += matches.length * 20 + bonus; setScore(st.score);
+    st.score += matches.length * 20 + bonus; playMatch(); setScore(st.score);
     setTimeout(() => {
       for (let c = 0; c < COLS; c++) {
         let empty = ROWS - 1;
