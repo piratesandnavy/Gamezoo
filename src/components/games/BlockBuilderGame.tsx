@@ -1,9 +1,14 @@
-import { useState, useCallback } from "react";
-import { Share2 } from "lucide-react";
+import { useState, useCallback, useRef } from "react";
+import { Share2, Undo2, Redo2 } from "lucide-react";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth-context";
 import type { GameComponentProps } from "@/pages/GamePage";
 
 const GRID_SIZE = 12;
+const UNDO_REDO_COST = 100;
+const MAX_HISTORY = 50;
+
 const COLORS = [
   { name: "Cyan", class: "bg-primary", hex: "#00e5ff" },
   { name: "Magenta", class: "bg-secondary", hex: "#ff3d9a" },
@@ -21,8 +26,16 @@ COLORS.forEach(c => { if (c.class && c.class !== "bg-transparent") COLOR_TO_HEX[
 type Cell = string | null;
 
 const emptyGrid = (): Cell[][] => Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
+const cloneGrid = (g: Cell[][]): Cell[][] => g.map(r => [...r]);
 
-const applyTemplate = (setter: (g: Cell[][]) => void, counter: (n: number) => void, drawFn: (g: Cell[][]) => void) => {
+const applyTemplate = (
+  setter: (g: Cell[][]) => void,
+  counter: (n: number) => void,
+  pushHistory: (g: Cell[][]) => void,
+  currentGrid: Cell[][],
+  drawFn: (g: Cell[][]) => void
+) => {
+  pushHistory(currentGrid);
   const g = emptyGrid();
   drawFn(g);
   setter(g);
@@ -64,9 +77,7 @@ const drawStar = (g: Cell[][]) => {
 };
 
 const drawTree = (g: Cell[][]) => {
-  // trunk
   for (let y = 8; y <= 11; y++) { g[y][5] = "bg-muted-foreground"; g[y][6] = "bg-muted-foreground"; }
-  // leaves
   for (let x = 3; x <= 8; x++) g[7][x] = "bg-neon-green";
   for (let x = 3; x <= 8; x++) g[6][x] = "bg-neon-green";
   for (let x = 4; x <= 7; x++) g[5][x] = "bg-neon-green";
@@ -76,14 +87,10 @@ const drawTree = (g: Cell[][]) => {
 };
 
 const drawSmiley = (g: Cell[][]) => {
-  // face circle (rough)
   for (let x = 3; x <= 8; x++) { g[1][x] = "bg-neon-yellow"; g[9][x] = "bg-neon-yellow"; }
   for (let y = 2; y <= 8; y++) { g[y][2] = "bg-neon-yellow"; g[y][9] = "bg-neon-yellow"; }
-  // fill
   for (let y = 2; y <= 8; y++) for (let x = 3; x <= 8; x++) g[y][x] = "bg-neon-yellow";
-  // eyes
   g[4][4] = "bg-muted-foreground"; g[4][7] = "bg-muted-foreground";
-  // mouth
   g[7][4] = "bg-muted-foreground"; g[7][7] = "bg-muted-foreground";
   for (let x = 5; x <= 6; x++) g[7][x] = "bg-muted-foreground";
 };
@@ -94,12 +101,9 @@ const drawRocket = (g: Cell[][]) => {
   for (let y = 2; y <= 7; y++) { g[y][5] = "bg-foreground"; g[y][6] = "bg-foreground"; }
   g[3][4] = "bg-primary"; g[3][7] = "bg-primary";
   g[4][4] = "bg-primary"; g[4][7] = "bg-primary";
-  // window
   g[3][5] = "bg-primary"; g[3][6] = "bg-primary";
-  // fins
   g[6][4] = "bg-secondary"; g[6][7] = "bg-secondary";
   g[7][4] = "bg-secondary"; g[7][7] = "bg-secondary";
-  // flame
   g[8][5] = "bg-neon-yellow"; g[8][6] = "bg-neon-yellow";
   g[9][5] = "bg-secondary"; g[9][6] = "bg-secondary";
   g[10][5] = "bg-neon-yellow";
@@ -109,73 +113,123 @@ const drawSword = (g: Cell[][]) => {
   g[0][6] = "bg-foreground"; g[1][6] = "bg-foreground"; g[2][6] = "bg-foreground";
   g[3][6] = "bg-foreground"; g[4][6] = "bg-foreground"; g[5][6] = "bg-foreground";
   g[6][6] = "bg-foreground"; g[7][6] = "bg-foreground";
-  // crossguard
   g[7][4] = "bg-neon-yellow"; g[7][5] = "bg-neon-yellow"; g[7][7] = "bg-neon-yellow"; g[7][8] = "bg-neon-yellow";
-  // handle
   g[8][6] = "bg-muted-foreground"; g[9][6] = "bg-muted-foreground"; g[10][6] = "bg-muted-foreground";
-  // pommel
   g[11][6] = "bg-secondary";
 };
 
 const drawCrown = (g: Cell[][]) => {
-  // base
   for (let x = 2; x <= 9; x++) g[8][x] = "bg-neon-yellow";
   for (let x = 2; x <= 9; x++) g[7][x] = "bg-neon-yellow";
-  // peaks
   g[4][2] = "bg-neon-yellow"; g[5][2] = "bg-neon-yellow"; g[6][2] = "bg-neon-yellow";
   g[4][9] = "bg-neon-yellow"; g[5][9] = "bg-neon-yellow"; g[6][9] = "bg-neon-yellow";
   g[3][5] = "bg-neon-yellow"; g[3][6] = "bg-neon-yellow";
   g[4][5] = "bg-neon-yellow"; g[4][6] = "bg-neon-yellow";
   g[5][3] = "bg-neon-yellow"; g[5][4] = "bg-neon-yellow"; g[5][7] = "bg-neon-yellow"; g[5][8] = "bg-neon-yellow";
   g[6][3] = "bg-neon-yellow"; g[6][4] = "bg-neon-yellow"; g[6][5] = "bg-neon-yellow"; g[6][6] = "bg-neon-yellow"; g[6][7] = "bg-neon-yellow"; g[6][8] = "bg-neon-yellow";
-  // gems
   g[7][4] = "bg-secondary"; g[7][7] = "bg-accent";
 };
 
 const drawAlien = (g: Cell[][]) => {
-  // head
   for (let x = 4; x <= 7; x++) g[1][x] = "bg-neon-green";
   for (let x = 3; x <= 8; x++) g[2][x] = "bg-neon-green";
   for (let x = 3; x <= 8; x++) g[3][x] = "bg-neon-green";
   for (let x = 3; x <= 8; x++) g[4][x] = "bg-neon-green";
   for (let x = 4; x <= 7; x++) g[5][x] = "bg-neon-green";
-  // eyes
   g[3][4] = "bg-foreground"; g[3][7] = "bg-foreground";
-  // antennae
   g[0][4] = "bg-primary"; g[0][7] = "bg-primary";
-  // body
   for (let x = 5; x <= 6; x++) { g[6][x] = "bg-neon-green"; g[7][x] = "bg-neon-green"; }
-  // arms
   g[6][4] = "bg-neon-green"; g[6][7] = "bg-neon-green";
   g[7][3] = "bg-neon-green"; g[7][8] = "bg-neon-green";
-  // legs
   g[8][5] = "bg-neon-green"; g[8][6] = "bg-neon-green";
   g[9][4] = "bg-neon-green"; g[9][7] = "bg-neon-green";
 };
 
 export default function BlockBuilderGame({ gameId, onGameOver }: GameComponentProps) {
+  const { user, refreshProfile, isAuthenticated } = useAuth();
   const [started, setStarted] = useState(false);
   const [grid, setGrid] = useState<Cell[][]>(emptyGrid());
   const [selectedColor, setSelectedColor] = useState(0);
   const [isDrawing, setIsDrawing] = useState(false);
   const [blockCount, setBlockCount] = useState(0);
 
+  // Undo/Redo history
+  const undoStack = useRef<Cell[][][]>([]);
+  const redoStack = useRef<Cell[][][]>([]);
+  const drawingSnapshotTaken = useRef(false);
+
+  const pushUndo = useCallback((snapshot: Cell[][]) => {
+    undoStack.current = [...undoStack.current.slice(-(MAX_HISTORY - 1)), cloneGrid(snapshot)];
+    redoStack.current = [];
+  }, []);
+
+  const spendGems = async (): Promise<boolean> => {
+    if (!isAuthenticated || !user) {
+      toast.error("Log in to use undo/redo");
+      return false;
+    }
+    if (user.gems < UNDO_REDO_COST) {
+      toast.error(`Not enough gems! Need ${UNDO_REDO_COST} 💎`);
+      return false;
+    }
+    const { error } = await supabase
+      .from("profiles")
+      .update({ gems: user.gems - UNDO_REDO_COST })
+      .eq("user_id", user.id);
+    if (error) {
+      toast.error("Failed to spend gems");
+      return false;
+    }
+    await refreshProfile();
+    return true;
+  };
+
+  const handleUndo = async () => {
+    if (undoStack.current.length === 0) return;
+    if (!(await spendGems())) return;
+    const prev = undoStack.current.pop()!;
+    redoStack.current.push(cloneGrid(grid));
+    setGrid(prev);
+    setBlockCount(prev.flat().filter(Boolean).length);
+    toast.success(`Undo! −${UNDO_REDO_COST} 💎`);
+  };
+
+  const handleRedo = async () => {
+    if (redoStack.current.length === 0) return;
+    if (!(await spendGems())) return;
+    const next = redoStack.current.pop()!;
+    undoStack.current.push(cloneGrid(grid));
+    setGrid(next);
+    setBlockCount(next.flat().filter(Boolean).length);
+    toast.success(`Redo! −${UNDO_REDO_COST} 💎`);
+  };
+
   const paint = useCallback((x: number, y: number) => {
     setGrid(prev => {
       const newGrid = prev.map(r => [...r]);
       const color = COLORS[selectedColor].name === "Erase" ? null : COLORS[selectedColor].class;
       if (newGrid[y][x] !== color) {
+        // Save snapshot once per stroke
+        if (!drawingSnapshotTaken.current) {
+          pushUndo(prev);
+          drawingSnapshotTaken.current = true;
+        }
         if (color && !newGrid[y][x]) setBlockCount(c => c + 1);
         if (!color && newGrid[y][x]) setBlockCount(c => c - 1);
         newGrid[y][x] = color;
       }
       return newGrid;
     });
-  }, [selectedColor]);
+  }, [selectedColor, pushUndo]);
 
-  const clearAll = () => { setGrid(emptyGrid()); setBlockCount(0); };
+  const clearAll = () => {
+    pushUndo(grid);
+    setGrid(emptyGrid());
+    setBlockCount(0);
+  };
 
   const fillRandom = () => {
+    pushUndo(grid);
     const newGrid = Array.from({ length: GRID_SIZE }, () =>
       Array.from({ length: GRID_SIZE }, () =>
         Math.random() < 0.4 ? COLORS[Math.floor(Math.random() * (COLORS.length - 1))].class : null
@@ -186,7 +240,6 @@ export default function BlockBuilderGame({ gameId, onGameOver }: GameComponentPr
   };
 
   const shareCanvas = async () => {
-    // Render grid to a canvas element and share/download
     const cellSize = 32;
     const canvas = document.createElement("canvas");
     canvas.width = GRID_SIZE * cellSize;
@@ -206,7 +259,6 @@ export default function BlockBuilderGame({ gameId, onGameOver }: GameComponentPr
       });
     });
 
-    // Draw grid lines
     ctx.strokeStyle = "rgba(255,255,255,0.06)";
     ctx.lineWidth = 1;
     for (let i = 0; i <= GRID_SIZE; i++) {
@@ -217,7 +269,6 @@ export default function BlockBuilderGame({ gameId, onGameOver }: GameComponentPr
     try {
       const blob = await new Promise<Blob | null>(res => canvas.toBlob(res, "image/png"));
       if (!blob) throw new Error("Failed to create image");
-
       if (navigator.share && navigator.canShare?.({ files: [new File([blob], "block-art.png", { type: "image/png" })] })) {
         await navigator.share({
           title: "My Block Builder Art",
@@ -225,7 +276,6 @@ export default function BlockBuilderGame({ gameId, onGameOver }: GameComponentPr
           files: [new File([blob], "block-art.png", { type: "image/png" })],
         });
       } else {
-        // Fallback: download
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url; a.download = "block-art.png"; a.click();
@@ -237,7 +287,8 @@ export default function BlockBuilderGame({ gameId, onGameOver }: GameComponentPr
     }
   };
 
-  const setTemplate = (drawFn: (g: Cell[][]) => void) => applyTemplate(setGrid, setBlockCount, drawFn);
+  const setTemplate = (drawFn: (g: Cell[][]) => void) =>
+    applyTemplate(setGrid, setBlockCount, pushUndo, grid, drawFn);
 
   const templates = [
     { name: "🎲 Random", action: fillRandom },
@@ -271,7 +322,12 @@ export default function BlockBuilderGame({ gameId, onGameOver }: GameComponentPr
       {/* HUD */}
       <div className="flex items-center justify-between rounded-lg bg-muted/50 border border-neon-green/30 px-4 py-2 text-sm">
         <span className="font-display text-neon-green">🧱 BUILDER</span>
-        <span className="text-muted-foreground">{blockCount} blocks</span>
+        <div className="flex items-center gap-3">
+          <span className="text-muted-foreground">{blockCount} blocks</span>
+          {isAuthenticated && (
+            <span className="text-xs text-accent font-display">{user?.gems ?? 0} 💎</span>
+          )}
+        </div>
       </div>
 
       {/* Color palette */}
@@ -292,17 +348,17 @@ export default function BlockBuilderGame({ gameId, onGameOver }: GameComponentPr
       <div
         className="grid gap-px mx-auto rounded-lg overflow-hidden bg-border/30"
         style={{ gridTemplateColumns: `repeat(${GRID_SIZE}, 1fr)`, maxWidth: 360 }}
-        onMouseLeave={() => setIsDrawing(false)}
+        onMouseLeave={() => { setIsDrawing(false); drawingSnapshotTaken.current = false; }}
       >
         {grid.map((row, y) =>
           row.map((cell, x) => (
             <div
               key={`${x}-${y}`}
               className={`aspect-square cursor-crosshair transition-colors ${cell || "bg-muted/10 hover:bg-muted/30"}`}
-              onMouseDown={() => { setIsDrawing(true); paint(x, y); }}
+              onMouseDown={() => { setIsDrawing(true); drawingSnapshotTaken.current = false; paint(x, y); }}
               onMouseEnter={() => { if (isDrawing) paint(x, y); }}
-              onMouseUp={() => setIsDrawing(false)}
-              onTouchStart={(e) => { e.preventDefault(); paint(x, y); }}
+              onMouseUp={() => { setIsDrawing(false); drawingSnapshotTaken.current = false; }}
+              onTouchStart={(e) => { e.preventDefault(); drawingSnapshotTaken.current = false; paint(x, y); }}
             />
           ))
         )}
@@ -322,6 +378,25 @@ export default function BlockBuilderGame({ gameId, onGameOver }: GameComponentPr
         <button onClick={shareCanvas} className="rounded-lg bg-primary/20 px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/30 flex items-center gap-1.5">
           <Share2 size={14} /> Share
         </button>
+
+        {/* Undo / Redo */}
+        <button
+          onClick={handleUndo}
+          disabled={undoStack.current.length === 0}
+          className="rounded-lg bg-accent/20 px-2.5 py-1.5 text-xs font-medium text-accent hover:bg-accent/30 flex items-center gap-1 disabled:opacity-30 disabled:cursor-not-allowed"
+          title={`Undo (${UNDO_REDO_COST} 💎)`}
+        >
+          <Undo2 size={14} /> <span className="hidden sm:inline">Undo</span> <span className="text-[10px] opacity-70">{UNDO_REDO_COST}💎</span>
+        </button>
+        <button
+          onClick={handleRedo}
+          disabled={redoStack.current.length === 0}
+          className="rounded-lg bg-accent/20 px-2.5 py-1.5 text-xs font-medium text-accent hover:bg-accent/30 flex items-center gap-1 disabled:opacity-30 disabled:cursor-not-allowed"
+          title={`Redo (${UNDO_REDO_COST} 💎)`}
+        >
+          <Redo2 size={14} /> <span className="hidden sm:inline">Redo</span> <span className="text-[10px] opacity-70">{UNDO_REDO_COST}💎</span>
+        </button>
+
         <button onClick={clearAll} className="rounded-lg bg-destructive/20 px-3 py-1.5 text-xs font-medium text-destructive hover:bg-destructive/30 ml-auto">
           🗑️ Clear
         </button>
