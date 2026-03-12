@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playMove, playScore, playGameOver } from "@/lib/game-sounds";
 
 const SIZE = 4;
 type Grid = number[][];
