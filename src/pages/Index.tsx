@@ -306,7 +306,7 @@ export default function Index() {
       {/* All Games Grid */}
       <section className="container pb-20">
         <div className="mb-8 flex items-center justify-between">
-          <h2 className="font-display text-xl font-bold tracking-wide text-foreground">ALL {sortedGames.length} GAMES</h2>
+          <h2 className={`font-display text-xl font-bold tracking-wide text-foreground ${searchOpen ? "hidden sm:block" : ""}`}>ALL {sortedGames.length} GAMES</h2>
           <div className="flex items-center gap-2">
             {searchOpen ? (
               <div className="flex items-center gap-1">
