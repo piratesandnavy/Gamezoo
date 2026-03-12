@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import GameOverScreen from "@/components/games/GameOverScreen";
 import { useDifficulty } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 
@@ -118,11 +119,7 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
         <button onClick={() => changeDir({x:1,y:0})} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">→</button>
       </div>
       {gameOver && (
-        <motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3">
-          <p className="font-display text-xl text-destructive">GAME OVER</p>
-          <p className="text-muted-foreground">Score: <span className="text-neon-yellow font-display">{score}</span> · Length: {snake.length}</p>
-          <button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">TRY AGAIN</button>
-        </motion.div>
+        <GameOverScreen gameId="snake" score={score} statLine={`Length: ${snake.length}`} onRestart={restart} />
       )}
     </div>
   );

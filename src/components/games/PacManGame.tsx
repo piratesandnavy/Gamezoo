@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import GameOverScreen from "@/components/games/GameOverScreen";
 import { useDifficulty } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 
@@ -158,11 +159,7 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
         <button onClick={() => movePlayer(1,0)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">→</button>
       </div>
       {gameOver && (
-        <motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3">
-          <p className={`font-display text-xl ${dots.size===0?"text-neon-green":"text-destructive"}`}>{dots.size===0?"MAZE CLEARED!":"GAME OVER"}</p>
-          <p className="text-muted-foreground">Score: <span className="text-neon-yellow font-display">{score}</span></p>
-          <button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">PLAY AGAIN</button>
-        </motion.div>
+        <GameOverScreen gameId="pacman" score={score} isWin={dots.size === 0} onRestart={restart} />
       )}
     </div>
   );
