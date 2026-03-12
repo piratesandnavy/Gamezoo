@@ -71,6 +71,7 @@ export default function BreakoutGame({ gameId, onGameOver }: GameComponentProps)
       if (b.x<=BALL_R||b.x>=W-BALL_R) b.dx*=-1;
       if (b.y<=BALL_R) b.dy = Math.abs(b.dy);
       if (b.y>=H-25 && b.dy>0 && Math.abs(b.x-s.px)<PADDLE_W/2+BALL_R) {
+        playBounce();
         b.dy=-Math.abs(b.dy); b.dx+=(b.x-s.px)*0.1;
       }
       if (b.y>H) {
