@@ -40,9 +40,9 @@ export default function CrystalChain({ onGameOver }: GameComponentProps) {
     const st = s.current;
     if (st.chain.length < 3) { st.chain = []; return; }
     st.animating = true;
-    // bonus for longer chains
     const pts = st.chain.length * 20 + (st.chain.length > 4 ? st.chain.length * 30 : 0);
     st.score += pts; setScore(st.score);
+    st.chain.length > 4 ? playMatch() : playScore();
     st.chain.forEach(([r, c]) => { st.grid[r][c] = -1; });
     st.chain = [];
     setTimeout(() => {
