@@ -459,7 +459,7 @@ export default function GamePage() {
             </div>
 
             {/* Right sidebar — report, share, game info */}
-            <div className="w-72 flex-shrink-0 flex flex-col gap-3 p-4 pr-6 justify-center overflow-y-auto">
+            <div className="w-80 flex-shrink-0 flex flex-col gap-3 p-4 pr-6 justify-center overflow-y-auto">
               <div className="rounded-xl gradient-card neon-border p-4 text-center space-y-2">
                 <p className="font-display text-sm tracking-wider text-foreground">{game.title}</p>
                 <div className="flex items-center justify-center gap-3 text-xs text-muted-foreground">
