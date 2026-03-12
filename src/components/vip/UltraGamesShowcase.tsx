@@ -13,6 +13,7 @@ const COMING_SOON = [
 ];
 
 export default function UltraGamesShowcase() {
+  const { data: liveStats } = useGameLiveStats();
   return (
     <section className="space-y-6">
       <div className="space-y-1">
