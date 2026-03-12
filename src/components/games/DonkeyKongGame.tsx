@@ -29,6 +29,7 @@ export default function DonkeyKongGame({gameId,onGameOver}:GameComponentProps){
       if(e.key==="ArrowLeft"&&p.x>0){p.x--;setPx(p.x);}
       if(e.key==="ArrowRight"&&p.x<COLS-1){p.x++;setPx(p.x);}
       if((e.key==="ArrowUp"||e.key===" ")&&!jumping){
+        playJump();
         setJumping(true);p.y-=3;setPy(p.y);setScore(s=>s+10);
         setTimeout(()=>{if(!isPlat(p.x,p.y)){p.y+=3;setPy(p.y);}setJumping(false);},300);
       }
