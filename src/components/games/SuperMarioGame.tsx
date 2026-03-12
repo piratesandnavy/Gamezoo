@@ -7,6 +7,83 @@ import DifficultyPicker from "@/components/games/DifficultyPicker";
 
 const W = 320, H = 240, GROUND = 200, GRAVITY = 0.5;
 
+// === Web Audio synth sounds ===
+function sfx(fn: (ctx: AudioContext, g: GainNode) => void) {
+  try { const ctx = new AudioContext(); const g = ctx.createGain(); g.connect(ctx.destination); fn(ctx, g); setTimeout(() => ctx.close(), 1500); } catch {}
+}
+function playCoinSound() {
+  sfx((ctx, g) => {
+    const o = ctx.createOscillator(); o.connect(g); o.type = "sine";
+    o.frequency.setValueAtTime(988, ctx.currentTime);
+    o.frequency.setValueAtTime(1319, ctx.currentTime + 0.07);
+    g.gain.setValueAtTime(0.18, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+    o.start(ctx.currentTime); o.stop(ctx.currentTime + 0.15);
+  });
+}
+function playJumpSound() {
+  sfx((ctx, g) => {
+    const o = ctx.createOscillator(); o.connect(g); o.type = "sine";
+    o.frequency.setValueAtTime(300, ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(600, ctx.currentTime + 0.12);
+    g.gain.setValueAtTime(0.12, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+    o.start(ctx.currentTime); o.stop(ctx.currentTime + 0.15);
+  });
+}
+function playStompSound() {
+  sfx((ctx, g) => {
+    const o = ctx.createOscillator(); o.connect(g); o.type = "square";
+    o.frequency.setValueAtTime(200, ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(80, ctx.currentTime + 0.1);
+    g.gain.setValueAtTime(0.2, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+    o.start(ctx.currentTime); o.stop(ctx.currentTime + 0.15);
+  });
+}
+function playHitSound() {
+  sfx((ctx, g) => {
+    const o = ctx.createOscillator(); o.connect(g); o.type = "sawtooth";
+    o.frequency.setValueAtTime(400, ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(100, ctx.currentTime + 0.3);
+    g.gain.setValueAtTime(0.2, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+    o.start(ctx.currentTime); o.stop(ctx.currentTime + 0.35);
+  });
+}
+function playFallSound() {
+  sfx((ctx, g) => {
+    const o = ctx.createOscillator(); o.connect(g); o.type = "sine";
+    o.frequency.setValueAtTime(500, ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(80, ctx.currentTime + 0.5);
+    g.gain.setValueAtTime(0.15, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+    o.start(ctx.currentTime); o.stop(ctx.currentTime + 0.5);
+  });
+}
+function playGameOverSound() {
+  sfx((ctx, g) => {
+    [260, 220, 196, 165].forEach((freq, i) => {
+      const o = ctx.createOscillator(); o.connect(g); o.type = "sawtooth";
+      o.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.2);
+      g.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.2);
+      g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + i * 0.2 + 0.2);
+      o.start(ctx.currentTime + i * 0.2); o.stop(ctx.currentTime + i * 0.2 + 0.2);
+    });
+  });
+}
+function playWinSound() {
+  sfx((ctx, g) => {
+    [523, 659, 784, 1047].forEach((freq, i) => {
+      const o = ctx.createOscillator(); o.connect(g); o.type = "sine";
+      o.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.12);
+      g.gain.setValueAtTime(0.18, ctx.currentTime + i * 0.12);
+      g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + i * 0.12 + 0.15);
+      o.start(ctx.currentTime + i * 0.12); o.stop(ctx.currentTime + i * 0.12 + 0.15);
+    });
+  });
+}
+
 interface Platform { x:number; y:number; w:number; }
 interface Coin { x:number; y:number; collected:boolean; }
 interface Enemy { x:number; y:number; dx:number; alive:boolean; }
