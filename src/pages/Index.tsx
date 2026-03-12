@@ -334,6 +334,7 @@ export default function Index() {
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
+        </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {sortedGames.slice(0, visibleCount).map((game, i) => (
             <GameCard key={game.id} game={game} index={i} />
