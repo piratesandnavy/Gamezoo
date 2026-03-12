@@ -92,6 +92,7 @@ import SlopeSurf from "@/components/games/SlopeSurf";
 import HillDive from "@/components/games/HillDive";
 import RoofLeap from "@/components/games/RoofLeap";
 import GlassRun from "@/components/games/GlassRun";
+import BugReportForm from "@/components/BugReportForm";
 
 import { useGameSession } from "@/hooks/use-game-session";
 
