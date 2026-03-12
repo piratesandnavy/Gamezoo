@@ -475,6 +475,7 @@ export default function GamePage() {
           </motion.div>
         </motion.div>
       )}
+      <Footer />
     </div>
   );
 }
