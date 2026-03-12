@@ -111,7 +111,7 @@ export default function Index() {
 
   const popularGames = useMemo(() => {
     if (popularSort === "rating") {
-      return [...GAMES].sort((a, b) => b.rating - a.rating).slice(0, 3);
+      return [...GAMES].sort((a, b) => b.rating - a.rating).slice(0, 6);
     }
     if (popularGameIds && popularGameIds.length > 0) {
       return popularGameIds
