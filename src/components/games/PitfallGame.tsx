@@ -41,7 +41,7 @@ export default function PitfallGame({gameId,onGameOver}:GameComponentProps){
       const s=stateRef.current;const keys=keysRef.current;
       const runSpeed = 2 + difficulty.speedMultiplier;
       s.scrollX+=runSpeed;setScore(sc=>sc+1);
-      if((keys.has(" ")||keys.has("ArrowUp"))&&s.y>=GROUND-17){s.vy=-8;}
+      if((keys.has(" ")||keys.has("ArrowUp"))&&s.y>=GROUND-17){playJump();s.vy=-8;}
       s.vy+=GRAVITY;s.y+=s.vy;if(s.y>=GROUND-16){s.y=GROUND-16;s.vy=0;}
       // Spawn obstacles — more frequent at higher difficulty
       const spawnGap = Math.max(80, 150 / difficulty.speedMultiplier);
