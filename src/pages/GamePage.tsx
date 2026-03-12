@@ -177,6 +177,14 @@ const GAME_COMPONENTS: Record<string, React.ComponentType<GameComponentProps>> =
   "dot-burst": DotBurst,
   "rail-rush": RailRush,
   "street-dash": StreetDash,
+  "jet-blitz": JetBlitz,
+  "thrust-run": ThrustRun,
+  "bounce-lift": BounceLift,
+  "sketch-hop": SketchHop,
+  "slope-surf": SlopeSurf,
+  "hill-dive": HillDive,
+  "roof-leap": RoofLeap,
+  "glass-run": GlassRun,
 };
 
 export default function GamePage() {
