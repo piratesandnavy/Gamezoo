@@ -94,7 +94,6 @@ export default function FroggerGame({ gameId, onGameOver }: GameComponentProps) 
           playSplash();
           if (lives <= 1) { playGameOver(); setGameOver(true); setLives(0); }
           else { playLoseLife(); setLives(l => l-1); pRef.current = {x:4,y:0}; setPx(4); setPy(0); }
-          else { setLives(l => l-1); pRef.current = {x:4,y:0}; setPx(4); setPy(0); }
         }
       }
       setTick(t => t+1);
