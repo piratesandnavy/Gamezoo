@@ -47,6 +47,12 @@ import ScribbleLeap from "@/components/games/ScribbleLeap";
 import SkyHopper from "@/components/games/SkyHopper";
 import SliceStorm from "@/components/games/SliceStorm";
 import ChopBlitz from "@/components/games/ChopBlitz";
+import SnipSnack from "@/components/games/SnipSnack";
+import ThreadDrop from "@/components/games/ThreadDrop";
+import GardenGuard from "@/components/games/GardenGuard";
+import FortFauna from "@/components/games/FortFauna";
+import HillGlider from "@/components/games/HillGlider";
+import WaveRider from "@/components/games/WaveRider";
 import { toast } from "sonner";
 
 import { useGameSession } from "@/hooks/use-game-session";
@@ -97,6 +103,12 @@ const GAME_COMPONENTS: Record<string, React.ComponentType<GameComponentProps>> =
   "sky-hopper": SkyHopper,
   "slice-storm": SliceStorm,
   "chop-blitz": ChopBlitz,
+  "snip-snack": SnipSnack,
+  "thread-drop": ThreadDrop,
+  "garden-guard": GardenGuard,
+  "fort-fauna": FortFauna,
+  "hill-glider": HillGlider,
+  "wave-rider": WaveRider,
 };
 
 export default function GamePage() {
