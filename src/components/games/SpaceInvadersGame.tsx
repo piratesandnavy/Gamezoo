@@ -93,6 +93,7 @@ export default function SpaceInvadersGame({ gameId, onGameOver }: GameComponentP
         });
         if (newInv.some(i => i.alive && i.y >= ROWS - 1)) { playGameOver(); setGameOver(true); }
         if (newInv.every(i => !i.alive)) {
+          playLevelUp();
           setWave(w => w + 1);
           return createWave(wave + 1, difficulty.enemyMultiplier);
         }
