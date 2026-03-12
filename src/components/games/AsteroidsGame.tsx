@@ -1,0 +1,127 @@
+import { useState, useEffect, useRef } from "react";
+import { motion } from "framer-motion";
+import type { GameComponentProps } from "@/pages/GamePage";
+
+const W = 300, H = 350;
+interface Asteroid { x:number;y:number;dx:number;dy:number;size:number;id:number; }
+interface Bullet { x:number;y:number;dx:number;dy:number; }
+
+export default function AsteroidsGame({ gameId, onGameOver }: GameComponentProps) {
+  const startRef = useRef(Date.now());
+  const savedRef = useRef(false);
+  const [started, setStarted] = useState(false);
+  const [score, setScore] = useState(0);
+  const [gameOver, setGameOver] = useState(false);
+  const stateRef = useRef({
+    px:W/2,py:H/2,angle:0,dx:0,dy:0,
+    asteroids:[] as Asteroid[], bullets:[] as Bullet[], nextId:0
+  });
+  const keysRef = useRef(new Set<string>());
+  const [,setTick] = useState(0);
+
+  function spawnAsteroids(count:number) {
+    const s = stateRef.current;
+    for (let i=0;i<count;i++) {
+      const edge = Math.floor(Math.random()*4);
+      let x=0,y=0;
+      if(edge===0){x=Math.random()*W;y=0;} else if(edge===1){x=W;y=Math.random()*H;}
+      else if(edge===2){x=Math.random()*W;y=H;} else {x=0;y=Math.random()*H;}
+      s.asteroids.push({x,y,dx:(Math.random()-0.5)*2,dy:(Math.random()-0.5)*2,size:3,id:s.nextId++});
+    }
+  }
+
+  useEffect(() => {
+    if (!started||gameOver) return;
+    const kd=(e:KeyboardEvent)=>{keysRef.current.add(e.key);if([" ","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key))e.preventDefault();};
+    const ku=(e:KeyboardEvent)=>keysRef.current.delete(e.key);
+    window.addEventListener("keydown",kd); window.addEventListener("keyup",ku);
+    return ()=>{window.removeEventListener("keydown",kd);window.removeEventListener("keyup",ku);};
+  },[started,gameOver]);
+
+  useEffect(() => {
+    if (!started||gameOver) return;
+    spawnAsteroids(4);
+    const interval = setInterval(()=>{
+      const s = stateRef.current;
+      const keys = keysRef.current;
+      if(keys.has("ArrowLeft")||keys.has("a")) s.angle -= 0.1;
+      if(keys.has("ArrowRight")||keys.has("d")) s.angle += 0.1;
+      if(keys.has("ArrowUp")||keys.has("w")) { s.dx+=Math.sin(s.angle)*0.15; s.dy-=Math.cos(s.angle)*0.15; }
+      if(keys.has(" ")) {
+        keys.delete(" ");
+        s.bullets.push({x:s.px,y:s.py,dx:Math.sin(s.angle)*5,dy:-Math.cos(s.angle)*5});
+      }
+      s.px=(s.px+s.dx+W)%W; s.py=(s.py+s.dy+H)%H;
+      s.dx*=0.99; s.dy*=0.99;
+      s.bullets = s.bullets.map(b=>({...b,x:b.x+b.dx,y:b.y+b.dy})).filter(b=>b.x>=0&&b.x<=W&&b.y>=0&&b.y<=H);
+      s.asteroids.forEach(a=>{a.x=(a.x+a.dx+W)%W;a.y=(a.y+a.dy+H)%H;});
+      // Bullet-asteroid collision
+      const newAsteroids: Asteroid[] = [];
+      s.asteroids = s.asteroids.filter(a=>{
+        const hitIdx = s.bullets.findIndex(b=>Math.hypot(b.x-a.x,b.y-a.y)<a.size*8);
+        if(hitIdx!==-1){
+          s.bullets.splice(hitIdx,1);
+          setScore(sc=>sc+a.size*20);
+          if(a.size>1){
+            newAsteroids.push({x:a.x,y:a.y,dx:a.dy,dy:-a.dx,size:a.size-1,id:s.nextId++});
+            newAsteroids.push({x:a.x,y:a.y,dx:-a.dy,dy:a.dx,size:a.size-1,id:s.nextId++});
+          }
+          return false;
+        }
+        return true;
+      });
+      s.asteroids.push(...newAsteroids);
+      // Player collision
+      if(s.asteroids.some(a=>Math.hypot(s.px-a.x,s.py-a.y)<a.size*7)) setGameOver(true);
+      // Respawn
+      if(s.asteroids.length<2) spawnAsteroids(3);
+      setTick(t=>t+1);
+    },30);
+    return ()=>clearInterval(interval);
+  },[started,gameOver]);
+
+  useEffect(()=>{
+    if(gameOver&&!savedRef.current){savedRef.current=true;onGameOver(score,Math.round((Date.now()-startRef.current)/1000));}
+  },[gameOver,score,onGameOver]);
+
+  const restart=()=>{
+    savedRef.current=false;startRef.current=Date.now();
+    stateRef.current={px:W/2,py:H/2,angle:0,dx:0,dy:0,asteroids:[],bullets:[],nextId:0};
+    setScore(0);setGameOver(false);setStarted(true);
+  };
+
+  if(!started){
+    return(
+      <div className="text-center space-y-4 py-8">
+        <p className="text-[11rem] leading-none animate-float">☄️</p>
+        <p className="font-display text-4xl text-foreground">SPACE ROCKS</p>
+        <p className="text-sm text-muted-foreground">Arrows to steer, ↑ to thrust, Space to shoot!</p>
+        <button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90 glow-cyan">LAUNCH</button>
+      </div>
+    );
+  }
+
+  const s=stateRef.current;
+  const sizeMap=[0,8,16,24];
+  return(
+    <div className="space-y-3">
+      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm">
+        <span className="font-display text-primary">☄️ {s.asteroids.length}</span>
+        <span className="font-display text-neon-yellow">🏆 {score}</span>
+      </div>
+      <div className="relative mx-auto rounded-xl border border-primary/30 overflow-hidden bg-background" style={{width:W,height:H,maxWidth:"100%"}}>
+        {/* Ship */}
+        <div className="absolute text-lg" style={{left:s.px-8,top:s.py-8,transform:`rotate(${s.angle}rad)`}}>🔺</div>
+        {s.bullets.map((b,i)=><div key={i} className="absolute w-1 h-1 bg-neon-yellow rounded-full" style={{left:b.x,top:b.y}} />)}
+        {s.asteroids.map(a=><div key={a.id} className="absolute" style={{left:a.x-sizeMap[a.size]/2,top:a.y-sizeMap[a.size]/2,fontSize:sizeMap[a.size]}}>☄️</div>)}
+      </div>
+      {gameOver&&(
+        <motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3">
+          <p className="font-display text-xl text-destructive">DESTROYED!</p>
+          <p className="text-muted-foreground">Score: <span className="text-neon-yellow font-display">{score}</span></p>
+          <button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">TRY AGAIN</button>
+        </motion.div>
+      )}
+    </div>
+  );
+}
