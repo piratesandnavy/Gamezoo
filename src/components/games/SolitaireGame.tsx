@@ -220,7 +220,7 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
           ? "text-red-500"
           : "text-foreground"
         }
-        bg-gradient-to-br from-card via-card to-muted/30 shadow-md
+        bg-gradient-to-br from-slate-100 via-gray-50 to-slate-200 shadow-md
       `}
     >
       <span className="leading-none font-display">{card.rank}{card.suit}</span>
