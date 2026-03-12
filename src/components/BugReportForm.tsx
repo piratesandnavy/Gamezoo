@@ -298,11 +298,10 @@ export default function BugReportForm({ externalOpen, defaultGameName }: {extern
                     variant="outline"
                     size="sm"
                     onClick={() => fileRef.current?.click()}
-                    className="font-display text-[10px] tracking-wider text-muted-foreground border-border gap-1.5">
-                    
-                            <ImagePlus className="h-3.5 w-3.5" />
-                            ATTACH SCREENSHOT (OPTIONAL)
-                          </Button>
+                    className="font-display text-[10px] tracking-wider text-muted-foreground border-border gap-1 h-7 px-2.5 py-0">
+                    <ImagePlus className="h-3 w-3" />
+                    SCREENSHOT
+                  </Button>
                   }
                       </div>
 
