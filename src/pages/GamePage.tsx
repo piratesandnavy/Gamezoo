@@ -1,10 +1,9 @@
-import { useState, useCallback, useRef, useEffect } from "react";
+import { useState, useCallback, useRef } from "react";
 import { useParams, Navigate, Link } from "react-router-dom";
 import { useAuth } from "@/lib/auth-context";
 import { GAMES } from "@/lib/games-data";
 import { motion } from "framer-motion";
-import { ArrowLeft, Lock, Crown, Play, Star, Trophy, X, Bug, Maximize, Minimize } from "lucide-react";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { ArrowLeft, Lock, Crown, Play, Star, Trophy, X, Bug } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -200,28 +199,8 @@ export default function GamePage() {
   const [showLeaderboard, setShowLeaderboard] = useState(false);
   const [showRatingStars, setShowRatingStars] = useState(false);
   const [expandDesc, setExpandDesc] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(false);
   const { saveSession } = useGameSession();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const fullscreenRef = useRef<HTMLDivElement>(null);
-  const isMobile = useIsMobile();
-
-  useEffect(() => {
-    const handleFsChange = () => {
-      setIsFullscreen(!!document.fullscreenElement);
-    };
-    document.addEventListener("fullscreenchange", handleFsChange);
-    return () => document.removeEventListener("fullscreenchange", handleFsChange);
-  }, []);
-
-  const toggleFullscreen = useCallback(() => {
-    if (!fullscreenRef.current) return;
-    if (document.fullscreenElement) {
-      document.exitFullscreen();
-    } else {
-      fullscreenRef.current.requestFullscreen();
-    }
-  }, []);
 
   const handleGameOver = useCallback((score: number, durationSeconds?: number) => {
     if (!gameId) return;
@@ -415,57 +394,24 @@ export default function GamePage() {
         </div>
 
         {/* Game area - fills remaining space */}
-        <div ref={fullscreenRef} className={isFullscreen ? "bg-background flex flex-col h-full w-full" : ""}>
-          {/* Fullscreen header */}
-          {isFullscreen && (
-            <div className="flex items-center justify-between px-4 py-2 border-b border-border/30">
-              <div className="flex items-center gap-2">
-                <span className="text-xl">{game.emoji}</span>
-                <h2 className="font-display text-sm font-bold tracking-wide text-foreground">{game.title}</h2>
-              </div>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={toggleFullscreen}
-                className="text-muted-foreground hover:text-foreground"
-              >
-                <Minimize className="h-4 w-4 mr-1" /> Exit
-              </Button>
-            </div>
-          )}
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className={`rounded-xl gradient-card neon-border overflow-hidden flex flex-col ${
-              isFullscreen ? "flex-1 min-h-0 rounded-none border-0" : "min-h-[400px]"
-            }`}
-          >
-            {/* Fullscreen toggle (desktop only) */}
-            {!isMobile && !isFullscreen && canAccess && (
-              <div className="flex justify-end px-3 pt-2">
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={toggleFullscreen}
-                  className="h-7 px-2 text-[10px] font-display tracking-wider text-muted-foreground hover:text-foreground gap-1"
-                >
-                  <Maximize className="h-3.5 w-3.5" /> FULLSCREEN
-                </Button>
-              </div>
-            )}
-            <div className={`flex-1 min-h-0 p-3 ${isFullscreen ? "pt-1" : ""}`}>
-              {canAccess ? (
-                GameComponent ? (
-                  <GameComponent gameId={gameId!} onGameOver={handleGameOver} />
-                ) : (
-                  <p className="text-muted-foreground text-center py-8">Game loading...</p>
-                )
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="min-h-[400px] rounded-xl gradient-card neon-border overflow-hidden flex flex-col"
+        >
+          <div className="flex-1 min-h-0 p-3">
+            {canAccess ? (
+              GameComponent ? (
+                <GameComponent gameId={gameId!} onGameOver={handleGameOver} />
               ) : (
-                <div className="flex flex-col items-center justify-center h-full gap-3">
-                  <Lock className="h-8 w-8 text-destructive" />
-                  <p className="font-display text-sm tracking-wider text-destructive">SUBSCRIPTION REQUIRED</p>
-                  <p className="text-sm text-muted-foreground text-center">
-                    This game requires a <span className="text-secondary font-medium">{game.tier.toUpperCase()}</span> subscription.
+                <p className="text-muted-foreground text-center py-8">Game loading...</p>
+              )
+            ) : (
+              <div className="flex flex-col items-center justify-center h-full gap-3">
+                <Lock className="h-8 w-8 text-destructive" />
+                <p className="font-display text-sm tracking-wider text-destructive">SUBSCRIPTION REQUIRED</p>
+                <p className="text-sm text-muted-foreground text-center">
+                  This game requires a <span className="text-secondary font-medium">{game.tier.toUpperCase()}</span> subscription.
                 </p>
                 <Button asChild className="bg-secondary text-secondary-foreground hover:bg-secondary/90 font-display text-xs tracking-wider">
                   <Link to="/subscribe">UPGRADE NOW</Link>
@@ -474,7 +420,6 @@ export default function GamePage() {
             )}
           </div>
         </motion.div>
-        </div>
 
         {/* Bug Report & Share */}
         <div className="flex flex-col sm:flex-row gap-3">
