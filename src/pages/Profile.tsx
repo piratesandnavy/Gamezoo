@@ -318,7 +318,7 @@ export default function Profile() {
                   toast.success("Link copied!");
                 }}
               >
-                <Gift className="h-3 w-3 mr-1" /> MORE
+                <Copy className="h-3 w-3 mr-1" /> COPY LINK
               </Button>
             </div>
 
