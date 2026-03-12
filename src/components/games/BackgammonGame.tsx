@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playMove, playDiceRoll, playCapture, playVictory, playGameOver, playScore } from "@/lib/game-sounds";
 
 // Simplified backgammon: race to move all 5 pieces off the board
 type Piece = { pos: number; }; // 0-12 positions, 13 = off
@@ -13,11 +14,17 @@ export default function BackgammonGame({gameId,onGameOver}:GameComponentProps){
   const [dice,setDice]=useState([0,0]);const [rolled,setRolled]=useState(false);const [turn,setTurn]=useState<"player"|"ai">("player");
   const [selectedPiece,setSelectedPiece]=useState<number|null>(null);
 
-  const roll=()=>{const d=[Math.ceil(Math.random()*6),Math.ceil(Math.random()*6)];setDice(d);setRolled(true);return d;};
+  const roll=()=>{
+    const d=[Math.ceil(Math.random()*6),Math.ceil(Math.random()*6)];
+    setDice(d);setRolled(true);
+    playDiceRoll();
+    return d;
+  };
 
   const movePiece=(idx:number,d:number)=>{
     const np=[...playerPieces];const newPos=Math.min(13,np[idx].pos+d);np[idx]={pos:newPos};
     setPlayerPieces(np);setScore(s=>s+d*10);
+    if(newPos >= 13) playScore(); else playMove();
     if(np.every(p=>p.pos>=13)){setGameOver(true);}
     setRolled(false);setSelectedPiece(null);setTurn("ai");
     // AI turn
@@ -29,6 +36,7 @@ export default function BackgammonGame({gameId,onGameOver}:GameComponentProps){
           const pick=movable[Math.floor(Math.random()*movable.length)];
           const idx2=ap.indexOf(pick);
           ap[idx2]={pos:Math.max(0,ap[idx2].pos-(ad[0]+ad[1]))};
+          playMove();
         }
         if(ap.every(p=>p.pos<=0)){setGameOver(true);}
         return ap;
@@ -44,7 +52,13 @@ export default function BackgammonGame({gameId,onGameOver}:GameComponentProps){
   };
 
   const won=playerPieces.every(p=>p.pos>=13);
-  useEffect(()=>{if(gameOver&&!savedRef.current){savedRef.current=true;onGameOver(won?500+score:score,Math.round((Date.now()-startRef.current)/1000));}},[gameOver,won,score,onGameOver]);
+  useEffect(()=>{
+    if(gameOver&&!savedRef.current){
+      savedRef.current=true;
+      if(won) playVictory(); else playGameOver();
+      onGameOver(won?500+score:score,Math.round((Date.now()-startRef.current)/1000));
+    }
+  },[gameOver,won,score,onGameOver]);
 
   const restart=()=>{savedRef.current=false;startRef.current=Date.now();setPlayerPieces(Array.from({length:5},()=>({pos:0})));setAiPieces(Array.from({length:5},()=>({pos:12})));setDice([0,0]);setRolled(false);setTurn("player");setScore(0);setGameOver(false);setStarted(true);};
 

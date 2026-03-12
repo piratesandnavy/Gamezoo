@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playMove, playSelect, playCapture, playInvalid, playVictory, playGameOver, playPromotion } from "@/lib/game-sounds";
 
 type Piece = null|"w"|"b"|"W"|"B";
 function initBoard():Piece[][]{
@@ -47,8 +48,10 @@ export default function CheckersGame({gameId,onGameOver}:GameComponentProps){
       if(move){
         const nb=board.map(row=>[...row]);
         nb[r][c]=nb[selected[0]][selected[1]];nb[selected[0]][selected[1]]=null;
-        if(move.jr!==undefined){nb[move.jr][move.jc!]=null;setBlackCount(bc=>bc-1);}
-        if(r===0&&nb[r][c]==="w")nb[r][c]="W";
+        if(move.jr!==undefined){nb[move.jr][move.jc!]=null;setBlackCount(bc=>bc-1);playCapture();}
+        else{playMove();}
+        const wasKing = nb[r][c] === "W";
+        if(r===0&&nb[r][c]==="w"){nb[r][c]="W";if(!wasKing)playPromotion();}
         setBoard(nb);setSelected(null);setValidMoves([]);
         const bc2=nb.flat().filter(p=>p==="b"||p==="B").length;
         if(bc2===0){setGameOver(true);return;}
@@ -62,8 +65,9 @@ export default function CheckersGame({gameId,onGameOver}:GameComponentProps){
           const pick=(jumps.length>0?jumps:allMoves)[Math.floor(Math.random()*(jumps.length>0?jumps:allMoves).length)];
           const ab=nb.map(row=>[...row]);
           ab[pick.r][pick.c]=ab[pick.fr][pick.fc];ab[pick.fr][pick.fc]=null;
-          if(pick.jr!==undefined){ab[pick.jr][pick.jc!]=null;setWhiteCount(wc=>wc-1);}
-          if(pick.r===7&&ab[pick.r][pick.c]==="b")ab[pick.r][pick.c]="B";
+          if(pick.jr!==undefined){ab[pick.jr][pick.jc!]=null;setWhiteCount(wc=>wc-1);playCapture();}
+          else{playMove();}
+          if(pick.r===7&&ab[pick.r][pick.c]==="b"){ab[pick.r][pick.c]="B";playPromotion();}
           setBoard(ab);
           const wc2=ab.flat().filter(p=>p==="w"||p==="W").length;
           if(wc2===0)setGameOver(true);
@@ -72,12 +76,19 @@ export default function CheckersGame({gameId,onGameOver}:GameComponentProps){
         return;
       }
       setSelected(null);setValidMoves([]);
+      playInvalid();
     }
-    if(isOwn(board[r][c],true)){setSelected([r,c]);setValidMoves(getMoves(board,r,c));}
+    if(isOwn(board[r][c],true)){setSelected([r,c]);setValidMoves(getMoves(board,r,c));playSelect();}
   };
 
   useEffect(()=>{
-    if(gameOver&&!savedRef.current){savedRef.current=true;const sc=whiteCount>blackCount?500+whiteCount*20:whiteCount*20;onGameOver(sc,Math.round((Date.now()-startRef.current)/1000));}
+    if(gameOver&&!savedRef.current){
+      savedRef.current=true;
+      const won = whiteCount>0&&blackCount===0;
+      if(won) playVictory(); else playGameOver();
+      const sc=won?500+whiteCount*20:whiteCount*20;
+      onGameOver(sc,Math.round((Date.now()-startRef.current)/1000));
+    }
   },[gameOver,whiteCount,blackCount,onGameOver]);
 
   const restart=()=>{savedRef.current=false;startRef.current=Date.now();setBoard(initBoard());setSelected(null);setValidMoves([]);setWhiteTurn(true);setGameOver(false);setWhiteCount(12);setBlackCount(12);setStarted(true);};

@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playFlip, playMatch, playMismatch, playVictory } from "@/lib/game-sounds";
 
 const TILES = ["🀄","🎴","🌸","🎋","🎍","🌊","⛰️","🏮","🐉","🦊","🎎","🗾","🌙","🔮","🎭","🍵","🎪","🏯"];
 function createBoard() {
@@ -20,6 +21,7 @@ export default function MahjongGame({gameId,onGameOver}:GameComponentProps){
 
   const handleClick=(id:number)=>{
     if(locked.current||tiles[id].matched||flipped.includes(id))return;
+    playFlip();
     const nf=[...flipped,id];setFlipped(nf);
     if(nf.length===2){
       setMoves(m=>m+1);locked.current=true;
@@ -27,15 +29,25 @@ export default function MahjongGame({gameId,onGameOver}:GameComponentProps){
         setTimeout(()=>{
           setTiles(prev=>prev.map(t=>t.id===nf[0]||t.id===nf[1]?{...t,matched:true}:t));
           setMatches(m=>m+1);setFlipped([]);locked.current=false;
+          playMatch();
         },400);
       } else {
-        setTimeout(()=>{setFlipped([]);locked.current=false;},800);
+        setTimeout(()=>{
+          playMismatch();
+          setFlipped([]);locked.current=false;
+        },800);
       }
     }
   };
 
   const won=matches===TILES.length;
-  useEffect(()=>{if(won&&!savedRef.current){savedRef.current=true;onGameOver(Math.max(100,1000-moves*10),Math.round((Date.now()-startRef.current)/1000));}},[won,moves,onGameOver]);
+  useEffect(()=>{
+    if(won&&!savedRef.current){
+      savedRef.current=true;
+      playVictory();
+      onGameOver(Math.max(100,1000-moves*10),Math.round((Date.now()-startRef.current)/1000));
+    }
+  },[won,moves,onGameOver]);
 
   if(!started)return(
     <div className="text-center space-y-4 py-8">
