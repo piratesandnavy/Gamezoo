@@ -14,6 +14,7 @@ import GamePage from "./pages/GamePage";
 import NotFound from "./pages/NotFound";
 import AdminBugReports from "./pages/AdminBugReports";
 import PaymentSuccess from "./pages/PaymentSuccess";
+import InvitePage from "./pages/InvitePage";
 
 const queryClient = new QueryClient();
 
