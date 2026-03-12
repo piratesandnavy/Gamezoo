@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playSelect, playScore, playInvalid, playVictory } from "@/lib/game-sounds";
 
 const PUZZLES = [
   {grid:[
