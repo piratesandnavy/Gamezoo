@@ -447,6 +447,16 @@ export default function GamePage() {
             ? "fixed inset-0 z-50 flex pointer-events-none"
             : ""
         }>
+          {/* Top-right exit fullscreen button */}
+          {isFullscreen && !isMobile && canAccess && GameComponent && (
+            <button
+              onClick={() => setIsFullscreen(false)}
+              className="fixed top-4 right-4 z-[60] pointer-events-auto p-2 rounded-lg bg-muted/80 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors shadow-lg backdrop-blur-sm"
+              title="Exit Tesla Mode"
+            >
+              <Minimize2 className="h-5 w-5" />
+            </button>
+          )}
           {/* Game board container */}
           <div className={
             isFullscreen && !isMobile && canAccess && GameComponent
@@ -462,14 +472,14 @@ export default function GamePage() {
                   : "min-h-[400px] rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
               }
             >
-              {/* Toggle button */}
-              {!isMobile && canAccess && GameComponent && (
+              {/* Enter Tesla Mode button (only when not fullscreen) */}
+              {!isMobile && !isFullscreen && canAccess && GameComponent && (
                 <button
-                  onClick={() => setIsFullscreen(!isFullscreen)}
+                  onClick={() => setIsFullscreen(true)}
                   className="absolute top-2 right-2 z-10 p-1.5 rounded-md bg-muted/60 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
-                  title={isFullscreen ? "Exit Tesla Mode" : "Tesla Mode"}
+                  title="Tesla Mode"
                 >
-                  {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+                  <Maximize2 className="h-4 w-4" />
                 </button>
               )}
               <div className="flex-1 min-h-0 p-3 flex flex-col items-center justify-center">
