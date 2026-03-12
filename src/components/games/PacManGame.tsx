@@ -143,6 +143,7 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
 
   useEffect(() => {
     if (dots.size === 0 && started && !gameOver) {
+      playVictory();
       setScore(s => s + 500);
       setGameOver(true);
     }
