@@ -94,6 +94,7 @@ import HillDive from "@/components/games/HillDive";
 import RoofLeap from "@/components/games/RoofLeap";
 import GlassRun from "@/components/games/GlassRun";
 import BugReportForm from "@/components/BugReportForm";
+import ShareButton from "@/components/ShareButton";
 
 import { useGameSession } from "@/hooks/use-game-session";
 
