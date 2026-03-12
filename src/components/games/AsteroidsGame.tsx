@@ -5,6 +5,7 @@ import GameOverScreen from "@/components/games/GameOverScreen";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
+import { playShoot, playCapture, playHit, playGameOver } from "@/lib/game-sounds";
 
 const W = 300, H = 350;
 interface Asteroid { x:number;y:number;dx:number;dy:number;size:number;id:number; }
