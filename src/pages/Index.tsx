@@ -10,7 +10,7 @@ import BugReportForm from "@/components/BugReportForm";
 
 import StatsBar from "@/components/StatsBar";
 import {
-  Gamepad2, Sparkles, Clock, TrendingUp,
+  Gamepad2, Sparkles, Clock, TrendingUp, Toilet,
   Sword, Shield, Trophy, Target, Zap, Flame, Crown, Dice1,
   Crosshair, Heart, Star, Rocket, Ghost, Skull, Gem, Bug,
   Puzzle, Joystick, Timer, Bomb, Wand2, Swords, CircleDot, Hexagon,
@@ -253,7 +253,7 @@ export default function Index() {
         <section className="container pb-10">
           <div className="mb-6 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Clock className="h-5 w-5 text-neon-yellow" />
+              <Toilet className="h-5 w-5 text-neon-yellow" />
               <h2 className="font-display text-xl font-bold tracking-wide text-foreground">CONTINUE PLAYING</h2>
             </div>
             <Button
