@@ -317,6 +317,17 @@ export default function Profile() {
               >
                 <Copy className="h-3 w-3 mr-1" /> COPY LINK
               </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="font-display text-[10px] tracking-wider border-border/40"
+                onClick={() => {
+                  const url = `https://gamezoo.lovable.app/invite/${user.username}`;
+                  window.open(`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url)}`, "_blank");
+                }}
+              >
+                <QrCode className="h-3 w-3 mr-1" /> QR CODE
+              </Button>
             </div>
 
             {/* Progress bar */}
