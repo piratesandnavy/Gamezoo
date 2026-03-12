@@ -29,7 +29,7 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
   const [score,setScore] = useState(0);
   const [gameOver,setGameOver] = useState(false);
   const [won,setWon] = useState(false);
-  const stateRef = useRef({x:40,y:GROUND-16,vy:0,onGround:true,cameraX:0,...createLevel(0)});
+  const stateRef = useRef({x:40,y:GROUND-16,vy:0,onGround:true,cameraX:0,facingLeft:false,...createLevel(0)});
   const keysRef = useRef(new Set<string>());
   const [,setTick] = useState(0);
 
