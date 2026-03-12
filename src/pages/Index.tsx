@@ -132,7 +132,7 @@ export default function Index() {
     let list = [...GAMES];
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
-      list = list.filter(g => g.title.toLowerCase().includes(q) || g.genre.toLowerCase().includes(q) || g.description.toLowerCase().includes(q));
+      list = list.filter(g => g.title.toLowerCase().includes(q) || g.genre.toLowerCase().includes(q) || g.description.toLowerCase().includes(q) || (g.keywords?.some(k => k.toLowerCase().includes(q)) ?? false));
     }
     switch (sortBy) {
       case "popular":
