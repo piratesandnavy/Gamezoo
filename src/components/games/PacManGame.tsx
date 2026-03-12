@@ -88,6 +88,8 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started, setStarted] = useState(false);
+  const touchRef = useRef<{ x: number; y: number } | null>(null);
+  const gameAreaRef = useRef<HTMLDivElement>(null);
   const [px, setPx] = useState(1); const [py, setPy] = useState(1);
   const [dots, setDots] = useState(() => initDots());
   const [score, setScore] = useState(0);
@@ -131,6 +133,34 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
+  }, [started, gameOver, movePlayer]);
+
+  // Swipe gesture support
+  useEffect(() => {
+    if (!started || gameOver) return;
+    const el = gameAreaRef.current;
+    if (!el) return;
+    const onTouchStart = (e: TouchEvent) => {
+      const t = e.touches[0];
+      touchRef.current = { x: t.clientX, y: t.clientY };
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      if (!touchRef.current) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - touchRef.current.x;
+      const dy = t.clientY - touchRef.current.y;
+      touchRef.current = null;
+      const absDx = Math.abs(dx), absDy = Math.abs(dy);
+      if (Math.max(absDx, absDy) < 20) return; // too short
+      if (absDx > absDy) movePlayer(dx > 0 ? 1 : -1, 0);
+      else movePlayer(0, dy > 0 ? 1 : -1);
+    };
+    el.addEventListener("touchstart", onTouchStart, { passive: true });
+    el.addEventListener("touchend", onTouchEnd, { passive: true });
+    return () => {
+      el.removeEventListener("touchstart", onTouchStart);
+      el.removeEventListener("touchend", onTouchEnd);
+    };
   }, [started, gameOver, movePlayer]);
 
   // Ghost movement — speed and aggression scale with difficulty
@@ -192,7 +222,7 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
       <div className="text-center space-y-4 py-8 flex flex-col items-center justify-center h-full">
         <p className="text-[11rem] leading-none animate-float">😋</p>
         <p className="font-display text-4xl text-foreground">CHOMPER</p>
-        <p className="text-sm text-muted-foreground">Eat all the dots, avoid the ghosts. Arrow keys or WASD.</p>
+        <p className="text-sm text-muted-foreground">Eat all the dots, avoid the ghosts. Swipe, tap arrows, or use WASD.</p>
         <button onClick={restart} className="rounded-lg bg-neon-yellow px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90">CHOMP!</button>
         <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Ghosts get smarter and faster as you score!</p>
       </div>
@@ -226,7 +256,7 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
           }))}
         </div>
       </div>
-      <div className="grid grid-cols-3 gap-2 max-w-[160px] mx-auto md:hidden flex-shrink-0">
+      <div className="grid grid-cols-3 gap-2 max-w-[160px] mx-auto flex-shrink-0">
         <div/><button onClick={() => movePlayer(0,-1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↑</button><div/>
         <button onClick={() => movePlayer(-1,0)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">←</button>
         <button onClick={() => movePlayer(0,1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↓</button>
