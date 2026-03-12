@@ -323,6 +323,7 @@ export const GAMES: Game[] = [
     rating: 4.6,
     color: "yellow",
     emoji: "💥",
+    keywords: ["bomberman", "bomber man"],
   },
   {
     id: "duck-hunt",
