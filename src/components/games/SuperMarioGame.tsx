@@ -103,26 +103,28 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
   const s=stateRef.current;
   const cx=s.cameraX;
   return(
-    <div className="space-y-3">
-      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm">
+    <div className="flex flex-col h-full w-full gap-2">
+      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm flex-shrink-0">
         <span className="font-display text-secondary">🪙 {s.coins.filter(c=>c.collected).length}/{s.coins.length}</span>
         <DifficultyBadge difficulty={difficulty} />
         <span className="font-display text-neon-yellow">🏆 {score}</span>
       </div>
-      <div className="relative mx-auto rounded-xl border border-secondary/30 overflow-hidden bg-gradient-to-b from-primary/5 to-transparent" style={{width:W,height:H,maxWidth:"100%"}}>
-        {s.platforms.map((p,i)=><div key={i} className="absolute bg-neon-green/60 rounded-sm" style={{left:p.x-cx,top:p.y,width:p.w,height:8}} />)}
-        {s.coins.filter(c=>!c.collected).map((c,i)=><div key={i} className="absolute text-sm" style={{left:c.x-cx-6,top:c.y-6}}>🪙</div>)}
-        {s.enemies.filter(e=>e.alive).map((e,i)=><div key={i} className="absolute text-lg" style={{left:e.x-cx-8,top:e.y-8}}>🍄</div>)}
-        <div className="absolute text-2xl" style={{left:1060-cx,top:GROUND-32}}>🚩</div>
-        <div className="absolute text-xl" style={{left:s.x-cx-10,top:s.y-8,transform:s.facingLeft?"scaleX(1)":"scaleX(-1)"}}>🏃</div>
+      <div className="flex-1 min-h-0 flex items-center justify-center">
+        <div className="relative rounded-xl border border-secondary/30 overflow-hidden bg-gradient-to-b from-primary/5 to-transparent w-full h-full" style={{maxWidth:W,maxHeight:H}}>
+          {s.platforms.map((p,i)=><div key={i} className="absolute bg-neon-green/60 rounded-sm" style={{left:p.x-cx,top:p.y,width:p.w,height:8}} />)}
+          {s.coins.filter(c=>!c.collected).map((c,i)=><div key={i} className="absolute text-sm" style={{left:c.x-cx-6,top:c.y-6}}>🪙</div>)}
+          {s.enemies.filter(e=>e.alive).map((e,i)=><div key={i} className="absolute text-lg" style={{left:e.x-cx-8,top:e.y-8}}>🍄</div>)}
+          <div className="absolute text-2xl" style={{left:1060-cx,top:GROUND-32}}>🚩</div>
+          <div className="absolute text-xl" style={{left:s.x-cx-10,top:s.y-8,transform:s.facingLeft?"scaleX(1)":"scaleX(-1)"}}>🏃</div>
+        </div>
       </div>
-      <div className="flex gap-3 justify-center md:hidden">
+      <div className="flex gap-3 justify-center flex-shrink-0">
         <button onTouchStart={()=>keysRef.current.add("ArrowLeft")} onTouchEnd={()=>keysRef.current.delete("ArrowLeft")} onMouseDown={()=>keysRef.current.add("ArrowLeft")} onMouseUp={()=>keysRef.current.delete("ArrowLeft")} className="rounded-lg bg-muted px-6 py-4 text-xl font-bold active:bg-primary/20 select-none">←</button>
         <button onTouchStart={()=>keysRef.current.add("ArrowUp")} onTouchEnd={()=>keysRef.current.delete("ArrowUp")} onMouseDown={()=>keysRef.current.add("ArrowUp")} onMouseUp={()=>keysRef.current.delete("ArrowUp")} className="rounded-lg bg-primary px-8 py-4 font-display text-base text-primary-foreground active:bg-primary/80 select-none">JUMP</button>
         <button onTouchStart={()=>keysRef.current.add("ArrowRight")} onTouchEnd={()=>keysRef.current.delete("ArrowRight")} onMouseDown={()=>keysRef.current.add("ArrowRight")} onMouseUp={()=>keysRef.current.delete("ArrowRight")} className="rounded-lg bg-muted px-6 py-4 text-xl font-bold active:bg-primary/20 select-none">→</button>
       </div>
       {gameOver&&(
-        <motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3">
+        <motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3 flex-shrink-0">
           <p className={`font-display text-xl ${won?"text-neon-green":"text-destructive"}`}>{won?"LEVEL COMPLETE!":"GAME OVER"}</p>
           <p className="text-muted-foreground">Score: <span className="text-neon-yellow font-display">{score}</span></p>
           <button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">PLAY AGAIN</button>
