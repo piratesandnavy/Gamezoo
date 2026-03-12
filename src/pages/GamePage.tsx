@@ -512,13 +512,13 @@ export default function GamePage() {
             <div className="flex-1 min-w-0 flex flex-col gap-3 p-4 items-center justify-center overflow-y-auto pointer-events-auto max-w-sm mx-auto">
               <div className="rounded-xl gradient-card neon-border p-4 pt-8 text-center space-y-3 relative w-full">
                 <span className="text-4xl absolute -top-6 left-1/2 -translate-x-1/2">{game.emoji}</span>
-                <button
-                  onClick={() => setIsFullscreen(false)}
+                <Link
+                  to="/"
                   className="absolute top-2 left-2 text-muted-foreground hover:text-foreground transition-colors"
-                  title="Back"
+                  title="Back to Games"
                 >
                   <ArrowLeft className="h-4 w-4" />
-                </button>
+                </Link>
                 <p className="font-display text-sm font-bold tracking-wider text-foreground">{game.title}</p>
                 <p className="text-xs text-muted-foreground leading-relaxed">{game.description}</p>
                 <div className="flex items-center justify-center gap-3 text-xs text-muted-foreground">
