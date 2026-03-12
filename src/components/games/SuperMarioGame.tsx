@@ -167,8 +167,8 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
         if(!e.alive)return;
         e.x+=e.dx * enemySpeedMult;
         if(Math.abs(s.x-e.x)<14&&Math.abs(s.y-e.y)<16){
-          if(s.vy>0&&s.y<e.y){e.alive=false;s.vy=-8;setScore(sc=>sc+100);}
-          else{setGameOver(true);}
+          if(s.vy>0&&s.y<e.y){e.alive=false;s.vy=-8;playStompSound();setScore(sc=>sc+100);}
+          else{playHitSound();setGameOver(true);}
         }
       });
       if(s.x>1050){setWon(true);setScore(sc=>sc+500);setGameOver(true);}
