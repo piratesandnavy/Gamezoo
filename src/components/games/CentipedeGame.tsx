@@ -1,0 +1,61 @@
+import { useState, useEffect, useRef } from "react";
+import { motion } from "framer-motion";
+import type { GameComponentProps } from "@/pages/GamePage";
+const COLS=12,ROWS=16;
+interface Seg{x:number;y:number;}
+interface Bullet{x:number;y:number;}
+export default function CentipedeGame({gameId,onGameOver}:GameComponentProps){
+  const startRef=useRef(Date.now());const savedRef=useRef(false);
+  const [started,setStarted]=useState(false);const [px,setPx]=useState(6);const [score,setScore]=useState(0);const [gameOver,setGameOver]=useState(false);
+  const [centipede,setCentipede]=useState<Seg[]>([]);const [bullets,setBullets]=useState<Bullet[]>([]);const [mushrooms]=useState<Set<string>>(()=>{const s=new Set<string>();for(let i=0;i<15;i++)s.add(`${Math.floor(Math.random()*COLS)},${3+Math.floor(Math.random()*(ROWS-5))}`);return s;});
+  const [cDir,setCDir]=useState(1);const pxRef=useRef(6);pxRef.current=px;
+
+  const spawnCent=()=>{const segs:Seg[]=[];for(let i=0;i<8;i++)segs.push({x:i,y:0});return segs;};
+
+  useEffect(()=>{if(!started||gameOver)return;setCentipede(spawnCent());
+    const kd=(e:KeyboardEvent)=>{if(e.key==="ArrowLeft")setPx(p=>Math.max(0,p-1));if(e.key==="ArrowRight")setPx(p=>Math.min(COLS-1,p+1));if(e.key===" "){e.preventDefault();setBullets(b=>b.length<2?[...b,{x:pxRef.current,y:ROWS-2}]:b);}};
+    window.addEventListener("keydown",kd);return()=>window.removeEventListener("keydown",kd);
+  },[started,gameOver]);
+
+  useEffect(()=>{if(!started||gameOver)return;
+    const interval=setInterval(()=>{
+      setBullets(prev=>prev.map(b=>({...b,y:b.y-1})).filter(b=>b.y>=0));
+      setCentipede(prev=>{
+        if(prev.length===0){setScore(s=>s+200);return spawnCent();}
+        let d=cDir;const head=prev[0];
+        let nx=head.x+d,ny=head.y;
+        if(nx<0||nx>=COLS||mushrooms.has(`${nx},${ny}`)){ny++;d*=-1;setCDir(d);nx=head.x+d;}
+        const newSegs=[{x:nx,y:ny},...prev.slice(0,-1)];
+        // Bullet collision
+        setBullets(bp=>{let nb=[...bp];const idx=nb.findIndex(b=>newSegs.some(s=>s.x===b.x&&s.y===b.y));
+          if(idx!==-1){const hitSeg=newSegs.findIndex(s=>s.x===nb[idx].x&&s.y===nb[idx].y);
+            if(hitSeg!==-1){newSegs.splice(hitSeg,1);setScore(s=>s+10);mushrooms.add(`${nb[idx].x},${nb[idx].y}`);}
+            nb.splice(idx,1);}return nb;});
+        if(newSegs.some(s=>s.y>=ROWS-1))setGameOver(true);
+        return newSegs;
+      });
+    },150);return()=>clearInterval(interval);
+  },[started,gameOver,cDir,mushrooms]);
+
+  useEffect(()=>{if(gameOver&&!savedRef.current){savedRef.current=true;onGameOver(score,Math.round((Date.now()-startRef.current)/1000));}},[gameOver,score,onGameOver]);
+  const restart=()=>{savedRef.current=false;startRef.current=Date.now();setPx(6);setScore(0);setBullets([]);setGameOver(false);setStarted(true);};
+
+  if(!started)return(<div className="text-center space-y-4 py-8"><p className="text-[11rem] leading-none animate-float">🐛</p><p className="font-display text-4xl text-foreground">BUG BLASTER</p><p className="text-sm text-muted-foreground">Shoot the centipede! Each hit splits it. Arrows + Space.</p><button onClick={restart} className="rounded-lg bg-neon-green px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90">BLAST!</button></div>);
+
+  const centSet=new Set(centipede.map(s=>`${s.x},${s.y}`));
+  return(<div className="space-y-3">
+    <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm"><span className="font-display text-neon-green">🐛 {centipede.length}</span><span className="font-display text-neon-yellow">🏆 {score}</span></div>
+    <div className="grid gap-px mx-auto rounded-lg overflow-hidden" style={{gridTemplateColumns:`repeat(${COLS},1fr)`,maxWidth:280}}>
+      {Array.from({length:ROWS},(_,y)=>Array.from({length:COLS},(_,x)=>{
+        const isP=x===px&&y===ROWS-1;const isCent=centSet.has(`${x},${y}`);const isMush=mushrooms.has(`${x},${y}`);const isBull=bullets.some(b=>b.x===x&&b.y===y);
+        return <div key={`${x}-${y}`} className="aspect-square flex items-center justify-center text-xs">{isP?"🔺":isCent?"🐛":isMush?"🍄":isBull?<span className="w-0.5 h-2 bg-neon-green"/>:""}</div>;
+      }))}
+    </div>
+    <div className="flex gap-2 justify-center md:hidden">
+      <button onClick={()=>setPx(p=>Math.max(0,p-1))} className="rounded bg-muted px-4 py-2 font-bold">←</button>
+      <button onClick={()=>setBullets(b=>b.length<2?[...b,{x:pxRef.current,y:ROWS-2}]:b)} className="rounded bg-primary px-4 py-2 text-primary-foreground font-display text-sm">FIRE</button>
+      <button onClick={()=>setPx(p=>Math.min(COLS-1,p+1))} className="rounded bg-muted px-4 py-2 font-bold">→</button>
+    </div>
+    {gameOver&&<motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3"><p className="font-display text-xl text-destructive">OVERRUN!</p><button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">TRY AGAIN</button></motion.div>}
+  </div>);
+}

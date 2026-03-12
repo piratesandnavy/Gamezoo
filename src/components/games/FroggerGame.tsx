@@ -1,0 +1,152 @@
+import { useState, useEffect, useRef, useCallback } from "react";
+import { motion } from "framer-motion";
+import type { GameComponentProps } from "@/pages/GamePage";
+
+const COLS = 9, ROWS = 11;
+const LANE_TYPES = ["safe","road","road","road","road","water","water","water","water","water","goal"];
+
+interface Obstacle { x: number; speed: number; emoji: string; }
+
+function createLanes() {
+  return LANE_TYPES.map((type, y) => {
+    if (type === "road") {
+      const speed = (y % 2 === 0 ? 1 : -1) * (0.5 + Math.random() * 0.5);
+      const count = 2 + Math.floor(Math.random() * 2);
+      const obs: Obstacle[] = [];
+      for (let i = 0; i < count; i++) obs.push({x: Math.floor(Math.random() * COLS), speed, emoji: ["🚗","🚙","🚕","🏎️"][Math.floor(Math.random()*4)]});
+      return {type, obstacles: obs};
+    }
+    if (type === "water") {
+      const speed = (y % 2 === 0 ? 0.4 : -0.4);
+      const obs: Obstacle[] = [];
+      for (let i = 0; i < 3; i++) obs.push({x: i * 3 + Math.random() * 2, speed, emoji: "🪵"});
+      return {type, obstacles: obs};
+    }
+    return {type, obstacles: []};
+  });
+}
+
+export default function FroggerGame({ gameId, onGameOver }: GameComponentProps) {
+  const startRef = useRef(Date.now());
+  const savedRef = useRef(false);
+  const [started, setStarted] = useState(false);
+  const [px, setPx] = useState(4);
+  const [py, setPy] = useState(0);
+  const [lanes] = useState(createLanes);
+  const [score, setScore] = useState(0);
+  const [lives, setLives] = useState(3);
+  const [gameOver, setGameOver] = useState(false);
+  const [maxRow, setMaxRow] = useState(0);
+  const [, setTick] = useState(0);
+  const pRef = useRef({x:4,y:0});
+
+  const move = useCallback((dx: number, dy: number) => {
+    if (gameOver) return;
+    const nx = Math.max(0, Math.min(COLS-1, pRef.current.x + dx));
+    const ny = Math.max(0, Math.min(ROWS-1, pRef.current.y + dy));
+    pRef.current = {x:nx, y:ny};
+    setPx(nx); setPy(ny);
+    if (ny > maxRow) { setMaxRow(ny); setScore(s => s + 10); }
+    if (ny === ROWS - 1) { setScore(s => s + 100); pRef.current = {x:4,y:0}; setPx(4); setPy(0); setMaxRow(0); }
+  }, [gameOver, maxRow]);
+
+  useEffect(() => {
+    if (!started || gameOver) return;
+    const handler = (e: KeyboardEvent) => {
+      const map: Record<string,[number,number]> = {ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,1],s:[0,-1],a:[-1,0],d:[1,0]};
+      const dir = map[e.key]; if (dir) { e.preventDefault(); move(dir[0], dir[1]); }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [started, gameOver, move]);
+
+  // Animate obstacles
+  useEffect(() => {
+    if (!started || gameOver) return;
+    const interval = setInterval(() => {
+      lanes.forEach(lane => {
+        lane.obstacles.forEach(o => {
+          o.x = (o.x + o.speed * 0.1 + COLS) % COLS;
+        });
+      });
+      // Check collision
+      const p = pRef.current;
+      const lane = lanes[p.y];
+      if (lane.type === "road") {
+        const hit = lane.obstacles.some(o => Math.abs(Math.round(o.x) - p.x) < 1);
+        if (hit) {
+          if (lives <= 1) { setGameOver(true); setLives(0); }
+          else { setLives(l => l-1); pRef.current = {x:4,y:0}; setPx(4); setPy(0); }
+        }
+      }
+      if (lane.type === "water") {
+        const onLog = lane.obstacles.some(o => Math.abs(Math.round(o.x) - p.x) < 1.2);
+        if (!onLog) {
+          if (lives <= 1) { setGameOver(true); setLives(0); }
+          else { setLives(l => l-1); pRef.current = {x:4,y:0}; setPx(4); setPy(0); }
+        }
+      }
+      setTick(t => t+1);
+    }, 100);
+    return () => clearInterval(interval);
+  }, [started, gameOver, lanes, lives]);
+
+  useEffect(() => {
+    if (gameOver && !savedRef.current) { savedRef.current = true; onGameOver(score, Math.round((Date.now()-startRef.current)/1000)); }
+  }, [gameOver, score, onGameOver]);
+
+  const restart = () => {
+    savedRef.current = false; startRef.current = Date.now();
+    setPx(4); setPy(0); pRef.current = {x:4,y:0};
+    setScore(0); setLives(3); setGameOver(false); setMaxRow(0); setStarted(true);
+  };
+
+  if (!started) {
+    return (
+      <div className="text-center space-y-4 py-8">
+        <p className="text-[11rem] leading-none animate-float">🐸</p>
+        <p className="font-display text-4xl text-foreground">ROAD HOPPER</p>
+        <p className="text-sm text-muted-foreground">Cross busy roads and rivers to reach safety. Arrow keys to hop!</p>
+        <button onClick={restart} className="rounded-lg bg-neon-green px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90">HOP!</button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm">
+        <span>{"❤️".repeat(lives)}</span>
+        <span className="font-display text-neon-yellow">🏆 {score}</span>
+      </div>
+      <div className="grid gap-px mx-auto rounded-lg overflow-hidden" style={{gridTemplateColumns:`repeat(${COLS},1fr)`,maxWidth:300}}>
+        {[...Array(ROWS)].map((_,ry) => {
+          const y = ROWS - 1 - ry;
+          const lane = lanes[y];
+          return Array.from({length:COLS},(_,x) => {
+            const isPlayer = px === x && py === y;
+            const obs = lane.obstacles.find(o => Math.abs(Math.round(o.x) - x) < 0.6);
+            const bg = lane.type === "road" ? "bg-muted-foreground/20" : lane.type === "water" ? "bg-primary/15" : lane.type === "goal" ? "bg-neon-green/20" : "bg-muted/10";
+            return (
+              <div key={`${x}-${y}`} className={`aspect-square flex items-center justify-center text-sm ${bg}`}>
+                {isPlayer ? "🐸" : obs ? obs.emoji : ""}
+              </div>
+            );
+          });
+        })}
+      </div>
+      <div className="grid grid-cols-3 gap-2 max-w-[160px] mx-auto md:hidden">
+        <div/><button onClick={() => move(0,1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↑</button><div/>
+        <button onClick={() => move(-1,0)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">←</button>
+        <button onClick={() => move(0,-1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↓</button>
+        <button onClick={() => move(1,0)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">→</button>
+      </div>
+      {gameOver && (
+        <motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3">
+          <p className="font-display text-xl text-destructive">SPLAT!</p>
+          <p className="text-muted-foreground">Score: <span className="text-neon-yellow font-display">{score}</span></p>
+          <button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">TRY AGAIN</button>
+        </motion.div>
+      )}
+    </div>
+  );
+}

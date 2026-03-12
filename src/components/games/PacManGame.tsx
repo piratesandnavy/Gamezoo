@@ -1,0 +1,163 @@
+import { useState, useEffect, useCallback, useRef } from "react";
+import { motion } from "framer-motion";
+import type { GameComponentProps } from "@/pages/GamePage";
+
+const GRID = [
+  "##########",
+  "#....#...#",
+  "#.##.#.#.#",
+  "#........#",
+  "#.##.##.##",
+  "#........#",
+  "##.#..#.##",
+  "#........#",
+  "#.##.##..#",
+  "##########",
+];
+const ROWS = GRID.length, COLS = GRID[0].length;
+
+interface Ghost { x: number; y: number; dir: number; }
+
+function initDots() {
+  const dots = new Set<string>();
+  GRID.forEach((r, y) => r.split("").forEach((c, x) => { if (c === ".") dots.add(`${x},${y}`); }));
+  return dots;
+}
+
+export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
+  const startRef = useRef(Date.now());
+  const savedRef = useRef(false);
+  const [started, setStarted] = useState(false);
+  const [px, setPx] = useState(1); const [py, setPy] = useState(1);
+  const [dots, setDots] = useState(() => initDots());
+  const [score, setScore] = useState(0);
+  const [lives, setLives] = useState(3);
+  const [gameOver, setGameOver] = useState(false);
+  const [ghosts, setGhosts] = useState<Ghost[]>([
+    {x:8,y:1,dir:0},{x:1,y:8,dir:1},{x:8,y:8,dir:2},
+  ]);
+  const pRef = useRef({x:1,y:1});
+  const ghostsRef = useRef(ghosts);
+  ghostsRef.current = ghosts;
+
+  const canMove = (x: number, y: number) => x >= 0 && x < COLS && y >= 0 && y < ROWS && GRID[y][x] !== "#";
+
+  const movePlayer = useCallback((dx: number, dy: number) => {
+    if (gameOver) return;
+    const nx = pRef.current.x + dx, ny = pRef.current.y + dy;
+    if (!canMove(nx, ny)) return;
+    pRef.current = {x: nx, y: ny};
+    setPx(nx); setPy(ny);
+    const key = `${nx},${ny}`;
+    setDots(prev => { if (prev.has(key)) { const n = new Set(prev); n.delete(key); setScore(s => s + 10); return n; } return prev; });
+  }, [gameOver]);
+
+  useEffect(() => {
+    if (!started || gameOver) return;
+    const handler = (e: KeyboardEvent) => {
+      const map: Record<string,[number,number]> = {ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
+      const dir = map[e.key]; if (dir) { e.preventDefault(); movePlayer(dir[0], dir[1]); }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [started, gameOver, movePlayer]);
+
+  // Ghost movement
+  useEffect(() => {
+    if (!started || gameOver) return;
+    const dirs = [[0,-1],[0,1],[-1,0],[1,0]];
+    const interval = setInterval(() => {
+      setGhosts(prev => prev.map(g => {
+        const options = dirs.filter(([dx,dy]) => canMove(g.x+dx, g.y+dy));
+        if (options.length === 0) return g;
+        // Prefer toward player
+        const sorted = [...options].sort((a,b) => {
+          const da = Math.abs(g.x+a[0]-pRef.current.x)+Math.abs(g.y+a[1]-pRef.current.y);
+          const db = Math.abs(g.x+b[0]-pRef.current.x)+Math.abs(g.y+b[1]-pRef.current.y);
+          return da - db;
+        });
+        const pick = Math.random() < 0.5 ? sorted[0] : options[Math.floor(Math.random()*options.length)];
+        return {...g, x: g.x+pick[0], y: g.y+pick[1]};
+      }));
+    }, 400);
+    return () => clearInterval(interval);
+  }, [started, gameOver]);
+
+  // Collision check
+  useEffect(() => {
+    if (gameOver) return;
+    const hit = ghosts.some(g => g.x === px && g.y === py);
+    if (hit) {
+      if (lives <= 1) { setGameOver(true); setLives(0); }
+      else { setLives(l => l - 1); pRef.current = {x:1,y:1}; setPx(1); setPy(1); }
+    }
+  }, [ghosts, px, py, lives, gameOver]);
+
+  // Win check
+  useEffect(() => {
+    if (dots.size === 0 && started && !gameOver) {
+      setScore(s => s + 500);
+      setGameOver(true);
+    }
+  }, [dots, started, gameOver]);
+
+  useEffect(() => {
+    if (gameOver && !savedRef.current) {
+      savedRef.current = true;
+      onGameOver(score, Math.round((Date.now() - startRef.current) / 1000));
+    }
+  }, [gameOver, score, onGameOver]);
+
+  const restart = () => {
+    savedRef.current = false; startRef.current = Date.now();
+    setPx(1); setPy(1); pRef.current = {x:1,y:1};
+    setDots(initDots()); setScore(0); setLives(3); setGameOver(false); setStarted(true);
+    setGhosts([{x:8,y:1,dir:0},{x:1,y:8,dir:1},{x:8,y:8,dir:2}]);
+  };
+
+  if (!started) {
+    return (
+      <div className="text-center space-y-4 py-8">
+        <p className="text-[11rem] leading-none animate-float">😮</p>
+        <p className="font-display text-4xl text-foreground">CHOMPER</p>
+        <p className="text-sm text-muted-foreground">Eat all the dots, avoid the ghosts. Arrow keys or WASD.</p>
+        <button onClick={restart} className="rounded-lg bg-neon-yellow px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90">CHOMP!</button>
+        <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Earn points for dots eaten, 💎 gems for clearing the maze!</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm">
+        <span>{"❤️".repeat(lives)}</span>
+        <span className="font-display text-neon-yellow">🏆 {score}</span>
+      </div>
+      <div className="grid gap-px mx-auto rounded-lg overflow-hidden" style={{gridTemplateColumns:`repeat(${COLS},1fr)`,maxWidth:320}}>
+        {GRID.map((row, y) => row.split("").map((cell, x) => {
+          const isPlayer = px === x && py === y;
+          const ghost = ghosts.find(g => g.x === x && g.y === y);
+          const isDot = dots.has(`${x},${y}`);
+          return (
+            <div key={`${x}-${y}`} className={`aspect-square flex items-center justify-center text-sm ${cell === "#" ? "bg-primary/20" : "bg-muted/10"}`}>
+              {isPlayer ? "😮" : ghost ? "👻" : isDot ? <span className="w-1.5 h-1.5 rounded-full bg-neon-yellow" /> : ""}
+            </div>
+          );
+        }))}
+      </div>
+      <div className="grid grid-cols-3 gap-2 max-w-[160px] mx-auto md:hidden">
+        <div/><button onClick={() => movePlayer(0,-1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↑</button><div/>
+        <button onClick={() => movePlayer(-1,0)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">←</button>
+        <button onClick={() => movePlayer(0,1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↓</button>
+        <button onClick={() => movePlayer(1,0)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">→</button>
+      </div>
+      {gameOver && (
+        <motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3">
+          <p className={`font-display text-xl ${dots.size===0?"text-neon-green":"text-destructive"}`}>{dots.size===0?"MAZE CLEARED!":"GAME OVER"}</p>
+          <p className="text-muted-foreground">Score: <span className="text-neon-yellow font-display">{score}</span></p>
+          <button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">PLAY AGAIN</button>
+        </motion.div>
+      )}
+    </div>
+  );
+}
