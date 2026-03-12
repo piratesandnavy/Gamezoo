@@ -50,8 +50,8 @@ export default function PinballGame({gameId,onGameOver}:GameComponentProps){
       }});
       const flipY=H-40;
       if(s.by>=flipY&&s.by<=flipY+10){
-        if(s.leftFlip&&s.bx>50&&s.bx<140){s.bdy=-6-Math.random()*2;s.bdx=(s.bx-95)/20;setScore(sc=>sc+10);}
-        if(s.rightFlip&&s.bx>110&&s.bx<200){s.bdy=-6-Math.random()*2;s.bdx=(s.bx-155)/20;setScore(sc=>sc+10);}
+        if(s.leftFlip&&s.bx>50&&s.bx<140){playBounce();s.bdy=-6-Math.random()*2;s.bdx=(s.bx-95)/20;setScore(sc=>sc+10);}
+        if(s.rightFlip&&s.bx>110&&s.bx<200){playBounce();s.bdy=-6-Math.random()*2;s.bdx=(s.bx-155)/20;setScore(sc=>sc+10);}
       }
       if(s.by>H){
         const livesLeft = Math.max(1, Math.round(3 * difficulty.forgivenessMultiplier));
