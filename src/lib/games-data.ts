@@ -519,4 +519,16 @@ export const GAMES: Game[] = [
     emoji: "🏘️",
     externalUrl: "https://thetown.lovable.app",
   },
+  {
+    id: "push-the-rock",
+    title: "Push The Rock",
+    description: "Everyone pushes the same rock across the world map. Together we move mountains — but leave it idle too long and it becomes a bomb!",
+    genre: "Multiplayer",
+    tier: "free",
+    playerCount: "∞",
+    totalPlays: 0,
+    rating: 4.8,
+    color: "amber",
+    emoji: "🪨",
+  },
 ];

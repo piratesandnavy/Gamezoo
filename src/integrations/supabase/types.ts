@@ -146,6 +146,48 @@ export type Database = {
         }
         Relationships: []
       }
+      game_state: {
+        Row: {
+          bomb_start_time: string | null
+          destroyed_cells: string[]
+          game_over: boolean
+          id: number
+          idle_limit: number
+          last_push_time: string
+          polluted_cells: string[]
+          rock_col: number
+          rock_row: number
+          total_pushes: number
+          updated_at: string
+        }
+        Insert: {
+          bomb_start_time?: string | null
+          destroyed_cells?: string[]
+          game_over?: boolean
+          id?: number
+          idle_limit?: number
+          last_push_time?: string
+          polluted_cells?: string[]
+          rock_col?: number
+          rock_row?: number
+          total_pushes?: number
+          updated_at?: string
+        }
+        Update: {
+          bomb_start_time?: string | null
+          destroyed_cells?: string[]
+          game_over?: boolean
+          id?: number
+          idle_limit?: number
+          last_push_time?: string
+          polluted_cells?: string[]
+          rock_col?: number
+          rock_row?: number
+          total_pushes?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       game_suggestions: {
         Row: {
           created_at: string
@@ -215,6 +257,39 @@ export type Database = {
           updated_at?: string
           user_id?: string
           username?: string
+        }
+        Relationships: []
+      }
+      push_log: {
+        Row: {
+          direction: string
+          from_col: number
+          from_row: number
+          id: string
+          pushed_at: string
+          to_col: number
+          to_row: number
+          user_id: string | null
+        }
+        Insert: {
+          direction: string
+          from_col: number
+          from_row: number
+          id?: string
+          pushed_at?: string
+          to_col: number
+          to_row: number
+          user_id?: string | null
+        }
+        Update: {
+          direction?: string
+          from_col?: number
+          from_row?: number
+          id?: string
+          pushed_at?: string
+          to_col?: number
+          to_row?: number
+          user_id?: string | null
         }
         Relationships: []
       }

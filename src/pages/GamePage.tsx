@@ -40,6 +40,7 @@ import CheckersGame from "@/components/games/CheckersGame";
 import BackgammonGame from "@/components/games/BackgammonGame";
 import SudokuGame from "@/components/games/SudokuGame";
 import CrosswordGame from "@/components/games/CrosswordGame";
+import PushTheRockGame from "@/components/games/PushTheRockGame";
 import { toast } from "sonner";
 
 import { useGameSession } from "@/hooks/use-game-session";
@@ -83,6 +84,7 @@ const GAME_COMPONENTS: Record<string, React.ComponentType<GameComponentProps>> =
   backgammon: BackgammonGame,
   sudoku: SudokuGame,
   crossword: CrosswordGame,
+  "push-the-rock": PushTheRockGame,
 };
 
 export default function GamePage() {
