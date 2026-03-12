@@ -47,6 +47,8 @@ export default function Index() {
   const [sortBy, setSortBy] = useState<SortOption>("popular");
   const [popularSort, setPopularSort] = useState<"plays" | "rating">("rating");
   const [visibleCount, setVisibleCount] = useState(6);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
 
   // Fetch popular games by real session count (staleTime: 5 min)
   const { data: popularGameIds } = useQuery({
