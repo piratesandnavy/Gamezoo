@@ -147,7 +147,7 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
           const isDot = dots.has(`${x},${y}`);
           return (
             <div key={`${x}-${y}`} className={`aspect-square flex items-center justify-center text-sm ${cell === "#" ? "bg-primary/20" : "bg-muted/10"}`}>
-              {isPlayer ? "😮" : ghost ? "👻" : isDot ? <span className="w-1.5 h-1.5 rounded-full bg-neon-yellow" /> : ""}
+              {isPlayer ? "🤪" : ghost ? "👻" : isDot ? <span className="w-1.5 h-1.5 rounded-full bg-neon-yellow" /> : ""}
             </div>
           );
         }))}
