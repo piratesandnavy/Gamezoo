@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import Footer from "@/components/Footer";
 import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
 import { Navigate, Link } from "react-router-dom";
@@ -360,7 +361,8 @@ export default function Profile() {
             </div>
           </div>
         </motion.div>
-      </div>
+    </div>
+      <Footer />
     </div>
   );
 }
