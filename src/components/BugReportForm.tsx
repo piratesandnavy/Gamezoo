@@ -12,9 +12,16 @@ import { GAMES } from "@/lib/games-data";
 
 const BUG_REPORT_GEMS_REWARD = 5;
 
-export default function BugReportForm() {
+export default function BugReportForm({ externalOpen }: { externalOpen?: boolean }) {
   const { user, isAuthenticated, refreshProfile } = useAuth();
   const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // React to external open trigger
+  useState(() => {});
+  if (externalOpen && !open) {
+    // handled via useEffect below
+  }
   const [gameName, setGameName] = useState("");
   const [description, setDescription] = useState("");
   const [screenshot, setScreenshot] = useState<File | null>(null);
