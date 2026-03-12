@@ -315,6 +315,10 @@ export default function Index() {
                 <Search className="h-3.5 w-3.5" />
               </Button>
             )}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="icon" className="h-8 w-8 border-border hover:bg-muted">
+                  <ArrowUpDown className="h-3.5 w-3.5" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="font-display text-xs tracking-wider">
@@ -329,7 +333,7 @@ export default function Index() {
                 ))}
               </DropdownMenuContent>
             </DropdownMenu>
-        </div>
+          </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {sortedGames.slice(0, visibleCount).map((game, i) => (
             <GameCard key={game.id} game={game} index={i} />
