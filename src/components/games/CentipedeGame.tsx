@@ -22,7 +22,7 @@ export default function CentipedeGame({gameId,onGameOver}:GameComponentProps){
   const spawnCent=()=>{const segs:Seg[]=[];for(let i=0;i<8;i++)segs.push({x:i,y:0});return segs;};
 
   useEffect(()=>{if(!started||gameOver)return;setCentipede(spawnCent());
-    const kd=(e:KeyboardEvent)=>{if(e.key==="ArrowLeft")setPx(p=>Math.max(0,p-1));if(e.key==="ArrowRight")setPx(p=>Math.min(COLS-1,p+1));if(e.key===" "){e.preventDefault();setBullets(b=>b.length<2?[...b,{x:pxRef.current,y:ROWS-2}]:b);}};
+    const kd=(e:KeyboardEvent)=>{if(e.key==="ArrowLeft")setPx(p=>Math.max(0,p-1));if(e.key==="ArrowRight")setPx(p=>Math.min(COLS-1,p+1));if(e.key===" "){e.preventDefault();playShoot();setBullets(b=>b.length<2?[...b,{x:pxRef.current,y:ROWS-2}]:b);}};
     window.addEventListener("keydown",kd);return()=>window.removeEventListener("keydown",kd);
   },[started,gameOver]);
 
