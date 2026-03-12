@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { useDifficulty } from "@/hooks/use-difficulty";
+import DifficultyBadge from "@/components/games/DifficultyBadge";
 
 const W = 400, H = 350;
 const FRUITS = ["🍎", "🍊", "🍋", "🍉", "🍇", "🍓", "🥝"];
@@ -14,10 +16,15 @@ export default function SliceStorm({ onGameOver }: GameComponentProps) {
   const [started, setStarted] = useState(false);
   const [gameOver, setGameOver] = useState(false);
   const [score, setScore] = useState(0);
+  const diffRef = useRef({ speedMult: 0.6, enemyMult: 0.5 });
   const s = useRef({
     fruits: [] as Fruit[], score: 0, lives: 3, over: false, mouseDown: false, mx: 0, my: 0, pmx: 0, pmy: 0,
     timer: 0, trail: [] as { x: number; y: number; t: number }[]
   });
+
+  const difficulty = useDifficulty(score);
+  // Keep ref in sync for canvas loop
+  diffRef.current = { speedMult: difficulty.speedMultiplier, enemyMult: difficulty.enemyMultiplier };
 
   const reset = () => {
     s.current = { fruits: [], score: 0, lives: 3, over: false, mouseDown: false, mx: 0, my: 0, pmx: 0, pmy: 0, timer: 0, trail: [] };
@@ -38,14 +45,19 @@ export default function SliceStorm({ onGameOver }: GameComponentProps) {
     let raf: number;
     const loop = () => {
       st.timer++;
-      // spawn
-      if (st.timer % 30 === 0) {
-        const count = 1 + Math.floor(st.score / 300);
+      const { speedMult, enemyMult } = diffRef.current;
+      // Spawn rate: slower at chill, faster at insane
+      const spawnInterval = Math.max(15, Math.round(45 / speedMult));
+      if (st.timer % spawnInterval === 0) {
+        const count = Math.max(1, Math.round((1 + Math.floor(st.score / 300)) * enemyMult));
+        // Bomb probability scales with difficulty
+        const bombChance = 0.05 + (speedMult - 0.6) * 0.08;
         for (let i = 0; i < count; i++) {
-          const isBomb = Math.random() < 0.12;
+          const isBomb = Math.random() < bombChance;
           st.fruits.push({
             x: 40 + Math.random() * (W - 80), y: H + 20,
-            vx: (Math.random() - 0.5) * 3, vy: -(6 + Math.random() * 3),
+            vx: (Math.random() - 0.5) * 3,
+            vy: -(4 + Math.random() * 2) * speedMult,
             emoji: isBomb ? "💣" : FRUITS[Math.floor(Math.random() * FRUITS.length)],
             sliced: false, bomb: isBomb
           });
@@ -71,7 +83,7 @@ export default function SliceStorm({ onGameOver }: GameComponentProps) {
       }
       st.trail = st.trail.filter(t => st.timer - t.t < 10);
 
-      // missed fruits (fell below without slicing)
+      // missed fruits
       st.fruits.forEach(f => {
         if (!f.sliced && !f.bomb && f.y > H + 40) { st.lives--; f.sliced = true; }
       });
@@ -83,13 +95,11 @@ export default function SliceStorm({ onGameOver }: GameComponentProps) {
 
       // draw
       ctx.fillStyle = "#1a1a2e"; ctx.fillRect(0, 0, W, H);
-      // trail
       if (st.trail.length > 1) {
         ctx.strokeStyle = "rgba(0,255,255,0.5)"; ctx.lineWidth = 3; ctx.lineCap = "round";
         ctx.beginPath(); ctx.moveTo(st.trail[0].x, st.trail[0].y);
         st.trail.forEach(t => ctx.lineTo(t.x, t.y)); ctx.stroke();
       }
-      // fruits
       st.fruits.forEach(f => {
         if (f.sliced && !f.bomb) {
           ctx.globalAlpha = 0.4; ctx.font = "28px sans-serif"; ctx.fillText(f.emoji, f.x - 14, f.y + 10); ctx.globalAlpha = 1;
@@ -97,7 +107,6 @@ export default function SliceStorm({ onGameOver }: GameComponentProps) {
           ctx.font = "28px sans-serif"; ctx.fillText(f.emoji, f.x - 14, f.y + 10);
         }
       });
-      // HUD
       ctx.fillStyle = "#fff"; ctx.font = "bold 14px monospace";
       ctx.fillText(`Score: ${st.score}`, 10, 24);
       ctx.fillText(`❤️`.repeat(st.lives), W - 70, 24);
@@ -110,11 +119,17 @@ export default function SliceStorm({ onGameOver }: GameComponentProps) {
 
   return (
     <div className="flex flex-col items-center gap-3">
+      {started && !gameOver && (
+        <div className="flex items-center justify-center w-full max-w-[500px]">
+          <DifficultyBadge difficulty={difficulty} />
+        </div>
+      )}
       <canvas ref={canvasRef} width={W} height={H} className="rounded-lg border border-border bg-background w-full max-w-[500px] aspect-[8/7]" />
       {!started && !gameOver && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center space-y-2">
           <p className="text-muted-foreground text-sm">Swipe mouse across fruits to slice! Avoid 💣</p>
           <button onClick={() => setStarted(true)} className="px-6 py-2 bg-primary text-primary-foreground rounded-lg font-display">START</button>
+          <p className="text-xs text-muted-foreground/70">⚡ Starts slow, gets intense as you score!</p>
         </motion.div>
       )}
       {gameOver && (

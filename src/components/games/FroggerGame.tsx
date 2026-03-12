@@ -1,23 +1,25 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { useDifficulty } from "@/hooks/use-difficulty";
+import DifficultyBadge from "@/components/games/DifficultyBadge";
 
 const COLS = 9, ROWS = 11;
 const LANE_TYPES = ["safe","road","road","road","road","water","water","water","water","water","goal"];
 
 interface Obstacle { x: number; speed: number; emoji: string; }
 
-function createLanes() {
+function createLanes(speedMult: number) {
   return LANE_TYPES.map((type, y) => {
     if (type === "road") {
-      const speed = (y % 2 === 0 ? 1 : -1) * (0.5 + Math.random() * 0.5);
+      const speed = (y % 2 === 0 ? 1 : -1) * (0.3 + Math.random() * 0.3) * speedMult;
       const count = 2 + Math.floor(Math.random() * 2);
       const obs: Obstacle[] = [];
       for (let i = 0; i < count; i++) obs.push({x: Math.floor(Math.random() * COLS), speed, emoji: ["🚗","🚙","🚕","🏎️"][Math.floor(Math.random()*4)]});
       return {type, obstacles: obs};
     }
     if (type === "water") {
-      const speed = (y % 2 === 0 ? 0.4 : -0.4);
+      const speed = (y % 2 === 0 ? 0.25 : -0.25) * speedMult;
       const obs: Obstacle[] = [];
       for (let i = 0; i < 3; i++) obs.push({x: i * 3 + Math.random() * 2, speed, emoji: "🪵"});
       return {type, obstacles: obs};
@@ -32,13 +34,15 @@ export default function FroggerGame({ gameId, onGameOver }: GameComponentProps) 
   const [started, setStarted] = useState(false);
   const [px, setPx] = useState(4);
   const [py, setPy] = useState(0);
-  const [lanes] = useState(createLanes);
+  const [lanes] = useState(() => createLanes(0.6));
   const [score, setScore] = useState(0);
   const [lives, setLives] = useState(3);
   const [gameOver, setGameOver] = useState(false);
   const [maxRow, setMaxRow] = useState(0);
   const [, setTick] = useState(0);
   const pRef = useRef({x:4,y:0});
+
+  const difficulty = useDifficulty(score);
 
   const move = useCallback((dx: number, dy: number) => {
     if (gameOver) return;
@@ -60,16 +64,16 @@ export default function FroggerGame({ gameId, onGameOver }: GameComponentProps) 
     return () => window.removeEventListener("keydown", handler);
   }, [started, gameOver, move]);
 
-  // Animate obstacles
+  // Animate obstacles — speed adjusts with difficulty
   useEffect(() => {
     if (!started || gameOver) return;
     const interval = setInterval(() => {
+      const speedScale = difficulty.speedMultiplier;
       lanes.forEach(lane => {
         lane.obstacles.forEach(o => {
-          o.x = (o.x + o.speed * 0.1 + COLS) % COLS;
+          o.x = (o.x + o.speed * 0.1 * speedScale + COLS) % COLS;
         });
       });
-      // Check collision
       const p = pRef.current;
       const lane = lanes[p.y];
       if (lane.type === "road") {
@@ -89,7 +93,7 @@ export default function FroggerGame({ gameId, onGameOver }: GameComponentProps) 
       setTick(t => t+1);
     }, 100);
     return () => clearInterval(interval);
-  }, [started, gameOver, lanes, lives]);
+  }, [started, gameOver, lanes, lives, difficulty.speedMultiplier]);
 
   useEffect(() => {
     if (gameOver && !savedRef.current) { savedRef.current = true; onGameOver(score, Math.round((Date.now()-startRef.current)/1000)); }
@@ -108,6 +112,7 @@ export default function FroggerGame({ gameId, onGameOver }: GameComponentProps) 
         <p className="font-display text-4xl text-foreground">ROAD HOPPER</p>
         <p className="text-sm text-muted-foreground">Cross busy roads and rivers to reach safety. Arrow keys to hop!</p>
         <button onClick={restart} className="rounded-lg bg-neon-green px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90">HOP!</button>
+        <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Traffic speeds up as you score higher!</p>
       </div>
     );
   }
@@ -116,6 +121,7 @@ export default function FroggerGame({ gameId, onGameOver }: GameComponentProps) 
     <div className="space-y-3">
       <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm">
         <span>{"❤️".repeat(lives)}</span>
+        <DifficultyBadge difficulty={difficulty} />
         <span className="font-display text-neon-yellow">🏆 {score}</span>
       </div>
       <div className="grid gap-px mx-auto rounded-lg overflow-hidden" style={{gridTemplateColumns:`repeat(${COLS},1fr)`,maxWidth:300}}>

@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { useDifficulty } from "@/hooks/use-difficulty";
+import DifficultyBadge from "@/components/games/DifficultyBadge";
 
 const COLS = 10;
 const ROWS = 20;
@@ -50,6 +52,8 @@ export default function TetrisGame({ gameId, onGameOver }: GameComponentProps) {
   boardRef.current = board;
   pieceRef.current = piece;
 
+  const difficulty = useDifficulty(score);
+
   const spawnPiece = useCallback(() => {
     const idx = Math.floor(Math.random() * SHAPES.length);
     const newPiece = {shape: SHAPES[idx], color: COLORS[idx], x: 3, y: 0};
@@ -66,7 +70,6 @@ export default function TetrisGame({ gameId, onGameOver }: GameComponentProps) {
     for (let y = 0; y < p.shape.length; y++)
       for (let x = 0; x < p.shape[y].length; x++)
         if (p.shape[y][x] && p.y + y >= 0) b[p.y + y][p.x + x] = p.color;
-    // Clear lines
     let cleared = 0;
     const newBoard = b.filter(row => { if (row.every(c => c)) { cleared++; return false; } return true; });
     while (newBoard.length < ROWS) newBoard.unshift(Array(COLS).fill(null));
@@ -129,10 +132,11 @@ export default function TetrisGame({ gameId, onGameOver }: GameComponentProps) {
 
   useEffect(() => {
     if (!started || gameOver) return;
-    const speed = Math.max(100, 800 - (level - 1) * 80);
-    const interval = setInterval(moveDown, speed);
+    // Base speed affected by difficulty: chill starts much slower
+    const baseSpeed = Math.max(100, 1000 / difficulty.speedMultiplier - (level - 1) * 60);
+    const interval = setInterval(moveDown, baseSpeed);
     return () => clearInterval(interval);
-  }, [started, gameOver, level, moveDown]);
+  }, [started, gameOver, level, moveDown, difficulty.speedMultiplier]);
 
   useEffect(() => {
     if (gameOver && !savedRef.current) {
@@ -161,12 +165,11 @@ export default function TetrisGame({ gameId, onGameOver }: GameComponentProps) {
         <p className="font-display text-4xl text-foreground">BLOCK DROP</p>
         <p className="text-sm text-muted-foreground">Stack blocks, clear lines. Arrow keys to move, ↑ to rotate, Space to drop.</p>
         <button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90 glow-cyan">START GAME</button>
-        <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Earn points and 💎 gems for clearing lines!</p>
+        <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Starts easy, speeds up as you score!</p>
       </div>
     );
   }
 
-  // Build display grid
   const display = board.map(r => [...r]);
   for (let y = 0; y < piece.shape.length; y++)
     for (let x = 0; x < piece.shape[y].length; x++)
@@ -177,7 +180,7 @@ export default function TetrisGame({ gameId, onGameOver }: GameComponentProps) {
     <div className="space-y-3">
       <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm">
         <span className="font-display text-primary">LVL {level}</span>
-        <span className="text-muted-foreground">Lines: {lines}</span>
+        <DifficultyBadge difficulty={difficulty} />
         <span className="font-display text-neon-yellow">🏆 {score}</span>
       </div>
       <div className="grid gap-px mx-auto rounded-lg overflow-hidden bg-border/20" style={{gridTemplateColumns: `repeat(${COLS}, 1fr)`, maxWidth: 240}}>
