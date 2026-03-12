@@ -153,7 +153,8 @@ export default function PipeDream({ onGameOver }: GameComponentProps) {
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center space-y-2">
           <p className="text-muted-foreground text-sm">Hold to thrust up, release to fall! Fly through gaps! 🚀</p>
           <p className="text-xs text-muted-foreground/70">⚡ Gets faster as you score!</p>
-          <button onClick={() => setStarted(true)} className="px-6 py-2 bg-primary text-primary-foreground rounded-lg font-display">START</button>
+           <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} />
+           <button onClick={() => setStarted(true)} className="px-6 py-2 bg-primary text-primary-foreground rounded-lg font-display">START</button>
         </motion.div>
       )}
       {gameOver && (

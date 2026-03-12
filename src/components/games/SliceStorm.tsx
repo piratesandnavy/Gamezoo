@@ -130,7 +130,8 @@ export default function SliceStorm({ onGameOver }: GameComponentProps) {
       {!started && !gameOver && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center space-y-2">
           <p className="text-muted-foreground text-sm">Swipe mouse across fruits to slice! Avoid 💣</p>
-          <button onClick={() => setStarted(true)} className="px-6 py-2 bg-primary text-primary-foreground rounded-lg font-display">START</button>
+           <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} />
+           <button onClick={() => setStarted(true)} className="px-6 py-2 bg-primary text-primary-foreground rounded-lg font-display">START</button>
           <p className="text-xs text-muted-foreground/70">⚡ Starts slow, gets intense as you score!</p>
         </motion.div>
       )}
