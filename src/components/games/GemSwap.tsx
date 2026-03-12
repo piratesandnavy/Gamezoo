@@ -46,7 +46,7 @@ export default function GemSwap({ onGameOver }: GameComponentProps) {
     const matches = findMatches(st.grid);
     if (matches.length === 0) {
       if (st.moves <= 0 && !st.over) {
-        st.over = true; setGameOver(true);
+        st.over = true; playGameOver(); setGameOver(true);
         if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
       }
       st.animating = false;
