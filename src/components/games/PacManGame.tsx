@@ -135,7 +135,7 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
     if (gameOver) return;
     const hit = ghosts.some(g => g.x === px && g.y === py);
     if (hit) {
-      playHitSound();
+      playHit();
       if (lives <= 1) { setGameOver(true); setLives(0); }
       else { setLives(l => l - 1); pRef.current = {x:1,y:1}; setPx(1); setPy(1); }
     }
