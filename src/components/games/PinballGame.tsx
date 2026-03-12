@@ -46,7 +46,7 @@ export default function PinballGame({gameId,onGameOver}:GameComponentProps){
       if(s.by<=BALL_R){s.by=BALL_R;s.bdy=Math.abs(s.bdy);}
       BUMPERS.forEach(b=>{const dist=Math.hypot(s.bx-b.x,s.by-b.y);if(dist<b.r+BALL_R){
         const angle=Math.atan2(s.by-b.y,s.bx-b.x);s.bdx=Math.cos(angle)*4;s.bdy=Math.sin(angle)*4;
-        setScore(sc=>sc+50);
+        playBumper(); setScore(sc=>sc+50);
       }});
       const flipY=H-40;
       if(s.by>=flipY&&s.by<=flipY+10){
