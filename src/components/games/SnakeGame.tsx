@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import GameOverScreen from "@/components/games/GameOverScreen";
+import { playEat, playMove, playHit, playGameOver } from "@/lib/game-sounds";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
@@ -56,10 +57,11 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
       const d = dirRef.current;
       const head = {x: s[0].x + d.x, y: s[0].y + d.y};
       if (head.x < 0 || head.x >= SIZE || head.y < 0 || head.y >= SIZE || s.some(p => p.x === head.x && p.y === head.y)) {
-        setGameOver(true); return;
+        playHit(); setGameOver(true); return;
       }
       const newSnake = [head, ...s];
       if (head.x === foodRef.current.x && head.y === foodRef.current.y) {
+        playEat();
         setScore(sc => sc + 10);
         setFood(randomFood(newSnake));
         setSpeedBonus(b => b + 3);
@@ -72,7 +74,7 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
   }, [started, gameOver, speed]);
 
   useEffect(() => {
-    if (gameOver && !savedRef.current) { savedRef.current = true; onGameOver(score, Math.round((Date.now() - startRef.current) / 1000)); }
+    if (gameOver && !savedRef.current) { savedRef.current = true; playGameOver(); onGameOver(score, Math.round((Date.now() - startRef.current) / 1000)); }
   }, [gameOver, score, onGameOver]);
 
   const restart = () => {
@@ -82,7 +84,7 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
   };
 
   const changeDir = (d: {x:number;y:number}) => {
-    if (d.x !== -dirRef.current.x || d.y !== -dirRef.current.y) setDir(d);
+    if (d.x !== -dirRef.current.x || d.y !== -dirRef.current.y) { playMove(); setDir(d); }
   };
 
   if (!started) {

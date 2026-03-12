@@ -4,6 +4,7 @@ import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
+import { playJump, playScore, playHit, playVictory, playGameOver } from "@/lib/game-sounds";
 
 const COLS=10,ROWS=12;
 interface Barrel{x:number;y:number;id:number;}
@@ -28,6 +29,7 @@ export default function DonkeyKongGame({gameId,onGameOver}:GameComponentProps){
       if(e.key==="ArrowLeft"&&p.x>0){p.x--;setPx(p.x);}
       if(e.key==="ArrowRight"&&p.x<COLS-1){p.x++;setPx(p.x);}
       if((e.key==="ArrowUp"||e.key===" ")&&!jumping){
+        playJump();
         setJumping(true);p.y-=3;setPy(p.y);setScore(s=>s+10);
         setTimeout(()=>{if(!isPlat(p.x,p.y)){p.y+=3;setPy(p.y);}setJumping(false);},300);
       }
@@ -43,7 +45,7 @@ export default function DonkeyKongGame({gameId,onGameOver}:GameComponentProps){
     const interval=setInterval(()=>{
       setBarrels(prev=>{
         const nb=prev.map(b=>({...b,y:b.y+1})).filter(b=>b.y<ROWS);
-        if(nb.some(b=>b.x===pRef.current.x&&b.y===pRef.current.y))setGameOver(true);
+        if(nb.some(b=>b.x===pRef.current.x&&b.y===pRef.current.y)){playHit();setGameOver(true);}
         return nb;
       });
     },barrelSpeed);
@@ -51,7 +53,7 @@ export default function DonkeyKongGame({gameId,onGameOver}:GameComponentProps){
     return()=>{clearInterval(interval);clearInterval(spawn);};
   },[started,gameOver,difficulty.speedMultiplier]);
 
-  useEffect(()=>{if(pRef.current.y<=1){setScore(s=>s+500);setGameOver(true);}},[py]);
+  useEffect(()=>{if(pRef.current.y<=1){playVictory();setScore(s=>s+500);setGameOver(true);}},[py]);
   useEffect(()=>{if(gameOver&&!savedRef.current){savedRef.current=true;onGameOver(score,Math.round((Date.now()-startRef.current)/1000));}},[gameOver,score,onGameOver]);
 
   const restart=()=>{savedRef.current=false;startRef.current=Date.now();setPx(1);setPy(ROWS-1);pRef.current={x:1,y:ROWS-1};setScore(0);setBarrels([]);setGameOver(false);setStarted(true);};
@@ -72,7 +74,7 @@ export default function DonkeyKongGame({gameId,onGameOver}:GameComponentProps){
     </div>
     <div className="flex gap-2 justify-center flex-shrink-0">
       <button onClick={()=>{pRef.current.x=Math.max(0,pRef.current.x-1);setPx(pRef.current.x);}} className="rounded bg-muted px-4 py-2 font-bold">←</button>
-      <button onClick={()=>{if(!jumping){setJumping(true);pRef.current.y-=3;setPy(pRef.current.y);setScore(s=>s+10);setTimeout(()=>{setJumping(false);},300);}}} className="rounded bg-primary px-4 py-2 text-primary-foreground font-display text-sm">JUMP</button>
+      <button onClick={()=>{if(!jumping){playJump();setJumping(true);pRef.current.y-=3;setPy(pRef.current.y);setScore(s=>s+10);setTimeout(()=>{setJumping(false);},300);}}} className="rounded bg-primary px-4 py-2 text-primary-foreground font-display text-sm">JUMP</button>
       <button onClick={()=>{pRef.current.x=Math.min(COLS-1,pRef.current.x+1);setPx(pRef.current.x);}} className="rounded bg-muted px-4 py-2 font-bold">→</button>
     </div>
     {gameOver&&<motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3"><p className={`font-display text-xl ${py<=1?"text-neon-green":"text-destructive"}`}>{py<=1?"RESCUED!":"GAME OVER"}</p><p className="text-muted-foreground">Score: <span className="text-neon-yellow font-display">{score}</span></p><button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">TRY AGAIN</button></motion.div>}

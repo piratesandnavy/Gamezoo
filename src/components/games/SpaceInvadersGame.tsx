@@ -4,6 +4,7 @@ import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
+import { playShoot, playCapture, playGameOver, playLevelUp } from "@/lib/game-sounds";
 
 const COLS = 12, ROWS = 16;
 
@@ -51,7 +52,7 @@ export default function SpaceInvadersGame({ gameId, onGameOver }: GameComponentP
       const keys = keysRef.current;
       if (keys.has("ArrowLeft") || keys.has("a")) setPx(p => Math.max(0, p - 1));
       if (keys.has("ArrowRight") || keys.has("d")) setPx(p => Math.min(COLS - 1, p + 1));
-      if (keys.has(" ")) { keys.delete(" "); setBullets(b => b.length < 3 ? [...b, {x: pxRef.current, y: ROWS - 2}] : b); }
+      if (keys.has(" ")) { keys.delete(" "); playShoot(); setBullets(b => b.length < 3 ? [...b, {x: pxRef.current, y: ROWS - 2}] : b); }
       setBullets(prev => prev.map(b => ({...b, y: b.y - 1})).filter(b => b.y >= 0));
     }, 100);
     return () => clearInterval(interval);
@@ -87,11 +88,12 @@ export default function SpaceInvadersGame({ gameId, onGameOver }: GameComponentP
         const newInv = invPrev.map(i => ({...i}));
         newBullets = newBullets.filter(b => {
           const hit = newInv.findIndex(i => i.alive && i.x === b.x && i.y === b.y);
-          if (hit !== -1) { newInv[hit].alive = false; setScore(s => s + 50); return false; }
+          if (hit !== -1) { newInv[hit].alive = false; playCapture(); setScore(s => s + 50); return false; }
           return true;
         });
-        if (newInv.some(i => i.alive && i.y >= ROWS - 1)) { setGameOver(true); }
+        if (newInv.some(i => i.alive && i.y >= ROWS - 1)) { playGameOver(); setGameOver(true); }
         if (newInv.every(i => !i.alive)) {
+          playLevelUp();
           setWave(w => w + 1);
           return createWave(wave + 1, difficulty.enemyMultiplier);
         }
@@ -110,7 +112,7 @@ export default function SpaceInvadersGame({ gameId, onGameOver }: GameComponentP
     setPx(6); setBullets([]); setInvaders(createWave(1, 0.5)); setInvDir(1); setScore(0); setWave(1); setGameOver(false); setStarted(true);
   };
 
-  const shoot = useCallback(() => setBullets(b => b.length < 3 ? [...b, {x: pxRef.current, y: ROWS - 2}] : b), []);
+  const shoot = useCallback(() => { playShoot(); setBullets(b => b.length < 3 ? [...b, {x: pxRef.current, y: ROWS - 2}] : b); }, []);
 
   if (!started) {
     return (

@@ -4,6 +4,7 @@ import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
+import { playJump, playHit, playScore, playSplash, playLoseLife, playGameOver, playVictory } from "@/lib/game-sounds";
 
 const COLS = 9, ROWS = 11;
 const LANE_TYPES = ["safe","road","road","road","road","water","water","water","water","water","goal"];
@@ -52,8 +53,9 @@ export default function FroggerGame({ gameId, onGameOver }: GameComponentProps) 
     const ny = Math.max(0, Math.min(ROWS-1, pRef.current.y + dy));
     pRef.current = {x:nx, y:ny};
     setPx(nx); setPy(ny);
-    if (ny > maxRow) { setMaxRow(ny); setScore(s => s + 10); }
-    if (ny === ROWS - 1) { setScore(s => s + 100); pRef.current = {x:4,y:0}; setPx(4); setPy(0); setMaxRow(0); }
+    playJump();
+    if (ny > maxRow) { setMaxRow(ny); playScore(); setScore(s => s + 10); }
+    if (ny === ROWS - 1) { playVictory(); setScore(s => s + 100); pRef.current = {x:4,y:0}; setPx(4); setPy(0); setMaxRow(0); }
   }, [gameOver, maxRow]);
 
   useEffect(() => {
@@ -81,15 +83,17 @@ export default function FroggerGame({ gameId, onGameOver }: GameComponentProps) 
       if (lane.type === "road") {
         const hit = lane.obstacles.some(o => Math.abs(Math.round(o.x) - p.x) < 1);
         if (hit) {
-          if (lives <= 1) { setGameOver(true); setLives(0); }
-          else { setLives(l => l-1); pRef.current = {x:4,y:0}; setPx(4); setPy(0); }
+          playHit();
+          if (lives <= 1) { playGameOver(); setGameOver(true); setLives(0); }
+          else { playLoseLife(); setLives(l => l-1); pRef.current = {x:4,y:0}; setPx(4); setPy(0); }
         }
       }
       if (lane.type === "water") {
         const onLog = lane.obstacles.some(o => Math.abs(Math.round(o.x) - p.x) < 1.2);
         if (!onLog) {
-          if (lives <= 1) { setGameOver(true); setLives(0); }
-          else { setLives(l => l-1); pRef.current = {x:4,y:0}; setPx(4); setPy(0); }
+          playSplash();
+          if (lives <= 1) { playGameOver(); setGameOver(true); setLives(0); }
+          else { playLoseLife(); setLives(l => l-1); pRef.current = {x:4,y:0}; setPx(4); setPy(0); }
         }
       }
       setTick(t => t+1);

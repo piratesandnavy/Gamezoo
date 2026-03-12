@@ -4,6 +4,7 @@ import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
+import { playDig, playCapture, playHit, playVictory, playGameOver } from "@/lib/game-sounds";
 
 const SIZE=10;type Cell="dirt"|"tunnel"|"player"|"enemy"|"empty";
 interface Enemy{x:number;y:number;alive:boolean;inflating:number;}
@@ -23,9 +24,9 @@ export default function DigDugGame({gameId,onGameOver}:GameComponentProps){
     if(gameOver)return;const nx=pRef.current.x+dx,ny=pRef.current.y+dy;
     if(nx<0||nx>=SIZE||ny<0||ny>=SIZE)return;
     pRef.current={x:nx,y:ny};setPx(nx);setPy(ny);
-    setGrid(prev=>{const g=prev.map(r=>[...r]);g[ny][nx]="tunnel";return g;});
+    setGrid(prev=>{const g=prev.map(r=>[...r]);if(g[ny][nx]==="dirt") playDig(); g[ny][nx]="tunnel";return g;});
     setEnemies(prev=>prev.map(e=>{if(e.alive&&e.x===nx&&e.y===ny){
-      const ni=e.inflating+1;if(ni>=3){setScore(s=>s+100);return{...e,alive:false,inflating:ni};}
+      const ni=e.inflating+1;if(ni>=3){playCapture();setScore(s=>s+100);return{...e,alive:false,inflating:ni};}
       return{...e,inflating:ni};
     }return e;}));
   },[gameOver]);
@@ -49,14 +50,14 @@ export default function DigDugGame({gameId,onGameOver}:GameComponentProps){
         });
         const pick=Math.random()<chaseProbability?sorted[0]:dirs[Math.floor(Math.random()*dirs.length)];
         const ne={...e,x:e.x+pick[0],y:e.y+pick[1]};
-        if(ne.x===pRef.current.x&&ne.y===pRef.current.y)setGameOver(true);
+        if(ne.x===pRef.current.x&&ne.y===pRef.current.y){playHit();setGameOver(true);}
         return ne;
       }));
     },enemySpeed);return()=>clearInterval(interval);
   },[started,gameOver,difficulty.speedMultiplier,difficulty.index]);
 
   const won=enemies.every(e=>!e.alive);
-  useEffect(()=>{if(won&&started){setScore(s=>s+300);setGameOver(true);}},[won,started]);
+  useEffect(()=>{if(won&&started){playVictory();setScore(s=>s+300);setGameOver(true);}},[won,started]);
   useEffect(()=>{if(gameOver&&!savedRef.current){savedRef.current=true;onGameOver(score,Math.round((Date.now()-startRef.current)/1000));}},[gameOver,score,onGameOver]);
 
   const restart=()=>{savedRef.current=false;startRef.current=Date.now();setGrid(initGrid());setPx(0);setPy(0);pRef.current={x:0,y:0};setEnemies([{x:7,y:7,alive:true,inflating:0},{x:3,y:8,alive:true,inflating:0},{x:8,y:3,alive:true,inflating:0}]);setScore(0);setGameOver(false);setStarted(true);};

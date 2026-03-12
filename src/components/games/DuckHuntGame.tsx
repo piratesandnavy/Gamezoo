@@ -4,6 +4,7 @@ import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
+import { playShoot, playCapture, playInvalid, playGameOver } from "@/lib/game-sounds";
 
 interface Duck { id: number; x: number; y: number; dx: number; dy: number; alive: boolean; }
 
@@ -71,13 +72,15 @@ export default function DuckHuntGame({ gameId, onGameOver }: GameComponentProps)
   }, [started, gameOver]);
 
   const shoot = (id: number) => {
+    playCapture();
     setDucks(prev => prev.map(d => d.id === id ? {...d, alive: false, dy: 5, dx: 0} : d));
     setScore(s => { const ns = s + 50; if (ns % 200 === 0) setRound(r => r + 1); return ns; });
   };
 
   const maxMisses = Math.max(5, Math.round(10 * difficulty.forgivenessMultiplier));
   const handleMiss = () => {
-    setMisses(m => { const nm = m + 1; if (nm >= maxMisses) setGameOver(true); return nm; });
+    playInvalid();
+    setMisses(m => { const nm = m + 1; if (nm >= maxMisses) { playGameOver(); setGameOver(true); } return nm; });
   };
 
   useEffect(() => {

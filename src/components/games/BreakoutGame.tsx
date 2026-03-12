@@ -4,6 +4,7 @@ import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
+import { playBounce, playBreak, playLoseLife, playVictory, playGameOver } from "@/lib/game-sounds";
 
 const W = 300, H = 400, COLS = 8, BRICK_ROWS = 5;
 const PADDLE_W = 50, BALL_R = 5;
@@ -70,26 +71,28 @@ export default function BreakoutGame({ gameId, onGameOver }: GameComponentProps)
       if (b.x<=BALL_R||b.x>=W-BALL_R) b.dx*=-1;
       if (b.y<=BALL_R) b.dy = Math.abs(b.dy);
       if (b.y>=H-25 && b.dy>0 && Math.abs(b.x-s.px)<PADDLE_W/2+BALL_R) {
+        playBounce();
         b.dy=-Math.abs(b.dy); b.dx+=(b.x-s.px)*0.1;
       }
       if (b.y>H) {
+        playLoseLife();
         setLives(l => { if(l<=1){setGameOver(true);return 0;} return l-1; });
         b.x=W/2;b.y=H-40;b.dx=2;b.dy=-2;
       }
       s.bricks.forEach(br => {
         if (!br.alive) return;
         if (b.x>br.x && b.x<br.x+br.w && b.y>br.y && b.y<br.y+br.h) {
-          br.alive = false; b.dy*=-1; setScore(sc=>sc+20);
+          br.alive = false; b.dy*=-1; playBreak(); setScore(sc=>sc+20);
         }
       });
-      if (s.bricks.every(br=>!br.alive)) { setScore(sc=>sc+500); setGameOver(true); }
+      if (s.bricks.every(br=>!br.alive)) { playVictory(); setScore(sc=>sc+500); setGameOver(true); }
       setTick(t=>t+1);
     }, 16);
     return () => clearInterval(interval);
   }, [started, gameOver, difficulty.speedMultiplier]);
 
   useEffect(() => {
-    if (gameOver && !savedRef.current) { savedRef.current = true; onGameOver(score, Math.round((Date.now()-startRef.current)/1000)); }
+    if (gameOver && !savedRef.current) { savedRef.current = true; if (!stateRef.current.bricks.every(b=>!b.alive)) playGameOver(); onGameOver(score, Math.round((Date.now()-startRef.current)/1000)); }
   }, [gameOver, score, onGameOver]);
 
   const restart = () => {

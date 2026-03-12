@@ -4,6 +4,7 @@ import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
+import { playBumper, playFlipper, playBounce, playLoseLife, playGameOver } from "@/lib/game-sounds";
 
 const W=250,H=400,BALL_R=6;
 const BUMPERS=[{x:80,y:120,r:15},{x:170,y:120,r:15},{x:125,y:200,r:15},{x:60,y:280,r:12},{x:190,y:280,r:12}];
@@ -29,7 +30,7 @@ export default function PinballGame({gameId,onGameOver}:GameComponentProps){
   const difficulty = useDifficulty(score, baseDifficulty);
 
   useEffect(()=>{if(!started||gameOver)return;
-    const kd=(e:KeyboardEvent)=>{if(e.key==="ArrowLeft"||e.key==="z")stateRef.current.leftFlip=true;if(e.key==="ArrowRight"||e.key==="/")stateRef.current.rightFlip=true;};
+    const kd=(e:KeyboardEvent)=>{if(e.key==="ArrowLeft"||e.key==="z"){stateRef.current.leftFlip=true;playFlipper();}if(e.key==="ArrowRight"||e.key==="/"){stateRef.current.rightFlip=true;playFlipper();}};
     const ku=(e:KeyboardEvent)=>{if(e.key==="ArrowLeft"||e.key==="z")stateRef.current.leftFlip=false;if(e.key==="ArrowRight"||e.key==="/")stateRef.current.rightFlip=false;};
     window.addEventListener("keydown",kd);window.addEventListener("keyup",ku);
     return()=>{window.removeEventListener("keydown",kd);window.removeEventListener("keyup",ku);};
@@ -45,16 +46,17 @@ export default function PinballGame({gameId,onGameOver}:GameComponentProps){
       if(s.by<=BALL_R){s.by=BALL_R;s.bdy=Math.abs(s.bdy);}
       BUMPERS.forEach(b=>{const dist=Math.hypot(s.bx-b.x,s.by-b.y);if(dist<b.r+BALL_R){
         const angle=Math.atan2(s.by-b.y,s.bx-b.x);s.bdx=Math.cos(angle)*4;s.bdy=Math.sin(angle)*4;
-        setScore(sc=>sc+50);
+        playBumper(); setScore(sc=>sc+50);
       }});
       const flipY=H-40;
       if(s.by>=flipY&&s.by<=flipY+10){
-        if(s.leftFlip&&s.bx>50&&s.bx<140){s.bdy=-6-Math.random()*2;s.bdx=(s.bx-95)/20;setScore(sc=>sc+10);}
-        if(s.rightFlip&&s.bx>110&&s.bx<200){s.bdy=-6-Math.random()*2;s.bdx=(s.bx-155)/20;setScore(sc=>sc+10);}
+        if(s.leftFlip&&s.bx>50&&s.bx<140){playBounce();s.bdy=-6-Math.random()*2;s.bdx=(s.bx-95)/20;setScore(sc=>sc+10);}
+        if(s.rightFlip&&s.bx>110&&s.bx<200){playBounce();s.bdy=-6-Math.random()*2;s.bdx=(s.bx-155)/20;setScore(sc=>sc+10);}
       }
       if(s.by>H){
+        playLoseLife();
         const livesLeft = Math.max(1, Math.round(3 * difficulty.forgivenessMultiplier));
-        if(balls<=1){setGameOver(true);setBalls(0);}
+        if(balls<=1){playGameOver();setGameOver(true);setBalls(0);}
         else{setBalls(b=>b-1);s.bx=125;s.by=50;s.bdx=2;s.bdy=3;}
       }
       const maxSpeed = 6 + difficulty.speedMultiplier;

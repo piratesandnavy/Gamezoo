@@ -4,6 +4,7 @@ import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
+import { playShoot, playCapture, playScore, playGameOver } from "@/lib/game-sounds";
 
 const COLS=12,ROWS=16;
 interface Seg{x:number;y:number;}
@@ -21,7 +22,7 @@ export default function CentipedeGame({gameId,onGameOver}:GameComponentProps){
   const spawnCent=()=>{const segs:Seg[]=[];for(let i=0;i<8;i++)segs.push({x:i,y:0});return segs;};
 
   useEffect(()=>{if(!started||gameOver)return;setCentipede(spawnCent());
-    const kd=(e:KeyboardEvent)=>{if(e.key==="ArrowLeft")setPx(p=>Math.max(0,p-1));if(e.key==="ArrowRight")setPx(p=>Math.min(COLS-1,p+1));if(e.key===" "){e.preventDefault();setBullets(b=>b.length<2?[...b,{x:pxRef.current,y:ROWS-2}]:b);}};
+    const kd=(e:KeyboardEvent)=>{if(e.key==="ArrowLeft")setPx(p=>Math.max(0,p-1));if(e.key==="ArrowRight")setPx(p=>Math.min(COLS-1,p+1));if(e.key===" "){e.preventDefault();playShoot();setBullets(b=>b.length<2?[...b,{x:pxRef.current,y:ROWS-2}]:b);}};
     window.addEventListener("keydown",kd);return()=>window.removeEventListener("keydown",kd);
   },[started,gameOver]);
 
@@ -30,16 +31,16 @@ export default function CentipedeGame({gameId,onGameOver}:GameComponentProps){
     const interval=setInterval(()=>{
       setBullets(prev=>prev.map(b=>({...b,y:b.y-1})).filter(b=>b.y>=0));
       setCentipede(prev=>{
-        if(prev.length===0){setScore(s=>s+200);return spawnCent();}
+        if(prev.length===0){playScore();setScore(s=>s+200);return spawnCent();}
         let d=cDir;const head=prev[0];
         let nx=head.x+d,ny=head.y;
         if(nx<0||nx>=COLS||mushrooms.has(`${nx},${ny}`)){ny++;d*=-1;setCDir(d);nx=head.x+d;}
         const newSegs=[{x:nx,y:ny},...prev.slice(0,-1)];
         setBullets(bp=>{let nb=[...bp];const idx=nb.findIndex(b=>newSegs.some(s=>s.x===b.x&&s.y===b.y));
           if(idx!==-1){const hitSeg=newSegs.findIndex(s=>s.x===nb[idx].x&&s.y===nb[idx].y);
-            if(hitSeg!==-1){newSegs.splice(hitSeg,1);setScore(s=>s+10);mushrooms.add(`${nb[idx].x},${nb[idx].y}`);}
+            if(hitSeg!==-1){newSegs.splice(hitSeg,1);playCapture();setScore(s=>s+10);mushrooms.add(`${nb[idx].x},${nb[idx].y}`);}
             nb.splice(idx,1);}return nb;});
-        if(newSegs.some(s=>s.y>=ROWS-1))setGameOver(true);
+        if(newSegs.some(s=>s.y>=ROWS-1)){playGameOver();setGameOver(true);}
         return newSegs;
       });
     },speed);return()=>clearInterval(interval);
@@ -64,7 +65,7 @@ export default function CentipedeGame({gameId,onGameOver}:GameComponentProps){
     </div>
     <div className="flex gap-2 justify-center flex-shrink-0">
       <button onClick={()=>setPx(p=>Math.max(0,p-1))} className="rounded bg-muted px-4 py-2 font-bold">←</button>
-      <button onClick={()=>setBullets(b=>b.length<2?[...b,{x:pxRef.current,y:ROWS-2}]:b)} className="rounded bg-primary px-4 py-2 text-primary-foreground font-display text-sm">FIRE</button>
+      <button onClick={()=>{playShoot();setBullets(b=>b.length<2?[...b,{x:pxRef.current,y:ROWS-2}]:b)}} className="rounded bg-primary px-4 py-2 text-primary-foreground font-display text-sm">FIRE</button>
       <button onClick={()=>setPx(p=>Math.min(COLS-1,p+1))} className="rounded bg-muted px-4 py-2 font-bold">→</button>
     </div>
     {gameOver&&<motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3"><p className="font-display text-xl text-destructive">OVERRUN!</p><button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">TRY AGAIN</button></motion.div>}

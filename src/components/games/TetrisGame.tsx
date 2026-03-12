@@ -5,6 +5,7 @@ import GameOverScreen from "@/components/games/GameOverScreen";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
+import { playMove, playDrop, playCapture, playLevelUp, playGameOver } from "@/lib/game-sounds";
 
 const COLS = 10;
 const ROWS = 20;
@@ -79,13 +80,17 @@ export default function TetrisGame({ gameId, onGameOver }: GameComponentProps) {
     setBoard(newBoard);
     boardRef.current = newBoard;
     if (cleared > 0) {
+      playCapture();
       const pts = [0, 100, 300, 500, 800][cleared] * level;
       setScore(s => s + pts);
       setLines(l => {
         const nl = l + cleared;
+        if (Math.floor(nl / 10) + 1 > level) playLevelUp();
         setLevel(Math.floor(nl / 10) + 1);
         return nl;
       });
+    } else {
+      playDrop();
     }
     spawnPiece();
   }, [level, spawnPiece]);
@@ -101,8 +106,10 @@ export default function TetrisGame({ gameId, onGameOver }: GameComponentProps) {
 
   const move = useCallback((dx: number) => {
     const p = pieceRef.current;
-    if (canPlace(boardRef.current, p.shape, p.x + dx, p.y))
+    if (canPlace(boardRef.current, p.shape, p.x + dx, p.y)) {
+      playMove();
       setPiece(prev => ({...prev, x: prev.x + dx}));
+    }
   }, []);
 
   const rotatePiece = useCallback(() => {
@@ -144,6 +151,7 @@ export default function TetrisGame({ gameId, onGameOver }: GameComponentProps) {
   useEffect(() => {
     if (gameOver && !savedRef.current) {
       savedRef.current = true;
+      playGameOver();
       onGameOver(score, Math.round((Date.now() - startRef.current) / 1000));
     }
   }, [gameOver, score, onGameOver]);

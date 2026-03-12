@@ -4,6 +4,7 @@ import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
+import { playShoot, playCapture, playGameOver, playLevelUp } from "@/lib/game-sounds";
 
 const COLS=11,ROWS=14;
 interface Alien{x:number;y:number;alive:boolean;swooping:boolean;sy:number;}
@@ -27,7 +28,7 @@ export default function GalagaGame({gameId,onGameOver}:GameComponentProps){
   };
 
   useEffect(()=>{if(!started||gameOver)return;
-    const kd=(e:KeyboardEvent)=>{if(e.key==="ArrowLeft")setPx(p=>Math.max(0,p-1));if(e.key==="ArrowRight")setPx(p=>Math.min(COLS-1,p+1));if(e.key===" "){e.preventDefault();setBullets(b=>b.length<3?[...b,{x:pxRef.current,y:ROWS-2}]:b);}};
+    const kd=(e:KeyboardEvent)=>{if(e.key==="ArrowLeft")setPx(p=>Math.max(0,p-1));if(e.key==="ArrowRight")setPx(p=>Math.min(COLS-1,p+1));if(e.key===" "){e.preventDefault();playShoot();setBullets(b=>b.length<3?[...b,{x:pxRef.current,y:ROWS-2}]:b);}};
     window.addEventListener("keydown",kd);return()=>window.removeEventListener("keydown",kd);
   },[started,gameOver]);
 
@@ -47,8 +48,8 @@ export default function GalagaGame({gameId,onGameOver}:GameComponentProps){
         a=a.map(al=>al.alive?{...al,x:al.x+d}:al);
         if(Math.random()<swoopChance){const sw=alive[Math.floor(Math.random()*alive.length)];if(sw)sw.swooping=true;}
         a.forEach(al=>{if(al.swooping){al.sy+=0.5;if(al.y+al.sy>ROWS){al.swooping=false;al.sy=0;}}});
-        setBullets(bp=>{let nb=[...bp];a.forEach(al=>{if(!al.alive)return;const hi=nb.findIndex(b=>b.x===al.x&&(b.y===al.y||b.y===Math.floor(al.y+al.sy)));if(hi!==-1){al.alive=false;nb.splice(hi,1);setScore(s=>s+50);}});return nb;});
-        if(a.some(al=>al.alive&&(al.y>=ROWS-1||Math.floor(al.y+al.sy)>=ROWS-1)))setGameOver(true);
+        setBullets(bp=>{let nb=[...bp];a.forEach(al=>{if(!al.alive)return;const hi=nb.findIndex(b=>b.x===al.x&&(b.y===al.y||b.y===Math.floor(al.y+al.sy)));if(hi!==-1){al.alive=false;nb.splice(hi,1);playCapture();setScore(s=>s+50);}});return nb;});
+        if(a.some(al=>al.alive&&(al.y>=ROWS-1||Math.floor(al.y+al.sy)>=ROWS-1))){playGameOver();setGameOver(true);}
         return a;
       });
     },loopSpeed);
@@ -86,7 +87,7 @@ export default function GalagaGame({gameId,onGameOver}:GameComponentProps){
     </div>
     <div className="flex gap-2 justify-center flex-shrink-0">
       <button onClick={()=>setPx(p=>Math.max(0,p-1))} className="rounded bg-muted px-4 py-2 font-bold">←</button>
-      <button onClick={()=>setBullets(b=>b.length<3?[...b,{x:pxRef.current,y:ROWS-2}]:b)} className="rounded bg-primary px-4 py-2 text-primary-foreground font-display text-sm">FIRE</button>
+      <button onClick={()=>{playShoot();setBullets(b=>b.length<3?[...b,{x:pxRef.current,y:ROWS-2}]:b)}} className="rounded bg-primary px-4 py-2 text-primary-foreground font-display text-sm">FIRE</button>
       <button onClick={()=>setPx(p=>Math.min(COLS-1,p+1))} className="rounded bg-muted px-4 py-2 font-bold">→</button>
     </div>
     {gameOver&&<motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3"><p className="font-display text-xl text-destructive">SWARM OVERWHELMED</p><p className="text-muted-foreground">Score: <span className="text-neon-yellow font-display">{score}</span></p><button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">TRY AGAIN</button></motion.div>}

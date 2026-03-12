@@ -4,6 +4,7 @@ import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
+import { playShoot, playCapture, playHit, playGameOver } from "@/lib/game-sounds";
 
 interface Missile{x:number;y:number;id:number;}
 interface Explosion{x:number;y:number;id:number;t:number;}
@@ -37,13 +38,13 @@ export default function MissileCommandGame({gameId,onGameOver}:GameComponentProp
       setMissiles(prev=>prev.map(m=>({...m,y:m.y+missileSpeed})).filter(m=>{
         if(m.y>=280){
           const hitCity=cities.findIndex((cx,i)=>citiesAlive[i]&&Math.abs(m.x-cx)<20);
-          if(hitCity!==-1)setCitiesAlive(prev=>{const n=[...prev];n[hitCity]=false;if(n.every(c=>!c))setGameOver(true);return n;});
+          if(hitCity!==-1)setCitiesAlive(prev=>{const n=[...prev];n[hitCity]=false;playHit();if(n.every(c=>!c)){playGameOver();setGameOver(true);}return n;});
           return false;
         }
         return true;
       }));
       setExplosions(prev=>prev.map(e=>({...e,t:e.t+1})).filter(e=>e.t<10));
-      setMissiles(prev=>prev.filter(m=>{const hit=explosions.some(e=>Math.hypot(m.x-e.x,m.y-e.y)<30);if(hit)setScore(s=>s+25);return!hit;}));
+      setMissiles(prev=>prev.filter(m=>{const hit=explosions.some(e=>Math.hypot(m.x-e.x,m.y-e.y)<30);if(hit){playCapture();setScore(s=>s+25);}return!hit;}));
     },50);
     return()=>{clearInterval(spawn);clearInterval(tick);};
   },[started,gameOver,cities,citiesAlive,explosions,difficulty.speedMultiplier]);
@@ -51,6 +52,7 @@ export default function MissileCommandGame({gameId,onGameOver}:GameComponentProp
   const handleClick=(e:React.MouseEvent)=>{
     const rect=containerRef.current?.getBoundingClientRect();if(!rect)return;
     const x=(e.clientX-rect.left)/rect.width*300;const y=(e.clientY-rect.top)/rect.height*300;
+    playShoot();
     setExplosions(prev=>[...prev,{x,y,id:nextId.current++,t:0}]);
   };
 

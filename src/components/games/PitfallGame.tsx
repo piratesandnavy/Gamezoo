@@ -4,6 +4,7 @@ import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
+import { playJump, playHit, playGameOver } from "@/lib/game-sounds";
 
 const W=300,H=200,GRAVITY=0.4,GROUND=180;
 interface Obstacle{x:number;type:"pit"|"log"|"scorpion";w:number;}
@@ -40,7 +41,7 @@ export default function PitfallGame({gameId,onGameOver}:GameComponentProps){
       const s=stateRef.current;const keys=keysRef.current;
       const runSpeed = 2 + difficulty.speedMultiplier;
       s.scrollX+=runSpeed;setScore(sc=>sc+1);
-      if((keys.has(" ")||keys.has("ArrowUp"))&&s.y>=GROUND-17){s.vy=-8;}
+      if((keys.has(" ")||keys.has("ArrowUp"))&&s.y>=GROUND-17){playJump();s.vy=-8;}
       s.vy+=GRAVITY;s.y+=s.vy;if(s.y>=GROUND-16){s.y=GROUND-16;s.vy=0;}
       // Spawn obstacles — more frequent at higher difficulty
       const spawnGap = Math.max(80, 150 / difficulty.speedMultiplier);
@@ -53,9 +54,9 @@ export default function PitfallGame({gameId,onGameOver}:GameComponentProps){
       s.obstacles.forEach(o=>{
         const ox=o.x-s.scrollX;
         if(ox>playerLeft-10&&ox<playerRight+10){
-          if(o.type==="pit"&&playerBottom>=GROUND-16)setGameOver(true);
-          if(o.type==="scorpion"&&playerBottom>=GROUND-20)setGameOver(true);
-          if(o.type==="log"&&playerBottom>=GROUND-24&&s.y<=GROUND-8)setGameOver(true);
+          if(o.type==="pit"&&playerBottom>=GROUND-16){playHit();setGameOver(true);}
+          if(o.type==="scorpion"&&playerBottom>=GROUND-20){playHit();setGameOver(true);}
+          if(o.type==="log"&&playerBottom>=GROUND-24&&s.y<=GROUND-8){playHit();setGameOver(true);}
         }
       });
       s.obstacles=s.obstacles.filter(o=>o.x-s.scrollX>-50);
@@ -80,7 +81,7 @@ export default function PitfallGame({gameId,onGameOver}:GameComponentProps){
           {o.type==="pit"?"🕳️":o.type==="scorpion"?"🦂":"🪵"}</div>;})}
       </div>
     </div>
-    <button onClick={()=>{if(stateRef.current.y>=GROUND-17)stateRef.current.vy=-8;}} className="w-full rounded bg-muted py-3 font-display text-sm text-foreground flex-shrink-0 active:bg-primary/20">TAP TO JUMP</button>
+    <button onClick={()=>{if(stateRef.current.y>=GROUND-17){playJump();stateRef.current.vy=-8;}}} className="w-full rounded bg-muted py-3 font-display text-sm text-foreground flex-shrink-0 active:bg-primary/20">TAP TO JUMP</button>
     {gameOver&&<motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3 flex-shrink-0"><p className="font-display text-xl text-destructive">GAME OVER</p><p className="text-muted-foreground">Distance: <span className="text-neon-yellow font-display">{score}</span></p><button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">TRY AGAIN</button></motion.div>}
   </div>);
 }

@@ -5,6 +5,7 @@ import GameOverScreen from "@/components/games/GameOverScreen";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
+import { playShoot, playCapture, playHit, playGameOver } from "@/lib/game-sounds";
 
 const W = 300, H = 350;
 interface Asteroid { x:number;y:number;dx:number;dy:number;size:number;id:number; }
@@ -68,7 +69,7 @@ export default function AsteroidsGame({ gameId, onGameOver }: GameComponentProps
       if(keys.has("ArrowRight")||keys.has("d")) s.angle += 0.1;
       if(keys.has("ArrowUp")||keys.has("w")) { s.dx+=Math.sin(s.angle)*0.15; s.dy-=Math.cos(s.angle)*0.15; }
       if(keys.has(" ")) {
-        keys.delete(" ");
+        keys.delete(" "); playShoot();
         s.bullets.push({x:s.px,y:s.py,dx:Math.sin(s.angle)*5,dy:-Math.cos(s.angle)*5});
       }
       s.px=(s.px+s.dx+W)%W; s.py=(s.py+s.dy+H)%H;
@@ -79,7 +80,7 @@ export default function AsteroidsGame({ gameId, onGameOver }: GameComponentProps
       s.asteroids = s.asteroids.filter(a=>{
         const hitIdx = s.bullets.findIndex(b=>Math.hypot(b.x-a.x,b.y-a.y)<a.size*8);
         if(hitIdx!==-1){
-          s.bullets.splice(hitIdx,1);
+          s.bullets.splice(hitIdx,1); playCapture();
           setScore(sc=>sc+a.size*20);
           if(a.size>1){
             const sm = difficulty.speedMultiplier;
@@ -91,7 +92,7 @@ export default function AsteroidsGame({ gameId, onGameOver }: GameComponentProps
         return true;
       });
       s.asteroids.push(...newAsteroids);
-      if(s.asteroids.some(a=>Math.hypot(s.px-a.x,s.py-a.y)<a.size*7)) setGameOver(true);
+      if(s.asteroids.some(a=>Math.hypot(s.px-a.x,s.py-a.y)<a.size*7)) { playHit(); setGameOver(true); }
       if(s.asteroids.length<2) spawnAsteroids(Math.max(2, Math.round(3 * difficulty.enemyMultiplier)));
       setTick(t=>t+1);
     },30);

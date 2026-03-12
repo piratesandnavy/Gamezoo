@@ -4,85 +4,9 @@ import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
+import { playJump, playCoin, playStomp, playHit, playLoseLife, playVictory, playGameOver } from "@/lib/game-sounds";
 
 const W = 320, H = 240, GROUND = 200, GRAVITY = 0.5;
-
-// === Web Audio synth sounds ===
-function sfx(fn: (ctx: AudioContext, g: GainNode) => void) {
-  try { const ctx = new AudioContext(); const g = ctx.createGain(); g.connect(ctx.destination); fn(ctx, g); setTimeout(() => ctx.close(), 1500); } catch {}
-}
-function playCoinSound() {
-  sfx((ctx, g) => {
-    const o = ctx.createOscillator(); o.connect(g); o.type = "sine";
-    o.frequency.setValueAtTime(988, ctx.currentTime);
-    o.frequency.setValueAtTime(1319, ctx.currentTime + 0.07);
-    g.gain.setValueAtTime(0.18, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
-    o.start(ctx.currentTime); o.stop(ctx.currentTime + 0.15);
-  });
-}
-function playJumpSound() {
-  sfx((ctx, g) => {
-    const o = ctx.createOscillator(); o.connect(g); o.type = "sine";
-    o.frequency.setValueAtTime(300, ctx.currentTime);
-    o.frequency.exponentialRampToValueAtTime(600, ctx.currentTime + 0.12);
-    g.gain.setValueAtTime(0.12, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
-    o.start(ctx.currentTime); o.stop(ctx.currentTime + 0.15);
-  });
-}
-function playStompSound() {
-  sfx((ctx, g) => {
-    const o = ctx.createOscillator(); o.connect(g); o.type = "square";
-    o.frequency.setValueAtTime(200, ctx.currentTime);
-    o.frequency.exponentialRampToValueAtTime(80, ctx.currentTime + 0.1);
-    g.gain.setValueAtTime(0.2, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
-    o.start(ctx.currentTime); o.stop(ctx.currentTime + 0.15);
-  });
-}
-function playHitSound() {
-  sfx((ctx, g) => {
-    const o = ctx.createOscillator(); o.connect(g); o.type = "sawtooth";
-    o.frequency.setValueAtTime(400, ctx.currentTime);
-    o.frequency.exponentialRampToValueAtTime(100, ctx.currentTime + 0.3);
-    g.gain.setValueAtTime(0.2, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
-    o.start(ctx.currentTime); o.stop(ctx.currentTime + 0.35);
-  });
-}
-function playFallSound() {
-  sfx((ctx, g) => {
-    const o = ctx.createOscillator(); o.connect(g); o.type = "sine";
-    o.frequency.setValueAtTime(500, ctx.currentTime);
-    o.frequency.exponentialRampToValueAtTime(80, ctx.currentTime + 0.5);
-    g.gain.setValueAtTime(0.15, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
-    o.start(ctx.currentTime); o.stop(ctx.currentTime + 0.5);
-  });
-}
-function playGameOverSound() {
-  sfx((ctx, g) => {
-    [260, 220, 196, 165].forEach((freq, i) => {
-      const o = ctx.createOscillator(); o.connect(g); o.type = "sawtooth";
-      o.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.2);
-      g.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.2);
-      g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + i * 0.2 + 0.2);
-      o.start(ctx.currentTime + i * 0.2); o.stop(ctx.currentTime + i * 0.2 + 0.2);
-    });
-  });
-}
-function playWinSound() {
-  sfx((ctx, g) => {
-    [523, 659, 784, 1047].forEach((freq, i) => {
-      const o = ctx.createOscillator(); o.connect(g); o.type = "sine";
-      o.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.12);
-      g.gain.setValueAtTime(0.18, ctx.currentTime + i * 0.12);
-      g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + i * 0.12 + 0.15);
-      o.start(ctx.currentTime + i * 0.12); o.stop(ctx.currentTime + i * 0.12 + 0.15);
-    });
-  });
-}
 
 interface Platform { x:number; y:number; w:number; }
 interface Coin { x:number; y:number; collected:boolean; }
@@ -150,7 +74,7 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
       let speed=3;
       if(keys.has("ArrowLeft")||keys.has("a")){s.x-=speed;s.facingLeft=true;}
       if(keys.has("ArrowRight")||keys.has("d")){s.x+=speed;s.facingLeft=false;}
-      if((keys.has("ArrowUp")||keys.has("w")||keys.has(" "))&&s.onGround){s.vy=-10;s.onGround=false;playJumpSound();}
+      if((keys.has("ArrowUp")||keys.has("w")||keys.has(" "))&&s.onGround){s.vy=-10;s.onGround=false;playJump();}
       s.vy+=GRAVITY;s.y+=s.vy;
       s.onGround=false;
       s.platforms.forEach(p=>{
@@ -158,26 +82,25 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
           s.y=p.y-16;s.vy=0;s.onGround=true;
         }
       });
-      if(s.y>H+50){playFallSound();setGameOver(true);return;}
+      if(s.y>H+50){playLoseLife();setGameOver(true);return;}
       s.cameraX=s.x-W/3;
-      s.coins.forEach(c=>{if(!c.collected&&Math.hypot(s.x-c.x,s.y-c.y)<20){c.collected=true;playCoinSound();setScore(sc=>sc+50);}});
-      // Enemy speed scales with difficulty
+      s.coins.forEach(c=>{if(!c.collected&&Math.hypot(s.x-c.x,s.y-c.y)<20){c.collected=true;playCoin();setScore(sc=>sc+50);}});
       const enemySpeedMult = difficulty.speedMultiplier;
       s.enemies.forEach(e=>{
         if(!e.alive)return;
         e.x+=e.dx * enemySpeedMult;
         if(Math.abs(s.x-e.x)<14&&Math.abs(s.y-e.y)<16){
-          if(s.vy>0&&s.y<e.y){e.alive=false;s.vy=-8;playStompSound();setScore(sc=>sc+100);}
-          else{playHitSound();setGameOver(true);}
+          if(s.vy>0&&s.y<e.y){e.alive=false;s.vy=-8;playStomp();setScore(sc=>sc+100);}
+          else{playHit();setGameOver(true);}
         }
       });
-      if(s.x>1050){setWon(true);setScore(sc=>sc+500);setGameOver(true);playWinSound();}
+      if(s.x>1050){setWon(true);setScore(sc=>sc+500);setGameOver(true);playVictory();}
       setTick(t=>t+1);
     },20);
     return()=>clearInterval(interval);
   },[started,gameOver,difficulty.speedMultiplier]);
 
-  useEffect(()=>{if(gameOver&&!savedRef.current){savedRef.current=true;if(!won)playGameOverSound();onGameOver(score,Math.round((Date.now()-startRef.current)/1000));}},[gameOver,won,score,onGameOver]);
+  useEffect(()=>{if(gameOver&&!savedRef.current){savedRef.current=true;if(!won)playGameOver();onGameOver(score,Math.round((Date.now()-startRef.current)/1000));}},[gameOver,won,score,onGameOver]);
 
   const restart=()=>{
     savedRef.current=false;startRef.current=Date.now();

@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
+import { playBounce, playScore, playVictory, playGameOver } from "@/lib/game-sounds";
 
 const W = 300, H = 400, PADDLE_W = 60, PADDLE_H = 8, BALL_R = 6;
 
@@ -61,13 +62,14 @@ export default function PongGame({ gameId, onGameOver }: GameComponentProps) {
       const aiSpeed = 0.03 + difficulty.index * 0.02;
       s.aiX += (b.x - s.aiX) * aiSpeed;
       if (b.y >= H - 20 && b.dy > 0 && Math.abs(b.x - s.px) < PADDLE_W/2 + BALL_R) {
+        playBounce();
         b.dy = -Math.abs(b.dy) - 0.2;
         b.dx += (b.x - s.px) * 0.1;
       }
       if (b.y <= 20 && b.dy < 0 && Math.abs(b.x - s.aiX) < PADDLE_W/2 + BALL_R) {
         b.dy = Math.abs(b.dy) + 0.2;
       }
-      if (b.y < 0) { setPlayerScore(sc => { const ns = sc+1; if(ns>=5) setGameOver(true); return ns; }); b.x=W/2; b.y=H/2; b.dx=2; b.dy=2; }
+      if (b.y < 0) { playScore(); setPlayerScore(sc => { const ns = sc+1; if(ns>=5) setGameOver(true); return ns; }); b.x=W/2; b.y=H/2; b.dx=2; b.dy=2; }
       if (b.y > H) { setAiScore(sc => { const ns = sc+1; if(ns>=5) setGameOver(true); return ns; }); b.x=W/2; b.y=H/2; b.dx=2; b.dy=-2; }
       setTick(t => t + 1);
     }, 16);
@@ -75,7 +77,7 @@ export default function PongGame({ gameId, onGameOver }: GameComponentProps) {
   }, [started, gameOver, difficulty.speedMultiplier, difficulty.index]);
 
   useEffect(() => {
-    if (gameOver && !savedRef.current) { savedRef.current = true; onGameOver(playerScore * 100, Math.round((Date.now() - startRef.current) / 1000)); }
+    if (gameOver && !savedRef.current) { savedRef.current = true; if(playerScore>=5) playVictory(); else playGameOver(); onGameOver(playerScore * 100, Math.round((Date.now() - startRef.current) / 1000)); }
   }, [gameOver, playerScore, onGameOver]);
 
   const restart = () => {

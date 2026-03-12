@@ -4,6 +4,7 @@ import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
+import { playJump, playScore, playHit, playVictory, playGameOver } from "@/lib/game-sounds";
 
 // Simplified Q*bert: 7-row pyramid of cubes
 const PYRAMID = [[0],[0,0],[0,0,0],[0,0,0,0],[0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0,0]];
@@ -24,9 +25,10 @@ export default function QbertGame({gameId,onGameOver}:GameComponentProps){
   const move=(dr:number,dc:number)=>{
     if(gameOver)return;
     const nr=pr+dr,nc=pc+dc;
-    if(nr<0||nr>=grid.length||nc<0||nc>=grid[nr].length){setGameOver(true);return;}
+    if(nr<0||nr>=grid.length||nc<0||nc>=grid[nr].length){playHit();setGameOver(true);return;}
+    playJump();
     setPr(nr);setPc(nc);pRef.current={r:nr,c:nc};
-    setGrid(prev=>{const g=prev.map(r=>[...r]);if(g[nr][nc]===0){g[nr][nc]=1;setScore(s=>s+25);}return g;});
+    setGrid(prev=>{const g=prev.map(r=>[...r]);if(g[nr][nc]===0){g[nr][nc]=1;playScore();setScore(s=>s+25);}return g;});
   };
 
   useEffect(()=>{if(!started||gameOver)return;
@@ -72,7 +74,7 @@ export default function QbertGame({gameId,onGameOver}:GameComponentProps){
         });
         const pick=Math.random()<chaseProbability?sorted[0]:dirs[Math.floor(Math.random()*dirs.length)];
         const ne={r:e.r+pick[0],c:e.c+pick[1]};
-        if(ne.r===pRef.current.r&&ne.c===pRef.current.c)setGameOver(true);
+        if(ne.r===pRef.current.r&&ne.c===pRef.current.c){playHit();setGameOver(true);}
         return ne;
       }).filter(e=>e.r>=0&&e.r<grid.length&&e.c>=0&&e.c<grid[e.r].length));
     },enemySpeed);
@@ -80,7 +82,7 @@ export default function QbertGame({gameId,onGameOver}:GameComponentProps){
   },[started,gameOver,difficulty.speedMultiplier,difficulty.enemyMultiplier,difficulty.index,enemies.length,grid.length]);
 
   const won=grid.every(r=>r.every(c=>c===1));
-  useEffect(()=>{if(won){setScore(s=>s+500);setGameOver(true);}},[won]);
+  useEffect(()=>{if(won){playVictory();setScore(s=>s+500);setGameOver(true);}},[won]);
   useEffect(()=>{if(gameOver&&!savedRef.current){savedRef.current=true;onGameOver(score,Math.round((Date.now()-startRef.current)/1000));}},[gameOver,score,onGameOver]);
 
   const restart=()=>{savedRef.current=false;startRef.current=Date.now();setGrid(PYRAMID.map(r=>r.map(()=>0)));setPr(0);setPc(0);pRef.current={r:0,c:0};setEnemies([]);setScore(0);setGameOver(false);setStarted(true);};
