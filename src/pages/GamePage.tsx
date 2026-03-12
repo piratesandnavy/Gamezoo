@@ -463,14 +463,9 @@ export default function GamePage() {
               <div className="rounded-xl gradient-card neon-border p-4 text-center space-y-2">
                 <p className="font-display text-sm tracking-wider text-foreground">{game.title}</p>
                 <div className="flex items-center justify-center gap-3 text-xs text-muted-foreground">
-                  <span>{stats?.totalPlayed ?? 0} plays</span>
-                  <span className="text-border">•</span>
-                  <span>High: {leaderboard?.[0]?.score ?? 0}</span>
-                  <span className="text-border">•</span>
-                  <span className="flex items-center gap-0.5">
-                    <Star className="h-3 w-3 text-neon-yellow fill-neon-yellow" />
-                    {ratingData?.avg ?? 0} ({ratingData?.count ?? 0})
-                  </span>
+                  <span className="flex items-center gap-1"><Play className="h-3 w-3" /> {stats?.totalPlayed ?? 0}</span>
+                  <span className="flex items-center gap-1"><Trophy className="h-3 w-3 text-neon-yellow" /> {leaderboard?.[0]?.score ?? 0}</span>
+                  <span className="flex items-center gap-1"><Star className="h-3 w-3 text-neon-yellow" /> {ratingData?.avg ?? 0}</span>
                 </div>
               </div>
               <BugReportForm defaultGameName={game.title} />
