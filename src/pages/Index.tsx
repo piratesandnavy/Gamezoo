@@ -49,6 +49,7 @@ export default function Index() {
   const [visibleCount, setVisibleCount] = useState(6);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
+  const [bugReportOpen, setBugReportOpen] = useState(false);
 
   // Fetch popular games by real session count (staleTime: 5 min)
   const { data: popularGameIds } = useQuery({
