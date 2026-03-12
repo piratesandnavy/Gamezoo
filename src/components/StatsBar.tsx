@@ -86,9 +86,9 @@ export default function StatsBar({ compact = false }: { compact?: boolean }) {
             <div
               key={s.label}
               onClick={s.onClick}
-              className="flex items-center gap-1 rounded-lg bg-muted/40 px-2.5 py-1 cursor-pointer hover:bg-muted/60 transition-colors"
+              className="flex items-center gap-1 rounded-lg bg-muted/40 px-2.5 py-1 cursor-pointer hover:bg-muted/60 transition-colors whitespace-nowrap"
             >
-              <s.icon className={`h-3.5 w-3.5 ${s.color}`} />
+              <s.icon className={`h-3.5 w-3.5 flex-shrink-0 ${s.color}`} />
               <span className="font-display text-xs font-bold text-foreground">{s.value}</span>
               <span className="text-[8px] font-display tracking-wider text-muted-foreground uppercase">{s.label}</span>
             </div>
