@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
@@ -29,6 +29,17 @@ export default function BreakoutGame({ gameId, onGameOver }: GameComponentProps)
   const stateRef = useRef({px:W/2,ball:{x:W/2,y:H-40,dx:2,dy:-2},bricks:createBricks()});
   const [,setTick] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
+
+
+  const boardContainerRef = useRef<HTMLDivElement>(null);
+  const [boardScale, setBoardScale] = useState(1);
+  const updateScale = useCallback(() => {
+    const el = boardContainerRef.current;
+    if (!el) return;
+    const cw = el.clientWidth, ch = el.clientHeight;
+    if (cw > 0 && ch > 0) setBoardScale(Math.min(cw / W, ch / H));
+  }, []);
+  useEffect(() => { updateScale(); window.addEventListener("resize", updateScale); return () => window.removeEventListener("resize", updateScale); }, [updateScale, started]);
 
   const difficulty = useDifficulty(score, baseDifficulty);
 
@@ -102,19 +113,21 @@ export default function BreakoutGame({ gameId, onGameOver }: GameComponentProps)
 
   const s = stateRef.current;
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm">
+    <div className="flex flex-col h-full w-full gap-2">
+      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm flex-shrink-0">
         <span>{"❤️".repeat(lives)}</span>
         <DifficultyBadge difficulty={difficulty} />
         <span className="font-display text-neon-yellow">🏆 {score}</span>
       </div>
-      <div ref={containerRef} className="relative mx-auto rounded-xl border border-secondary/30 overflow-hidden bg-muted/10 touch-none" style={{width:W,height:H,maxWidth:"100%"}}>
-        {s.bricks.filter(b=>b.alive).map((br,i) => <div key={i} className={`absolute ${br.color} rounded-sm`} style={{left:br.x,top:br.y,width:br.w,height:br.h}} />)}
-        <div className="absolute bg-primary rounded glow-cyan" style={{left:s.px-PADDLE_W/2,top:H-18,width:PADDLE_W,height:8}} />
-        <div className="absolute bg-foreground rounded-full" style={{left:s.ball.x-BALL_R,top:s.ball.y-BALL_R,width:BALL_R*2,height:BALL_R*2}} />
+      <div ref={boardContainerRef} className="flex-1 min-h-0 flex items-center justify-center overflow-hidden">
+        <div ref={containerRef} className="relative rounded-xl border border-secondary/30 overflow-hidden bg-muted/10 touch-none" style={{width:W,height:H,transform:`scale(${boardScale})`,transformOrigin:'center center'}}>
+          {s.bricks.filter(b=>b.alive).map((br,i) => <div key={i} className={`absolute ${br.color} rounded-sm`} style={{left:br.x,top:br.y,width:br.w,height:br.h}} />)}
+          <div className="absolute bg-primary rounded glow-cyan" style={{left:s.px-PADDLE_W/2,top:H-18,width:PADDLE_W,height:8}} />
+          <div className="absolute bg-foreground rounded-full" style={{left:s.ball.x-BALL_R,top:s.ball.y-BALL_R,width:BALL_R*2,height:BALL_R*2}} />
+        </div>
       </div>
       {gameOver && (
-        <motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3">
+        <motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3 flex-shrink-0">
           <p className={`font-display text-xl ${s.bricks.every(b=>!b.alive)?"text-neon-green":"text-destructive"}`}>
             {s.bricks.every(b=>!b.alive)?"ALL CLEAR!":"GAME OVER"}
           </p>

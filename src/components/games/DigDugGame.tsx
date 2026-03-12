@@ -64,16 +64,18 @@ export default function DigDugGame({gameId,onGameOver}:GameComponentProps){
   <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} />
   if(!started)return(<div className="text-center space-y-4 py-8"><p className="text-[11rem] leading-none animate-float">⛏️</p><p className="font-display text-4xl text-foreground">DIG DEEP</p><p className="text-sm text-muted-foreground">Dig tunnels and pump enemies! Arrow keys or WASD.</p><button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90 glow-cyan">DIG!</button><p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Enemies get faster and smarter as you score!</p></div>);
 
-  return(<div className="space-y-3">
-    <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm"><span className="font-display text-primary">🐛 {enemies.filter(e=>e.alive).length} left</span><DifficultyBadge difficulty={difficulty} /><span className="font-display text-neon-yellow">🏆 {score}</span></div>
-    <div className="grid gap-px mx-auto rounded-lg overflow-hidden" style={{gridTemplateColumns:`repeat(${SIZE},1fr)`,maxWidth:300}}>
-      {grid.map((row,y)=>row.map((cell,x)=>{
-        const isP=px===x&&py===y;const enemy=enemies.find(e=>e.alive&&e.x===x&&e.y===y);
-        return <div key={`${x}-${y}`} className={`aspect-square flex items-center justify-center text-sm ${cell==="dirt"?"bg-neon-yellow/20":"bg-muted/10"}`}>
-          {isP?"⛏️":enemy?`🐛`:""}</div>;
-      }))}
+  return(<div className="flex flex-col h-full w-full gap-2">
+    <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm flex-shrink-0"><span className="font-display text-primary">🐛 {enemies.filter(e=>e.alive).length} left</span><DifficultyBadge difficulty={difficulty} /><span className="font-display text-neon-yellow">🏆 {score}</span></div>
+    <div className="flex-1 min-h-0 flex items-center justify-center">
+      <div className="grid gap-px rounded-lg overflow-hidden" style={{gridTemplateColumns:`repeat(${SIZE},1fr)`,aspectRatio:'10/10',maxHeight:'100%',maxWidth:'100%'}}>
+        {grid.map((row,y)=>row.map((cell,x)=>{
+          const isP=px===x&&py===y;const enemy=enemies.find(e=>e.alive&&e.x===x&&e.y===y);
+          return <div key={`${x}-${y}`} className={`aspect-square flex items-center justify-center text-sm ${cell==="dirt"?"bg-neon-yellow/20":"bg-muted/10"}`}>
+            {isP?"⛏️":enemy?`🐛`:""}</div>;
+        }))}
+      </div>
     </div>
-    <div className="grid grid-cols-3 gap-2 max-w-[160px] mx-auto md:hidden">
+    <div className="grid grid-cols-3 gap-2 max-w-[160px] mx-auto flex-shrink-0">
       <div/><button onClick={()=>move(0,-1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↑</button><div/>
       <button onClick={()=>move(-1,0)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">←</button>
       <button onClick={()=>move(0,1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↓</button>

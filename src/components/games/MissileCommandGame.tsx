@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
@@ -16,6 +16,17 @@ export default function MissileCommandGame({gameId,onGameOver}:GameComponentProp
   const nextId=useRef(0);const containerRef=useRef<HTMLDivElement>(null);
 
   const [baseDifficulty, setBaseDifficulty] = useState<DifficultyLevel>("normal");
+
+  const boardContainerRef = useRef<HTMLDivElement>(null);
+  const [boardScale, setBoardScale] = useState(1);
+  const updateScale = useCallback(() => {
+    const el = boardContainerRef.current;
+    if (!el) return;
+    const cw = el.clientWidth, ch = el.clientHeight;
+    if (cw > 0 && ch > 0) setBoardScale(Math.min(cw / 300, ch / 300));
+  }, []);
+  useEffect(() => { updateScale(); window.addEventListener("resize", updateScale); return () => window.removeEventListener("resize", updateScale); }, [updateScale, started]);
+
   const difficulty = useDifficulty(score, baseDifficulty);
 
   useEffect(()=>{if(!started||gameOver)return;
@@ -49,13 +60,15 @@ export default function MissileCommandGame({gameId,onGameOver}:GameComponentProp
   <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} />
   if(!started)return(<div className="text-center space-y-4 py-8"><p className="text-[11rem] leading-none animate-float">🎯</p><p className="font-display text-4xl text-foreground">MISSILE GUARD</p><p className="text-sm text-muted-foreground">Click to launch counter-missiles! Defend your cities!</p><button onClick={restart} className="rounded-lg bg-secondary px-6 py-2 font-display text-sm text-secondary-foreground tracking-wider hover:bg-secondary/90">DEFEND!</button><p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Missiles get faster and more frequent as you score!</p></div>);
 
-  return(<div className="space-y-3">
-    <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm"><span>🏙️ {citiesAlive.filter(Boolean).length}/5</span><DifficultyBadge difficulty={difficulty} /><span className="font-display text-neon-yellow">🏆 {score}</span></div>
-    <div ref={containerRef} onClick={handleClick} className="relative mx-auto rounded-xl border border-secondary/30 overflow-hidden bg-background cursor-crosshair" style={{width:300,height:300,maxWidth:"100%"}}>
-      {missiles.map(m=><div key={m.id} className="absolute w-1.5 h-4 bg-destructive rounded-full" style={{left:m.x,top:m.y}}/>)}
-      {explosions.map(e=><div key={e.id} className="absolute rounded-full bg-neon-yellow/40 border border-neon-yellow" style={{left:e.x-15-e.t*2,top:e.y-15-e.t*2,width:30+e.t*4,height:30+e.t*4}}/>)}
-      {cities.map((cx,i)=><div key={i} className="absolute bottom-0 text-lg" style={{left:cx-8}}>{citiesAlive[i]?"🏙️":"💥"}</div>)}
+  return(<div className="flex flex-col h-full w-full gap-2">
+    <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm flex-shrink-0"><span>🏙️ {citiesAlive.filter(Boolean).length}/5</span><DifficultyBadge difficulty={difficulty} /><span className="font-display text-neon-yellow">🏆 {score}</span></div>
+    <div ref={boardContainerRef} className="flex-1 min-h-0 flex items-center justify-center overflow-hidden">
+      <div ref={containerRef} onClick={handleClick} className="relative rounded-xl border border-secondary/30 overflow-hidden bg-background cursor-crosshair" style={{width:300,height:300,transform:`scale(${boardScale})`,transformOrigin:'center center'}}>
+        {missiles.map(m=><div key={m.id} className="absolute w-1.5 h-4 bg-destructive rounded-full" style={{left:m.x,top:m.y}}/>)}
+        {explosions.map(e=><div key={e.id} className="absolute rounded-full bg-neon-yellow/40 border border-neon-yellow" style={{left:e.x-15-e.t*2,top:e.y-15-e.t*2,width:30+e.t*4,height:30+e.t*4}}/>)}
+        {cities.map((cx,i)=><div key={i} className="absolute bottom-0 text-lg" style={{left:cx-8}}>{citiesAlive[i]?"🏙️":"💥"}</div>)}
+      </div>
     </div>
-    {gameOver&&<motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3"><p className="font-display text-xl text-destructive">CITIES DESTROYED</p><p className="text-muted-foreground">Score: <span className="text-neon-yellow font-display">{score}</span></p><button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">TRY AGAIN</button></motion.div>}
+    {gameOver&&<motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3 flex-shrink-0"><p className="font-display text-xl text-destructive">CITIES DESTROYED</p><p className="text-muted-foreground">Score: <span className="text-neon-yellow font-display">{score}</span></p><button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">TRY AGAIN</button></motion.div>}
   </div>);
 }

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty } from "@/hooks/use-difficulty";
@@ -19,6 +19,17 @@ export default function PongGame({ gameId, onGameOver }: GameComponentProps) {
   });
 
   const totalScore = playerScore * 100;
+
+  const boardContainerRef = useRef<HTMLDivElement>(null);
+  const [boardScale, setBoardScale] = useState(1);
+  const updateScale = useCallback(() => {
+    const el = boardContainerRef.current;
+    if (!el) return;
+    const cw = el.clientWidth, ch = el.clientHeight;
+    if (cw > 0 && ch > 0) setBoardScale(Math.min(cw / W, ch / H));
+  }, []);
+  useEffect(() => { updateScale(); window.addEventListener("resize", updateScale); return () => window.removeEventListener("resize", updateScale); }, [updateScale, started]);
+
   const difficulty = useDifficulty(totalScore);
 
   useEffect(() => {
@@ -87,17 +98,19 @@ export default function PongGame({ gameId, onGameOver }: GameComponentProps) {
 
   const s = stateRef.current;
   return (
-    <div className="space-y-3">
+    <div className="flex flex-col h-full w-full gap-2">
       <div className="flex items-center justify-center gap-8 text-lg font-display">
         <span className="text-muted-foreground">AI: {aiScore}</span>
         <DifficultyBadge difficulty={difficulty} />
         <span className="text-primary">YOU: {playerScore}</span>
       </div>
-      <div ref={canvasRef} className="relative mx-auto rounded-xl border border-primary/30 overflow-hidden bg-muted/10 touch-none" style={{width:W,height:H,maxWidth:"100%",aspectRatio:`${W}/${H}`}}>
-        <div className="absolute left-0 right-0 top-1/2 border-t border-dashed border-primary/20" />
-        <div className="absolute bg-secondary rounded" style={{left:s.aiX-PADDLE_W/2,top:10,width:PADDLE_W,height:PADDLE_H}} />
-        <div className="absolute bg-primary rounded glow-cyan" style={{left:s.px-PADDLE_W/2,top:H-18,width:PADDLE_W,height:PADDLE_H}} />
-        <div className="absolute bg-neon-yellow rounded-full" style={{left:s.ball.x-BALL_R,top:s.ball.y-BALL_R,width:BALL_R*2,height:BALL_R*2}} />
+      <div ref={boardContainerRef} className="flex-1 min-h-0 flex items-center justify-center overflow-hidden">
+        <div ref={canvasRef} className="relative rounded-xl border border-primary/30 overflow-hidden bg-muted/10 touch-none" style={{width:W,height:H,transform:`scale(${boardScale})`,transformOrigin:'center center'}}>
+          <div className="absolute left-0 right-0 top-1/2 border-t border-dashed border-primary/20" />
+          <div className="absolute bg-secondary rounded" style={{left:s.aiX-PADDLE_W/2,top:10,width:PADDLE_W,height:PADDLE_H}} />
+          <div className="absolute bg-primary rounded glow-cyan" style={{left:s.px-PADDLE_W/2,top:H-18,width:PADDLE_W,height:PADDLE_H}} />
+          <div className="absolute bg-neon-yellow rounded-full" style={{left:s.ball.x-BALL_R,top:s.ball.y-BALL_R,width:BALL_R*2,height:BALL_R*2}} />
+        </div>
       </div>
       {gameOver && (
         <motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3">

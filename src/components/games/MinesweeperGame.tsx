@@ -91,28 +91,30 @@ export default function MinesweeperGame({ gameId, onGameOver }: GameComponentPro
   }
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm">
+    <div className="flex flex-col h-full w-full gap-2">
+      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm flex-shrink-0">
         <span className="font-display text-neon-green">💣 {MINES - flagCount}</span>
         <button onClick={() => setFlagMode(!flagMode)} className={`rounded px-3 py-1 text-xs font-display ${flagMode ? "bg-neon-yellow text-background" : "bg-muted text-foreground"}`}>
           {flagMode ? "🚩 FLAG" : "👆 REVEAL"}
         </button>
       </div>
-      <div className="grid gap-px mx-auto rounded-lg overflow-hidden bg-border/20" style={{gridTemplateColumns: `repeat(${SIZE}, 1fr)`, maxWidth: 320}}>
-        {board.map((row, y) => row.map((cell, x) => (
-          <div
-            key={`${x}-${y}`}
-            onClick={() => reveal(x, y)}
-            onContextMenu={(e) => { e.preventDefault(); setFlagMode(true); reveal(x, y); setFlagMode(false); }}
-            className={`aspect-square flex items-center justify-center text-xs font-bold cursor-pointer select-none transition-colors ${
-              cell.revealed ? (cell.mine ? "bg-destructive/30" : "bg-muted/30") : "bg-muted hover:bg-muted/70"
-            }`}
-          >
-            {cell.flagged && !cell.revealed ? "🚩" :
-             cell.revealed && cell.mine ? "💣" :
-             cell.revealed && cell.adjacent > 0 ? <span className={numColors[cell.adjacent]}>{cell.adjacent}</span> : ""}
-          </div>
-        )))}
+      <div className="flex-1 min-h-0 flex items-center justify-center">
+        <div className="grid gap-px rounded-lg overflow-hidden bg-border/20" style={{gridTemplateColumns: `repeat(${SIZE}, 1fr)`,aspectRatio:'10/10',maxHeight:'100%',maxWidth:'100%'}}>
+          {board.map((row, y) => row.map((cell, x) => (
+            <div
+              key={`${x}-${y}`}
+              onClick={() => reveal(x, y)}
+              onContextMenu={(e) => { e.preventDefault(); setFlagMode(true); reveal(x, y); setFlagMode(false); }}
+              className={`aspect-square flex items-center justify-center text-xs font-bold cursor-pointer select-none transition-colors ${
+                cell.revealed ? (cell.mine ? "bg-destructive/30" : "bg-muted/30") : "bg-muted hover:bg-muted/70"
+              }`}
+            >
+              {cell.flagged && !cell.revealed ? "🚩" :
+               cell.revealed && cell.mine ? "💣" :
+               cell.revealed && cell.adjacent > 0 ? <span className={numColors[cell.adjacent]}>{cell.adjacent}</span> : ""}
+            </div>
+          )))}
+        </div>
       </div>
       {gameOver && (
         <motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3">

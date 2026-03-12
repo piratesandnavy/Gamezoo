@@ -51,23 +51,25 @@ export default function BackgammonGame({gameId,onGameOver}:GameComponentProps){
   if(!started)return(<div className="text-center space-y-4 py-8"><p className="text-[11rem] leading-none animate-float">🎲</p><p className="font-display text-4xl text-foreground">GLOW GAMMON</p><p className="text-sm text-muted-foreground">Roll dice and race your pieces home before the AI!</p><button onClick={restart} className="rounded-lg bg-neon-yellow px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90">ROLL!</button></div>);
 
   const positions=Array.from({length:14},(_, i)=>i);
-  return(<div className="space-y-3">
-    <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm">
+  return(<div className="flex flex-col h-full w-full gap-2">
+    <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm flex-shrink-0">
       <span className="font-display text-neon-yellow">🎲 {dice[0]}+{dice[1]}</span>
       <span className="text-xs text-muted-foreground">{turn==="player"?"Your turn":"AI thinking..."}</span>
       <span className="font-display text-neon-yellow">🏆 {score}</span>
     </div>
     {/* Board */}
-    <div className="flex gap-0.5 mx-auto rounded-lg overflow-hidden bg-neon-yellow/5 p-2 border border-neon-yellow/20" style={{maxWidth:360}}>
-      {positions.map(pos=>(
-        <div key={pos} className="flex-1 flex flex-col items-center gap-0.5">
-          <span className="text-[8px] text-muted-foreground">{pos<13?pos:"🏠"}</span>
-          <div className="min-h-[60px] flex flex-col gap-0.5 items-center justify-end">
-            {playerPieces.map((p,i)=>p.pos===pos?<div key={`p${i}`} onClick={()=>handlePieceClick(i)} className="w-4 h-4 rounded-full bg-primary cursor-pointer hover:ring-2 ring-neon-yellow"/>:null)}
-            {aiPieces.map((p,i)=>p.pos===pos?<div key={`a${i}`} className="w-4 h-4 rounded-full bg-secondary"/>:null)}
+    <div className="flex-1 min-h-0 flex items-center justify-center">
+      <div className="flex gap-0.5 rounded-lg overflow-hidden bg-neon-yellow/5 p-2 border border-neon-yellow/20 max-h-full w-full">
+        {positions.map(pos=>(
+          <div key={pos} className="flex-1 flex flex-col items-center gap-0.5">
+            <span className="text-[8px] text-muted-foreground">{pos<13?pos:"🏠"}</span>
+            <div className="min-h-[60px] flex flex-col gap-0.5 items-center justify-end">
+              {playerPieces.map((p,i)=>p.pos===pos?<div key={`p${i}`} onClick={()=>handlePieceClick(i)} className="w-4 h-4 rounded-full bg-primary cursor-pointer hover:ring-2 ring-neon-yellow"/>:null)}
+              {aiPieces.map((p,i)=>p.pos===pos?<div key={`a${i}`} className="w-4 h-4 rounded-full bg-secondary"/>:null)}
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
     {turn==="player"&&!rolled&&!gameOver&&(
       <div className="text-center"><button onClick={()=>roll()} className="rounded-lg bg-neon-yellow px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90">🎲 ROLL DICE</button></div>

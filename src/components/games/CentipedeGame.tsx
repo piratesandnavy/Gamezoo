@@ -52,15 +52,17 @@ export default function CentipedeGame({gameId,onGameOver}:GameComponentProps){
   if(!started)return(<div className="text-center space-y-4 py-8"><p className="text-[11rem] leading-none animate-float">🐛</p><p className="font-display text-4xl text-foreground">BUG BLASTER</p><p className="text-sm text-muted-foreground">Shoot the centipede! Each hit splits it. Arrows + Space.</p><button onClick={restart} className="rounded-lg bg-neon-green px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90">BLAST!</button><p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Starts easy, centipede gets faster as you score!</p></div>);
 
   const centSet=new Set(centipede.map(s=>`${s.x},${s.y}`));
-  return(<div className="space-y-3">
-    <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm"><span className="font-display text-neon-green">🐛 {centipede.length}</span><DifficultyBadge difficulty={difficulty} /><span className="font-display text-neon-yellow">🏆 {score}</span></div>
-    <div className="grid gap-px mx-auto rounded-lg overflow-hidden" style={{gridTemplateColumns:`repeat(${COLS},1fr)`,maxWidth:280}}>
-      {Array.from({length:ROWS},(_,y)=>Array.from({length:COLS},(_,x)=>{
-        const isP=x===px&&y===ROWS-1;const isCent=centSet.has(`${x},${y}`);const isMush=mushrooms.has(`${x},${y}`);const isBull=bullets.some(b=>b.x===x&&b.y===y);
-        return <div key={`${x}-${y}`} className="aspect-square flex items-center justify-center text-xs">{isP?"🔺":isCent?"🐛":isMush?"🍄":isBull?<span className="w-0.5 h-2 bg-neon-green"/>:""}</div>;
-      }))}
+  return(<div className="flex flex-col h-full w-full gap-2">
+    <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm flex-shrink-0"><span className="font-display text-neon-green">🐛 {centipede.length}</span><DifficultyBadge difficulty={difficulty} /><span className="font-display text-neon-yellow">🏆 {score}</span></div>
+    <div className="flex-1 min-h-0 flex items-center justify-center">
+      <div className="grid gap-px rounded-lg overflow-hidden" style={{gridTemplateColumns:`repeat(${COLS},1fr)`,aspectRatio:'13/15',maxHeight:'100%',maxWidth:'100%'}}>
+        {Array.from({length:ROWS},(_,y)=>Array.from({length:COLS},(_,x)=>{
+          const isP=x===px&&y===ROWS-1;const isCent=centSet.has(`${x},${y}`);const isMush=mushrooms.has(`${x},${y}`);const isBull=bullets.some(b=>b.x===x&&b.y===y);
+          return <div key={`${x}-${y}`} className="aspect-square flex items-center justify-center text-xs">{isP?"🔺":isCent?"🐛":isMush?"🍄":isBull?<span className="w-0.5 h-2 bg-neon-green"/>:""}</div>;
+        }))}
+      </div>
     </div>
-    <div className="flex gap-2 justify-center md:hidden">
+    <div className="flex gap-2 justify-center flex-shrink-0">
       <button onClick={()=>setPx(p=>Math.max(0,p-1))} className="rounded bg-muted px-4 py-2 font-bold">←</button>
       <button onClick={()=>setBullets(b=>b.length<2?[...b,{x:pxRef.current,y:ROWS-2}]:b)} className="rounded bg-primary px-4 py-2 text-primary-foreground font-display text-sm">FIRE</button>
       <button onClick={()=>setPx(p=>Math.min(COLS-1,p+1))} className="rounded bg-muted px-4 py-2 font-bold">→</button>

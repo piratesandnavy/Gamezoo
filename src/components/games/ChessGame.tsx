@@ -136,27 +136,29 @@ export default function ChessGame({ gameId, onGameOver }: GameComponentProps) {
 
   const validSet=new Set(validMoves.map(([r,c])=>`${r},${c}`));
   return(
-    <div className="space-y-3">
-      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm">
+    <div className="flex flex-col h-full w-full gap-2">
+      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm flex-shrink-0">
         <span className={`font-display ${whiteTurn?"text-foreground":"text-muted-foreground"}`}>
           {whiteTurn?"⬜ Your turn":"⬛ AI thinking..."}
         </span>
         <span className="text-xs text-muted-foreground">♙×{captures.white} ♟×{captures.black}</span>
       </div>
-      <div className="grid gap-0 mx-auto rounded-lg overflow-hidden border border-accent/30" style={{gridTemplateColumns:"repeat(8,1fr)",maxWidth:320}}>
-        {board.map((row,r)=>row.map((cell,c)=>{
-          const isLight=(r+c)%2===0;
-          const isSel=selected?.[0]===r&&selected?.[1]===c;
-          const isValid=validSet.has(`${r},${c}`);
-          return(
-            <div key={`${r}-${c}`} onClick={()=>handleClick(r,c)}
-              className={`aspect-square flex items-center justify-center text-xl sm:text-2xl cursor-pointer transition-colors ${
-                isSel?"bg-neon-yellow/30":isValid?"bg-neon-green/20":isLight?"bg-muted/20":"bg-muted/50"
-              }`}>
-              {cell}
-            </div>
-          );
-        }))}
+      <div className="flex-1 min-h-0 flex items-center justify-center">
+        <div className="grid gap-0 rounded-lg overflow-hidden border border-accent/30" style={{gridTemplateColumns:"repeat(8,1fr)",aspectRatio:'8/8',maxHeight:'100%',maxWidth:'100%'}}>
+          {board.map((row,r)=>row.map((cell,c)=>{
+            const isLight=(r+c)%2===0;
+            const isSel=selected?.[0]===r&&selected?.[1]===c;
+            const isValid=validSet.has(`${r},${c}`);
+            return(
+              <div key={`${r}-${c}`} onClick={()=>handleClick(r,c)}
+                className={`aspect-square flex items-center justify-center text-xl sm:text-2xl cursor-pointer transition-colors ${
+                  isSel?"bg-neon-yellow/30":isValid?"bg-neon-green/20":isLight?"bg-muted/20":"bg-muted/50"
+                }`}>
+                {cell}
+              </div>
+            );
+          }))}
+        </div>
       </div>
       {gameOver&&(
         <motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3">
