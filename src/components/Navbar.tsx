@@ -8,6 +8,20 @@ import { setMuted, isMuted } from "@/lib/game-sounds";
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
   const location = useLocation();
+  const [muted, setMutedState] = useState(() => {
+    const stored = localStorage.getItem("gamezoo-muted");
+    const m = stored === "true";
+    setMuted(m);
+    return m;
+  });
+
+  const toggleMute = () => {
+    const next = !muted;
+    setMutedState(next);
+    setMuted(next);
+    localStorage.setItem("gamezoo-muted", String(next));
+  };
+  const location = useLocation();
 
   const subscribeLink = (() => {
     if (!user || !user.isSubscribed || user.subscriptionTier === "free") {
