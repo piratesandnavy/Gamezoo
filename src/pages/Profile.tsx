@@ -299,7 +299,7 @@ export default function Profile() {
             </div>
 
             {/* Reward tiers */}
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {[
                 { count: 1, reward: "50 Gems", gems: 50, icon: Gem, color: "text-neon-yellow", bg: "bg-neon-yellow/10 border-neon-yellow/30" },
                 { count: 3, reward: "Rare Badge", gems: 0, icon: ShieldCheck, color: "text-primary", bg: "bg-primary/10 border-primary/30" },
