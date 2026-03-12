@@ -80,7 +80,7 @@ export default function AsteroidsGame({ gameId, onGameOver }: GameComponentProps
       s.asteroids = s.asteroids.filter(a=>{
         const hitIdx = s.bullets.findIndex(b=>Math.hypot(b.x-a.x,b.y-a.y)<a.size*8);
         if(hitIdx!==-1){
-          s.bullets.splice(hitIdx,1);
+          s.bullets.splice(hitIdx,1); playCapture();
           setScore(sc=>sc+a.size*20);
           if(a.size>1){
             const sm = difficulty.speedMultiplier;
