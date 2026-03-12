@@ -472,7 +472,7 @@ export default function GamePage() {
                   {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
                 </button>
               )}
-              <div className="flex-1 min-h-0 p-3">
+              <div className="flex-1 min-h-0 p-3 flex flex-col items-center justify-center">
                 {canAccess ? (
                   GameComponent ? (
                     <GameComponent gameId={gameId!} onGameOver={handleGameOver} />
