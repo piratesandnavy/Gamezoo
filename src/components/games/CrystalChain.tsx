@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playSelect, playMatch, playScore, playGameOver } from "@/lib/game-sounds";
 
 const COLS = 7, ROWS = 9, CS = 38;
 const W = COLS * CS, H = ROWS * CS + 40;
@@ -39,9 +40,9 @@ export default function CrystalChain({ onGameOver }: GameComponentProps) {
     const st = s.current;
     if (st.chain.length < 3) { st.chain = []; return; }
     st.animating = true;
-    // bonus for longer chains
     const pts = st.chain.length * 20 + (st.chain.length > 4 ? st.chain.length * 30 : 0);
     st.score += pts; setScore(st.score);
+    st.chain.length > 4 ? playMatch() : playScore();
     st.chain.forEach(([r, c]) => { st.grid[r][c] = -1; });
     st.chain = [];
     setTimeout(() => {
@@ -67,7 +68,7 @@ export default function CrystalChain({ onGameOver }: GameComponentProps) {
     const timer = setInterval(() => {
       st.timeLeft--;
       if (st.timeLeft <= 0 && !st.over) {
-        st.over = true; setGameOver(true);
+        st.over = true; playGameOver(); setGameOver(true);
         if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
       }
     }, 1000);

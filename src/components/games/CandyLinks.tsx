@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playSelect, playMatch, playScore, playGameOver } from "@/lib/game-sounds";
 
 const COLS = 7, ROWS = 9, CS = 38;
 const W = COLS * CS, H = ROWS * CS + 40;
@@ -29,7 +30,7 @@ export default function CandyLinks({ onGameOver }: GameComponentProps) {
     if (st.chain.length < 3) { st.chain = []; return; }
     st.animating = true;
     const pts = st.chain.length * 15 + (st.chain.length > 5 ? st.chain.length * 25 : 0);
-    st.score += pts; setScore(st.score);
+    st.score += pts; setScore(st.score); st.chain.length > 5 ? playMatch() : playScore();
     st.chain.forEach(([r, c]) => { st.grid[r][c] = -1; });
     st.chain = [];
     setTimeout(() => {
@@ -51,7 +52,7 @@ export default function CandyLinks({ onGameOver }: GameComponentProps) {
     const timer = setInterval(() => {
       st.timeLeft--;
       if (st.timeLeft <= 0 && !st.over) {
-        st.over = true; setGameOver(true);
+        st.over = true; playGameOver(); setGameOver(true);
         if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
       }
     }, 1000);

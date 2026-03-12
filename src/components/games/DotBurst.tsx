@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playCapture, playScore, playVictory, playGameOver } from "@/lib/game-sounds";
 
 const COLS = 8, ROWS = 10, CS = 36;
 const W = COLS * CS, H = ROWS * CS + 40;
@@ -66,7 +67,7 @@ export default function DotBurst({ onGameOver }: GameComponentProps) {
       if (cluster.length < 2) return;
 
       const pts = cluster.length * cluster.length * 5;
-      st.score += pts; setScore(st.score); st.pops++;
+      st.score += pts; setScore(st.score); st.pops++; cluster.length > 4 ? playScore() : playCapture();
       cluster.forEach(([r2, c2]) => { st.grid[r2][c2] = -1; });
 
       // gravity
@@ -86,7 +87,7 @@ export default function DotBurst({ onGameOver }: GameComponentProps) {
         // bonus for clearing board
         let remaining = 0;
         st.grid.forEach(row => row.forEach(v => { if (v >= 0) remaining++; }));
-        if (remaining === 0) st.score += 500;
+        if (remaining === 0) { st.score += 500; playVictory(); } else { playGameOver(); }
         st.over = true; setGameOver(true); setScore(st.score);
         if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
       }

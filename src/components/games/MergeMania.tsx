@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import { motion } from "framer-motion";
 import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playMove, playScore, playGameOver } from "@/lib/game-sounds";
 
 const SIZE = 5;
 const SHAPES = ["●", "▲", "■", "◆", "★"];
@@ -74,9 +75,10 @@ export default function MergeMania({ onGameOver }: GameComponentProps) {
     const result = move(grid, dir);
     if (!result.moved) return;
     const ng = addTwo(result.grid); const ns = score + result.pts;
+    if (result.pts > 0) playScore(); else playMove();
     setGrid(ng); setScore(ns);
     if (!canMove(ng)) {
-      setGameOver(true);
+      playGameOver(); setGameOver(true);
       if (!savedRef.current) { savedRef.current = true; onGameOver(ns, Math.floor((Date.now() - startRef.current) / 1000)); }
     }
   };

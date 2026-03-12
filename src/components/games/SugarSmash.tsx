@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playSelect, playMatch, playInvalid, playScore, playLevelUp, playGameOver } from "@/lib/game-sounds";
 
 const COLS = 7, ROWS = 9, CS = 38;
 const W = COLS * CS, H = ROWS * CS + 50;
@@ -45,12 +46,13 @@ export default function SugarSmash({ onGameOver }: GameComponentProps) {
     const matches = findMatches(st.grid);
     if (matches.length === 0) {
       if (st.score >= st.target) {
+        playLevelUp();
         st.level++; st.moves = 25; st.target = st.target + 300 + st.level * 100;
         st.grid = makeGrid();
         let m2 = findMatches(st.grid);
         while (m2.length > 0) { st.grid = makeGrid(); m2 = findMatches(st.grid); }
       } else if (st.moves <= 0 && !st.over) {
-        st.over = true; setGameOver(true);
+        st.over = true; playGameOver(); setGameOver(true);
         if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
       }
       st.animating = false; return;
@@ -58,7 +60,7 @@ export default function SugarSmash({ onGameOver }: GameComponentProps) {
     st.animating = true;
     const bonus = matches.length > 3 ? matches.length * 10 : 0;
     matches.forEach(([r, c]) => { st.grid[r][c] = -1; });
-    st.score += matches.length * 20 + bonus; setScore(st.score);
+    st.score += matches.length * 20 + bonus; playMatch(); setScore(st.score);
     setTimeout(() => {
       for (let c = 0; c < COLS; c++) {
         let empty = ROWS - 1;
@@ -83,13 +85,13 @@ export default function SugarSmash({ onGameOver }: GameComponentProps) {
       const r = rect(); const mx = (e.clientX - r.left) * (W / r.width); const my = (e.clientY - r.top) * (H / r.height) - 50;
       const col = Math.floor(mx / CS); const row = Math.floor(my / CS);
       if (row < 0 || row >= ROWS || col < 0 || col >= COLS) return;
-      if (!st.sel) { st.sel = [row, col]; return; }
+      if (!st.sel) { st.sel = [row, col]; playSelect(); return; }
       const [sr, sc] = st.sel;
       if (Math.abs(sr - row) + Math.abs(sc - col) === 1) {
         [st.grid[sr][sc], st.grid[row][col]] = [st.grid[row][col], st.grid[sr][sc]];
         if (findMatches(st.grid).length > 0) { st.moves--; st.sel = null; processMatches(); }
-        else { [st.grid[sr][sc], st.grid[row][col]] = [st.grid[row][col], st.grid[sr][sc]]; st.sel = null; }
-      } else { st.sel = [row, col]; }
+        else { [st.grid[sr][sc], st.grid[row][col]] = [st.grid[row][col], st.grid[sr][sc]]; playInvalid(); st.sel = null; }
+      } else { st.sel = [row, col]; playSelect(); }
     };
     c.addEventListener("click", onClick);
 

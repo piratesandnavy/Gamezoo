@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playBumper, playDrop, playScore, playVictory, playGameOver } from "@/lib/game-sounds";
 
 const W = 380, H = 450, G = 0.18, BALL_R = 6;
 
@@ -51,6 +52,7 @@ export default function PegPop({ onGameOver }: GameComponentProps) {
     const onMove = (e: MouseEvent) => { if (!st.ball) { const r = rect(); st.aimX = (e.clientX - r.left) * (W / r.width); } };
     const onClick = () => {
       if (st.ball || st.shots <= 0) return;
+      playDrop();
       st.ball = { x: st.aimX, y: 20, vx: 0, vy: 2 };
       st.shots--; st.multiplier = 1;
     };
@@ -82,7 +84,7 @@ export default function PegPop({ onGameOver }: GameComponentProps) {
           if (dist < p.r + BALL_R) {
             p.hit = true;
             st.score += p.pts * st.multiplier; st.multiplier++;
-            setScore(st.score);
+            playBumper(); setScore(st.score);
             // bounce
             const nx = (st.ball!.x - p.x) / dist;
             const ny = (st.ball!.y - p.y) / dist;
@@ -98,12 +100,12 @@ export default function PegPop({ onGameOver }: GameComponentProps) {
         if (st.ball.y > H - 30) {
           const bucket = Math.floor(st.ball.x / (W / 5));
           const bonuses = [50, 100, 200, 100, 50];
-          st.score += bonuses[Math.min(bucket, 4)]; setScore(st.score);
+          st.score += bonuses[Math.min(bucket, 4)]; playScore(); setScore(st.score);
           st.ball = null;
           // check end
           if (st.shots <= 0 || st.pegs.every(p => p.hit)) {
             if (!st.over) {
-              if (st.pegs.every(p => p.hit)) st.score += 1000;
+              if (st.pegs.every(p => p.hit)) { st.score += 1000; playVictory(); } else { playGameOver(); }
               st.over = true; setScore(st.score); setGameOver(true);
               if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
             }
