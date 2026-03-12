@@ -140,7 +140,7 @@ export const GAMES: Game[] = [
     totalPlays: 480000,
     rating: 4.9,
     color: "yellow",
-    emoji: "😮",
+    emoji: "😋",
     keywords: ["pac-man", "pacman", "pac man"],
   },
   {
