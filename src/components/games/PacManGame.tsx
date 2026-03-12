@@ -88,6 +88,8 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started, setStarted] = useState(false);
+  const touchRef = useRef<{ x: number; y: number } | null>(null);
+  const gameAreaRef = useRef<HTMLDivElement>(null);
   const [px, setPx] = useState(1); const [py, setPy] = useState(1);
   const [dots, setDots] = useState(() => initDots());
   const [score, setScore] = useState(0);
