@@ -60,36 +60,36 @@ export default function GameCard({ game, index }: { game: Game; index: number })
       )}
 
       {/* Emoji hero */}
-      <div className="flex h-40 items-center justify-center bg-muted/30 text-8xl select-none">
+      <div className="flex h-24 sm:h-40 items-center justify-center bg-muted/30 text-5xl sm:text-8xl select-none">
         {game.emoji}
       </div>
 
-      <div className="p-5 space-y-3">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="font-display text-base font-bold tracking-wide text-foreground">{game.title}</h3>
-          <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-display tracking-widest ${badge.cls}`}>
+      <div className="p-3 sm:p-5 space-y-2 sm:space-y-3">
+        <div className="flex items-start justify-between gap-1 sm:gap-2">
+          <h3 className="font-display text-xs sm:text-base font-bold tracking-wide text-foreground line-clamp-1">{game.title}</h3>
+          <span className={`shrink-0 rounded-full px-1.5 sm:px-2 py-0.5 text-[8px] sm:text-[10px] font-display tracking-widest ${badge.cls}`}>
             {badge.label}
           </span>
         </div>
 
-        <p className="text-sm text-muted-foreground leading-relaxed line-clamp-2">{game.description}</p>
+        <p className="text-[11px] sm:text-sm text-muted-foreground leading-relaxed line-clamp-2 hidden sm:block">{game.description}</p>
 
-        <div className="flex items-center gap-3 text-xs text-muted-foreground flex-wrap">
-          <span className="flex items-center gap-1"><Users className="h-3 w-3" /> {game.playerCount}</span>
-          <span className="flex items-center gap-1"><Star className="h-3 w-3 text-neon-yellow" /> {game.rating}</span>
-          <span className="flex items-center gap-1"><Play className="h-3 w-3" /> {(game.totalPlays / 1000).toFixed(0)}K plays</span>
-          <span className="rounded bg-muted px-2 py-0.5">{game.genre}</span>
+        <div className="flex items-center gap-1.5 sm:gap-3 text-[10px] sm:text-xs text-muted-foreground flex-wrap">
+          <span className="flex items-center gap-0.5 sm:gap-1"><Star className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-neon-yellow" /> {game.rating}</span>
+          <span className="flex items-center gap-0.5 sm:gap-1"><Play className="h-2.5 w-2.5 sm:h-3 sm:w-3" /> {(game.totalPlays / 1000).toFixed(0)}K</span>
+          <span className="rounded bg-muted px-1.5 sm:px-2 py-0.5 hidden sm:inline">{game.genre}</span>
         </div>
 
         {canAccess ? (
           <Button
-            className="w-full font-display text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90"
+            size="sm"
+            className="w-full font-display text-[10px] sm:text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 h-7 sm:h-9"
             onClick={(e) => e.stopPropagation()}
             asChild
           >
             {isExternal ? (
-              <a href={game.externalUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
-                PLAY NOW <ExternalLink className="h-3 w-3" />
+              <a href={game.externalUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 sm:gap-2">
+                PLAY <ExternalLink className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
               </a>
             ) : (
               <Link to={`/game/${game.id}`}>PLAY NOW</Link>
@@ -99,11 +99,12 @@ export default function GameCard({ game, index }: { game: Game; index: number })
           <Button
             asChild
             variant="outline"
-            className="w-full font-display text-xs tracking-wider border-secondary/40 text-secondary hover:bg-secondary/10"
+            size="sm"
+            className="w-full font-display text-[10px] sm:text-xs tracking-wider border-secondary/40 text-secondary hover:bg-secondary/10 h-7 sm:h-9"
             onClick={(e) => e.stopPropagation()}
           >
-            <Link to="/subscribe" className="flex items-center gap-2">
-              <Lock className="h-3 w-3" /> UNLOCK WITH {game.tier.toUpperCase()}
+            <Link to="/subscribe" className="flex items-center gap-1 sm:gap-2">
+              <Lock className="h-2.5 w-2.5 sm:h-3 sm:w-3" /> {game.tier.toUpperCase()}
             </Link>
           </Button>
         )}
