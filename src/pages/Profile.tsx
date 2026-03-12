@@ -26,7 +26,17 @@ export default function Profile() {
   const { user, isAuthenticated, loading, updateProfile } = useAuth();
   const [editing, setEditing] = useState(false);
   const [editUsername, setEditUsername] = useState("");
+  const [referralCount, setReferralCount] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!user) return;
+    supabase
+      .from("referrals")
+      .select("id", { count: "exact", head: true })
+      .eq("referrer_id", user.id)
+      .then(({ count }) => setReferralCount(count ?? 0));
+  }, [user]);
 
   const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
