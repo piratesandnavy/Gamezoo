@@ -470,7 +470,7 @@ export default function GamePage() {
                 className={
                   isFullscreen && !isMobile && canAccess && GameComponent
                     ? "h-[calc(100vh-2rem)] w-auto aspect-square max-w-full rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
-                    : "min-h-[400px] rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
+                    : "flex-1 min-h-0 rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
                 }
               >
                 {/* Enter Tesla Mode button (only when not fullscreen) */}
