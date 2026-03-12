@@ -73,13 +73,14 @@ export default function PitfallGame({gameId,onGameOver}:GameComponentProps){
   return(<div className="flex flex-col h-full w-full gap-2">
     <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm flex-shrink-0"><span className="font-display text-neon-green">🌴 JUNGLE RUN</span><DifficultyBadge difficulty={difficulty} /><span className="font-display text-neon-yellow">🏆 {score}</span></div>
     <div ref={boardContainerRef} className="flex-1 min-h-0 flex items-center justify-center overflow-hidden">
-        <div className="relative rounded-xl border border-neon-green/30 overflow-hidden bg-gradient-to-b from-neon-green/5 to-neon-green/10" style={{width:W,height:H,transform:`scale(${boardScale})`,transformOrigin:'center center'}}>
-      <div className="absolute left-0 right-0 bg-neon-green/20" style={{top:GROUND,height:H-GROUND}}/>
-      <div className="absolute text-xl" style={{left:50,top:s.y}}>🏃</div>
-      {s.obstacles.map((o,i)=>{const ox=o.x-s.scrollX;return <div key={i} className="absolute text-lg" style={{left:ox,top:o.type==="pit"?GROUND:GROUND-20}}>
-        {o.type==="pit"?"🕳️":o.type==="scorpion"?"🦂":"🪵"}</div>;})}
+      <div className="relative rounded-xl border border-neon-green/30 overflow-hidden bg-gradient-to-b from-neon-green/5 to-neon-green/10" style={{width:W,height:H,transform:`scale(${boardScale})`,transformOrigin:'center center'}}>
+        <div className="absolute left-0 right-0 bg-neon-green/20" style={{top:GROUND,height:H-GROUND}}/>
+        <div className="absolute text-xl" style={{left:50,top:s.y}}>🏃</div>
+        {s.obstacles.map((o,i)=>{const ox=o.x-s.scrollX;return <div key={i} className="absolute text-lg" style={{left:ox,top:o.type==="pit"?GROUND:GROUND-20}}>
+          {o.type==="pit"?"🕳️":o.type==="scorpion"?"🦂":"🪵"}</div>;})}
+      </div>
     </div>
-    <button onClick={()=>{if(stateRef.current.y>=GROUND-17)stateRef.current.vy=-8;}} className="w-full rounded bg-muted py-3 font-display text-sm text-foreground md:hidden active:bg-primary/20">TAP TO JUMP</button>
-    {gameOver&&<motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3"><p className="font-display text-xl text-destructive">GAME OVER</p><p className="text-muted-foreground">Distance: <span className="text-neon-yellow font-display">{score}</span></p><button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">TRY AGAIN</button></motion.div>}
+    <button onClick={()=>{if(stateRef.current.y>=GROUND-17)stateRef.current.vy=-8;}} className="w-full rounded bg-muted py-3 font-display text-sm text-foreground flex-shrink-0 active:bg-primary/20">TAP TO JUMP</button>
+    {gameOver&&<motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3 flex-shrink-0"><p className="font-display text-xl text-destructive">GAME OVER</p><p className="text-muted-foreground">Distance: <span className="text-neon-yellow font-display">{score}</span></p><button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">TRY AGAIN</button></motion.div>}
   </div>);
 }

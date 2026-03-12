@@ -132,9 +132,10 @@ export default function AsteroidsGame({ gameId, onGameOver }: GameComponentProps
       </div>
       <div ref={boardContainerRef} className="flex-1 min-h-0 flex items-center justify-center overflow-hidden">
         <div className="relative rounded-xl border border-primary/30 overflow-hidden bg-background" style={{width:W,height:H,transform:`scale(${boardScale})`,transformOrigin:'center center'}}>
-        <div className="absolute text-lg" style={{left:s.px-8,top:s.py-8,transform:`rotate(${s.angle}rad)`}}>🔺</div>
-        {s.bullets.map((b,i)=><div key={i} className="absolute w-1 h-1 bg-neon-yellow rounded-full" style={{left:b.x,top:b.y}} />)}
-        {s.asteroids.map(a=><div key={a.id} className="absolute" style={{left:a.x-sizeMap[a.size]/2,top:a.y-sizeMap[a.size]/2,fontSize:sizeMap[a.size]}}>☄️</div>)}
+          <div className="absolute text-lg" style={{left:s.px-8,top:s.py-8,transform:`rotate(${s.angle}rad)`}}>🔺</div>
+          {s.bullets.map((b,i)=><div key={i} className="absolute w-1 h-1 bg-neon-yellow rounded-full" style={{left:b.x,top:b.y}} />)}
+          {s.asteroids.map(a=><div key={a.id} className="absolute" style={{left:a.x-sizeMap[a.size]/2,top:a.y-sizeMap[a.size]/2,fontSize:sizeMap[a.size]}}>☄️</div>)}
+        </div>
       </div>
       {gameOver && (
         <GameOverScreen gameId="asteroids" score={score} onRestart={restart} />

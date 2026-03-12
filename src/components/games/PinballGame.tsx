@@ -73,16 +73,17 @@ export default function PinballGame({gameId,onGameOver}:GameComponentProps){
   return(<div className="flex flex-col h-full w-full gap-2">
     <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm flex-shrink-0"><span>🔮 ×{balls}</span><DifficultyBadge difficulty={difficulty} /><span className="font-display text-neon-yellow">🏆 {score}</span></div>
     <div ref={boardContainerRef} className="flex-1 min-h-0 flex items-center justify-center overflow-hidden">
-        <div className="relative rounded-xl border border-accent/30 overflow-hidden bg-background" style={{width:W,height:H,transform:`scale(${boardScale})`,transformOrigin:'center center'}}>
-      {BUMPERS.map((b,i)=><div key={i} className="absolute rounded-full bg-accent/30 border border-accent/50" style={{left:b.x-b.r,top:b.y-b.r,width:b.r*2,height:b.r*2}}/>)}
-      <div className={`absolute h-2 rounded transition-transform ${s.leftFlip?"bg-primary glow-cyan -rotate-12":"bg-muted rotate-12"}`} style={{left:50,top:H-40,width:80}}/>
-      <div className={`absolute h-2 rounded transition-transform ${s.rightFlip?"bg-primary glow-cyan rotate-12":"bg-muted -rotate-12"}`} style={{left:120,top:H-40,width:80}}/>
-      <div className="absolute bg-neon-yellow rounded-full glow-cyan" style={{left:s.bx-BALL_R,top:s.by-BALL_R,width:BALL_R*2,height:BALL_R*2}}/>
+      <div className="relative rounded-xl border border-accent/30 overflow-hidden bg-background" style={{width:W,height:H,transform:`scale(${boardScale})`,transformOrigin:'center center'}}>
+        {BUMPERS.map((b,i)=><div key={i} className="absolute rounded-full bg-accent/30 border border-accent/50" style={{left:b.x-b.r,top:b.y-b.r,width:b.r*2,height:b.r*2}}/>)}
+        <div className={`absolute h-2 rounded transition-transform ${s.leftFlip?"bg-primary glow-cyan -rotate-12":"bg-muted rotate-12"}`} style={{left:50,top:H-40,width:80}}/>
+        <div className={`absolute h-2 rounded transition-transform ${s.rightFlip?"bg-primary glow-cyan rotate-12":"bg-muted -rotate-12"}`} style={{left:120,top:H-40,width:80}}/>
+        <div className="absolute bg-neon-yellow rounded-full glow-cyan" style={{left:s.bx-BALL_R,top:s.by-BALL_R,width:BALL_R*2,height:BALL_R*2}}/>
+      </div>
     </div>
-    <div className="flex gap-2 justify-center md:hidden">
+    <div className="flex gap-2 justify-center flex-shrink-0">
       <button onTouchStart={()=>stateRef.current.leftFlip=true} onTouchEnd={()=>stateRef.current.leftFlip=false} className="flex-1 rounded bg-primary py-4 font-display text-sm text-primary-foreground active:bg-primary/80">LEFT</button>
       <button onTouchStart={()=>stateRef.current.rightFlip=true} onTouchEnd={()=>stateRef.current.rightFlip=false} className="flex-1 rounded bg-primary py-4 font-display text-sm text-primary-foreground active:bg-primary/80">RIGHT</button>
     </div>
-    {gameOver&&<motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3"><p className="font-display text-xl text-destructive">DRAINED!</p><p className="text-muted-foreground">Score: <span className="text-neon-yellow font-display">{score}</span></p><button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">TRY AGAIN</button></motion.div>}
+    {gameOver&&<motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3 flex-shrink-0"><p className="font-display text-xl text-destructive">DRAINED!</p><p className="text-muted-foreground">Score: <span className="text-neon-yellow font-display">{score}</span></p><button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">TRY AGAIN</button></motion.div>}
   </div>);
 }
