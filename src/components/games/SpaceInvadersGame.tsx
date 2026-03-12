@@ -52,7 +52,7 @@ export default function SpaceInvadersGame({ gameId, onGameOver }: GameComponentP
       const keys = keysRef.current;
       if (keys.has("ArrowLeft") || keys.has("a")) setPx(p => Math.max(0, p - 1));
       if (keys.has("ArrowRight") || keys.has("d")) setPx(p => Math.min(COLS - 1, p + 1));
-      if (keys.has(" ")) { keys.delete(" "); setBullets(b => b.length < 3 ? [...b, {x: pxRef.current, y: ROWS - 2}] : b); }
+      if (keys.has(" ")) { keys.delete(" "); playShoot(); setBullets(b => b.length < 3 ? [...b, {x: pxRef.current, y: ROWS - 2}] : b); }
       setBullets(prev => prev.map(b => ({...b, y: b.y - 1})).filter(b => b.y >= 0));
     }, 100);
     return () => clearInterval(interval);
