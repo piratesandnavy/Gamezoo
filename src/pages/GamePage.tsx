@@ -3,7 +3,7 @@ import { useParams, Navigate, Link } from "react-router-dom";
 import { useAuth } from "@/lib/auth-context";
 import { GAMES } from "@/lib/games-data";
 import { motion } from "framer-motion";
-import { ArrowLeft, Lock, Crown, Play, Star, Trophy, X, Bug } from "lucide-react";
+import { ArrowLeft, Lock, Crown, Play, Star, Trophy, X, Bug, Maximize2, Minimize2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -93,6 +93,7 @@ import SlopeSurf from "@/components/games/SlopeSurf";
 import HillDive from "@/components/games/HillDive";
 import RoofLeap from "@/components/games/RoofLeap";
 import GlassRun from "@/components/games/GlassRun";
+import { useIsMobile } from "@/hooks/use-mobile";
 import BugReportForm from "@/components/BugReportForm";
 import ShareButton from "@/components/ShareButton";
 
@@ -201,7 +202,8 @@ export default function GamePage() {
   const [expandDesc, setExpandDesc] = useState(false);
   const { saveSession } = useGameSession();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-
+  const isMobile = useIsMobile();
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const handleGameOver = useCallback((score: number, durationSeconds?: number) => {
     if (!gameId) return;
     saveSession({ gameId, score, durationSeconds });
@@ -397,8 +399,18 @@ export default function GamePage() {
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="min-h-[400px] rounded-xl gradient-card neon-border overflow-hidden flex flex-col"
+          className="min-h-[400px] rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
         >
+          {/* Fullscreen button - desktop only */}
+          {!isMobile && canAccess && GameComponent && (
+            <button
+              onClick={() => setIsFullscreen(!isFullscreen)}
+              className="absolute top-2 right-2 z-10 p-1.5 rounded-md bg-muted/60 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+              title={isFullscreen ? "Exit full screen" : "Full screen (2×)"}
+            >
+              {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+            </button>
+          )}
           <div className="flex-1 min-h-0 p-3">
             {canAccess ? (
               GameComponent ? (
@@ -420,6 +432,28 @@ export default function GamePage() {
             )}
           </div>
         </motion.div>
+
+        {/* Fullscreen overlay - desktop only */}
+        {isFullscreen && !isMobile && canAccess && GameComponent && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-background/95 backdrop-blur-sm"
+          >
+            <button
+              onClick={() => setIsFullscreen(false)}
+              className="absolute top-4 right-4 z-50 p-2 rounded-lg bg-muted/80 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+              title="Exit full screen"
+            >
+              <Minimize2 className="h-5 w-5" />
+            </button>
+            <div className="origin-center" style={{ transform: "scale(2)" }}>
+              <div className="rounded-xl gradient-card neon-border overflow-hidden p-3">
+                <GameComponent gameId={gameId!} onGameOver={handleGameOver} />
+              </div>
+            </div>
+          </motion.div>
+        )}
 
         {/* Bug Report & Share */}
         <div className="flex flex-col sm:flex-row gap-3">
