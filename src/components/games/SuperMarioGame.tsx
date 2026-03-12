@@ -116,7 +116,7 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
         {/* Flag */}
         <div className="absolute text-2xl" style={{left:1060-cx,top:GROUND-32}}>🚩</div>
         {/* Player */}
-        <div className="absolute text-xl" style={{left:s.x-cx-10,top:s.y-8}}>🏃</div>
+        <div className="absolute text-xl" style={{left:s.x-cx-10,top:s.y-8,transform:s.facingLeft?"scaleX(-1)":"scaleX(1)"}}>🏃</div>
       </div>
       <div className="flex gap-2 justify-center md:hidden">
         <button onTouchStart={()=>keysRef.current.add("ArrowLeft")} onTouchEnd={()=>keysRef.current.delete("ArrowLeft")} className="rounded bg-muted px-4 py-2 font-bold active:bg-primary/20">←</button>
