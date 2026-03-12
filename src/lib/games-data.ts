@@ -362,6 +362,7 @@ export const GAMES: Game[] = [
     rating: 4.6,
     color: "purple",
     emoji: "🔮",
+    keywords: ["pinball", "3d pinball", "windows pinball"],
   },
   {
     id: "solitaire",
