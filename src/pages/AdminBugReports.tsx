@@ -6,7 +6,7 @@ import { Navigate } from "react-router-dom";
 import { Bug, Trash2, ExternalLink, Loader2, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
-import Footer from "@/components/Footer";
+
 import { toast } from "sonner";
 
 export default function AdminBugReports() {
