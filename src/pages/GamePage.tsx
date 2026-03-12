@@ -145,6 +145,14 @@ const GAME_COMPONENTS: Record<string, React.ComponentType<GameComponentProps>> =
   "star-stick": StarStick,
   "color-gate": ColorGate,
   "hue-hop": HueHop,
+  "flap-dash": FlapDash,
+  "pipe-dream": PipeDream,
+  "slide-2048": Slide2048,
+  "merge-mania": MergeMania,
+  "geo-runner": GeoRunner,
+  "beat-block": BeatBlock,
+  "hex-spin": HexSpin,
+  "vortex-run": VortexRun,
 };
 
 export default function GamePage() {
