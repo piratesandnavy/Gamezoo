@@ -11,6 +11,8 @@ export interface Game {
   emoji: string;
   /** If set, the game lives at an external URL (another Lovable project) */
   externalUrl?: string;
+  /** Search aliases — original game names, alternate spellings, etc. */
+  keywords?: string[];
 }
 
 export const GAMES: Game[] = [
@@ -100,6 +102,7 @@ export const GAMES: Game[] = [
     rating: 4.8,
     color: "cyan",
     emoji: "🟦",
+    keywords: ["tetris", "blocks", "falling blocks"],
   },
   {
     id: "minesweeper",
@@ -112,6 +115,7 @@ export const GAMES: Game[] = [
     rating: 4.5,
     color: "green",
     emoji: "💣",
+    keywords: ["minesweeper", "mines"],
   },
   {
     id: "mahjong",
@@ -124,6 +128,7 @@ export const GAMES: Game[] = [
     rating: 4.6,
     color: "yellow",
     emoji: "🀄",
+    keywords: ["mahjong", "mahjongg", "tiles"],
   },
   {
     id: "pacman",
@@ -136,6 +141,7 @@ export const GAMES: Game[] = [
     rating: 4.9,
     color: "yellow",
     emoji: "😮",
+    keywords: ["pac-man", "pacman", "pac man"],
   },
   {
     id: "space-invaders",
@@ -148,6 +154,7 @@ export const GAMES: Game[] = [
     rating: 4.7,
     color: "green",
     emoji: "👾",
+    keywords: ["space invaders"],
   },
   {
     id: "donkey-kong",
@@ -160,6 +167,7 @@ export const GAMES: Game[] = [
     rating: 4.6,
     color: "magenta",
     emoji: "🛢️",
+    keywords: ["donkey kong"],
   },
   {
     id: "galaga",
@@ -172,6 +180,7 @@ export const GAMES: Game[] = [
     rating: 4.5,
     color: "purple",
     emoji: "🚀",
+    keywords: ["galaga", "galaxian"],
   },
   {
     id: "frogger",
@@ -184,6 +193,7 @@ export const GAMES: Game[] = [
     rating: 4.6,
     color: "green",
     emoji: "🐸",
+    keywords: ["frogger"],
   },
   {
     id: "centipede",
@@ -196,6 +206,7 @@ export const GAMES: Game[] = [
     rating: 4.4,
     color: "green",
     emoji: "🐛",
+    keywords: ["centipede"],
   },
   {
     id: "asteroids",
@@ -208,6 +219,7 @@ export const GAMES: Game[] = [
     rating: 4.7,
     color: "cyan",
     emoji: "☄️",
+    keywords: ["asteroids"],
   },
   {
     id: "breakout",
@@ -220,6 +232,7 @@ export const GAMES: Game[] = [
     rating: 4.6,
     color: "magenta",
     emoji: "🧱",
+    keywords: ["breakout", "arkanoid", "brick breaker"],
   },
   {
     id: "pong",
@@ -232,6 +245,7 @@ export const GAMES: Game[] = [
     rating: 4.3,
     color: "cyan",
     emoji: "🏓",
+    keywords: ["pong"],
   },
   {
     id: "missile-command",
@@ -244,6 +258,7 @@ export const GAMES: Game[] = [
     rating: 4.4,
     color: "magenta",
     emoji: "🎯",
+    keywords: ["missile command"],
   },
   {
     id: "qbert",
@@ -256,6 +271,7 @@ export const GAMES: Game[] = [
     rating: 4.3,
     color: "purple",
     emoji: "🔶",
+    keywords: ["qbert", "q*bert", "q bert"],
   },
   {
     id: "dig-dug",
@@ -268,6 +284,7 @@ export const GAMES: Game[] = [
     rating: 4.5,
     color: "cyan",
     emoji: "⛏️",
+    keywords: ["dig dug"],
   },
   {
     id: "super-mario",
@@ -280,6 +297,7 @@ export const GAMES: Game[] = [
     rating: 4.9,
     color: "magenta",
     emoji: "🪠",
+    keywords: ["super mario", "mario bros", "mario"],
   },
   {
     id: "snake",
@@ -292,6 +310,7 @@ export const GAMES: Game[] = [
     rating: 4.5,
     color: "green",
     emoji: "🐍",
+    keywords: ["snake", "nokia snake"],
   },
   {
     id: "bomberman",
@@ -304,6 +323,7 @@ export const GAMES: Game[] = [
     rating: 4.6,
     color: "yellow",
     emoji: "💥",
+    keywords: ["bomberman", "bomber man"],
   },
   {
     id: "duck-hunt",
@@ -316,6 +336,7 @@ export const GAMES: Game[] = [
     rating: 4.4,
     color: "cyan",
     emoji: "🦆",
+    keywords: ["duck hunt"],
   },
   {
     id: "pitfall",
@@ -328,6 +349,7 @@ export const GAMES: Game[] = [
     rating: 4.5,
     color: "green",
     emoji: "🌴",
+    keywords: ["pitfall"],
   },
   {
     id: "pinball",
@@ -340,6 +362,7 @@ export const GAMES: Game[] = [
     rating: 4.6,
     color: "purple",
     emoji: "🔮",
+    keywords: ["pinball", "3d pinball", "windows pinball"],
   },
   {
     id: "solitaire",
@@ -352,6 +375,7 @@ export const GAMES: Game[] = [
     rating: 4.5,
     color: "green",
     emoji: "🃏",
+    keywords: ["solitaire", "klondike", "patience"],
   },
   {
     id: "chess",
@@ -364,6 +388,7 @@ export const GAMES: Game[] = [
     rating: 4.8,
     color: "purple",
     emoji: "♟️",
+    keywords: ["chess"],
   },
   {
     id: "checkers",
@@ -376,6 +401,7 @@ export const GAMES: Game[] = [
     rating: 4.3,
     color: "magenta",
     emoji: "🔴",
+    keywords: ["checkers", "draughts"],
   },
   {
     id: "backgammon",
@@ -388,6 +414,7 @@ export const GAMES: Game[] = [
     rating: 4.4,
     color: "yellow",
     emoji: "🎲",
+    keywords: ["backgammon"],
   },
   {
     id: "sudoku",
@@ -400,6 +427,7 @@ export const GAMES: Game[] = [
     rating: 4.7,
     color: "cyan",
     emoji: "9️⃣",
+    keywords: ["sudoku"],
   },
   {
     id: "crossword",
@@ -412,6 +440,7 @@ export const GAMES: Game[] = [
     rating: 4.5,
     color: "yellow",
     emoji: "✏️",
+    keywords: ["crossword", "crossword puzzle"],
   },
 
   // ── External games (other Lovable projects) ─────────────────
