@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { useDifficulty } from "@/hooks/use-difficulty";
+import DifficultyBadge from "@/components/games/DifficultyBadge";
 
 const W = 300, H = 400, COLS = 8, BRICK_ROWS = 5;
 const PADDLE_W = 50, BALL_R = 5;
@@ -22,9 +24,11 @@ export default function BreakoutGame({ gameId, onGameOver }: GameComponentProps)
   const [score, setScore] = useState(0);
   const [lives, setLives] = useState(3);
   const [gameOver, setGameOver] = useState(false);
-  const stateRef = useRef({px:W/2,ball:{x:W/2,y:H-40,dx:3,dy:-3},bricks:createBricks()});
+  const stateRef = useRef({px:W/2,ball:{x:W/2,y:H-40,dx:2,dy:-2},bricks:createBricks()});
   const [,setTick] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  const difficulty = useDifficulty(score);
 
   useEffect(() => {
     if (!started || gameOver) return;
@@ -47,19 +51,18 @@ export default function BreakoutGame({ gameId, onGameOver }: GameComponentProps)
     const interval = setInterval(() => {
       const s = stateRef.current;
       const b = s.ball;
-      b.x += b.dx; b.y += b.dy;
+      // Ball speed scales with difficulty
+      const speedScale = difficulty.speedMultiplier;
+      b.x += b.dx * speedScale; b.y += b.dy * speedScale;
       if (b.x<=BALL_R||b.x>=W-BALL_R) b.dx*=-1;
       if (b.y<=BALL_R) b.dy = Math.abs(b.dy);
-      // Paddle
       if (b.y>=H-25 && b.dy>0 && Math.abs(b.x-s.px)<PADDLE_W/2+BALL_R) {
         b.dy=-Math.abs(b.dy); b.dx+=(b.x-s.px)*0.1;
       }
-      // Bottom
       if (b.y>H) {
         setLives(l => { if(l<=1){setGameOver(true);return 0;} return l-1; });
-        b.x=W/2;b.y=H-40;b.dx=3;b.dy=-3;
+        b.x=W/2;b.y=H-40;b.dx=2;b.dy=-2;
       }
-      // Bricks
       s.bricks.forEach(br => {
         if (!br.alive) return;
         if (b.x>br.x && b.x<br.x+br.w && b.y>br.y && b.y<br.y+br.h) {
@@ -70,7 +73,7 @@ export default function BreakoutGame({ gameId, onGameOver }: GameComponentProps)
       setTick(t=>t+1);
     }, 16);
     return () => clearInterval(interval);
-  }, [started, gameOver]);
+  }, [started, gameOver, difficulty.speedMultiplier]);
 
   useEffect(() => {
     if (gameOver && !savedRef.current) { savedRef.current = true; onGameOver(score, Math.round((Date.now()-startRef.current)/1000)); }
@@ -78,7 +81,7 @@ export default function BreakoutGame({ gameId, onGameOver }: GameComponentProps)
 
   const restart = () => {
     savedRef.current = false; startRef.current = Date.now();
-    stateRef.current = {px:W/2,ball:{x:W/2,y:H-40,dx:3,dy:-3},bricks:createBricks()};
+    stateRef.current = {px:W/2,ball:{x:W/2,y:H-40,dx:2,dy:-2},bricks:createBricks()};
     setScore(0); setLives(3); setGameOver(false); setStarted(true);
   };
 
@@ -89,6 +92,7 @@ export default function BreakoutGame({ gameId, onGameOver }: GameComponentProps)
         <p className="font-display text-4xl text-foreground">BRICK BREAKER</p>
         <p className="text-sm text-muted-foreground">Move the paddle to bounce the ball and smash all bricks!</p>
         <button onClick={restart} className="rounded-lg bg-secondary px-6 py-2 font-display text-sm text-secondary-foreground tracking-wider hover:bg-secondary/90">BREAK</button>
+        <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Ball speeds up as you score higher!</p>
       </div>
     );
   }
@@ -98,6 +102,7 @@ export default function BreakoutGame({ gameId, onGameOver }: GameComponentProps)
     <div className="space-y-3">
       <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm">
         <span>{"❤️".repeat(lives)}</span>
+        <DifficultyBadge difficulty={difficulty} />
         <span className="font-display text-neon-yellow">🏆 {score}</span>
       </div>
       <div ref={containerRef} className="relative mx-auto rounded-xl border border-secondary/30 overflow-hidden bg-muted/10 touch-none" style={{width:W,height:H,maxWidth:"100%"}}>

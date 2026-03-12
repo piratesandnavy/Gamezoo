@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { useDifficulty } from "@/hooks/use-difficulty";
+import DifficultyBadge from "@/components/games/DifficultyBadge";
 
 const W = 300, H = 400, PADDLE_W = 60, PADDLE_H = 8, BALL_R = 6;
 
@@ -13,8 +15,11 @@ export default function PongGame({ gameId, onGameOver }: GameComponentProps) {
   const [gameOver, setGameOver] = useState(false);
   const canvasRef = useRef<HTMLDivElement>(null);
   const stateRef = useRef({
-    px: W/2, ball: {x:W/2,y:H/2,dx:3,dy:-3}, aiX: W/2,
+    px: W/2, ball: {x:W/2,y:H/2,dx:2,dy:-2}, aiX: W/2,
   });
+
+  const totalScore = playerScore * 100;
+  const difficulty = useDifficulty(totalScore);
 
   useEffect(() => {
     if (!started || gameOver) return;
@@ -38,27 +43,25 @@ export default function PongGame({ gameId, onGameOver }: GameComponentProps) {
     const interval = setInterval(() => {
       const s = stateRef.current;
       const b = s.ball;
-      b.x += b.dx; b.y += b.dy;
-      // Walls
+      const speedScale = difficulty.speedMultiplier;
+      b.x += b.dx * speedScale; b.y += b.dy * speedScale;
       if (b.x <= BALL_R || b.x >= W - BALL_R) b.dx *= -1;
-      // AI paddle (top)
-      s.aiX += (b.x - s.aiX) * 0.06;
-      // Player paddle collision (bottom)
+      // AI tracking speed scales with difficulty: chill=slow, insane=very responsive
+      const aiSpeed = 0.03 + difficulty.index * 0.02;
+      s.aiX += (b.x - s.aiX) * aiSpeed;
       if (b.y >= H - 20 && b.dy > 0 && Math.abs(b.x - s.px) < PADDLE_W/2 + BALL_R) {
         b.dy = -Math.abs(b.dy) - 0.2;
         b.dx += (b.x - s.px) * 0.1;
       }
-      // AI paddle collision (top)
       if (b.y <= 20 && b.dy < 0 && Math.abs(b.x - s.aiX) < PADDLE_W/2 + BALL_R) {
         b.dy = Math.abs(b.dy) + 0.2;
       }
-      // Score
-      if (b.y < 0) { setPlayerScore(sc => { const ns = sc+1; if(ns>=5) setGameOver(true); return ns; }); b.x=W/2; b.y=H/2; b.dx=3; b.dy=3; }
-      if (b.y > H) { setAiScore(sc => { const ns = sc+1; if(ns>=5) setGameOver(true); return ns; }); b.x=W/2; b.y=H/2; b.dx=3; b.dy=-3; }
+      if (b.y < 0) { setPlayerScore(sc => { const ns = sc+1; if(ns>=5) setGameOver(true); return ns; }); b.x=W/2; b.y=H/2; b.dx=2; b.dy=2; }
+      if (b.y > H) { setAiScore(sc => { const ns = sc+1; if(ns>=5) setGameOver(true); return ns; }); b.x=W/2; b.y=H/2; b.dx=2; b.dy=-2; }
       setTick(t => t + 1);
     }, 16);
     return () => clearInterval(interval);
-  }, [started, gameOver]);
+  }, [started, gameOver, difficulty.speedMultiplier, difficulty.index]);
 
   useEffect(() => {
     if (gameOver && !savedRef.current) { savedRef.current = true; onGameOver(playerScore * 100, Math.round((Date.now() - startRef.current) / 1000)); }
@@ -66,7 +69,7 @@ export default function PongGame({ gameId, onGameOver }: GameComponentProps) {
 
   const restart = () => {
     savedRef.current = false; startRef.current = Date.now();
-    stateRef.current = {px: W/2, ball: {x:W/2,y:H/2,dx:3,dy:-3}, aiX: W/2};
+    stateRef.current = {px: W/2, ball: {x:W/2,y:H/2,dx:2,dy:-2}, aiX: W/2};
     setPlayerScore(0); setAiScore(0); setGameOver(false); setStarted(true);
   };
 
@@ -77,6 +80,7 @@ export default function PongGame({ gameId, onGameOver }: GameComponentProps) {
         <p className="font-display text-4xl text-foreground">NEON PONG</p>
         <p className="text-sm text-muted-foreground">Move your paddle with arrows or mouse. First to 5 wins!</p>
         <button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90 glow-cyan">PLAY</button>
+        <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ AI gets smarter as you score more points!</p>
       </div>
     );
   }
@@ -86,16 +90,13 @@ export default function PongGame({ gameId, onGameOver }: GameComponentProps) {
     <div className="space-y-3">
       <div className="flex items-center justify-center gap-8 text-lg font-display">
         <span className="text-muted-foreground">AI: {aiScore}</span>
+        <DifficultyBadge difficulty={difficulty} />
         <span className="text-primary">YOU: {playerScore}</span>
       </div>
       <div ref={canvasRef} className="relative mx-auto rounded-xl border border-primary/30 overflow-hidden bg-muted/10 touch-none" style={{width:W,height:H,maxWidth:"100%",aspectRatio:`${W}/${H}`}}>
-        {/* Center line */}
         <div className="absolute left-0 right-0 top-1/2 border-t border-dashed border-primary/20" />
-        {/* AI paddle */}
         <div className="absolute bg-secondary rounded" style={{left:s.aiX-PADDLE_W/2,top:10,width:PADDLE_W,height:PADDLE_H}} />
-        {/* Player paddle */}
         <div className="absolute bg-primary rounded glow-cyan" style={{left:s.px-PADDLE_W/2,top:H-18,width:PADDLE_W,height:PADDLE_H}} />
-        {/* Ball */}
         <div className="absolute bg-neon-yellow rounded-full" style={{left:s.ball.x-BALL_R,top:s.ball.y-BALL_R,width:BALL_R*2,height:BALL_R*2}} />
       </div>
       {gameOver && (

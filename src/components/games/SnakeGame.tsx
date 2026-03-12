@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { useDifficulty } from "@/hooks/use-difficulty";
+import DifficultyBadge from "@/components/games/DifficultyBadge";
 
 const SIZE = 15;
 
@@ -20,11 +22,16 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
   const [dir, setDir] = useState<{x:number;y:number}>({x:1,y:0});
   const [score, setScore] = useState(0);
   const [gameOver, setGameOver] = useState(false);
-  const [speed, setSpeed] = useState(150);
+  const [baseSpeed] = useState(200);
+  const [speedBonus, setSpeedBonus] = useState(0);
   const dirRef = useRef(dir);
   const snakeRef = useRef(snake);
   const foodRef = useRef(food);
   dirRef.current = dir; snakeRef.current = snake; foodRef.current = food;
+
+  const difficulty = useDifficulty(score);
+  // Effective speed: higher speedMultiplier = faster = lower interval
+  const speed = Math.max(60, (baseSpeed - speedBonus) / difficulty.speedMultiplier);
 
   useEffect(() => {
     if (!started || gameOver) return;
@@ -52,7 +59,7 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
       if (head.x === foodRef.current.x && head.y === foodRef.current.y) {
         setScore(sc => sc + 10);
         setFood(randomFood(newSnake));
-        setSpeed(sp => Math.max(60, sp - 3));
+        setSpeedBonus(b => b + 3);
       } else {
         newSnake.pop();
       }
@@ -68,7 +75,7 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
   const restart = () => {
     savedRef.current = false; startRef.current = Date.now();
     const s = [{x:7,y:7}];
-    setSnake(s); setFood(randomFood(s)); setDir({x:1,y:0}); setScore(0); setGameOver(false); setSpeed(150); setStarted(true);
+    setSnake(s); setFood(randomFood(s)); setDir({x:1,y:0}); setScore(0); setGameOver(false); setSpeedBonus(0); setStarted(true);
   };
 
   const changeDir = (d: {x:number;y:number}) => {
@@ -82,7 +89,7 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
         <p className="font-display text-4xl text-foreground">PIXEL SNAKE</p>
         <p className="text-sm text-muted-foreground">Eat food, grow longer, don't crash. Arrow keys or WASD.</p>
         <button onClick={restart} className="rounded-lg bg-neon-green px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90">SLITHER</button>
-        <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Earn points for food eaten, 💎 gems for long snakes!</p>
+        <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Starts easy, gets faster as you score!</p>
       </div>
     );
   }
@@ -93,6 +100,7 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
     <div className="space-y-3">
       <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm">
         <span className="font-display text-neon-green">🐍 {snake.length}</span>
+        <DifficultyBadge difficulty={difficulty} />
         <span className="font-display text-neon-yellow">🏆 {score}</span>
       </div>
       <div className="grid gap-px mx-auto rounded-lg overflow-hidden bg-border/10" style={{gridTemplateColumns:`repeat(${SIZE},1fr)`,maxWidth:320}}>

@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { useDifficulty } from "@/hooks/use-difficulty";
+import DifficultyBadge from "@/components/games/DifficultyBadge";
 
 const GRID = [
   "##########",
@@ -40,6 +42,8 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
   const ghostsRef = useRef(ghosts);
   ghostsRef.current = ghosts;
 
+  const difficulty = useDifficulty(score);
+
   const canMove = (x: number, y: number) => x >= 0 && x < COLS && y >= 0 && y < ROWS && GRID[y][x] !== "#";
 
   const movePlayer = useCallback((dx: number, dy: number) => {
@@ -62,28 +66,30 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
     return () => window.removeEventListener("keydown", handler);
   }, [started, gameOver, movePlayer]);
 
-  // Ghost movement
+  // Ghost movement — speed and aggression scale with difficulty
   useEffect(() => {
     if (!started || gameOver) return;
     const dirs = [[0,-1],[0,1],[-1,0],[1,0]];
+    // Ghost speed: chill=600ms, normal=400ms, hard=280ms, insane=200ms
+    const ghostSpeed = Math.max(200, 600 / difficulty.speedMultiplier);
+    // Chase probability: chill=25%, normal=50%, hard=70%, insane=85%
+    const chaseProbability = Math.min(0.85, 0.25 + difficulty.index * 0.2);
     const interval = setInterval(() => {
       setGhosts(prev => prev.map(g => {
         const options = dirs.filter(([dx,dy]) => canMove(g.x+dx, g.y+dy));
         if (options.length === 0) return g;
-        // Prefer toward player
         const sorted = [...options].sort((a,b) => {
           const da = Math.abs(g.x+a[0]-pRef.current.x)+Math.abs(g.y+a[1]-pRef.current.y);
           const db = Math.abs(g.x+b[0]-pRef.current.x)+Math.abs(g.y+b[1]-pRef.current.y);
           return da - db;
         });
-        const pick = Math.random() < 0.5 ? sorted[0] : options[Math.floor(Math.random()*options.length)];
+        const pick = Math.random() < chaseProbability ? sorted[0] : options[Math.floor(Math.random()*options.length)];
         return {...g, x: g.x+pick[0], y: g.y+pick[1]};
       }));
-    }, 400);
+    }, ghostSpeed);
     return () => clearInterval(interval);
-  }, [started, gameOver]);
+  }, [started, gameOver, difficulty.speedMultiplier, difficulty.index]);
 
-  // Collision check
   useEffect(() => {
     if (gameOver) return;
     const hit = ghosts.some(g => g.x === px && g.y === py);
@@ -93,7 +99,6 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
     }
   }, [ghosts, px, py, lives, gameOver]);
 
-  // Win check
   useEffect(() => {
     if (dots.size === 0 && started && !gameOver) {
       setScore(s => s + 500);
@@ -122,7 +127,7 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
         <p className="font-display text-4xl text-foreground">CHOMPER</p>
         <p className="text-sm text-muted-foreground">Eat all the dots, avoid the ghosts. Arrow keys or WASD.</p>
         <button onClick={restart} className="rounded-lg bg-neon-yellow px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90">CHOMP!</button>
-        <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Earn points for dots eaten, 💎 gems for clearing the maze!</p>
+        <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Ghosts get smarter and faster as you score!</p>
       </div>
     );
   }
@@ -131,6 +136,7 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
     <div className="space-y-3">
       <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm">
         <span>{"❤️".repeat(lives)}</span>
+        <DifficultyBadge difficulty={difficulty} />
         <span className="font-display text-neon-yellow">🏆 {score}</span>
       </div>
       <div className="grid gap-px mx-auto rounded-lg overflow-hidden" style={{gridTemplateColumns:`repeat(${COLS},1fr)`,maxWidth:320}}>

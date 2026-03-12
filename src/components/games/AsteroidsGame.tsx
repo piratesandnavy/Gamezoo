@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { useDifficulty } from "@/hooks/use-difficulty";
+import DifficultyBadge from "@/components/games/DifficultyBadge";
 
 const W = 300, H = 350;
 interface Asteroid { x:number;y:number;dx:number;dy:number;size:number;id:number; }
@@ -19,14 +21,17 @@ export default function AsteroidsGame({ gameId, onGameOver }: GameComponentProps
   const keysRef = useRef(new Set<string>());
   const [,setTick] = useState(0);
 
+  const difficulty = useDifficulty(score);
+
   function spawnAsteroids(count:number) {
     const s = stateRef.current;
+    const speedMult = difficulty.speedMultiplier;
     for (let i=0;i<count;i++) {
       const edge = Math.floor(Math.random()*4);
       let x=0,y=0;
       if(edge===0){x=Math.random()*W;y=0;} else if(edge===1){x=W;y=Math.random()*H;}
       else if(edge===2){x=Math.random()*W;y=H;} else {x=0;y=Math.random()*H;}
-      s.asteroids.push({x,y,dx:(Math.random()-0.5)*2,dy:(Math.random()-0.5)*2,size:3,id:s.nextId++});
+      s.asteroids.push({x,y,dx:(Math.random()-0.5)*2*speedMult,dy:(Math.random()-0.5)*2*speedMult,size:3,id:s.nextId++});
     }
   }
 
@@ -40,7 +45,8 @@ export default function AsteroidsGame({ gameId, onGameOver }: GameComponentProps
 
   useEffect(() => {
     if (!started||gameOver) return;
-    spawnAsteroids(4);
+    // Start with fewer asteroids at chill
+    spawnAsteroids(Math.max(2, Math.round(4 * difficulty.enemyMultiplier)));
     const interval = setInterval(()=>{
       const s = stateRef.current;
       const keys = keysRef.current;
@@ -55,7 +61,6 @@ export default function AsteroidsGame({ gameId, onGameOver }: GameComponentProps
       s.dx*=0.99; s.dy*=0.99;
       s.bullets = s.bullets.map(b=>({...b,x:b.x+b.dx,y:b.y+b.dy})).filter(b=>b.x>=0&&b.x<=W&&b.y>=0&&b.y<=H);
       s.asteroids.forEach(a=>{a.x=(a.x+a.dx+W)%W;a.y=(a.y+a.dy+H)%H;});
-      // Bullet-asteroid collision
       const newAsteroids: Asteroid[] = [];
       s.asteroids = s.asteroids.filter(a=>{
         const hitIdx = s.bullets.findIndex(b=>Math.hypot(b.x-a.x,b.y-a.y)<a.size*8);
@@ -63,18 +68,17 @@ export default function AsteroidsGame({ gameId, onGameOver }: GameComponentProps
           s.bullets.splice(hitIdx,1);
           setScore(sc=>sc+a.size*20);
           if(a.size>1){
-            newAsteroids.push({x:a.x,y:a.y,dx:a.dy,dy:-a.dx,size:a.size-1,id:s.nextId++});
-            newAsteroids.push({x:a.x,y:a.y,dx:-a.dy,dy:a.dx,size:a.size-1,id:s.nextId++});
+            const sm = difficulty.speedMultiplier;
+            newAsteroids.push({x:a.x,y:a.y,dx:a.dy*sm,dy:-a.dx*sm,size:a.size-1,id:s.nextId++});
+            newAsteroids.push({x:a.x,y:a.y,dx:-a.dy*sm,dy:a.dx*sm,size:a.size-1,id:s.nextId++});
           }
           return false;
         }
         return true;
       });
       s.asteroids.push(...newAsteroids);
-      // Player collision
       if(s.asteroids.some(a=>Math.hypot(s.px-a.x,s.py-a.y)<a.size*7)) setGameOver(true);
-      // Respawn
-      if(s.asteroids.length<2) spawnAsteroids(3);
+      if(s.asteroids.length<2) spawnAsteroids(Math.max(2, Math.round(3 * difficulty.enemyMultiplier)));
       setTick(t=>t+1);
     },30);
     return ()=>clearInterval(interval);
@@ -97,6 +101,7 @@ export default function AsteroidsGame({ gameId, onGameOver }: GameComponentProps
         <p className="font-display text-4xl text-foreground">SPACE ROCKS</p>
         <p className="text-sm text-muted-foreground">Arrows to steer, ↑ to thrust, Space to shoot!</p>
         <button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90 glow-cyan">LAUNCH</button>
+        <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Starts gentle, asteroids get faster as you score!</p>
       </div>
     );
   }
@@ -107,10 +112,10 @@ export default function AsteroidsGame({ gameId, onGameOver }: GameComponentProps
     <div className="space-y-3">
       <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm">
         <span className="font-display text-primary">☄️ {s.asteroids.length}</span>
+        <DifficultyBadge difficulty={difficulty} />
         <span className="font-display text-neon-yellow">🏆 {score}</span>
       </div>
       <div className="relative mx-auto rounded-xl border border-primary/30 overflow-hidden bg-background" style={{width:W,height:H,maxWidth:"100%"}}>
-        {/* Ship */}
         <div className="absolute text-lg" style={{left:s.px-8,top:s.py-8,transform:`rotate(${s.angle}rad)`}}>🔺</div>
         {s.bullets.map((b,i)=><div key={i} className="absolute w-1 h-1 bg-neon-yellow rounded-full" style={{left:b.x,top:b.y}} />)}
         {s.asteroids.map(a=><div key={a.id} className="absolute" style={{left:a.x-sizeMap[a.size]/2,top:a.y-sizeMap[a.size]/2,fontSize:sizeMap[a.size]}}>☄️</div>)}

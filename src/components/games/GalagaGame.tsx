@@ -1,9 +1,13 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { useDifficulty } from "@/hooks/use-difficulty";
+import DifficultyBadge from "@/components/games/DifficultyBadge";
+
 const COLS=11,ROWS=14;
 interface Alien{x:number;y:number;alive:boolean;swooping:boolean;sy:number;}
 interface Bullet{x:number;y:number;}
+
 export default function GalagaGame({gameId,onGameOver}:GameComponentProps){
   const startRef=useRef(Date.now());const savedRef=useRef(false);
   const [started,setStarted]=useState(false);const [px,setPx]=useState(5);const [score,setScore]=useState(0);
@@ -11,7 +15,14 @@ export default function GalagaGame({gameId,onGameOver}:GameComponentProps){
   const [aliens,setAliens]=useState<Alien[]>([]);const [bullets,setBullets]=useState<Bullet[]>([]);const [dir,setDir]=useState(1);
   const pxRef=useRef(5);pxRef.current=px;
 
-  const spawnWave=(w:number)=>{const a:Alien[]=[];for(let r=0;r<Math.min(3+w,5);r++)for(let c=2;c<COLS-2;c++)a.push({x:c,y:r+1,alive:true,swooping:false,sy:0});return a;};
+  const difficulty = useDifficulty(score);
+
+  const spawnWave=(w:number)=>{
+    const rows = Math.min(2 + Math.floor((w * difficulty.enemyMultiplier) / 2), 5);
+    const a:Alien[]=[];
+    for(let r=0;r<rows;r++)for(let c=2;c<COLS-2;c++)a.push({x:c,y:r+1,alive:true,swooping:false,sy:0});
+    return a;
+  };
 
   useEffect(()=>{if(!started||gameOver)return;
     const kd=(e:KeyboardEvent)=>{if(e.key==="ArrowLeft")setPx(p=>Math.max(0,p-1));if(e.key==="ArrowRight")setPx(p=>Math.min(COLS-1,p+1));if(e.key===" "){e.preventDefault();setBullets(b=>b.length<3?[...b,{x:pxRef.current,y:ROWS-2}]:b);}};
@@ -21,6 +32,9 @@ export default function GalagaGame({gameId,onGameOver}:GameComponentProps){
   useEffect(()=>{if(!started||gameOver)return;setAliens(spawnWave(wave));},[started,wave,gameOver]);
 
   useEffect(()=>{if(!started||gameOver)return;
+    // Game loop speed scales with difficulty
+    const loopSpeed = Math.max(120, 300 / difficulty.speedMultiplier);
+    const swoopChance = 0.01 + difficulty.index * 0.01;
     const interval=setInterval(()=>{
       setBullets(prev=>prev.map(b=>({...b,y:b.y-1})).filter(b=>b.y>=0));
       setAliens(prev=>{
@@ -29,25 +43,35 @@ export default function GalagaGame({gameId,onGameOver}:GameComponentProps){
         const mx=Math.max(...alive.map(al=>al.x)),mn=Math.min(...alive.map(al=>al.x));
         let d=dir;if(mx>=COLS-1&&d===1){d=-1;setDir(-1);}if(mn<=0&&d===-1){d=1;setDir(1);}
         a=a.map(al=>al.alive?{...al,x:al.x+d}:al);
-        // Random swoop
-        if(Math.random()<0.03){const sw=alive[Math.floor(Math.random()*alive.length)];if(sw)sw.swooping=true;}
+        if(Math.random()<swoopChance){const sw=alive[Math.floor(Math.random()*alive.length)];if(sw)sw.swooping=true;}
         a.forEach(al=>{if(al.swooping){al.sy+=0.5;if(al.y+al.sy>ROWS){al.swooping=false;al.sy=0;}}});
-        // Hit check
         setBullets(bp=>{let nb=[...bp];a.forEach(al=>{if(!al.alive)return;const hi=nb.findIndex(b=>b.x===al.x&&(b.y===al.y||b.y===Math.floor(al.y+al.sy)));if(hi!==-1){al.alive=false;nb.splice(hi,1);setScore(s=>s+50);}});return nb;});
         if(a.some(al=>al.alive&&(al.y>=ROWS-1||Math.floor(al.y+al.sy)>=ROWS-1)))setGameOver(true);
         return a;
       });
-    },200);
+    },loopSpeed);
     return()=>clearInterval(interval);
-  },[started,gameOver,dir]);
+  },[started,gameOver,dir,difficulty.speedMultiplier,difficulty.index]);
 
   useEffect(()=>{if(gameOver&&!savedRef.current){savedRef.current=true;onGameOver(score,Math.round((Date.now()-startRef.current)/1000));}},[gameOver,score,onGameOver]);
   const restart=()=>{savedRef.current=false;startRef.current=Date.now();setPx(5);setScore(0);setWave(1);setDir(1);setBullets([]);setGameOver(false);setStarted(true);};
 
-  if(!started)return(<div className="text-center space-y-4 py-8"><p className="text-[11rem] leading-none animate-float">🚀</p><p className="font-display text-4xl text-foreground">GALAXY SWARM</p><p className="text-sm text-muted-foreground">Blast alien swarms! Arrows to move, Space to shoot.</p><button onClick={restart} className="rounded-lg bg-accent px-6 py-2 font-display text-sm text-accent-foreground tracking-wider hover:bg-accent/90">LAUNCH!</button></div>);
+  if(!started)return(
+    <div className="text-center space-y-4 py-8">
+      <p className="text-[11rem] leading-none animate-float">🚀</p>
+      <p className="font-display text-4xl text-foreground">GALAXY SWARM</p>
+      <p className="text-sm text-muted-foreground">Blast alien swarms! Arrows to move, Space to shoot.</p>
+      <button onClick={restart} className="rounded-lg bg-accent px-6 py-2 font-display text-sm text-accent-foreground tracking-wider hover:bg-accent/90">LAUNCH!</button>
+      <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Aliens get faster and swoop more as you score!</p>
+    </div>
+  );
 
   return(<div className="space-y-3">
-    <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm"><span className="font-display text-accent">WAVE {wave}</span><span className="font-display text-neon-yellow">🏆 {score}</span></div>
+    <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm">
+      <span className="font-display text-accent">WAVE {wave}</span>
+      <DifficultyBadge difficulty={difficulty} />
+      <span className="font-display text-neon-yellow">🏆 {score}</span>
+    </div>
     <div className="grid gap-px mx-auto rounded-lg overflow-hidden" style={{gridTemplateColumns:`repeat(${COLS},1fr)`,maxWidth:280}}>
       {Array.from({length:ROWS},(_,y)=>Array.from({length:COLS},(_,x)=>{
         const isP=x===px&&y===ROWS-1;const al=aliens.find(a=>a.alive&&a.x===x&&(a.swooping?Math.floor(a.y+a.sy)===y:a.y===y));

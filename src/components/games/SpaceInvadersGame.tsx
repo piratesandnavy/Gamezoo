@@ -1,14 +1,16 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { useDifficulty } from "@/hooks/use-difficulty";
+import DifficultyBadge from "@/components/games/DifficultyBadge";
 
 const COLS = 12, ROWS = 16;
 
 interface Invader { x: number; y: number; alive: boolean; }
 interface Bullet { x: number; y: number; }
 
-function createWave(wave: number): Invader[] {
-  const rows = Math.min(3 + Math.floor(wave / 2), 5);
+function createWave(wave: number, enemyMult: number): Invader[] {
+  const rows = Math.min(2 + Math.floor((wave * enemyMult) / 2), 5);
   const inv: Invader[] = [];
   for (let r = 0; r < rows; r++)
     for (let c = 1; c < COLS - 1; c++) inv.push({x: c, y: r + 1, alive: true});
@@ -21,7 +23,7 @@ export default function SpaceInvadersGame({ gameId, onGameOver }: GameComponentP
   const [started, setStarted] = useState(false);
   const [px, setPx] = useState(6);
   const [bullets, setBullets] = useState<Bullet[]>([]);
-  const [invaders, setInvaders] = useState<Invader[]>(() => createWave(1));
+  const [invaders, setInvaders] = useState<Invader[]>([]);
   const [invDir, setInvDir] = useState(1);
   const [score, setScore] = useState(0);
   const [wave, setWave] = useState(1);
@@ -29,6 +31,8 @@ export default function SpaceInvadersGame({ gameId, onGameOver }: GameComponentP
   const keysRef = useRef(new Set<string>());
   const pxRef = useRef(px);
   pxRef.current = px;
+
+  const difficulty = useDifficulty(score);
 
   useEffect(() => {
     if (!started || gameOver) return;
@@ -38,7 +42,7 @@ export default function SpaceInvadersGame({ gameId, onGameOver }: GameComponentP
     return () => { window.removeEventListener("keydown", kd); window.removeEventListener("keyup", ku); };
   }, [started, gameOver]);
 
-  // Game loop
+  // Player + bullet loop
   useEffect(() => {
     if (!started || gameOver) return;
     const interval = setInterval(() => {
@@ -46,17 +50,15 @@ export default function SpaceInvadersGame({ gameId, onGameOver }: GameComponentP
       if (keys.has("ArrowLeft") || keys.has("a")) setPx(p => Math.max(0, p - 1));
       if (keys.has("ArrowRight") || keys.has("d")) setPx(p => Math.min(COLS - 1, p + 1));
       if (keys.has(" ")) { keys.delete(" "); setBullets(b => b.length < 3 ? [...b, {x: pxRef.current, y: ROWS - 2}] : b); }
-
-      // Move bullets
       setBullets(prev => prev.map(b => ({...b, y: b.y - 1})).filter(b => b.y >= 0));
     }, 100);
     return () => clearInterval(interval);
   }, [started, gameOver]);
 
-  // Move invaders
+  // Move invaders — speed scales with difficulty
   useEffect(() => {
     if (!started || gameOver) return;
-    const speed = Math.max(200, 600 - wave * 50);
+    const baseSpeed = Math.max(200, 800 / difficulty.speedMultiplier - wave * 30);
     const interval = setInterval(() => {
       setInvaders(prev => {
         const alive = prev.filter(i => i.alive);
@@ -70,9 +72,9 @@ export default function SpaceInvadersGame({ gameId, onGameOver }: GameComponentP
         if (moveDown) setInvDir(dir);
         return prev.map(i => i.alive ? {...i, x: i.x + dir, y: moveDown ? i.y + 1 : i.y} : i);
       });
-    }, Math.max(200, 600 - wave * 50));
+    }, baseSpeed);
     return () => clearInterval(interval);
-  }, [started, gameOver, wave, invDir]);
+  }, [started, gameOver, wave, invDir, difficulty.speedMultiplier]);
 
   // Collision detection
   useEffect(() => {
@@ -86,18 +88,16 @@ export default function SpaceInvadersGame({ gameId, onGameOver }: GameComponentP
           if (hit !== -1) { newInv[hit].alive = false; setScore(s => s + 50); return false; }
           return true;
         });
-        // Check if invaders reached bottom
         if (newInv.some(i => i.alive && i.y >= ROWS - 1)) { setGameOver(true); }
-        // Check wave clear
         if (newInv.every(i => !i.alive)) {
           setWave(w => w + 1);
-          return createWave(wave + 1);
+          return createWave(wave + 1, difficulty.enemyMultiplier);
         }
         return newInv;
       });
       return newBullets;
     });
-  }, [bullets, gameOver, wave]);
+  }, [bullets, gameOver, wave, difficulty.enemyMultiplier]);
 
   useEffect(() => {
     if (gameOver && !savedRef.current) { savedRef.current = true; onGameOver(score, Math.round((Date.now() - startRef.current) / 1000)); }
@@ -105,7 +105,7 @@ export default function SpaceInvadersGame({ gameId, onGameOver }: GameComponentP
 
   const restart = () => {
     savedRef.current = false; startRef.current = Date.now();
-    setPx(6); setBullets([]); setInvaders(createWave(1)); setInvDir(1); setScore(0); setWave(1); setGameOver(false); setStarted(true);
+    setPx(6); setBullets([]); setInvaders(createWave(1, 0.5)); setInvDir(1); setScore(0); setWave(1); setGameOver(false); setStarted(true);
   };
 
   const shoot = useCallback(() => setBullets(b => b.length < 3 ? [...b, {x: pxRef.current, y: ROWS - 2}] : b), []);
@@ -117,7 +117,7 @@ export default function SpaceInvadersGame({ gameId, onGameOver }: GameComponentP
         <p className="font-display text-4xl text-foreground">STAR INVADERS</p>
         <p className="text-sm text-muted-foreground">Arrows to move, Space to shoot. Stop the alien invasion!</p>
         <button onClick={restart} className="rounded-lg bg-neon-green px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90">DEFEND EARTH</button>
-        <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Earn points for each alien, 💎 gems for clearing waves!</p>
+        <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Starts chill, ramps up as you score!</p>
       </div>
     );
   }
@@ -126,6 +126,7 @@ export default function SpaceInvadersGame({ gameId, onGameOver }: GameComponentP
     <div className="space-y-3">
       <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm">
         <span className="font-display text-neon-green">WAVE {wave}</span>
+        <DifficultyBadge difficulty={difficulty} />
         <span className="font-display text-neon-yellow">🏆 {score}</span>
       </div>
       <div className="grid gap-px mx-auto rounded-lg overflow-hidden bg-border/10" style={{gridTemplateColumns:`repeat(${COLS},1fr)`,maxWidth:300}}>
