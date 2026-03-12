@@ -222,7 +222,7 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
       <div className="text-center space-y-4 py-8 flex flex-col items-center justify-center h-full">
         <p className="text-[11rem] leading-none animate-float">😋</p>
         <p className="font-display text-4xl text-foreground">CHOMPER</p>
-        <p className="text-sm text-muted-foreground">Eat all the dots, avoid the ghosts. Arrow keys or WASD.</p>
+        <p className="text-sm text-muted-foreground">Eat all the dots, avoid the ghosts. Swipe, tap arrows, or use WASD.</p>
         <button onClick={restart} className="rounded-lg bg-neon-yellow px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90">CHOMP!</button>
         <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Ghosts get smarter and faster as you score!</p>
       </div>
