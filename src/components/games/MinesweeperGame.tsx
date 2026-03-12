@@ -43,8 +43,8 @@ export default function MinesweeperGame({ gameId, onGameOver }: GameComponentPro
     if (gameOver) return;
     const b = board.map(r => r.map(c => ({...c})));
     if (b[y][x].flagged || b[y][x].revealed) return;
-    if (flagMode) { b[y][x].flagged = !b[y][x].flagged; setBoard(b); return; }
-    if (b[y][x].mine) { b[y][x].revealed = true; setBoard(b); setGameOver(true); return; }
+    if (flagMode) { b[y][x].flagged = !b[y][x].flagged; playInvalid(); setBoard(b); return; }
+    if (b[y][x].mine) { b[y][x].revealed = true; setBoard(b); playGameOver(); setGameOver(true); return; }
     // Flood fill
     const stack = [[x,y]];
     while (stack.length) {
