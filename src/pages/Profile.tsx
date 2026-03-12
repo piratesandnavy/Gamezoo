@@ -3,7 +3,7 @@ import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
 import { Navigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Calendar, Crown, Pencil, X, Check, Rocket, Zap, ArrowUpRight, Camera, Copy, Gift, Users, Gem, Star, Trophy, Sparkles, QrCode } from "lucide-react";
+import { Calendar, Crown, Pencil, X, Check, Rocket, Zap, ArrowUpRight, Camera, Copy, Gift, Users, Gem, Star, Trophy, Sparkles, QrCode, ShieldCheck } from "lucide-react";
 import StatsBar from "@/components/StatsBar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -259,7 +259,7 @@ export default function Profile() {
             <div className="grid grid-cols-3 gap-3">
               {[
                 { count: 1, reward: "50 Gems", icon: Gem, color: "text-neon-yellow", bg: "bg-neon-yellow/10 border-neon-yellow/30" },
-                { count: 3, reward: "Rare Badge", icon: Trophy, color: "text-primary", bg: "bg-primary/10 border-primary/30" },
+                { count: 3, reward: "Rare Badge", icon: ShieldCheck, color: "text-primary", bg: "bg-primary/10 border-primary/30" },
                 { count: 5, reward: "500 Gems + Epic Loot", icon: Sparkles, color: "text-secondary", bg: "bg-secondary/10 border-secondary/30" },
               ].map((tier, i) => (
                 <motion.div
