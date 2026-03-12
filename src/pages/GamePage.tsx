@@ -53,6 +53,12 @@ import GardenGuard from "@/components/games/GardenGuard";
 import FortFauna from "@/components/games/FortFauna";
 import HillGlider from "@/components/games/HillGlider";
 import WaveRider from "@/components/games/WaveRider";
+import OfficeToss from "@/components/games/OfficeToss";
+import DartFling from "@/components/games/DartFling";
+import GemSwap from "@/components/games/GemSwap";
+import CrystalChain from "@/components/games/CrystalChain";
+import PegPop from "@/components/games/PegPop";
+import BounceBlitz from "@/components/games/BounceBlitz";
 import { toast } from "sonner";
 
 import { useGameSession } from "@/hooks/use-game-session";
