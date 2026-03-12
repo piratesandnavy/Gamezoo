@@ -187,6 +187,7 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
       }
       setMoves((m) => m + 1);
       setSelected(null);
+      playFoundation();
       return true;
     }
     return false;
