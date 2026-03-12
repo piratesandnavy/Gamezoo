@@ -347,7 +347,7 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
       </div>
 
       {/* Stats bar below board */}
-      <div className="flex items-center justify-center gap-4 rounded-lg bg-muted/30 px-4 py-2">
+      <div className="flex items-center justify-center gap-2 sm:gap-4 rounded-lg bg-muted/30 px-2 sm:px-4 py-2 whitespace-nowrap text-[10px] sm:text-xs">
         <span className="font-display text-xs tracking-wider text-primary">{moves} MOVES</span>
         <span className="text-border">•</span>
         <span className="font-display text-xs tracking-wider text-muted-foreground">{formatTime(elapsed)}</span>
