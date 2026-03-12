@@ -62,6 +62,7 @@ export default function PongGame({ gameId, onGameOver }: GameComponentProps) {
       const aiSpeed = 0.03 + difficulty.index * 0.02;
       s.aiX += (b.x - s.aiX) * aiSpeed;
       if (b.y >= H - 20 && b.dy > 0 && Math.abs(b.x - s.px) < PADDLE_W/2 + BALL_R) {
+        playBounce();
         b.dy = -Math.abs(b.dy) - 0.2;
         b.dx += (b.x - s.px) * 0.1;
       }
