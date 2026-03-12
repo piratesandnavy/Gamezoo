@@ -69,7 +69,7 @@ export default function PongGame({ gameId, onGameOver }: GameComponentProps) {
       if (b.y <= 20 && b.dy < 0 && Math.abs(b.x - s.aiX) < PADDLE_W/2 + BALL_R) {
         b.dy = Math.abs(b.dy) + 0.2;
       }
-      if (b.y < 0) { setPlayerScore(sc => { const ns = sc+1; if(ns>=5) setGameOver(true); return ns; }); b.x=W/2; b.y=H/2; b.dx=2; b.dy=2; }
+      if (b.y < 0) { playScore(); setPlayerScore(sc => { const ns = sc+1; if(ns>=5) setGameOver(true); return ns; }); b.x=W/2; b.y=H/2; b.dx=2; b.dy=2; }
       if (b.y > H) { setAiScore(sc => { const ns = sc+1; if(ns>=5) setGameOver(true); return ns; }); b.x=W/2; b.y=H/2; b.dx=2; b.dy=-2; }
       setTick(t => t + 1);
     }, 16);
