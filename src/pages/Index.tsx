@@ -12,7 +12,7 @@ import {
   Sword, Shield, Trophy, Target, Zap, Flame, Crown, Dice1,
   Crosshair, Heart, Star, Rocket, Ghost, Skull, Gem, Bug,
   Puzzle, Joystick, Timer, Bomb, Wand2, Swords, CircleDot, Hexagon,
-  ArrowUpDown,
+  ArrowUpDown, Search, X as XIcon,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -47,6 +47,8 @@ export default function Index() {
   const [sortBy, setSortBy] = useState<SortOption>("popular");
   const [popularSort, setPopularSort] = useState<"plays" | "rating">("rating");
   const [visibleCount, setVisibleCount] = useState(6);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
 
   // Fetch popular games by real session count (staleTime: 5 min)
   const { data: popularGameIds } = useQuery({
@@ -127,7 +129,11 @@ export default function Index() {
 
   // Sorted all-games list
   const sortedGames = useMemo(() => {
-    const list = [...GAMES];
+    let list = [...GAMES];
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      list = list.filter(g => g.title.toLowerCase().includes(q) || g.genre.toLowerCase().includes(q) || g.description.toLowerCase().includes(q));
+    }
     switch (sortBy) {
       case "popular":
         return list.sort((a, b) => b.totalPlays - a.totalPlays);
@@ -144,7 +150,7 @@ export default function Index() {
       default:
         return list;
     }
-  }, [sortBy]);
+  }, [sortBy, searchQuery]);
 
   return (
     <div className="min-h-screen">
@@ -288,7 +294,27 @@ export default function Index() {
       {/* All Games Grid */}
       <section className="container pb-20">
         <div className="mb-8 flex items-center justify-between">
-          <h2 className="font-display text-xl font-bold tracking-wide text-foreground">ALL {GAMES.length} GAMES</h2>
+          <h2 className="font-display text-xl font-bold tracking-wide text-foreground">ALL {sortedGames.length} GAMES</h2>
+          <div className="flex items-center gap-2">
+            {searchOpen ? (
+              <div className="flex items-center gap-1">
+                <input
+                  autoFocus
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => { setSearchQuery(e.target.value); setVisibleCount(6); }}
+                  placeholder="Search games..."
+                  className="h-8 w-40 sm:w-56 rounded-md border border-border bg-muted/50 px-3 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary font-display tracking-wider"
+                />
+                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setSearchOpen(false); setSearchQuery(""); }}>
+                  <XIcon className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+            ) : (
+              <Button variant="outline" size="icon" className="h-8 w-8 border-border hover:bg-muted" onClick={() => setSearchOpen(true)}>
+                <Search className="h-3.5 w-3.5" />
+              </Button>
+            )}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="icon" className="h-8 w-8 border-border hover:bg-muted">
@@ -307,6 +333,7 @@ export default function Index() {
                 ))}
               </DropdownMenuContent>
             </DropdownMenu>
+          </div>
         </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {sortedGames.slice(0, visibleCount).map((game, i) => (
