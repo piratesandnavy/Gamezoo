@@ -24,7 +24,7 @@ export default function CrosswordGame({gameId,onGameOver}:GameComponentProps){
   const startRef=useRef(Date.now());const savedRef=useRef(false);
   const puzzle=PUZZLES[0];
   const [started,setStarted]=useState(false);
-  const [userGrid,setUserGrid]=useState(puzzle.grid.map(r=>r.map(c=>c===" "?" ":"")));
+  const [userGrid,setUserGrid]=useState<string[][]>(puzzle.grid.map(r=>r.map(c=>c===" "?" ":"")));
   const [selected,setSelected]=useState<[number,number]|null>(null);
   const [won,setWon]=useState(false);
 
