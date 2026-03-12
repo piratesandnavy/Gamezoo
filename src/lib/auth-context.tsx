@@ -84,6 +84,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (session?.user) {
         // Use setTimeout to avoid potential Supabase deadlock during callback
         setTimeout(async () => {
+          // Track referral on first sign-in after signup
+          if (event === "SIGNED_IN") {
+            const referrer = localStorage.getItem("gamezoo_referrer");
+            if (referrer) {
+              localStorage.removeItem("gamezoo_referrer");
+              // Look up referrer's user_id from profiles
+              const { data: referrerProfile } = await supabase
+                .from("profiles")
+                .select("user_id")
+                .eq("username", referrer)
+                .single();
+              if (referrerProfile && referrerProfile.user_id !== session.user.id) {
+                await supabase.from("referrals").insert({
+                  referrer_id: referrerProfile.user_id,
+                  referred_id: session.user.id,
+                });
+              }
+            }
+          }
           const profile = await fetchProfile(session.user);
           setUser(profile);
           setLoading(false);
