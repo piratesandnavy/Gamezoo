@@ -269,7 +269,7 @@ export default function Index() {
       </section>
 
       {/* Stats */}
-      {isAuthenticated && (
+      {isAuthenticated && !searchQuery && (
         <section className="container pb-8">
           <StatsBar />
         </section>
