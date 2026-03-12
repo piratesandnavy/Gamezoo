@@ -124,7 +124,7 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
   if (!started) {
     return (
       <div className="text-center space-y-4 py-8">
-        <p className="text-[11rem] leading-none animate-float">😮</p>
+        <p className="text-[11rem] leading-none animate-float">🍽️</p>
         <p className="font-display text-4xl text-foreground">CHOMPER</p>
         <p className="text-sm text-muted-foreground">Eat all the dots, avoid the ghosts. Arrow keys or WASD.</p>
         <button onClick={restart} className="rounded-lg bg-neon-yellow px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90">CHOMP!</button>
