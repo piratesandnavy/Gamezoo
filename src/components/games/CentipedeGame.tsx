@@ -40,7 +40,7 @@ export default function CentipedeGame({gameId,onGameOver}:GameComponentProps){
           if(idx!==-1){const hitSeg=newSegs.findIndex(s=>s.x===nb[idx].x&&s.y===nb[idx].y);
             if(hitSeg!==-1){newSegs.splice(hitSeg,1);playCapture();setScore(s=>s+10);mushrooms.add(`${nb[idx].x},${nb[idx].y}`);}
             nb.splice(idx,1);}return nb;});
-        if(newSegs.some(s=>s.y>=ROWS-1))setGameOver(true);
+        if(newSegs.some(s=>s.y>=ROWS-1)){playGameOver();setGameOver(true);}
         return newSegs;
       });
     },speed);return()=>clearInterval(interval);
