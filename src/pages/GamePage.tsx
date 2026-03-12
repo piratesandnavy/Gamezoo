@@ -93,6 +93,7 @@ import SlopeSurf from "@/components/games/SlopeSurf";
 import HillDive from "@/components/games/HillDive";
 import RoofLeap from "@/components/games/RoofLeap";
 import GlassRun from "@/components/games/GlassRun";
+import { useIsMobile } from "@/hooks/use-mobile";
 import BugReportForm from "@/components/BugReportForm";
 import ShareButton from "@/components/ShareButton";
 
