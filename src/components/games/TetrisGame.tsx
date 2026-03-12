@@ -195,13 +195,13 @@ export default function TetrisGame({ gameId, onGameOver }: GameComponentProps) {
         <DifficultyBadge difficulty={difficulty} />
         <span className="font-display text-neon-yellow">🏆 {score}</span>
       </div>
-      <div className="flex-1 min-h-0 flex items-center justify-center">
-        <div className="grid gap-px rounded-lg overflow-hidden bg-border/20" style={{gridTemplateColumns: `repeat(${COLS}, 1fr)`,aspectRatio:'10/20',height:'100%',maxWidth:'100%'}}>
+      <div className="flex-1 min-h-0 flex flex-col items-center justify-center relative">
+        <div className="grid gap-px rounded-lg overflow-hidden bg-border/20 flex-1 min-h-0" style={{gridTemplateColumns: `repeat(${COLS}, 1fr)`,aspectRatio:'10/20',maxHeight:'100%',maxWidth:'100%'}}>
           {display.map((row, y) => row.map((cell, x) => (
             <div key={`${x}-${y}`} className={`aspect-square ${cell || "bg-muted/10"} border border-border/5`} />
           )))}
         </div>
-        <div className="grid grid-cols-4 gap-2 max-w-[200px] mx-auto flex-shrink-0">
+        <div className="grid grid-cols-4 gap-2 max-w-[200px] mx-auto flex-shrink-0 mt-2">
           <button onClick={() => move(-1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">←</button>
           <button onClick={rotatePiece} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↻</button>
           <button onClick={() => move(1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">→</button>
