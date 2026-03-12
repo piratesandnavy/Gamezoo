@@ -117,29 +117,26 @@ export default function MergeMania({ onGameOver }: GameComponentProps) {
   return (
     <div className="flex flex-col items-center gap-3" tabIndex={0} onKeyDown={onKeyDown} style={{ outline: "none" }}>
       <div className="text-foreground font-display text-lg">Score: {score}</div>
+      <div className="rounded-lg p-2 bg-muted/30 border border-border" style={{ display: "grid", gridTemplateColumns: `repeat(${SIZE}, ${CS}px)`, gap: 5 }}>
+        {grid.flat().map((v, i) => (
+          <motion.div key={i} initial={{ scale: 0.8 }} animate={{ scale: 1 }} transition={{ duration: 0.1 }}
+            style={{ width: CS, height: CS, backgroundColor: v > 0 ? SHAPE_COLORS[v - 1] + "22" : "rgba(255,255,255,0.03)", color: v > 0 ? SHAPE_COLORS[v - 1] : "#444", display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 6, fontSize: 26, border: v > 0 ? `2px solid ${SHAPE_COLORS[v - 1]}44` : "1px solid rgba(255,255,255,0.05)" }}>
+            {v > 0 ? SHAPES[v - 1] : ""}
+          </motion.div>
+        ))}
+      </div>
+      {/* Mobile: arrows + label in one row; Desktop: just label */}
       <div className="flex items-center gap-2">
-        {/* Left controls: Up & Left */}
-        <div className="flex flex-col gap-1.5 sm:hidden">
+        <div className="flex gap-1.5 sm:hidden">
           <ArrowBtn dir="up"><ChevronUp size={iconSize} /></ArrowBtn>
           <ArrowBtn dir="left"><ChevronLeft size={iconSize} /></ArrowBtn>
         </div>
-
-        <div className="rounded-lg p-2 bg-muted/30 border border-border" style={{ display: "grid", gridTemplateColumns: `repeat(${SIZE}, ${CS}px)`, gap: 5 }}>
-          {grid.flat().map((v, i) => (
-            <motion.div key={i} initial={{ scale: 0.8 }} animate={{ scale: 1 }} transition={{ duration: 0.1 }}
-              style={{ width: CS, height: CS, backgroundColor: v > 0 ? SHAPE_COLORS[v - 1] + "22" : "rgba(255,255,255,0.03)", color: v > 0 ? SHAPE_COLORS[v - 1] : "#444", display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 6, fontSize: 26, border: v > 0 ? `2px solid ${SHAPE_COLORS[v - 1]}44` : "1px solid rgba(255,255,255,0.05)" }}>
-              {v > 0 ? SHAPES[v - 1] : ""}
-            </motion.div>
-          ))}
-        </div>
-
-        {/* Right controls: Down & Right */}
-        <div className="flex flex-col gap-1.5 sm:hidden">
+        <p className="text-muted-foreground text-xs"><span className="hidden sm:inline">Arrow keys to slide</span><span className="sm:hidden">Tap arrows to slide</span></p>
+        <div className="flex gap-1.5 sm:hidden">
           <ArrowBtn dir="down"><ChevronDown size={iconSize} /></ArrowBtn>
           <ArrowBtn dir="right"><ChevronRight size={iconSize} /></ArrowBtn>
         </div>
       </div>
-      <p className="text-muted-foreground text-xs"><span className="hidden sm:inline">Arrow keys to slide</span><span className="sm:hidden">Tap arrows to slide</span></p>
       {gameOver && (
         <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-center space-y-2">
           <p className="font-display text-lg text-foreground">Game Over!</p>
