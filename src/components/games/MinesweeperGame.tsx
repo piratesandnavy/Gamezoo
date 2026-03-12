@@ -57,9 +57,9 @@ export default function MinesweeperGame({ gameId, onGameOver }: GameComponentPro
       }
     }
     setBoard(b);
-    // Check win
+    playSelect();
     const unrevealed = b.flat().filter(c => !c.revealed && !c.mine).length;
-    if (unrevealed === 0) { setWon(true); setGameOver(true); }
+    if (unrevealed === 0) { playVictory(); setWon(true); setGameOver(true); }
   };
 
   useEffect(() => {

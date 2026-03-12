@@ -91,7 +91,7 @@ export default function HexSpin({ onGameOver }: GameComponentProps) {
       // score and cleanup
       st.walls = st.walls.filter(w => {
         const r = wallR(w);
-        if (r < 20) { st.score++; setScore(st.score); return false; }
+        if (r < 20) { st.score++; playScore(); setScore(st.score); return false; }
         return r < 200;
       });
 

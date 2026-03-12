@@ -95,8 +95,10 @@ export default function Slide2048({ onGameOver }: GameComponentProps) {
     if (!result.moved) return;
     const newGrid = addRandom(result.grid);
     const newScore = score + result.pts;
+    if (result.pts > 0) playScore(); else playMove();
     setGrid(newGrid); setScore(newScore);
     if (!canMove(newGrid)) {
+      playGameOver();
       setGameOver(true);
       if (!savedRef.current) { savedRef.current = true; onGameOver(newScore, Math.floor((Date.now() - startRef.current) / 1000)); }
     }
