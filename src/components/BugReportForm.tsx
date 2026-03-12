@@ -327,5 +327,6 @@ export default function BugReportForm({ externalOpen, defaultGameName }: { exter
           )}
         </AnimatePresence>
     </div>
+    </section>
   );
 }
