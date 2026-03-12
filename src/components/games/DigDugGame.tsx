@@ -50,7 +50,7 @@ export default function DigDugGame({gameId,onGameOver}:GameComponentProps){
         });
         const pick=Math.random()<chaseProbability?sorted[0]:dirs[Math.floor(Math.random()*dirs.length)];
         const ne={...e,x:e.x+pick[0],y:e.y+pick[1]};
-        if(ne.x===pRef.current.x&&ne.y===pRef.current.y)setGameOver(true);
+        if(ne.x===pRef.current.x&&ne.y===pRef.current.y){playHit();setGameOver(true);}
         return ne;
       }));
     },enemySpeed);return()=>clearInterval(interval);
