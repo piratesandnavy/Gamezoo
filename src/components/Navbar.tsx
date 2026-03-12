@@ -21,7 +21,6 @@ export default function Navbar() {
     setMuted(next);
     localStorage.setItem("gamezoo-muted", String(next));
   };
-  const location = useLocation();
 
   const subscribeLink = (() => {
     if (!user || !user.isSubscribed || user.subscriptionTier === "free") {
