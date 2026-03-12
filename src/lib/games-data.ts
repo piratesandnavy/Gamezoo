@@ -388,6 +388,7 @@ export const GAMES: Game[] = [
     rating: 4.8,
     color: "purple",
     emoji: "♟️",
+    keywords: ["chess"],
   },
   {
     id: "checkers",
