@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import { motion } from "framer-motion";
 import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playMove, playScore, playGameOver } from "@/lib/game-sounds";
 
 const SIZE = 5;
 const SHAPES = ["●", "▲", "■", "◆", "★"];
