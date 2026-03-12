@@ -91,6 +91,12 @@ const GAME_COMPONENTS: Record<string, React.ComponentType<GameComponentProps>> =
   sudoku: SudokuGame,
   crossword: CrosswordGame,
   "push-the-rock": PushTheRockGame,
+  "furious-flings": FuriousFlings,
+  "cannon-critters": CannonCritters,
+  "scribble-leap": ScribbleLeap,
+  "sky-hopper": SkyHopper,
+  "slice-storm": SliceStorm,
+  "chop-blitz": ChopBlitz,
 };
 
 export default function GamePage() {
