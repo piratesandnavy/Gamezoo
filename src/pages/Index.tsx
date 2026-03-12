@@ -397,7 +397,7 @@ export default function Index() {
         )}
       </section>
 
-      <section className="container pb-12 space-y-6">
+      <section className="container pb-16 space-y-4 max-w-2xl mx-auto">
         <SuggestGameForm />
         <BugReportForm externalOpen={bugReportOpen} />
       </section>
