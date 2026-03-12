@@ -59,6 +59,14 @@ import GemSwap from "@/components/games/GemSwap";
 import CrystalChain from "@/components/games/CrystalChain";
 import PegPop from "@/components/games/PegPop";
 import BounceBlitz from "@/components/games/BounceBlitz";
+import SpiralDrop from "@/components/games/SpiralDrop";
+import RingFall from "@/components/games/RingFall";
+import StackSnap from "@/components/games/StackSnap";
+import TowerRise from "@/components/games/TowerRise";
+import BladeSpin from "@/components/games/BladeSpin";
+import StarStick from "@/components/games/StarStick";
+import ColorGate from "@/components/games/ColorGate";
+import HueHop from "@/components/games/HueHop";
 import { toast } from "sonner";
 
 import { useGameSession } from "@/hooks/use-game-session";
