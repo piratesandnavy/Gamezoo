@@ -127,8 +127,8 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
         <DifficultyBadge difficulty={difficulty} />
         <span className="font-display text-neon-yellow">🏆 {score}</span>
       </div>
-      <div className="flex-1 min-h-0 flex items-center justify-center">
-        <div className="relative rounded-xl border border-secondary/30 overflow-hidden bg-gradient-to-b from-primary/5 to-transparent w-full h-full" style={{maxWidth:W,maxHeight:H}}>
+      <div ref={boardContainerRef} className="flex-1 min-h-0 flex items-center justify-center overflow-hidden">
+        <div className="relative rounded-xl border border-secondary/30 overflow-hidden bg-gradient-to-b from-primary/5 to-transparent" style={{width:W,height:H,transform:`scale(${boardScale})`,transformOrigin:'center center'}}>
           {s.platforms.map((p,i)=><div key={i} className="absolute bg-neon-green/60 rounded-sm" style={{left:p.x-cx,top:p.y,width:p.w,height:8}} />)}
           {s.coins.filter(c=>!c.collected).map((c,i)=><div key={i} className="absolute text-sm" style={{left:c.x-cx-6,top:c.y-6}}>🪙</div>)}
           {s.enemies.filter(e=>e.alive).map((e,i)=><div key={i} className="absolute text-lg" style={{left:e.x-cx-8,top:e.y-8}}>🍄</div>)}
