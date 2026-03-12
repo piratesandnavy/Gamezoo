@@ -277,9 +277,9 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
   return (
     <div className="space-y-3 max-w-2xl mx-auto">
       {/* Top bar: stock/waste + stats + foundations */}
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex items-start justify-between gap-1 sm:gap-2">
         {/* Stock & Waste */}
-        <div className="flex gap-2">
+        <div className="flex gap-1 sm:gap-2 shrink-0">
           <div onClick={drawCard} className="cursor-pointer">
             {stock.length > 0 ? <CardBack /> : <EmptySlot label="⟳" accent />}
           </div>
@@ -292,20 +292,20 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
           </div>
         </div>
 
-        {/* Stats */}
-        <div className="flex flex-col items-center gap-0.5 pt-1">
-          <span className="font-display text-xs tracking-wider text-primary">{moves} MOVES</span>
-          <span className="font-display text-xs tracking-wider text-muted-foreground">{formatTime(elapsed)}</span>
+        {/* Stats - compact on mobile */}
+        <div className="flex flex-col items-center shrink min-w-0 pt-1">
+          <span className="font-display text-[10px] sm:text-xs tracking-wider text-primary whitespace-nowrap">{moves}M</span>
+          <span className="font-display text-[10px] sm:text-xs tracking-wider text-muted-foreground whitespace-nowrap">{formatTime(elapsed)}</span>
           <button
             onClick={deal}
-            className="mt-1 text-[10px] font-display tracking-wider text-muted-foreground hover:text-primary transition-colors"
+            className="text-[9px] sm:text-[10px] font-display tracking-wider text-muted-foreground hover:text-primary transition-colors whitespace-nowrap"
           >
-            NEW GAME
+            NEW
           </button>
         </div>
 
         {/* Foundations */}
-        <div className="flex gap-1.5">
+        <div className="flex gap-1 sm:gap-1.5 shrink-0">
           {foundations.map((f, i) => (
             <div key={i} onClick={() => handleFoundationClick(i)} className="cursor-pointer">
               {f.length > 0 ? (
