@@ -97,10 +97,15 @@ export default function GamePage() {
   const [showRatingStars, setShowRatingStars] = useState(false);
   const [expandDesc, setExpandDesc] = useState(false);
   const { saveSession } = useGameSession();
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const handleGameOver = useCallback((score: number, durationSeconds?: number) => {
     if (!gameId) return;
     saveSession({ gameId, score, durationSeconds });
+    // Auto-scroll to bottom so play-again button is visible
+    setTimeout(() => {
+      scrollContainerRef.current?.scrollTo({ top: scrollContainerRef.current.scrollHeight, behavior: "smooth" });
+    }, 300);
   }, [gameId, saveSession]);
 
   if (!game) return <Navigate to="/" />;
