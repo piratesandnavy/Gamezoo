@@ -73,7 +73,7 @@ export default function Index() {
 
       return Object.entries(counts)
         .sort(([, a], [, b]) => b - a)
-        .slice(0, 3)
+        .slice(0, 6)
         .map(([id]) => id);
     },
   });
@@ -111,14 +111,14 @@ export default function Index() {
 
   const popularGames = useMemo(() => {
     if (popularSort === "rating") {
-      return [...GAMES].sort((a, b) => b.rating - a.rating).slice(0, 3);
+      return [...GAMES].sort((a, b) => b.rating - a.rating).slice(0, 6);
     }
     if (popularGameIds && popularGameIds.length > 0) {
       return popularGameIds
         .map((id) => GAMES.find((g) => g.id === id))
         .filter(Boolean) as typeof GAMES;
     }
-    return [...GAMES].sort((a, b) => b.totalPlays - a.totalPlays).slice(0, 3);
+    return [...GAMES].sort((a, b) => b.totalPlays - a.totalPlays).slice(0, 6);
   }, [popularSort, popularGameIds]);
 
   const recentGames = useMemo(() => {
@@ -126,7 +126,7 @@ export default function Index() {
     const ids = localRecent.length > 0 ? localRecent : recentlyPlayedIds;
     if (!ids || ids.length === 0) return [];
     return ids
-      .slice(0, 3)
+      .slice(0, 6)
       .map((id) => GAMES.find((g) => g.id === id))
       .filter(Boolean) as typeof GAMES;
   }, [localRecent, recentlyPlayedIds]);
