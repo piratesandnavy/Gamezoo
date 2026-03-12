@@ -1,7 +1,9 @@
+import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/lib/auth-context";
-import { Gamepad2, User, LogOut, Crown } from "lucide-react";
+import { Gamepad2, User, LogOut, Crown, Volume2, VolumeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { setMuted, isMuted } from "@/lib/game-sounds";
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
