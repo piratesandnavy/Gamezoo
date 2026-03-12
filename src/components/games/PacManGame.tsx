@@ -256,7 +256,7 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
           }))}
         </div>
       </div>
-      <div className="grid grid-cols-3 gap-2 max-w-[160px] mx-auto md:hidden flex-shrink-0">
+      <div className="grid grid-cols-3 gap-2 max-w-[160px] mx-auto flex-shrink-0">
         <div/><button onClick={() => movePlayer(0,-1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↑</button><div/>
         <button onClick={() => movePlayer(-1,0)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">←</button>
         <button onClick={() => movePlayer(0,1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↓</button>
