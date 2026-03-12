@@ -11,6 +11,8 @@ export interface Game {
   emoji: string;
   /** If set, the game lives at an external URL (another Lovable project) */
   externalUrl?: string;
+  /** Search aliases — original game names, alternate spellings, etc. */
+  keywords?: string[];
 }
 
 export const GAMES: Game[] = [
