@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playBumper, playDrop, playScore, playVictory, playGameOver } from "@/lib/game-sounds";
 
 const W = 380, H = 450, G = 0.18, BALL_R = 6;
 
