@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import { useParams, Navigate, Link } from "react-router-dom";
 import { useAuth } from "@/lib/auth-context";
 import { GAMES } from "@/lib/games-data";
@@ -97,10 +97,15 @@ export default function GamePage() {
   const [showRatingStars, setShowRatingStars] = useState(false);
   const [expandDesc, setExpandDesc] = useState(false);
   const { saveSession } = useGameSession();
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const handleGameOver = useCallback((score: number, durationSeconds?: number) => {
     if (!gameId) return;
     saveSession({ gameId, score, durationSeconds });
+    // Auto-scroll to bottom so play-again button is visible
+    setTimeout(() => {
+      scrollContainerRef.current?.scrollTo({ top: scrollContainerRef.current.scrollHeight, behavior: "smooth" });
+    }, 300);
   }, [gameId, saveSession]);
 
   if (!game) return <Navigate to="/" />;
@@ -210,7 +215,7 @@ export default function GamePage() {
   const activeStarValue = hoverStar || ratingData?.userRating || 0;
 
   return (
-    <div className="h-[calc(100vh-4rem)] overflow-y-auto scrollbar-none">
+    <div ref={scrollContainerRef} className="h-[calc(100vh-4rem)] overflow-y-auto scrollbar-none">
       <div className="container max-w-2xl flex flex-col py-3 gap-3">
         {/* Compact header row */}
         <div className="flex items-center gap-3">
