@@ -99,7 +99,7 @@ export default function MinesweeperGame({ gameId, onGameOver }: GameComponentPro
         </button>
       </div>
       <div className="flex-1 min-h-0 flex items-center justify-center">
-        <div className="grid gap-px rounded-lg overflow-hidden bg-border/20" style={{gridTemplateColumns: `repeat(${SIZE}, 1fr)`}}>
+        <div className="grid gap-px rounded-lg overflow-hidden bg-border/20" style={{gridTemplateColumns: `repeat(${SIZE}, 1fr)`,aspectRatio:'10/10',maxHeight:'100%',maxWidth:'100%'}}>
           {board.map((row, y) => row.map((cell, x) => (
             <div
               key={`${x}-${y}`}

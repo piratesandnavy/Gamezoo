@@ -133,7 +133,7 @@ export default function SpaceInvadersGame({ gameId, onGameOver }: GameComponentP
         <span className="font-display text-neon-yellow">🏆 {score}</span>
       </div>
       <div className="flex-1 min-h-0 flex items-center justify-center">
-        <div className="grid gap-px rounded-lg overflow-hidden bg-border/10" style={{gridTemplateColumns:`repeat(${COLS},1fr)`}}>
+        <div className="grid gap-px rounded-lg overflow-hidden bg-border/10" style={{gridTemplateColumns:`repeat(${COLS},1fr)`,aspectRatio:'13/11',maxHeight:'100%',maxWidth:'100%'}}>
           {Array.from({length:ROWS}, (_,y) => Array.from({length:COLS}, (_,x) => {
             const isPlayer = x === px && y === ROWS - 1;
             const inv = invaders.find(i => i.alive && i.x === x && i.y === y);
