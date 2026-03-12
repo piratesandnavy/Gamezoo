@@ -56,11 +56,16 @@ export default function StatsBar() {
   };
 
   const stats = [
-    { icon: Zap, label: "Points", value: user.points.toLocaleString(), color: "text-primary", onClick: undefined },
+    { icon: Zap, label: "Points", value: user.points.toLocaleString(), color: "text-primary", onClick: () => setShowPointsMilestone(true) },
     { icon: Gem, label: "Gems", value: user.gems.toLocaleString(), color: "text-neon-yellow", onClick: () => setShowGemShop(true) },
     { icon: Flame, label: "Streak", value: `${user.streak} days`, color: "text-secondary", onClick: undefined },
     { icon: Trophy, label: "Level", value: user.level, color: "text-accent", onClick: () => setShowLevels(true) },
   ];
+
+  // Points milestone: next level threshold
+  const nextLevelPoints = user.level * 1000;
+  const pointsRemaining = Math.max(0, nextLevelPoints - user.points);
+  const pointsProgress = Math.min(100, Math.round((user.points / nextLevelPoints) * 100));
 
   const currentMilestoneIdx = LEVEL_ROADMAP.findIndex(m => m.level > user.level);
   const nextMilestone = currentMilestoneIdx >= 0 ? LEVEL_ROADMAP[currentMilestoneIdx] : null;
