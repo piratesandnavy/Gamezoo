@@ -25,9 +25,10 @@ export default function QbertGame({gameId,onGameOver}:GameComponentProps){
   const move=(dr:number,dc:number)=>{
     if(gameOver)return;
     const nr=pr+dr,nc=pc+dc;
-    if(nr<0||nr>=grid.length||nc<0||nc>=grid[nr].length){setGameOver(true);return;}
+    if(nr<0||nr>=grid.length||nc<0||nc>=grid[nr].length){playHit();setGameOver(true);return;}
+    playJump();
     setPr(nr);setPc(nc);pRef.current={r:nr,c:nc};
-    setGrid(prev=>{const g=prev.map(r=>[...r]);if(g[nr][nc]===0){g[nr][nc]=1;setScore(s=>s+25);}return g;});
+    setGrid(prev=>{const g=prev.map(r=>[...r]);if(g[nr][nc]===0){g[nr][nc]=1;playScore();setScore(s=>s+25);}return g;});
   };
 
   useEffect(()=>{if(!started||gameOver)return;
