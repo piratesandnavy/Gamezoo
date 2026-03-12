@@ -118,7 +118,7 @@ export default function Index() {
         .map((id) => GAMES.find((g) => g.id === id))
         .filter(Boolean) as typeof GAMES;
     }
-    return [...GAMES].sort((a, b) => b.totalPlays - a.totalPlays).slice(0, 3);
+    return [...GAMES].sort((a, b) => b.totalPlays - a.totalPlays).slice(0, 6);
   }, [popularSort, popularGameIds]);
 
   const recentGames = useMemo(() => {
