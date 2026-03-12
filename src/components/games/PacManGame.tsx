@@ -27,6 +27,63 @@ function initDots() {
   return dots;
 }
 
+// Web Audio API sound effects
+function playEatSound() {
+  try {
+    const ctx = new AudioContext();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(600, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(900, ctx.currentTime + 0.06);
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.08);
+    setTimeout(() => ctx.close(), 200);
+  } catch {}
+}
+
+function playHitSound() {
+  try {
+    const ctx = new AudioContext();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.type = "square";
+    osc.frequency.setValueAtTime(300, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(80, ctx.currentTime + 0.3);
+    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.3);
+    setTimeout(() => ctx.close(), 500);
+  } catch {}
+}
+
+function playGameOverSound() {
+  try {
+    const ctx = new AudioContext();
+    const notes = [400, 350, 300, 200];
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.15);
+      gain.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.15);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.15 + 0.14);
+      osc.start(ctx.currentTime + i * 0.15);
+      osc.stop(ctx.currentTime + i * 0.15 + 0.15);
+    });
+    setTimeout(() => ctx.close(), 1000);
+  } catch {}
+}
+
 export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
@@ -54,7 +111,16 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
     pRef.current = {x: nx, y: ny};
     setPx(nx); setPy(ny);
     const key = `${nx},${ny}`;
-    setDots(prev => { if (prev.has(key)) { const n = new Set(prev); n.delete(key); setScore(s => s + 10); return n; } return prev; });
+    setDots(prev => {
+      if (prev.has(key)) {
+        const n = new Set(prev);
+        n.delete(key);
+        setScore(s => s + 10);
+        playEatSound();
+        return n;
+      }
+      return prev;
+    });
   }, [gameOver]);
 
   useEffect(() => {
@@ -71,9 +137,7 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
   useEffect(() => {
     if (!started || gameOver) return;
     const dirs = [[0,-1],[0,1],[-1,0],[1,0]];
-    // Ghost speed: chill=600ms, normal=400ms, hard=280ms, insane=200ms
     const ghostSpeed = Math.max(200, 600 / difficulty.speedMultiplier);
-    // Chase probability: chill=25%, normal=50%, hard=70%, insane=85%
     const chaseProbability = Math.min(0.85, 0.25 + difficulty.index * 0.2);
     const interval = setInterval(() => {
       setGhosts(prev => prev.map(g => {
@@ -95,6 +159,7 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
     if (gameOver) return;
     const hit = ghosts.some(g => g.x === px && g.y === py);
     if (hit) {
+      playHitSound();
       if (lives <= 1) { setGameOver(true); setLives(0); }
       else { setLives(l => l - 1); pRef.current = {x:1,y:1}; setPx(1); setPy(1); }
     }
@@ -110,6 +175,7 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
   useEffect(() => {
     if (gameOver && !savedRef.current) {
       savedRef.current = true;
+      playGameOverSound();
       onGameOver(score, Math.round((Date.now() - startRef.current) / 1000));
     }
   }, [gameOver, score, onGameOver]);
@@ -147,8 +213,14 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
             const ghost = ghosts.find(g => g.x === x && g.y === y);
             const isDot = dots.has(`${x},${y}`);
             return (
-              <div key={`${x}-${y}`} className={`flex items-center justify-center text-xs sm:text-sm ${cell === "#" ? "bg-primary/20" : "bg-muted/10"}`}>
-                {isPlayer ? "🤪" : ghost ? "👻" : isDot ? <span className="w-1.5 h-1.5 rounded-full bg-neon-yellow" /> : ""}
+              <div key={`${x}-${y}`} className={`flex items-center justify-center ${cell === "#" ? "bg-primary/20" : "bg-muted/10"}`}>
+                {isPlayer ? (
+                  <span className="leading-none" style={{ fontSize: '80%' }}>🤪</span>
+                ) : ghost ? (
+                  <span className="leading-none" style={{ fontSize: '80%' }}>👻</span>
+                ) : isDot ? (
+                  <span className="w-1.5 h-1.5 rounded-full bg-neon-yellow" />
+                ) : ""}
               </div>
             );
           }))}
