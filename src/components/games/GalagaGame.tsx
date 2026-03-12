@@ -16,6 +16,7 @@ export default function GalagaGame({gameId,onGameOver}:GameComponentProps){
   const [aliens,setAliens]=useState<Alien[]>([]);const [bullets,setBullets]=useState<Bullet[]>([]);const [dir,setDir]=useState(1);
   const pxRef=useRef(5);pxRef.current=px;
 
+  const [baseDifficulty, setBaseDifficulty] = useState<DifficultyLevel>("normal");
   const difficulty = useDifficulty(score, baseDifficulty);
 
   const spawnWave=(w:number)=>{

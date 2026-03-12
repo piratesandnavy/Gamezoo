@@ -18,6 +18,7 @@ export default function QbertGame({gameId,onGameOver}:GameComponentProps){
   const [enemies,setEnemies]=useState<QEnemy[]>([]);
   const pRef=useRef({r:0,c:0});
 
+  const [baseDifficulty, setBaseDifficulty] = useState<DifficultyLevel>("normal");
   const difficulty = useDifficulty(score, baseDifficulty);
 
   const move=(dr:number,dc:number)=>{

@@ -14,6 +14,7 @@ export default function PinballGame({gameId,onGameOver}:GameComponentProps){
   const stateRef=useRef({bx:125,by:50,bdx:2,bdy:3,leftFlip:false,rightFlip:false});
   const [,setTick]=useState(0);
 
+  const [baseDifficulty, setBaseDifficulty] = useState<DifficultyLevel>("normal");
   const difficulty = useDifficulty(score, baseDifficulty);
 
   useEffect(()=>{if(!started||gameOver)return;

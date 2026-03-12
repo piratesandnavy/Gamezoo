@@ -14,6 +14,7 @@ export default function PitfallGame({gameId,onGameOver}:GameComponentProps){
   const stateRef=useRef({y:GROUND-16,vy:0,scrollX:0,obstacles:[] as Obstacle[],nextSpawn:200});
   const keysRef=useRef(new Set<string>());const [,setTick]=useState(0);
 
+  const [baseDifficulty, setBaseDifficulty] = useState<DifficultyLevel>("normal");
   const difficulty = useDifficulty(score, baseDifficulty);
 
   useEffect(()=>{if(!started||gameOver)return;

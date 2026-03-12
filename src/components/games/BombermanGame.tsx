@@ -24,6 +24,7 @@ export default function BombermanGame({gameId,onGameOver}:GameComponentProps){
   const [enemies,setEnemies]=useState<Enemy[]>([{x:8,y:8,alive:true},{x:6,y:6,alive:true}]);
   const pRef=useRef({x:0,y:0});
 
+  const [baseDifficulty, setBaseDifficulty] = useState<DifficultyLevel>("normal");
   const difficulty = useDifficulty(score, baseDifficulty);
 
   const placeBomb=useCallback(()=>{

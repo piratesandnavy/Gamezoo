@@ -16,6 +16,7 @@ export default function DigDugGame({gameId,onGameOver}:GameComponentProps){
   const [enemies,setEnemies]=useState<Enemy[]>([{x:7,y:7,alive:true,inflating:0},{x:3,y:8,alive:true,inflating:0},{x:8,y:3,alive:true,inflating:0}]);
   const pRef=useRef({x:0,y:0});
 
+  const [baseDifficulty, setBaseDifficulty] = useState<DifficultyLevel>("normal");
   const difficulty = useDifficulty(score, baseDifficulty);
 
   const move=useCallback((dx:number,dy:number)=>{

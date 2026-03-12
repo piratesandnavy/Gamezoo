@@ -18,6 +18,7 @@ export default function DonkeyKongGame({gameId,onGameOver}:GameComponentProps){
   const platforms=[[0,ROWS-1,COLS],[2,ROWS-4,COLS-2],[0,ROWS-7,COLS-2],[2,ROWS-10,COLS-2]];
   const isPlat=(x:number,y:number)=>platforms.some(([px2,py2,w])=>y===py2&&x>=px2&&x<px2+w);
 
+  const [baseDifficulty, setBaseDifficulty] = useState<DifficultyLevel>("normal");
   const difficulty = useDifficulty(score, baseDifficulty);
 
   useEffect(()=>{

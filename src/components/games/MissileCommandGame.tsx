@@ -15,6 +15,7 @@ export default function MissileCommandGame({gameId,onGameOver}:GameComponentProp
   const [cities]=useState([50,100,150,200,250]);const [citiesAlive,setCitiesAlive]=useState([true,true,true,true,true]);
   const nextId=useRef(0);const containerRef=useRef<HTMLDivElement>(null);
 
+  const [baseDifficulty, setBaseDifficulty] = useState<DifficultyLevel>("normal");
   const difficulty = useDifficulty(score, baseDifficulty);
 
   useEffect(()=>{if(!started||gameOver)return;
