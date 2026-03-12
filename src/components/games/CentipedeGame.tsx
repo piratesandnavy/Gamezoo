@@ -55,7 +55,7 @@ export default function CentipedeGame({gameId,onGameOver}:GameComponentProps){
   return(<div className="flex flex-col h-full w-full gap-2">
     <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm flex-shrink-0"><span className="font-display text-neon-green">🐛 {centipede.length}</span><DifficultyBadge difficulty={difficulty} /><span className="font-display text-neon-yellow">🏆 {score}</span></div>
     <div className="flex-1 min-h-0 flex items-center justify-center">
-      <div className="grid gap-px rounded-lg overflow-hidden" style={{gridTemplateColumns:`repeat(${COLS},1fr)`,aspectRatio:'13/15',maxHeight:'100%',maxWidth:'100%'}}>
+      <div className="grid gap-px rounded-lg overflow-hidden" style={{gridTemplateColumns:`repeat(${COLS},1fr)`,aspectRatio:'13/15',height:'100%',maxWidth:'100%'}}>
         {Array.from({length:ROWS},(_,y)=>Array.from({length:COLS},(_,x)=>{
           const isP=x===px&&y===ROWS-1;const isCent=centSet.has(`${x},${y}`);const isMush=mushrooms.has(`${x},${y}`);const isBull=bullets.some(b=>b.x===x&&b.y===y);
           return <div key={`${x}-${y}`} className="aspect-square flex items-center justify-center text-xs">{isP?"🔺":isCent?"🐛":isMush?"🍄":isBull?<span className="w-0.5 h-2 bg-neon-green"/>:""}</div>;

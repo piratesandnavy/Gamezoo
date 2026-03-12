@@ -52,7 +52,7 @@ export default function CrosswordGame({gameId,onGameOver}:GameComponentProps){
 
   return(<div className="flex flex-col h-full w-full gap-2">
     <div className="flex-1 min-h-0 flex items-center justify-center">
-      <div className="grid gap-0 border border-neon-yellow/30 rounded-lg overflow-hidden" style={{gridTemplateColumns:`repeat(${puzzle.size},1fr)`,aspectRatio:'10/10',maxHeight:'100%',maxWidth:'100%'}}>
+      <div className="grid gap-0 border border-neon-yellow/30 rounded-lg overflow-hidden" style={{gridTemplateColumns:`repeat(${puzzle.size},1fr)`,aspectRatio:'10/10',height:'100%',maxWidth:'100%'}}>
         {puzzle.grid.map((row,r)=>row.map((cell,c)=>{
           const isEmpty=cell===" ";const isSel=selected?.[0]===r&&selected?.[1]===c;const isCorrect=userGrid[r][c]===cell&&cell!==" ";
           return <div key={`${r}-${c}`} onClick={()=>!isEmpty&&setSelected([r,c])} className={`aspect-square flex items-center justify-center text-sm font-bold border border-border/20 ${isEmpty?"bg-muted-foreground/20":isSel?"bg-neon-yellow/20":"bg-muted/10"} ${isCorrect?"text-neon-green":"text-foreground"} ${isEmpty?"":"cursor-pointer"}`}>

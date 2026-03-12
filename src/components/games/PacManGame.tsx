@@ -240,7 +240,7 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
         <span className="font-display text-neon-yellow">🏆 {score}</span>
       </div>
       <div className="flex-1 min-h-0 flex items-center justify-center py-2">
-        <div className="grid gap-px rounded-lg overflow-hidden w-full h-full" style={{gridTemplateColumns:`repeat(${COLS},1fr)`, gridTemplateRows:`repeat(${GRID.length},1fr)`, aspectRatio:`${COLS}/${GRID.length}`, maxHeight:'100%', maxWidth:'100%', margin:'0 auto'}}>
+        <div className="grid gap-px rounded-lg overflow-hidden" style={{gridTemplateColumns:`repeat(${COLS},1fr)`, gridTemplateRows:`repeat(${GRID.length},1fr)`, aspectRatio:`${COLS}/${GRID.length}`, height:'100%', maxWidth:'100%', margin:'0 auto'}}>
           {GRID.map((row, y) => row.split("").map((cell, x) => {
             const isPlayer = px === x && py === y;
             const ghost = ghosts.find(g => g.x === x && g.y === y);

@@ -108,7 +108,7 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
         <span className="font-display text-neon-yellow">🏆 {score}</span>
       </div>
       <div className="flex-1 min-h-0 flex items-center justify-center">
-        <div className="grid gap-px rounded-lg overflow-hidden bg-border/10" style={{gridTemplateColumns:`repeat(${SIZE},1fr)`,aspectRatio:'1/1',maxHeight:'100%',maxWidth:'100%'}}>
+        <div className="grid gap-px rounded-lg overflow-hidden bg-border/10" style={{gridTemplateColumns:`repeat(${SIZE},1fr)`,aspectRatio:'1/1',height:'100%',maxWidth:'100%'}}>
           {Array.from({length:SIZE},(_,y) => Array.from({length:SIZE},(_,x) => {
             const isHead = snake[0].x===x && snake[0].y===y;
             const isSnake = snakeSet.has(`${x},${y}`);

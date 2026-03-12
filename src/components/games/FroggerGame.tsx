@@ -128,7 +128,7 @@ export default function FroggerGame({ gameId, onGameOver }: GameComponentProps) 
         <span className="font-display text-neon-yellow">🏆 {score}</span>
       </div>
       <div className="flex-1 min-h-0 flex items-center justify-center">
-        <div className="grid gap-px rounded-lg overflow-hidden" style={{gridTemplateColumns:`repeat(${COLS},1fr)`,aspectRatio:'9/11',maxHeight:'100%',maxWidth:'100%'}}>
+        <div className="grid gap-px rounded-lg overflow-hidden" style={{gridTemplateColumns:`repeat(${COLS},1fr)`,aspectRatio:'9/11',height:'100%',maxWidth:'100%'}}>
           {[...Array(ROWS)].map((_,ry) => {
             const y = ROWS - 1 - ry;
             const lane = lanes[y];
