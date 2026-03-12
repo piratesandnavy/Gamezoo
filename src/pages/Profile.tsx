@@ -238,9 +238,6 @@ export default function Profile() {
                 <div>
                   <h2 className="font-display text-xl font-bold tracking-wider text-foreground flex items-center gap-2">
                     INVITE FRIENDS
-                    <span className="text-[9px] rounded-full bg-secondary/20 border border-secondary/40 px-2 py-0.5 tracking-widest text-secondary font-display">
-                      2X REWARDS
-                    </span>
                   </h2>
                   <p className="text-xs text-muted-foreground">Every friend = free rewards for both of you</p>
                 </div>
