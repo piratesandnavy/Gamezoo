@@ -154,6 +154,7 @@ export const GAMES: Game[] = [
     rating: 4.7,
     color: "green",
     emoji: "👾",
+    keywords: ["space invaders"],
   },
   {
     id: "donkey-kong",
