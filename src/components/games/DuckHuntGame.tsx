@@ -109,26 +109,28 @@ export default function DuckHuntGame({ gameId, onGameOver }: GameComponentProps)
         <DifficultyBadge difficulty={difficulty} />
         <span className="font-display text-neon-yellow">🏆 {score}</span>
       </div>
-      <div
-        className="relative mx-auto rounded-xl border border-neon-green/30 overflow-hidden bg-gradient-to-b from-primary/5 to-neon-green/10 cursor-crosshair"
-        style={{width:300,height:300,maxWidth:"100%"}}
-        onClick={handleMiss}
-      >
-        <div className="absolute bottom-0 left-0 right-0 h-12 bg-neon-green/20" />
-        <div className="absolute bottom-1 left-1/2 -translate-x-1/2 text-2xl select-none">🐕</div>
-        {ducks.filter(d => d.alive).map(d => (
-          <motion.div
-            key={d.id}
-            className="absolute text-3xl cursor-pointer select-none hover:scale-125 transition-transform"
-            style={{left:d.x,top:d.y}}
-            onClick={(e) => { e.stopPropagation(); shoot(d.id); }}
-          >
-            🦆
-          </motion.div>
-        ))}
-        {ducks.filter(d => !d.alive).map(d => (
-          <div key={d.id} className="absolute text-2xl opacity-50" style={{left:d.x,top:d.y}}>💥</div>
-        ))}
+      <div ref={boardContainerRef} className="flex-1 min-h-0 flex items-center justify-center overflow-hidden">
+        <div
+          className="relative rounded-xl border border-neon-green/30 overflow-hidden bg-gradient-to-b from-primary/5 to-neon-green/10 cursor-crosshair"
+          style={{width:300,height:300,transform:`scale(${boardScale})`,transformOrigin:'center center'}}
+          onClick={handleMiss}
+        >
+          <div className="absolute bottom-0 left-0 right-0 h-12 bg-neon-green/20" />
+          <div className="absolute bottom-1 left-1/2 -translate-x-1/2 text-2xl select-none">🐕</div>
+          {ducks.filter(d => d.alive).map(d => (
+            <motion.div
+              key={d.id}
+              className="absolute text-3xl cursor-pointer select-none hover:scale-125 transition-transform"
+              style={{left:d.x,top:d.y}}
+              onClick={(e) => { e.stopPropagation(); shoot(d.id); }}
+            >
+              🦆
+            </motion.div>
+          ))}
+          {ducks.filter(d => !d.alive).map(d => (
+            <div key={d.id} className="absolute text-2xl opacity-50" style={{left:d.x,top:d.y}}>💥</div>
+          ))}
+        </div>
       </div>
       {gameOver && (
         <motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3">
