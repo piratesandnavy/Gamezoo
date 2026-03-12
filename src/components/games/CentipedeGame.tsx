@@ -4,6 +4,7 @@ import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
+import { playShoot, playCapture, playScore, playGameOver } from "@/lib/game-sounds";
 
 const COLS=12,ROWS=16;
 interface Seg{x:number;y:number;}
