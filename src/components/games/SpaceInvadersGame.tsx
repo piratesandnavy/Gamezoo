@@ -88,7 +88,7 @@ export default function SpaceInvadersGame({ gameId, onGameOver }: GameComponentP
         const newInv = invPrev.map(i => ({...i}));
         newBullets = newBullets.filter(b => {
           const hit = newInv.findIndex(i => i.alive && i.x === b.x && i.y === b.y);
-          if (hit !== -1) { newInv[hit].alive = false; setScore(s => s + 50); return false; }
+          if (hit !== -1) { newInv[hit].alive = false; playCapture(); setScore(s => s + 50); return false; }
           return true;
         });
         if (newInv.some(i => i.alive && i.y >= ROWS - 1)) { setGameOver(true); }
