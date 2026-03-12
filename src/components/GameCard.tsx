@@ -19,7 +19,7 @@ const tierBadge: Record<string, { label: string; cls: string }> = {
   ultra: { label: "ULTRA", cls: "bg-accent/20 text-accent" },
 };
 
-export default function GameCard({ game, index }: { game: Game; index: number }) {
+export default function GameCard({ game, index, showRank = false }: { game: Game; index: number; showRank?: boolean }) {
   const { user, isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
