@@ -39,7 +39,7 @@ export default function ShareButton({ gameTitle, gameId }: { gameTitle: string; 
       >
         <div className="flex items-center gap-3">
           <Share2 className="h-5 w-5 text-primary" />
-          <h2 className="font-display text-lg font-bold tracking-wide text-foreground">
+          <h2 className="font-display text-lg font-bold tracking-wide text-foreground whitespace-nowrap">
             SHARE THE FUN
           </h2>
         </div>
