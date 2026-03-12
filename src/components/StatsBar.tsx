@@ -79,8 +79,19 @@ export default function StatsBar({ compact = false }: { compact?: boolean }) {
       <motion.div
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
-        className={compact ? "flex items-center gap-2 justify-center" : "grid grid-cols-2 md:grid-cols-4 gap-3"}
+        className={compact ? "flex items-center gap-2 justify-center" : "relative grid grid-cols-2 md:grid-cols-4 gap-3"}
       >
+        {!compact && (
+          <div className="absolute inset-0 flex items-center justify-center z-10 pointer-events-none md:hidden">
+            <div className="w-14 h-14 rounded-full bg-background border-2 border-accent/40 shadow-lg flex items-center justify-center overflow-hidden">
+              {user.avatarUrl ? (
+                <img src={user.avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
+              ) : (
+                <span className="text-2xl">{user.username?.[0]?.toUpperCase() || "?"}</span>
+              )}
+            </div>
+          </div>
+        )}
         {stats.map((s) => (
           compact ? (
             <div
