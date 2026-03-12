@@ -19,7 +19,7 @@ const tierBadge: Record<string, { label: string; cls: string }> = {
   ultra: { label: "ULTRA", cls: "bg-accent/20 text-accent" },
 };
 
-export default function GameCard({ game, index }: { game: Game; index: number }) {
+export default function GameCard({ game, index, showRank = false }: { game: Game; index: number; showRank?: boolean }) {
   const { user, isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
@@ -61,9 +61,11 @@ export default function GameCard({ game, index }: { game: Game; index: number })
 
       {/* Emoji hero */}
       <div className="relative flex h-24 sm:h-40 items-center justify-center bg-muted/30 text-5xl sm:text-8xl select-none">
-        <span className="absolute top-1 left-1 sm:top-2 sm:left-2 font-display text-2xl sm:text-4xl font-black text-foreground/20 leading-none">
-          #{index + 1}
-        </span>
+        {showRank && (
+          <span className="absolute top-1 left-1 sm:top-2 sm:left-2 font-display text-2xl sm:text-4xl font-black text-foreground/20 leading-none">
+            #{index + 1}
+          </span>
+        )}
         {game.emoji}
       </div>
 
