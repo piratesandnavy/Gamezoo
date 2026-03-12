@@ -164,7 +164,7 @@ export default function AdminBugReports() {
         </motion.div>
       )}
 
-      <Footer />
+      
     </>
   );
 }

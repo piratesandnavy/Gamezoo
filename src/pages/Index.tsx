@@ -371,7 +371,7 @@ export default function Index() {
       <SuggestGameForm />
       <BugReportForm externalOpen={bugReportOpen} />
 
-      <Footer />
+      
     </div>
   );
 }

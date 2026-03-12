@@ -112,7 +112,7 @@ export default function Subscribe() {
           ))}
         </div>
       </div>
-      <Footer />
+      
     </div>
   );
 }
