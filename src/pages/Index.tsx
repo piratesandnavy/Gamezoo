@@ -146,9 +146,9 @@ export default function Index() {
     }
     switch (sortBy) {
       case "popular":
-        return list.sort((a, b) => b.totalPlays - a.totalPlays);
+        return list.sort((a, b) => getPlays(b) - getPlays(a));
       case "rating":
-        return list.sort((a, b) => b.rating - a.rating);
+        return list.sort((a, b) => getRating(b) - getRating(a));
       case "name-asc":
         return list.sort((a, b) => a.title.localeCompare(b.title));
       case "name-desc":
@@ -160,7 +160,7 @@ export default function Index() {
       default:
         return list;
     }
-  }, [sortBy, searchQuery]);
+  }, [sortBy, searchQuery, liveStats]);
 
   return (
     <div className="min-h-screen">
