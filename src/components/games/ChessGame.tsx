@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playMove, playSelect, playCapture, playInvalid, playVictory, playGameOver, playPromotion, playCheck } from "@/lib/game-sounds";
 
 const INIT_BOARD = [
   ["♜","♞","♝","♛","♚","♝","♞","♜"],
@@ -69,12 +70,18 @@ export default function ChessGame({ gameId, onGameOver }: GameComponentProps) {
         newBoard[r][c]=newBoard[selected[0]][selected[1]];
         newBoard[selected[0]][selected[1]]="";
         // Pawn promotion
+        const promoted = (newBoard[r][c]==="♙"&&r===0) || (newBoard[r][c]==="♟"&&r===7);
         if(newBoard[r][c]==="♙"&&r===0)newBoard[r][c]="♕";
         if(newBoard[r][c]==="♟"&&r===7)newBoard[r][c]="♛";
         setBoard(newBoard);
-        if(captured==="♔"){setGameOver(true);setWinner("Black");setCaptures(prev=>({...prev,black:prev.black+1}));}
-        else if(captured==="♚"){setGameOver(true);setWinner("White");setCaptures(prev=>({...prev,white:prev.white+1}));}
-        else if(captured){setCaptures(prev=>whiteTurn?{...prev,white:prev.white+1}:{...prev,black:prev.black+1});}
+
+        // Sound: capture vs move vs promotion
+        if(captured==="♔"){setGameOver(true);setWinner("Black");setCaptures(prev=>({...prev,black:prev.black+1}));playCapture();}
+        else if(captured==="♚"){setGameOver(true);setWinner("White");setCaptures(prev=>({...prev,white:prev.white+1}));playCapture();}
+        else if(captured){setCaptures(prev=>whiteTurn?{...prev,white:prev.white+1}:{...prev,black:prev.black+1});playCapture();}
+        else if(promoted){playPromotion();}
+        else{playMove();}
+
         setWhiteTurn(!whiteTurn);
         setSelected(null);setValidMoves([]);
         // Simple AI (random move) for black
@@ -87,7 +94,6 @@ export default function ChessGame({ gameId, onGameOver }: GameComponentProps) {
               }
             }
             if(allMoves.length>0){
-              // Prefer captures
               const caps=allMoves.filter(m=>newBoard[m.tr][m.tc]&&isWhite(newBoard[m.tr][m.tc]));
               const pick=(caps.length>0?caps:allMoves)[Math.floor(Math.random()*(caps.length>0?caps:allMoves).length)];
               const aiBoard=newBoard.map(row=>[...row]);
@@ -96,8 +102,9 @@ export default function ChessGame({ gameId, onGameOver }: GameComponentProps) {
               aiBoard[pick.fr][pick.fc]="";
               if(aiBoard[pick.tr][pick.tc]==="♟"&&pick.tr===7)aiBoard[pick.tr][pick.tc]="♛";
               setBoard(aiBoard);
-              if(aiCaptured==="♔"){setGameOver(true);setWinner("Black");}
-              else if(aiCaptured)setCaptures(prev=>({...prev,black:prev.black+1}));
+              if(aiCaptured==="♔"){setGameOver(true);setWinner("Black");playCapture();}
+              else if(aiCaptured){setCaptures(prev=>({...prev,black:prev.black+1}));playCapture();}
+              else{playMove();}
               setWhiteTurn(true);
             }
           },300);
@@ -105,6 +112,7 @@ export default function ChessGame({ gameId, onGameOver }: GameComponentProps) {
         return;
       }
       setSelected(null);setValidMoves([]);
+      playInvalid();
     }
     const piece=board[r][c];
     if(!piece)return;
@@ -112,10 +120,16 @@ export default function ChessGame({ gameId, onGameOver }: GameComponentProps) {
     if(!whiteTurn&&!isBlack(piece))return;
     setSelected([r,c]);
     setValidMoves(getBasicMoves(board,r,c));
+    playSelect();
   };
 
   useEffect(()=>{
-    if(gameOver&&!savedRef.current){savedRef.current=true;const sc=winner==="White"?500+captures.white*50:captures.white*50;onGameOver(sc,Math.round((Date.now()-startRef.current)/1000));}
+    if(gameOver&&!savedRef.current){
+      savedRef.current=true;
+      const sc=winner==="White"?500+captures.white*50:captures.white*50;
+      if(winner==="White") playVictory(); else playGameOver();
+      onGameOver(sc,Math.round((Date.now()-startRef.current)/1000));
+    }
   },[gameOver,winner,captures,onGameOver]);
 
   const restart=()=>{
