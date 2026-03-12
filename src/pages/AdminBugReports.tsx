@@ -76,115 +76,95 @@ export default function AdminBugReports() {
   }
 
   return (
-    <div className="container max-w-4xl py-8 space-y-6">
-      <div className="flex items-center gap-3">
-        <Bug className="h-6 w-6 text-destructive" />
-        <h1 className="font-display text-2xl font-black tracking-wide text-foreground">
-          BUG REPORTS
-        </h1>
-        <span className="ml-auto text-sm text-muted-foreground font-display">
-          {reports?.length ?? 0} reports
-        </span>
-      </div>
-
-      {isLoading ? (
-        <div className="flex justify-center py-12">
-          <Loader2 className="h-6 w-6 animate-spin text-primary" />
+    <>
+      <div className="container max-w-4xl py-8 space-y-6">
+        <div className="flex items-center gap-3">
+          <Bug className="h-6 w-6 text-destructive" />
+          <h1 className="font-display text-2xl font-black tracking-wide text-foreground">
+            BUG REPORTS
+          </h1>
+          <span className="ml-auto text-sm text-muted-foreground font-display">
+            {reports?.length || 0} reports
+          </span>
         </div>
-      ) : reports && reports.length > 0 ? (
-        <div className="space-y-4">
-          <AnimatePresence>
-            {reports.map((report) => (
-              <motion.div
-                key={report.id}
-                layout
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, x: -100 }}
-                className="rounded-xl gradient-card neon-border p-5 space-y-3"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="space-y-1 min-w-0 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-display text-sm font-bold text-foreground">
-                        {report.game_name}
-                      </span>
-                      <span className="text-[10px] text-muted-foreground font-display">
-                        {new Date(report.created_at).toLocaleDateString("en-US", {
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </span>
-                    </div>
-                    <p className="text-sm text-muted-foreground leading-relaxed">
-                      {report.description}
-                    </p>
-                    <p className="text-[10px] text-muted-foreground/60 font-mono truncate">
-                      User: {report.user_id ?? "anonymous"}
-                    </p>
-                  </div>
 
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => deleteMutation.mutate(report.id)}
-                    disabled={deleteMutation.isPending}
-                    className="shrink-0 text-muted-foreground hover:text-destructive"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
+        <AnimatePresence>
+          {reports?.map((report) => (
+            <motion.div
+              key={report.id}
+              layout
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, x: -50 }}
+              className="rounded-xl gradient-card neon-border p-4 space-y-3"
+            >
+              <div className="flex items-start justify-between">
+                <div>
+                  <p className="font-display text-sm tracking-wider text-foreground">
+                    {report.game_name}
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {new Date(report.created_at).toLocaleDateString()} — {new Date(report.created_at).toLocaleTimeString()}
+                  </p>
                 </div>
-
-                {report.screenshot_url && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 text-destructive hover:bg-destructive/10"
+                  onClick={() => deleteMutation.mutate(report.id)}
+                  disabled={deleteMutation.isPending}
+                >
+                  {deleteMutation.isPending ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Trash2 className="h-4 w-4" />
+                  )}
+                </Button>
+              </div>
+              <p className="text-sm text-muted-foreground">{report.description}</p>
+              {report.screenshot_url && (
+                <div className="flex items-center gap-2">
                   <button
                     onClick={() => setSelectedImage(report.screenshot_url)}
-                    className="block"
+                    className="text-xs text-primary hover:underline flex items-center gap-1"
                   >
-                    <img
-                      src={report.screenshot_url}
-                      alt="Bug screenshot"
-                      className="h-24 w-auto rounded-lg border border-border hover:opacity-80 transition-opacity"
-                    />
+                    <ExternalLink className="h-3 w-3" />
+                    View Screenshot
                   </button>
-                )}
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </div>
-      ) : (
-        <div className="flex flex-col items-center justify-center py-16 gap-3">
-          <Bug className="h-10 w-10 text-muted-foreground/40" />
-          <p className="text-sm text-muted-foreground">No bug reports yet. 🎉</p>
-        </div>
+                </div>
+              )}
+            </motion.div>
+          ))}
+
+          {reports?.length === 0 && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="text-center py-12 space-y-2"
+            >
+              <Bug className="h-8 w-8 text-muted-foreground/40 mx-auto" />
+              <p className="text-muted-foreground text-sm">No bug reports yet</p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {selectedImage && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm"
+          onClick={() => setSelectedImage(null)}
+        >
+          <img
+            src={selectedImage}
+            alt="Bug screenshot"
+            className="max-w-[90vw] max-h-[90vh] rounded-xl border border-border"
+          />
+        </motion.div>
       )}
 
-      {/* Image lightbox */}
-      <AnimatePresence>
-        {selectedImage && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4"
-            onClick={() => setSelectedImage(null)}
-          >
-            <motion.img
-              initial={{ scale: 0.8 }}
-              animate={{ scale: 1 }}
-              exit={{ scale: 0.8 }}
-              src={selectedImage}
-              alt="Bug screenshot"
-              className="max-w-full max-h-[80vh] rounded-xl border border-border"
-              onClick={(e) => e.stopPropagation()}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
       <Footer />
-    </div>
+    </>
   );
 }
