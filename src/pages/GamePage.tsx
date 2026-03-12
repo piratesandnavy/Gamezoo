@@ -474,6 +474,7 @@ export default function GamePage() {
             )}
           </div>
         </motion.div>
+        </div>
 
         {/* Bug Report & Share */}
         <div className="flex flex-col sm:flex-row gap-3">
