@@ -64,7 +64,7 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
         const n = new Set(prev);
         n.delete(key);
         setScore(s => s + 10);
-        playEatSound();
+        playEat();
         return n;
       }
       return prev;
