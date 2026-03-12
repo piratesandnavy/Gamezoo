@@ -297,6 +297,7 @@ export const GAMES: Game[] = [
     rating: 4.9,
     color: "magenta",
     emoji: "🪠",
+    keywords: ["super mario", "mario bros", "mario"],
   },
   {
     id: "snake",
