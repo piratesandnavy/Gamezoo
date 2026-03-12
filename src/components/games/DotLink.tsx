@@ -40,7 +40,7 @@ export default function DotLink({ onGameOver }: GameComponentProps) {
       for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
         if (st.grid[r][c] === color) { st.grid[r][c] = -1; count++; }
       }
-      st.score += count * 20; st.moves--;
+      st.score += count * 20; st.moves--; playMatch();
     } else if (st.chain.length >= 2) {
       st.chain.forEach(([r, c]) => { st.grid[r][c] = -1; });
       st.score += st.chain.length * 10 + (st.chain.length > 4 ? st.chain.length * 15 : 0);
