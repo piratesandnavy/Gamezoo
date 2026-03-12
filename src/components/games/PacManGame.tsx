@@ -185,19 +185,19 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
         <span className="font-display text-neon-yellow">🏆 {score}</span>
       </div>
       <div className="flex-1 min-h-0 flex items-center justify-center py-2">
-        <div className="grid gap-px rounded-lg overflow-hidden" style={{gridTemplateColumns:`repeat(${COLS},1fr)`, gridTemplateRows:`repeat(${GRID.length},1fr)`, aspectRatio:`${COLS}/${GRID.length}`, height:'100%', maxWidth:'100%', margin:'0 auto'}}>
+        <div className="grid rounded-lg overflow-hidden w-full h-full" style={{gridTemplateColumns:`repeat(${COLS},1fr)`, gridTemplateRows:`repeat(${GRID.length},1fr)`, aspectRatio:`${COLS}/${GRID.length}`, maxHeight:'100%', maxWidth:'100%', margin:'0 auto'}}>
           {GRID.map((row, y) => row.split("").map((cell, x) => {
             const isPlayer = px === x && py === y;
             const ghost = ghosts.find(g => g.x === x && g.y === y);
             const isDot = dots.has(`${x},${y}`);
             return (
-              <div key={`${x}-${y}`} className={`flex items-center justify-center ${cell === "#" ? "bg-primary/20" : "bg-muted/10"}`}>
+              <div key={`${x}-${y}`} className={`flex items-center justify-center text-lg sm:text-2xl ${cell === "#" ? "bg-primary/20" : "bg-muted/10"}`}>
                 {isPlayer ? (
-                  <span className="leading-none" style={{ fontSize: '80%' }}>🤪</span>
+                  <span className="leading-none">🤪</span>
                 ) : ghost ? (
-                  <span className="leading-none" style={{ fontSize: '80%' }}>👻</span>
+                  <span className="leading-none">👻</span>
                 ) : isDot ? (
-                  <span className="w-1.5 h-1.5 rounded-full bg-neon-yellow" />
+                  <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-neon-yellow" />
                 ) : ""}
               </div>
             );
