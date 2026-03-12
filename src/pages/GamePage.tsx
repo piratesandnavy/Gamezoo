@@ -129,6 +129,14 @@ const GAME_COMPONENTS: Record<string, React.ComponentType<GameComponentProps>> =
   "crystal-chain": CrystalChain,
   "peg-pop": PegPop,
   "bounce-blitz": BounceBlitz,
+  "spiral-drop": SpiralDrop,
+  "ring-fall": RingFall,
+  "stack-snap": StackSnap,
+  "tower-rise": TowerRise,
+  "blade-spin": BladeSpin,
+  "star-stick": StarStick,
+  "color-gate": ColorGate,
+  "hue-hop": HueHop,
 };
 
 export default function GamePage() {
