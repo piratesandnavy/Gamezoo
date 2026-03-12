@@ -171,9 +171,11 @@ export default function DailySpinWheel({ userPoints, userGems, userId, multiplie
 
         {/* Controls & result */}
         <div className="space-y-6 text-center md:text-left">
-          <span className="inline-flex items-center gap-1 rounded-full bg-neon-yellow/10 border border-neon-yellow/30 px-2 py-0.5 text-[10px] font-display tracking-widest text-neon-yellow">
-            <Zap className="h-2.5 w-2.5" /> {multiplier}x APPLIES TO POINT REWARDS
-          </span>
+          <div>
+            <span className="inline-flex items-center gap-1 rounded-full bg-neon-yellow/10 border border-neon-yellow/30 px-2 py-0.5 text-[10px] font-display tracking-widest text-neon-yellow">
+              <Zap className="h-2.5 w-2.5" /> {multiplier}x APPLIES TO POINT REWARDS
+            </span>
+          </div>
           <Button
             size="lg"
             disabled={spinning || (hasSpun && !collected)}
