@@ -469,7 +469,7 @@ export default function GamePage() {
                 animate={{ opacity: 1, y: 0 }}
                 className={
                   isFullscreen && !isMobile && canAccess && GameComponent
-                    ? "h-full w-full max-w-[calc(100vh-2rem)] rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
+                    ? "h-[calc(100vh-2rem)] w-auto aspect-square max-w-full rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
                     : "min-h-[400px] rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
                 }
               >
