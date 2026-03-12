@@ -257,7 +257,7 @@ export default function Index() {
               variant="ghost"
               size="sm"
               className="gap-1.5 text-xs font-display tracking-wider text-muted-foreground hover:text-foreground"
-              onClick={() => setBugReportOpen(prev => !prev)}
+              onClick={() => { setBugReportOpen(prev => !prev); setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" }), 100); }}
             >
               <Bug className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">REPORT A BUG</span>
