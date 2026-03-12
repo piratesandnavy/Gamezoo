@@ -1,6 +1,6 @@
 export default function Footer() {
   return (
-    <footer className="mt-16 mb-8 text-center space-y-1">
+    <footer className="w-full border-t border-border/30 bg-muted/10 mt-16 py-6 text-center space-y-1">
       <p className="text-sm text-muted-foreground">
         Made with <span className="text-secondary">♥</span> from <span className="font-display tracking-wider text-foreground">Nex3 Studios</span>
       </p>
