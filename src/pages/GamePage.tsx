@@ -254,14 +254,15 @@ export default function GamePage() {
       const userIds = [...new Set(data.map((d) => d.user_id))];
       const { data: profiles } = await supabase
         .from("profiles")
-        .select("user_id, username")
+        .select("user_id, username, avatar_url")
         .in("user_id", userIds);
 
-      const nameMap = new Map(profiles?.map((p) => [p.user_id, p.username]) ?? []);
+      const profileMap = new Map(profiles?.map((p) => [p.user_id, { username: p.username, avatar_url: p.avatar_url }]) ?? []);
 
       return data.map((d) => ({
         score: d.score,
-        username: nameMap.get(d.user_id) || "Anonymous",
+        username: profileMap.get(d.user_id)?.username || "Anonymous",
+        avatar_url: profileMap.get(d.user_id)?.avatar_url || null,
         played_at: d.played_at,
         user_id: d.user_id,
       }));
@@ -523,6 +524,15 @@ export default function GamePage() {
                     }`}>
                       {i + 1}
                     </span>
+                    <div className="h-7 w-7 rounded-full bg-muted flex items-center justify-center overflow-hidden shrink-0">
+                      {entry.avatar_url ? (
+                        <img src={entry.avatar_url} alt="" className="h-full w-full object-cover" />
+                      ) : (
+                        <span className="font-display text-xs font-bold text-muted-foreground">
+                          {entry.username?.charAt(0)?.toUpperCase() || "?"}
+                        </span>
+                      )}
+                    </div>
                     <span className="flex-1 text-sm text-foreground truncate">{entry.username}</span>
                     <span className="font-display text-sm font-bold text-foreground">{entry.score.toLocaleString()}</span>
                   </div>
