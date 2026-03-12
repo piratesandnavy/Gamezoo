@@ -61,6 +61,7 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
       }
       const newSnake = [head, ...s];
       if (head.x === foodRef.current.x && head.y === foodRef.current.y) {
+        playEat();
         setScore(sc => sc + 10);
         setFood(randomFood(newSnake));
         setSpeedBonus(b => b + 3);
