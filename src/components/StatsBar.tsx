@@ -175,7 +175,55 @@ export default function StatsBar() {
         </DialogContent>
       </Dialog>
 
-      {/* Gem Shop Dialog */}
+      {/* Points Milestone Dialog */}
+      <Dialog open={showPointsMilestone} onOpenChange={setShowPointsMilestone}>
+        <DialogContent className="max-w-sm bg-background border-primary/30">
+          <DialogHeader>
+            <DialogTitle className="font-display text-2xl text-foreground flex items-center gap-2">
+              <Zap className="h-6 w-6 text-primary" /> Next Milestone
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div className="rounded-lg bg-muted/50 border border-primary/20 p-4 text-center space-y-1">
+              <p className="text-xs text-muted-foreground font-display tracking-wider">CURRENT POINTS</p>
+              <p className="font-display text-3xl font-black text-primary">{user.points.toLocaleString()}</p>
+            </div>
+
+            <div className="rounded-lg bg-primary/10 border border-primary/30 p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs text-muted-foreground font-display tracking-wider">NEXT LEVEL</p>
+                  <p className="font-display text-lg font-bold text-foreground">Level {user.level + 1}</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-xs text-muted-foreground font-display tracking-wider">NEED</p>
+                  <p className="font-display text-lg font-bold text-primary">{nextLevelPoints.toLocaleString()} pts</p>
+                </div>
+              </div>
+
+              <div className="h-3 rounded-full bg-muted overflow-hidden">
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${pointsProgress}%` }}
+                  transition={{ duration: 0.6, ease: "easeOut" }}
+                  className="h-full rounded-full bg-gradient-to-r from-primary to-neon-green"
+                />
+              </div>
+
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-muted-foreground">{pointsProgress}% complete</span>
+                <span className="text-primary font-display font-bold">{pointsRemaining.toLocaleString()} pts to go</span>
+              </div>
+            </div>
+
+            <p className="text-[10px] text-muted-foreground/60 text-center">
+              Play games to earn points • 1,000 pts per level
+            </p>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       <Dialog open={showGemShop} onOpenChange={setShowGemShop}>
         <DialogContent className="max-w-sm bg-background border-neon-yellow/30">
           <DialogHeader>
