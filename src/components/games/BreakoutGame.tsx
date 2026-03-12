@@ -85,7 +85,7 @@ export default function BreakoutGame({ gameId, onGameOver }: GameComponentProps)
           br.alive = false; b.dy*=-1; playBreak(); setScore(sc=>sc+20);
         }
       });
-      if (s.bricks.every(br=>!br.alive)) { setScore(sc=>sc+500); setGameOver(true); }
+      if (s.bricks.every(br=>!br.alive)) { playVictory(); setScore(sc=>sc+500); setGameOver(true); }
       setTick(t=>t+1);
     }, 16);
     return () => clearInterval(interval);
