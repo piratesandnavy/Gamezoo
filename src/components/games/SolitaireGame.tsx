@@ -292,18 +292,6 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
           </div>
         </div>
 
-        {/* Stats - compact on mobile */}
-        <div className="flex flex-col items-center shrink min-w-0 pt-1">
-          <span className="font-display text-[10px] sm:text-xs tracking-wider text-primary whitespace-nowrap">{moves}M</span>
-          <span className="font-display text-[10px] sm:text-xs tracking-wider text-muted-foreground whitespace-nowrap">{formatTime(elapsed)}</span>
-          <button
-            onClick={deal}
-            className="text-[9px] sm:text-[10px] font-display tracking-wider text-muted-foreground hover:text-primary transition-colors whitespace-nowrap"
-          >
-            NEW
-          </button>
-        </div>
-
         {/* Foundations */}
         <div className="flex gap-1 sm:gap-1.5 shrink-0">
           {foundations.map((f, i) => (
@@ -356,6 +344,20 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
             )}
           </div>
         ))}
+      </div>
+
+      {/* Stats bar below board */}
+      <div className="flex items-center justify-center gap-4 rounded-lg bg-muted/30 px-4 py-2">
+        <span className="font-display text-xs tracking-wider text-primary">{moves} MOVES</span>
+        <span className="text-border">•</span>
+        <span className="font-display text-xs tracking-wider text-muted-foreground">{formatTime(elapsed)}</span>
+        <span className="text-border">•</span>
+        <button
+          onClick={deal}
+          className="font-display text-xs tracking-wider text-muted-foreground hover:text-primary transition-colors"
+        >
+          NEW GAME
+        </button>
       </div>
 
       {/* Win screen */}
