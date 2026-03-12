@@ -30,6 +30,7 @@ export default function StatsBar() {
   const [showLevels, setShowLevels] = useState(false);
   const [showGemShop, setShowGemShop] = useState(false);
   const [showPointsMilestone, setShowPointsMilestone] = useState(false);
+  const [showStreak, setShowStreak] = useState(false);
   const [purchasing, setPurchasing] = useState<string | null>(null);
 
   if (!user) return null;
@@ -58,7 +59,7 @@ export default function StatsBar() {
   const stats = [
     { icon: Zap, label: "Points", value: user.points.toLocaleString(), color: "text-primary", onClick: () => setShowPointsMilestone(true) },
     { icon: Gem, label: "Gems", value: user.gems.toLocaleString(), color: "text-neon-yellow", onClick: () => setShowGemShop(true) },
-    { icon: Flame, label: "Streak", value: `${user.streak} days`, color: "text-secondary", onClick: undefined },
+    { icon: Flame, label: "Streak", value: `${user.streak} days`, color: "text-secondary", onClick: () => setShowStreak(true) },
     { icon: Trophy, label: "Level", value: user.level, color: "text-accent", onClick: () => setShowLevels(true) },
   ];
 
@@ -270,6 +271,66 @@ export default function StatsBar() {
 
           <p className="text-[10px] text-muted-foreground/60 text-center mt-1">
             Gems can be used for undo/redo, power-ups & more!
+          </p>
+        </DialogContent>
+      </Dialog>
+
+      {/* Streak Dialog */}
+      <Dialog open={showStreak} onOpenChange={setShowStreak}>
+        <DialogContent className="max-w-sm bg-background border-secondary/30">
+          <DialogHeader>
+            <DialogTitle className="font-display text-2xl text-foreground flex items-center gap-2">
+              <Flame className="h-6 w-6 text-secondary" /> Daily Streak
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="rounded-lg bg-muted/50 border border-secondary/20 p-4 text-center space-y-1">
+            <p className="text-xs text-muted-foreground font-display tracking-wider">CURRENT STREAK</p>
+            <p className="font-display text-4xl font-black text-secondary">{user.streak} 🔥</p>
+            <p className="text-xs text-muted-foreground">day{user.streak !== 1 ? "s" : ""} in a row</p>
+          </div>
+
+          <div className="space-y-2 mt-2">
+            <p className="text-xs text-muted-foreground font-display tracking-wider">STREAK MILESTONES</p>
+            {[
+              { days: 3, reward: "+5 bonus gems", icon: "🎯" },
+              { days: 7, reward: "+15 bonus gems", icon: "⚡" },
+              { days: 14, reward: "+30 bonus gems + rare loot", icon: "💎" },
+              { days: 30, reward: "+100 bonus gems + epic badge", icon: "🏆" },
+              { days: 60, reward: "+250 gems + legendary collectible", icon: "👑" },
+            ].map((milestone, idx) => {
+              const reached = user.streak >= milestone.days;
+              return (
+                <motion.div
+                  key={milestone.days}
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: idx * 0.05 }}
+                  className={`flex items-center gap-3 rounded-lg px-3 py-2.5 ${
+                    reached ? "bg-secondary/15 border border-secondary/30" : "bg-muted/20 opacity-50"
+                  }`}
+                >
+                  <span className="text-lg w-7 text-center shrink-0">{milestone.icon}</span>
+                  <div className="flex-1 min-w-0">
+                    <span className={`font-display text-sm ${reached ? "text-foreground" : "text-muted-foreground"}`}>
+                      {milestone.days}-Day Streak
+                    </span>
+                    <p className="text-[11px] text-muted-foreground truncate">{milestone.reward}</p>
+                  </div>
+                  <div className="shrink-0">
+                    {reached ? (
+                      <Check className="h-4 w-4 text-neon-green" />
+                    ) : (
+                      <Lock className="h-4 w-4 text-muted-foreground/50" />
+                    )}
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+
+          <p className="text-[10px] text-muted-foreground/60 text-center mt-1">
+            Play every day to keep your streak alive!
           </p>
         </DialogContent>
       </Dialog>
