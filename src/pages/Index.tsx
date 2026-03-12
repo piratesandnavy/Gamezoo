@@ -127,7 +127,11 @@ export default function Index() {
 
   // Sorted all-games list
   const sortedGames = useMemo(() => {
-    const list = [...GAMES];
+    let list = [...GAMES];
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      list = list.filter(g => g.title.toLowerCase().includes(q) || g.genre.toLowerCase().includes(q) || g.description.toLowerCase().includes(q));
+    }
     switch (sortBy) {
       case "popular":
         return list.sort((a, b) => b.totalPlays - a.totalPlays);
