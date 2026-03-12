@@ -4,6 +4,7 @@ import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
+import { playJump, playHit, playGameOver } from "@/lib/game-sounds";
 
 const W=300,H=200,GRAVITY=0.4,GROUND=180;
 interface Obstacle{x:number;type:"pit"|"log"|"scorpion";w:number;}
