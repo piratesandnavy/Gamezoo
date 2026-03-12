@@ -398,7 +398,7 @@ export default function GamePage() {
           >
             <Trophy className="h-3.5 w-3.5 text-neon-yellow" />
             <span className="font-display text-xs font-bold text-foreground">
-              {leaderboard && leaderboard.length > 0 ? leaderboard[0].score.toLocaleString() : "—"}
+              {leaderboard && leaderboard.top.length > 0 ? leaderboard.top[0].score.toLocaleString() : "—"}
             </span>
             <span className="text-[9px] text-muted-foreground font-display">PTS</span>
           </div>
