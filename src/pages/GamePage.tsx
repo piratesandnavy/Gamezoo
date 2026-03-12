@@ -453,7 +453,7 @@ export default function GamePage() {
               ? "flex-1 min-w-0 flex items-center justify-center p-4 pointer-events-auto"
               : ""
           }>
-            <div className="relative">
+            <div className={isFullscreen && !isMobile && canAccess && GameComponent ? "relative h-full w-full flex items-center justify-center" : "relative"}>
               {/* Exit Tesla Mode button — top-right outside the board */}
               {isFullscreen && !isMobile && canAccess && GameComponent && (
                 <button
@@ -469,7 +469,7 @@ export default function GamePage() {
                 animate={{ opacity: 1, y: 0 }}
                 className={
                   isFullscreen && !isMobile && canAccess && GameComponent
-                    ? "h-full w-full max-w-[calc(100vh-2rem)] rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
+                    ? "h-[calc(100vh-2rem)] w-auto aspect-square max-w-full rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
                     : "min-h-[400px] rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
                 }
               >
