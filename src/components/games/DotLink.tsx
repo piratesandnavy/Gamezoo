@@ -28,6 +28,7 @@ export default function DotLink({ onGameOver }: GameComponentProps) {
   const clearChain = () => {
     const st = s.current;
     if (st.chain.length < 2) { st.chain = []; return; }
+    playSelect();
     // check if it forms a loop (first and last adjacent)
     const isLoop = st.chain.length >= 4 &&
       Math.abs(st.chain[0][0] - st.chain[st.chain.length-1][0]) + Math.abs(st.chain[0][1] - st.chain[st.chain.length-1][1]) === 1;
