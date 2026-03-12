@@ -81,8 +81,8 @@ export default function HexSpin({ onGameOver }: GameComponentProps) {
           if (diff > Math.PI) diff = Math.PI * 2 - diff;
           if (diff >= w.gapSize / 2) {
             if (!st.over) {
-              st.over = true; setGameOver(true);
-              if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
+              st.over = true; playHit(); setGameOver(true);
+              if (!savedRef.current) { savedRef.current = true; playGameOver(); onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
             }
           }
         }
