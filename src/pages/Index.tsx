@@ -150,7 +150,7 @@ export default function Index() {
       default:
         return list;
     }
-  }, [sortBy]);
+  }, [sortBy, searchQuery]);
 
   return (
     <div className="min-h-screen">
