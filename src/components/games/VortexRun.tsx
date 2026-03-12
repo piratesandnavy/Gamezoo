@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playGameOver, playHit, playScore } from "@/lib/game-sounds";
 
 const W = 350, H = 350;
 
@@ -62,7 +63,7 @@ export default function VortexRun({ onGameOver }: GameComponentProps) {
           let diff = Math.abs(pAngle - gAngle);
           if (diff > Math.PI) diff = Math.PI * 2 - diff;
           if (diff >= ring.gapSize / 2 && !st.over) {
-            st.over = true; setGameOver(true);
+            st.over = true; playGameOver(); setGameOver(true);
             if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
           }
         }
@@ -71,7 +72,7 @@ export default function VortexRun({ onGameOver }: GameComponentProps) {
       // pass through ring = score
       st.rings = st.rings.filter(ring => {
         if (st.playerRadius < ring.radius - 8) {
-          st.score += 15; setScore(st.score);
+          st.score += 15; playScore(); setScore(st.score);
           return false;
         }
         return true;

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playBounce, playGameOver, playHit, playScore } from "@/lib/game-sounds";
 
 const W = 300, H = 500;
 const COLORS = ["#f44336", "#4caf50", "#2196f3", "#ffd600"];
@@ -58,12 +59,12 @@ export default function ColorGate({ onGameOver }: GameComponentProps) {
         const sy = g.y - st.scrollY;
         if (st.ballY >= g.y - 5 && st.ballY <= g.y + 20) {
           if (st.ballColor === g.openColor) {
-            g.passed = true; st.score += 10; setScore(st.score);
+            g.passed = true; st.score += 10; playScore(); setScore(st.score);
             // change color
             st.ballColor = Math.floor(Math.random() * COLORS.length);
           } else {
             if (!st.over) {
-              st.over = true; setGameOver(true);
+              st.over = true; playGameOver(); setGameOver(true);
               if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
             }
           }
@@ -74,7 +75,7 @@ export default function ColorGate({ onGameOver }: GameComponentProps) {
       const bsy = st.ballY - st.scrollY;
       if (bsy > H + 50 || bsy < -50) {
         if (!st.over) {
-          st.over = true; setGameOver(true);
+          st.over = true; playGameOver(); setGameOver(true);
           if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
         }
       }

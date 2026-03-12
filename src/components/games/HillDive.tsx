@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playGameOver, playHit, playScore } from "@/lib/game-sounds";
 
 const W = 380, H = 260;
 
@@ -72,7 +73,7 @@ export default function HillDive({ onGameOver }: GameComponentProps) {
         if (slope > 0.3 && st.diving) {
           st.speed = Math.min(st.speed + 0.08, 7);
           st.combo++;
-          if (st.combo > 5) { st.score += st.combo; setScore(st.score); }
+          if (st.combo > 5) { st.score += st.combo; playScore(); setScore(st.score); }
         } else if (slope < -0.2) {
           st.vy = -(1.5 + st.speed * 0.8);
           st.combo = 0;
@@ -84,7 +85,7 @@ export default function HillDive({ onGameOver }: GameComponentProps) {
       }
 
       if (st.speed < 0.5) {
-        st.over = true; setGameOver(true);
+        st.over = true; playGameOver(); setGameOver(true);
         if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
       }
 

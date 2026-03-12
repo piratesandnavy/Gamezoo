@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playCoin, playGameOver, playHit, playScore } from "@/lib/game-sounds";
 
 const W = 400, H = 300;
 
@@ -77,13 +78,13 @@ export default function ThrustRun({ onGameOver }: GameComponentProps) {
               const gapY = l.y + 30, gapH = 50;
               if (st.y < gapY || st.y + 16 > gapY + gapH) {
                 if (Math.abs(l.x - 40) < 10) {
-                  if (!st.over) { st.over = true; setGameOver(true); if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); } }
+                  if (!st.over) { st.over = true; playGameOver(); setGameOver(true); if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); } }
                 }
               }
             }
           } else {
             if (l.x < 55 && l.x + l.w > 30 && Math.abs(st.y + 8 - l.y) < 10) {
-              if (!st.over) { st.over = true; setGameOver(true); if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); } }
+              if (!st.over) { st.over = true; playGameOver(); setGameOver(true); if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); } }
             }
           }
         });
@@ -94,7 +95,7 @@ export default function ThrustRun({ onGameOver }: GameComponentProps) {
           g.collected = true;
           if (g.color === "#e040fb") { st.score += 50; st.shield = 120; }
           else st.score += 20;
-          setScore(st.score);
+          playScore(); setScore(st.score);
         }
       });
 

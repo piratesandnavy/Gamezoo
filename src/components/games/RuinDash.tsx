@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playCoin, playGameOver, playHit, playJump, playScore } from "@/lib/game-sounds";
 
 const W = 350, H = 400;
 const LANES = [-50, 0, 50];
@@ -36,7 +37,7 @@ export default function RuinDash({ onGameOver }: GameComponentProps) {
       const r = c.getBoundingClientRect();
       const mx = (e.clientX - r.left) / r.width;
       const my = (e.clientY - r.top) / r.height;
-      if (my < 0.4) { st.jumping = true; st.vy = -6; }
+      if (my < 0.4) { st.jumping = true; playJump(); st.vy = -6; }
       else if (mx < 0.33) { st.targetLane = Math.max(0, st.targetLane - 1); }
       else if (mx > 0.66) { st.targetLane = Math.min(2, st.targetLane + 1); }
     };
@@ -75,16 +76,16 @@ export default function RuinDash({ onGameOver }: GameComponentProps) {
       st.obstacles.forEach(o => {
         if (o.z > 20 && o.z < 60 && o.lane === st.lane) {
           if (o.type === "rock" && st.playerY >= -10) {
-            if (!st.over) { st.over = true; setGameOver(true); if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); } }
+            if (!st.over) { st.over = true; playGameOver(); setGameOver(true); if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); } }
           }
           if (o.type === "fire") {
-            if (!st.over) { st.over = true; setGameOver(true); if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); } }
+            if (!st.over) { st.over = true; playGameOver(); setGameOver(true); if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); } }
           }
         }
       });
       st.coins.forEach(co => {
         if (!co.collected && co.z > 20 && co.z < 60 && co.lane === st.lane && st.playerY < 5) {
-          co.collected = true; st.score += 25; setScore(st.score);
+          co.collected = true; st.score += 25; playScore(); setScore(st.score);
         }
       });
 

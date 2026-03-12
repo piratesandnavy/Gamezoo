@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playGameOver, playHit, playJump, playScore } from "@/lib/game-sounds";
 
 const W = 420, H = 280;
 
@@ -34,7 +35,7 @@ export default function RoofLeap({ onGameOver }: GameComponentProps) {
   const reset = () => {
     const b = initBuildings();
     s.current = { px: 60, py: H - b[0].h - 16, vy: 0, onRoof: true, buildings: b, score: 0, over: false, timer: 0, speed: 4, distance: 0 };
-    savedRef.current = false; setScore(0); setGameOver(false); setStarted(false); startRef.current = Date.now();
+    savedRef.current = false; playScore(); setScore(0); setGameOver(false); setStarted(false); startRef.current = Date.now();
   };
 
   useEffect(() => {
@@ -45,7 +46,7 @@ export default function RoofLeap({ onGameOver }: GameComponentProps) {
 
     const onClick = () => {
       if (st.over) return;
-      if (st.onRoof) { st.vy = -8; st.onRoof = false; }
+      if (st.onRoof) { playJump(); st.vy = -8; st.onRoof = false; }
     };
     c.addEventListener("click", onClick);
 
@@ -81,12 +82,12 @@ export default function RoofLeap({ onGameOver }: GameComponentProps) {
 
       // fell off
       if (st.py > H + 30) {
-        st.over = true; setGameOver(true);
+        st.over = true; playGameOver(); setGameOver(true);
         if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
       }
 
       st.speed = 4 + st.distance * 0.003;
-      if (st.timer % 6 === 0) { st.score++; setScore(st.score); }
+      if (st.timer % 6 === 0) { st.score++; playScore(); setScore(st.score); }
 
       // draw
       ctx.fillStyle = "#78909c"; ctx.fillRect(0, 0, W, H);

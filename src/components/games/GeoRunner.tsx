@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playGameOver, playHit, playJump, playScore } from "@/lib/game-sounds";
 
 const W = 400, H = 300;
 
@@ -21,7 +22,7 @@ export default function GeoRunner({ onGameOver }: GameComponentProps) {
 
   const reset = () => {
     s.current = { playerX: 80, playerY: H - 50, vy: 0, onGround: true, obstacles: [], score: 0, over: false, timer: 0, speed: 3, bgHue: 200, particles: [] };
-    savedRef.current = false; setScore(0); setGameOver(false); setStarted(false); startRef.current = Date.now();
+    savedRef.current = false; playScore(); setScore(0); setGameOver(false); setStarted(false); startRef.current = Date.now();
   };
 
   useEffect(() => {
@@ -29,7 +30,7 @@ export default function GeoRunner({ onGameOver }: GameComponentProps) {
     const c = canvasRef.current!; const ctx = c.getContext("2d")!;
     const st = s.current;
 
-    const onClick = () => { if (st.onGround && !st.over) { st.vy = -7; st.onGround = false; } };
+    const onClick = () => { if (st.onGround && !st.over) { playJump(); st.vy = -7; st.onGround = false; } };
     c.addEventListener("click", onClick);
 
     let raf: number;
@@ -64,7 +65,7 @@ export default function GeoRunner({ onGameOver }: GameComponentProps) {
       st.obstacles.forEach(o => {
         if (px + ps > o.x && px < o.x + o.w && py + ps > o.y && py < o.y + o.h) {
           if (!st.over) {
-            st.over = true; setGameOver(true);
+            st.over = true; playGameOver(); setGameOver(true);
             // death particles
             for (let i = 0; i < 12; i++) st.particles.push({ x: px, y: py, life: 20 + Math.random() * 15 });
             if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
@@ -73,7 +74,7 @@ export default function GeoRunner({ onGameOver }: GameComponentProps) {
       });
 
       // score by distance
-      if (st.timer % 10 === 0 && !st.over) { st.score++; setScore(st.score); }
+      if (st.timer % 10 === 0 && !st.over) { st.score++; playScore(); setScore(st.score); }
 
       // draw
       ctx.fillStyle = `hsl(${st.bgHue}, 30%, 12%)`; ctx.fillRect(0, 0, W, H);

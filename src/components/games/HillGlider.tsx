@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playBounce, playGameOver, playHit, playScore } from "@/lib/game-sounds";
 
 const W = 450, H = 300;
 
@@ -28,7 +29,7 @@ export default function HillGlider({ onGameOver }: GameComponentProps) {
 
   const reset = () => {
     s.current = { px: 80, py: 100, vy: 0, speed: 2, offset: 0, score: 0, over: false, touching: false, grounded: false };
-    savedRef.current = false; setScore(0); setGameOver(false); setStarted(false); startRef.current = Date.now();
+    savedRef.current = false; playScore(); setScore(0); setGameOver(false); setStarted(false); startRef.current = Date.now();
   };
 
   useEffect(() => {
@@ -69,7 +70,7 @@ export default function HillGlider({ onGameOver }: GameComponentProps) {
           // going uphill - lose speed
           st.speed = Math.max(1, st.speed - 0.06);
           if (st.speed < 1.5 && !st.over) {
-            st.over = true; setGameOver(true);
+            st.over = true; playGameOver(); setGameOver(true);
             if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
           }
         }
@@ -85,7 +86,7 @@ export default function HillGlider({ onGameOver }: GameComponentProps) {
 
       st.offset += st.speed;
       st.score = Math.floor(st.offset / 20);
-      setScore(st.score);
+      playScore(); setScore(st.score);
 
       // draw sky gradient
       const grad = ctx.createLinearGradient(0, 0, 0, H);

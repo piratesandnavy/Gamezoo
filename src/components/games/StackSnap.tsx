@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playGameOver, playHit, playScore } from "@/lib/game-sounds";
 
 const W = 300, H = 500;
 
@@ -22,7 +23,7 @@ export default function StackSnap({ onGameOver }: GameComponentProps) {
   const reset = () => {
     const base: Block = { x: W / 2 - 50, y: H - 30, w: 100, dir: 1, placed: true };
     s.current = { blocks: [base], currentBlock: null, score: 0, over: false, speed: 2, scrollY: 0, colors: s.current.colors };
-    savedRef.current = false; setScore(0); setGameOver(false); setStarted(false); startRef.current = Date.now();
+    savedRef.current = false; playScore(); setScore(0); setGameOver(false); setStarted(false); startRef.current = Date.now();
   };
 
   const spawnBlock = () => {
@@ -52,7 +53,7 @@ export default function StackSnap({ onGameOver }: GameComponentProps) {
 
       if (overlapRight <= overlapLeft) {
         // miss - game over
-        st.over = true; setGameOver(true);
+        st.over = true; playGameOver(); setGameOver(true);
         if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
         return;
       }
@@ -63,7 +64,7 @@ export default function StackSnap({ onGameOver }: GameComponentProps) {
       st.blocks.push({ ...curr });
       st.score += perfect ? 20 : 10;
       st.speed = Math.min(6, 2 + st.score * 0.03);
-      setScore(st.score);
+      playScore(); setScore(st.score);
       st.currentBlock = null;
 
       // scroll up

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playCoin, playGameOver, playHit, playJump, playScore } from "@/lib/game-sounds";
 
 const W = 380, H = 400;
 
@@ -35,7 +36,7 @@ export default function TombSprint({ onGameOver }: GameComponentProps) {
       if (st.over) return;
       const r = c.getBoundingClientRect();
       const my = (e.clientY - r.top) / r.height;
-      if (my < 0.5 && st.onGround) { st.vy = -8; st.onGround = false; st.ducking = false; }
+      if (my < 0.5 && st.onGround) { playJump(); st.vy = -8; st.onGround = false; st.ducking = false; }
       else if (my >= 0.5) { st.ducking = true; }
     };
     const onUp = () => { st.ducking = false; };
@@ -70,12 +71,12 @@ export default function TombSprint({ onGameOver }: GameComponentProps) {
       const py2 = st.playerY + (24 - ph);
       st.obstacles.forEach(o => {
         if (st.playerX + pw > o.x && st.playerX < o.x + o.w && py2 + ph > o.y && py2 < o.y + o.h) {
-          if (!st.over) { st.over = true; setGameOver(true); if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); } }
+          if (!st.over) { st.over = true; playGameOver(); setGameOver(true); if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); } }
         }
       });
       st.coins.forEach(co => {
         if (!co.collected && Math.hypot(st.playerX + 8 - co.x, st.playerY - co.y) < 20) {
-          co.collected = true; st.score += 30; setScore(st.score);
+          co.collected = true; st.score += 30; playScore(); setScore(st.score);
         }
       });
 

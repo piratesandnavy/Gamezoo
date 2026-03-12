@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playGameOver, playHit, playScore } from "@/lib/game-sounds";
 
 const W = 300, H = 400, PR = 10;
 
@@ -26,7 +27,7 @@ export default function SkyHopper({ onGameOver }: GameComponentProps) {
       plats: Array.from({ length: 12 }, (_, i) => ({ x: Math.random() * (W - 60), y: H - i * 55, w: 55 + Math.random() * 20, moving: Math.random() < 0.2 ? (Math.random() - 0.5) * 2 : undefined })),
       fuels: [], maxH: 0, score: 0, over: false, keys: new Set()
     };
-    savedRef.current = false; setScore(0); setGameOver(false); setStarted(false); startRef.current = Date.now();
+    savedRef.current = false; playScore(); setScore(0); setGameOver(false); setStarted(false); startRef.current = Date.now();
   };
 
   useEffect(() => {
@@ -54,7 +55,7 @@ export default function SkyHopper({ onGameOver }: GameComponentProps) {
       if (st.py < H * 0.35) {
         const sh = H * 0.35 - st.py; st.py = H * 0.35;
         st.plats.forEach(p => p.y += sh); st.fuels.forEach(f => f.y += sh);
-        st.maxH += sh; st.score = Math.floor(st.maxH / 8); setScore(st.score);
+        st.maxH += sh; st.score = Math.floor(st.maxH / 8); playScore(); setScore(st.score);
         st.plats = st.plats.filter(p => p.y < H + 20);
         st.fuels = st.fuels.filter(f => f.y < H + 20);
         while (st.plats.length < 10) {
@@ -81,7 +82,7 @@ export default function SkyHopper({ onGameOver }: GameComponentProps) {
 
       // fall
       if (st.py > H + 50 && !st.over) {
-        st.over = true; setGameOver(true);
+        st.over = true; playGameOver(); setGameOver(true);
         if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
       }
 

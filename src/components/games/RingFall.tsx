@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playBounce, playGameOver, playHit, playScore } from "@/lib/game-sounds";
 
 const W = 320, H = 500;
 
@@ -62,20 +63,20 @@ export default function RingFall({ onGameOver }: GameComponentProps) {
         if (st.vy > 0 && st.ballY + st.ballR >= p.y && st.ballY + st.ballR <= p.y + 12 && st.ballX > p.x && st.ballX < p.x + p.w) {
           if (!p.safe) {
             if (!st.over) {
-              st.over = true; setGameOver(true);
+              st.over = true; playGameOver(); setGameOver(true);
               if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
             }
           } else {
             st.vy = -3.5;
             st.onPlatform = true;
-            if (p.y > 0) { st.score += 5; setScore(st.score); p.y = -9999; }
+            if (p.y > 0) { st.score += 5; playScore(); setScore(st.score); p.y = -9999; }
           }
         }
       });
 
       // fell off screen top
       if (st.ballY - st.scrollY < -50 && !st.over) {
-        st.over = true; setGameOver(true);
+        st.over = true; playGameOver(); setGameOver(true);
         if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
       }
 

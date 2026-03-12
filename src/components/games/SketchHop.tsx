@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playCoin, playGameOver, playHit, playScore } from "@/lib/game-sounds";
 
 const W = 280, H = 420;
 
@@ -86,12 +87,12 @@ export default function SketchHop({ onGameOver }: GameComponentProps) {
 
       st.stars.forEach(star => {
         if (!star.collected && Math.hypot(st.px - star.x, st.py - star.y) < 18) {
-          star.collected = true; st.score += 50; setScore(st.score);
+          star.collected = true; st.score += 50; playScore(); setScore(st.score);
         }
       });
 
       if (st.py > H + 20) {
-        st.over = true; setGameOver(true);
+        st.over = true; playGameOver(); setGameOver(true);
         if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
       }
 

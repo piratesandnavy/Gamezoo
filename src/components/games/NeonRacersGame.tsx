@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playGameOver, playHit, playScore } from "@/lib/game-sounds";
 
 const LANES = 3;
 const GAME_SPEED_START = 800;
@@ -41,7 +42,7 @@ export default function NeonRacersGame({ gameId, onGameOver }: GameComponentProp
     savedRef.current = false;
     setPlayerLane(1);
     setObstacles([]);
-    setScore(0);
+    playScore(); setScore(0);
     setSpeed(0);
     setGameOver(false);
     gameOverRef.current = false;
@@ -78,7 +79,7 @@ export default function NeonRacersGame({ gameId, onGameOver }: GameComponentProp
       const dt = now - lastTime;
       lastTime = now;
 
-      setScore(s => s + 1);
+      playScore(); setScore(s => s + 1);
       setSpeed(s => Math.min(s + 0.01, 15));
 
       // Spawn obstacles
@@ -110,7 +111,7 @@ export default function NeonRacersGame({ gameId, onGameOver }: GameComponentProp
     const hit = obstacles.find(o => o.lane === playerLane && o.y >= 80 && o.y <= 100);
     if (hit) {
       gameOverRef.current = true;
-      setGameOver(true);
+      playGameOver(); setGameOver(true);
     }
   }, [obstacles, playerLane]);
 

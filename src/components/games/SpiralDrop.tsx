@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playGameOver, playHit, playScore } from "@/lib/game-sounds";
 
 const W = 320, H = 500;
 
@@ -105,7 +106,7 @@ export default function SpiralDrop({ onGameOver }: GameComponentProps) {
             if (d >= ring.gapSize / 2) {
               // hit ring - game over
               if (!st.over) {
-                st.over = true; setGameOver(true);
+                st.over = true; playGameOver(); setGameOver(true);
                 if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
               }
             }
@@ -116,7 +117,7 @@ export default function SpiralDrop({ onGameOver }: GameComponentProps) {
         if (st.ballY > ring.y + 10 && ring.y > st.scrollY - 100) {
           // only count once by moving ring far
           if (ring.y > 0) {
-            st.score += 10; setScore(st.score);
+            st.score += 10; playScore(); setScore(st.score);
             ring.y = -9999;
           }
         }

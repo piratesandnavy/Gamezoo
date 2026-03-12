@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playGameOver, playHit, playJump, playScore } from "@/lib/game-sounds";
 
 const W = 400, H = 300;
 
@@ -20,7 +21,7 @@ export default function BeatBlock({ onGameOver }: GameComponentProps) {
 
   const reset = () => {
     s.current = { playerX: 80, playerY: H - 50, vy: 0, onGround: true, ducking: false, obstacles: [], score: 0, over: false, timer: 0, speed: 3.5, pulseT: 0 };
-    savedRef.current = false; setScore(0); setGameOver(false); setStarted(false); startRef.current = Date.now();
+    savedRef.current = false; playScore(); setScore(0); setGameOver(false); setStarted(false); startRef.current = Date.now();
   };
 
   useEffect(() => {
@@ -32,7 +33,7 @@ export default function BeatBlock({ onGameOver }: GameComponentProps) {
       if (st.over) return;
       const r = c.getBoundingClientRect();
       const my = (e.clientY - r.top) * (H / r.height);
-      if (my < H / 2 && st.onGround) { st.vy = -8; st.onGround = false; st.ducking = false; }
+      if (my < H / 2 && st.onGround) { playJump(); st.vy = -8; st.onGround = false; st.ducking = false; }
       else { st.ducking = true; }
     };
     const onUp = () => { st.ducking = false; };
@@ -65,13 +66,13 @@ export default function BeatBlock({ onGameOver }: GameComponentProps) {
         const oy = o.type === "low" ? o.y - o.h : o.y;
         if (px + 16 > o.x && px < o.x + o.w && py + ph > oy && py < oy + o.h) {
           if (!st.over) {
-            st.over = true; setGameOver(true);
+            st.over = true; playGameOver(); setGameOver(true);
             if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
           }
         }
       });
 
-      if (st.timer % 8 === 0 && !st.over) { st.score++; setScore(st.score); }
+      if (st.timer % 8 === 0 && !st.over) { st.score++; playScore(); setScore(st.score); }
 
       // draw - pulsing background
       const pulse = Math.sin(st.pulseT * 0.08) * 0.5 + 0.5;

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playCoin, playGameOver, playHit, playJump, playScore } from "@/lib/game-sounds";
 
 const W = 350, H = 450;
 const LANES = 3;
@@ -38,7 +39,7 @@ export default function RailRush({ onGameOver }: GameComponentProps) {
       const r = c.getBoundingClientRect();
       const mx = (e.clientX - r.left) / r.width;
       const my = (e.clientY - r.top) / r.height;
-      if (my < 0.3) { if (!st.jumping) { st.jumping = true; st.vy = -9; st.rolling = false; } }
+      if (my < 0.3) { if (!st.jumping) { st.jumping = true; playJump(); st.vy = -9; st.rolling = false; } }
       else if (my > 0.7) { st.rolling = true; setTimeout(() => { st.rolling = false; }, 500); }
       else if (mx < 0.33) { st.lane = Math.max(0, st.lane - 1); }
       else if (mx > 0.66) { st.lane = Math.min(2, st.lane + 1); }
@@ -86,12 +87,12 @@ export default function RailRush({ onGameOver }: GameComponentProps) {
         const oy = o.x; // vertical position
         if (Math.abs(oy - playerScreenY) < 25 && o.lane === st.lane) {
           if (o.type === "barrier" && !st.jumping) {
-            if (!st.over) { st.over = true; setGameOver(true); if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); } }
+            if (!st.over) { st.over = true; playGameOver(); setGameOver(true); if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); } }
           } else if (o.type === "train" && !st.rolling && !st.jumping) {
-            if (!st.over) { st.over = true; setGameOver(true); if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); } }
+            if (!st.over) { st.over = true; playGameOver(); setGameOver(true); if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); } }
           } else if (o.type === "taxi") {
             if (!st.jumping && !st.rolling) {
-              if (!st.over) { st.over = true; setGameOver(true); if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); } }
+              if (!st.over) { st.over = true; playGameOver(); setGameOver(true); if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); } }
             }
           }
         }
@@ -102,7 +103,7 @@ export default function RailRush({ onGameOver }: GameComponentProps) {
         const cy = co.x;
         const magnetRange = st.magnetTimer > 0 ? 80 : 25;
         if (Math.abs(cy - playerScreenY) < magnetRange && (st.magnetTimer > 0 || co.lane === st.lane)) {
-          co.collected = true; st.score += 15; setScore(st.score);
+          co.collected = true; st.score += 15; playScore(); setScore(st.score);
         }
       });
       st.powerups.forEach(p => {

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playGameOver, playHit, playScore, playShoot } from "@/lib/game-sounds";
 
 interface Block { x: number; y: number; w: number; h: number; hp: number }
 interface Proj { x: number; y: number; vx: number; vy: number }
@@ -29,7 +30,7 @@ export default function FuriousFlings({ onGameOver }: GameComponentProps) {
   const reset = () => {
     stateRef.current = { blocks: makeBlocks(), proj: null, shots: 3, dragging: false, dx: 0, dy: 0, score: 0, over: false };
     savedRef.current = false;
-    setScore(0); setGameOver(false); setStarted(false);
+    playScore(); setScore(0); setGameOver(false); setStarted(false);
     startRef.current = Date.now();
   };
 
@@ -80,7 +81,7 @@ export default function FuriousFlings({ onGameOver }: GameComponentProps) {
         // collision with blocks
         s.blocks = s.blocks.filter(b => {
           if (s.proj!.x + 8 > b.x && s.proj!.x - 8 < b.x + b.w && s.proj!.y + 8 > b.y - b.h && s.proj!.y - 8 < b.y) {
-            s.score += 100; setScore(s.score); return false;
+            s.score += 100; playScore(); setScore(s.score); return false;
           }
           return true;
         });
@@ -98,7 +99,7 @@ export default function FuriousFlings({ onGameOver }: GameComponentProps) {
       // check end
       if (!s.proj && (s.shots <= 0 || s.blocks.length === 0) && !s.over) {
         if (s.blocks.length === 0) s.score += 500;
-        s.over = true; setScore(s.score); setGameOver(true);
+        s.over = true; playScore(); setScore(s.score); playGameOver(); setGameOver(true);
         if (!savedRef.current) { savedRef.current = true; onGameOver(s.score, Math.floor((Date.now() - startRef.current) / 1000)); }
       }
       raf = requestAnimationFrame(loop);

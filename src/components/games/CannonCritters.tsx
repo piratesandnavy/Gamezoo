@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playGameOver, playHit, playScore } from "@/lib/game-sounds";
 
 interface Target { x: number; y: number; r: number; hit: boolean }
 interface Ball { x: number; y: number; vx: number; vy: number }
@@ -62,7 +63,7 @@ export default function CannonCritters({ onGameOver }: GameComponentProps) {
         // hit targets
         st.targets.forEach(t => {
           if (!t.hit && Math.hypot(st.ball!.x - t.x, st.ball!.y - t.y) < t.r + 6) {
-            t.hit = true; st.score += 150; setScore(st.score);
+            t.hit = true; st.score += 150; playScore(); setScore(st.score);
           }
         });
         if (st.ball.y > H || st.ball.x > W || st.ball.x < 0) st.ball = null;
@@ -80,7 +81,7 @@ export default function CannonCritters({ onGameOver }: GameComponentProps) {
       const allHit = st.targets.every(t => t.hit);
       if (!st.ball && (st.shots <= 0 || allHit) && !st.over) {
         if (allHit) st.score += 500;
-        st.over = true; setScore(st.score); setGameOver(true);
+        st.over = true; setScore(st.score); playGameOver(); setGameOver(true);
         if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
       }
       raf = requestAnimationFrame(loop);

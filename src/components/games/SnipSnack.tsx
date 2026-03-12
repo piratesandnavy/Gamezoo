@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playCoin, playGameOver, playHit, playLevelUp, playScore } from "@/lib/game-sounds";
 
 const W = 350, H = 400;
 
@@ -105,18 +106,18 @@ export default function SnipSnack({ onGameOver }: GameComponentProps) {
       // collect stars
       st.stars.forEach(star => {
         if (!star.collected && Math.hypot(st.candy.x - star.x, st.candy.y - star.y) < 22) {
-          star.collected = true; st.score += 100; setScore(st.score);
+          star.collected = true; st.score += 100; playScore(); setScore(st.score);
         }
       });
 
       // check mouth
       if (!st.fed && Math.hypot(st.candy.x - st.mouth.x, st.candy.y - st.mouth.y) < 28) {
-        st.fed = true; st.score += 200; setScore(st.score);
+        st.fed = true; st.score += 200; playScore(); setScore(st.score);
         // next level
         setTimeout(() => {
-          st.level++;
+          playLevelUp(); st.level++;
           if (st.level >= 5) {
-            st.over = true; setGameOver(true);
+            st.over = true; playGameOver(); setGameOver(true);
             if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
           } else {
             const nl = makeLevel(st.level);
@@ -127,7 +128,7 @@ export default function SnipSnack({ onGameOver }: GameComponentProps) {
 
       // fell off screen
       if (st.candy.y > H + 30 && !st.fed && !st.over) {
-        st.over = true; setGameOver(true);
+        st.over = true; playGameOver(); setGameOver(true);
         if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
       }
 

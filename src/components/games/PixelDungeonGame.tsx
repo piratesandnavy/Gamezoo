@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playCoin, playGameOver, playHit, playLevelUp, playScore } from "@/lib/game-sounds";
 
 const GRID_SIZE = 8;
 const TILE_TYPES = {
@@ -112,7 +113,7 @@ export default function PixelDungeonGame({ gameId, onGameOver }: GameComponentPr
 
       if (m.hp <= 0) {
         addLog(`💥 ${m.name} defeated! +${m.maxHp * 10} pts`);
-        setScore(s => s + m.maxHp * 10);
+        playScore(); setScore(s => s + m.maxHp * 10);
         const newMonsters = [...monsters];
         newMonsters.splice(monsterIdx, 1);
         setMonsters(newMonsters);
@@ -125,7 +126,7 @@ export default function PixelDungeonGame({ gameId, onGameOver }: GameComponentPr
         setPlayerHp(newHp);
         addLog(`${m.emoji} ${m.name} hits you for ${m.atk} dmg!`);
         if (newHp <= 0) {
-          setGameOver(true);
+          playGameOver(); setGameOver(true);
           addLog("💀 You died! Game Over.");
         }
       }
@@ -138,7 +139,7 @@ export default function PixelDungeonGame({ gameId, onGameOver }: GameComponentPr
     // Check treasure
     if (grid[ny][nx] === "treasure") {
       const pts = 50 + level * 10;
-      setScore(s => s + pts);
+      playScore(); setScore(s => s + pts);
       addLog(`💰 Found treasure! +${pts} pts`);
       const newGrid = grid.map(r => [...r]);
       newGrid[ny][nx] = "floor";
@@ -149,7 +150,7 @@ export default function PixelDungeonGame({ gameId, onGameOver }: GameComponentPr
     if (grid[ny][nx] === "exit") {
       addLog(`🚪 Level ${level} complete! Descending deeper...`);
       setLevel(l => l + 1);
-      setScore(s => s + 100);
+      playScore(); setScore(s => s + 100);
     }
   }, [playerPos, grid, monsters, playerHp, playerAtk, gameOver, level]);
 

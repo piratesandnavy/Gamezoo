@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playCoin, playGameOver, playHit, playScore, playShoot } from "@/lib/game-sounds";
 
 const W = 500, H = 300, LANES = 5, CELL = 50;
 
@@ -23,7 +24,7 @@ export default function GardenGuard({ onGameOver }: GameComponentProps) {
 
   const reset = () => {
     s.current = { plants: [], zombies: [], bullets: [], suns: [], energy: 100, score: 0, wave: 0, timer: 0, over: false, selected: "shooter" };
-    savedRef.current = false; setScore(0); setGameOver(false); setStarted(false); startRef.current = Date.now();
+    savedRef.current = false; playScore(); setScore(0); setGameOver(false); setStarted(false); startRef.current = Date.now();
   };
 
   useEffect(() => {
@@ -77,11 +78,11 @@ export default function GardenGuard({ onGameOver }: GameComponentProps) {
       st.plants.forEach(p => {
         p.cooldown--;
         if (p.type === "shooter" && p.cooldown <= 0 && st.zombies.some(z => z.lane === p.lane && z.x > gridX + p.col * CELL)) {
-          st.bullets.push({ lane: p.lane, x: gridX + p.col * CELL + CELL, type: "normal" });
+          playShoot(); st.bullets.push({ lane: p.lane, x: gridX + p.col * CELL + CELL, type: "normal" });
           p.cooldown = 50;
         }
         if (p.type === "freeze" && p.cooldown <= 0 && st.zombies.some(z => z.lane === p.lane && z.x > gridX + p.col * CELL)) {
-          st.bullets.push({ lane: p.lane, x: gridX + p.col * CELL + CELL, type: "freeze" });
+          playShoot(); st.bullets.push({ lane: p.lane, x: gridX + p.col * CELL + CELL, type: "freeze" });
           p.cooldown = 80;
         }
       });
@@ -105,12 +106,12 @@ export default function GardenGuard({ onGameOver }: GameComponentProps) {
       });
       st.plants = st.plants.filter(p => p.hp > 0);
       const killed = st.zombies.filter(z => z.hp <= 0).length;
-      st.score += killed * 50; if (killed) setScore(st.score);
+      st.score += killed * 50; if (killed) playScore(); setScore(st.score);
       st.zombies = st.zombies.filter(z => z.hp > 0);
 
       // game over check
       if (st.zombies.some(z => z.x < gridX - 10) && !st.over) {
-        st.over = true; setGameOver(true);
+        st.over = true; playGameOver(); setGameOver(true);
         if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
       }
 

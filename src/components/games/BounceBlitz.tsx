@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playBounce, playGameOver, playHit, playScore } from "@/lib/game-sounds";
 
 const W = 380, H = 450, G = 0.2, BR = 7;
 
@@ -94,7 +95,7 @@ export default function BounceBlitz({ onGameOver }: GameComponentProps) {
             if (b.type === "multi") { st.multi = Math.min(5, st.multi + 1); st.score += 10 * st.multi; }
             else if (b.type === "score") st.score += 50 * st.multi;
             else st.score += 15 * st.multi;
-            setScore(st.score);
+            playScore(); setScore(st.score);
           }
           if (b.hit > 0) b.hit--;
         });
@@ -102,7 +103,7 @@ export default function BounceBlitz({ onGameOver }: GameComponentProps) {
         if (st.ball.y > H + 20) {
           st.ball = null;
           if (st.shots <= 0 && !st.over) {
-            st.over = true; setGameOver(true);
+            st.over = true; playGameOver(); setGameOver(true);
             if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
           }
         }

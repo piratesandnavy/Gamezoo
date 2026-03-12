@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playGameOver, playHit, playJump, playScore } from "@/lib/game-sounds";
 
 const W = 400, H = 260;
 
@@ -34,7 +35,7 @@ export default function GlassRun({ onGameOver }: GameComponentProps) {
   const reset = () => {
     const p = initPlats();
     s.current = { px: 60, py: p[0].y - 16, vy: 0, onPlat: true, plats: p, score: 0, over: false, timer: 0, speed: 4, distance: 0, shatter: [] };
-    savedRef.current = false; setScore(0); setGameOver(false); setStarted(false); startRef.current = Date.now();
+    savedRef.current = false; playScore(); setScore(0); setGameOver(false); setStarted(false); startRef.current = Date.now();
   };
 
   useEffect(() => {
@@ -43,7 +44,7 @@ export default function GlassRun({ onGameOver }: GameComponentProps) {
     const st = s.current;
     if (st.plats.length === 0) { st.plats = initPlats(); st.py = st.plats[0].y - 16; }
 
-    const onClick = () => { if (!st.over && st.onPlat) { st.vy = -7; st.onPlat = false; } };
+    const onClick = () => { if (!st.over && st.onPlat) { playJump(); st.vy = -7; st.onPlat = false; } };
     c.addEventListener("click", onClick);
 
     let raf: number;
@@ -93,12 +94,12 @@ export default function GlassRun({ onGameOver }: GameComponentProps) {
       st.shatter = st.shatter.filter(sh => sh.life > 0);
 
       if (st.py > H + 20) {
-        st.over = true; setGameOver(true);
+        st.over = true; playGameOver(); setGameOver(true);
         if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
       }
 
       st.speed = 4 + st.distance * 0.003;
-      if (st.timer % 6 === 0) { st.score++; setScore(st.score); }
+      if (st.timer % 6 === 0) { st.score++; playScore(); setScore(st.score); }
 
       // draw - minimal white
       ctx.fillStyle = "#f5f5f5"; ctx.fillRect(0, 0, W, H);

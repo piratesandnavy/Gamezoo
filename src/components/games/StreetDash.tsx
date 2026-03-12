@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playCoin, playGameOver, playHit, playJump, playScore } from "@/lib/game-sounds";
 
 const W = 380, H = 420;
 
@@ -33,8 +34,8 @@ export default function StreetDash({ onGameOver }: GameComponentProps) {
 
     const onClick = () => {
       if (st.over) return;
-      if (st.onGround) { st.vy = -8.5; st.onGround = false; }
-      else if (st.vy > -2) { st.vy = -6; } // double jump
+      if (st.onGround) { playJump(); st.vy = -8.5; st.onGround = false; }
+      else if (st.vy > -2) { playJump(); st.vy = -6; } // double jump
     };
     c.addEventListener("click", onClick);
 
@@ -60,12 +61,12 @@ export default function StreetDash({ onGameOver }: GameComponentProps) {
 
       st.obstacles.forEach(o => {
         if (st.playerX + 16 > o.x && st.playerX < o.x + o.w && st.playerY + 20 > o.y && st.playerY < o.y + o.h) {
-          if (!st.over) { st.over = true; setGameOver(true); if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); } }
+          if (!st.over) { st.over = true; playGameOver(); setGameOver(true); if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); } }
         }
       });
       st.coins.forEach(co => {
         if (!co.collected && Math.hypot(st.playerX + 8 - co.x, st.playerY + 10 - co.y) < 18) {
-          co.collected = true; st.score += 20; setScore(st.score);
+          co.collected = true; st.score += 20; playScore(); setScore(st.score);
         }
       });
 

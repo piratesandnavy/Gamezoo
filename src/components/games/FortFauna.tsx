@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playCoin, playGameOver, playHit, playScore, playShoot } from "@/lib/game-sounds";
 
 const W = 500, H = 300, LANES = 5, CELL = 50;
 
@@ -22,7 +23,7 @@ export default function FortFauna({ onGameOver }: GameComponentProps) {
 
   const reset = () => {
     s.current = { units: [], enemies: [], arrows: [], gold: 80, score: 0, wave: 0, timer: 0, over: false, selected: "archer" };
-    savedRef.current = false; setScore(0); setGameOver(false); setStarted(false); startRef.current = Date.now();
+    savedRef.current = false; playScore(); setScore(0); setGameOver(false); setStarted(false); startRef.current = Date.now();
   };
 
   useEffect(() => {
@@ -93,11 +94,11 @@ export default function FortFauna({ onGameOver }: GameComponentProps) {
 
       st.units = st.units.filter(u => u.hp > 0);
       const killed = st.enemies.filter(e => e.hp <= 0).length;
-      st.score += killed * 40; st.gold += killed * 10; if (killed) setScore(st.score);
+      st.score += killed * 40; st.gold += killed * 10; if (killed) playScore(); setScore(st.score);
       st.enemies = st.enemies.filter(e => e.hp > 0);
 
       if (st.enemies.some(e => e.x < gx - 10) && !st.over) {
-        st.over = true; setGameOver(true);
+        st.over = true; playGameOver(); setGameOver(true);
         if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
       }
 
