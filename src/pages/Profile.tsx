@@ -1,5 +1,6 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useAuth } from "@/lib/auth-context";
+import { supabase } from "@/integrations/supabase/client";
 import { Navigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Calendar, Crown, Pencil, X, Check, Rocket, Zap, ArrowUpRight, Camera, Copy, Gift, Users, Gem, Star, Trophy, Sparkles, QrCode } from "lucide-react";
