@@ -30,7 +30,7 @@ export default function PinballGame({gameId,onGameOver}:GameComponentProps){
   const difficulty = useDifficulty(score, baseDifficulty);
 
   useEffect(()=>{if(!started||gameOver)return;
-    const kd=(e:KeyboardEvent)=>{if(e.key==="ArrowLeft"||e.key==="z")stateRef.current.leftFlip=true;if(e.key==="ArrowRight"||e.key==="/")stateRef.current.rightFlip=true;};
+    const kd=(e:KeyboardEvent)=>{if(e.key==="ArrowLeft"||e.key==="z"){stateRef.current.leftFlip=true;playFlipper();}if(e.key==="ArrowRight"||e.key==="/"){stateRef.current.rightFlip=true;playFlipper();}};
     const ku=(e:KeyboardEvent)=>{if(e.key==="ArrowLeft"||e.key==="z")stateRef.current.leftFlip=false;if(e.key==="ArrowRight"||e.key==="/")stateRef.current.rightFlip=false;};
     window.addEventListener("keydown",kd);window.addEventListener("keyup",ku);
     return()=>{window.removeEventListener("keydown",kd);window.removeEventListener("keyup",ku);};
