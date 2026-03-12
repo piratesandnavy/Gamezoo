@@ -128,7 +128,7 @@ export default function SuggestGameForm() {
 
   return (
     <section className="container pb-20">
-      <div className="relative mx-auto w-full rounded-xl gradient-card neon-border p-6 sm:p-8 space-y-6 overflow-hidden">
+      <div className="relative w-full rounded-xl gradient-card neon-border p-6 sm:p-8 space-y-6 overflow-hidden">
         {/* Confetti burst */}
         <AnimatePresence>
           {showConfetti && (
