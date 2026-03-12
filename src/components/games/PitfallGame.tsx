@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
@@ -15,6 +15,17 @@ export default function PitfallGame({gameId,onGameOver}:GameComponentProps){
   const keysRef=useRef(new Set<string>());const [,setTick]=useState(0);
 
   const [baseDifficulty, setBaseDifficulty] = useState<DifficultyLevel>("normal");
+
+  const boardContainerRef = useRef<HTMLDivElement>(null);
+  const [boardScale, setBoardScale] = useState(1);
+  const updateScale = useCallback(() => {
+    const el = boardContainerRef.current;
+    if (!el) return;
+    const cw = el.clientWidth, ch = el.clientHeight;
+    if (cw > 0 && ch > 0) setBoardScale(Math.min(cw / W, ch / H));
+  }, []);
+  useEffect(() => { updateScale(); window.addEventListener("resize", updateScale); return () => window.removeEventListener("resize", updateScale); }, [updateScale, started]);
+
   const difficulty = useDifficulty(score, baseDifficulty);
 
   useEffect(()=>{if(!started||gameOver)return;
@@ -59,9 +70,10 @@ export default function PitfallGame({gameId,onGameOver}:GameComponentProps){
   if(!started)return(<div className="text-center space-y-4 py-8"><p className="text-[11rem] leading-none animate-float">🌴</p><p className="font-display text-4xl text-foreground">JUNGLE RUN</p><p className="text-sm text-muted-foreground">Jump over obstacles in the jungle! Space or ↑ to jump.</p><button onClick={restart} className="rounded-lg bg-neon-green px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90">RUN!</button><p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Speed and obstacles increase as you run!</p></div>);
 
   const s=stateRef.current;
-  return(<div className="space-y-3">
-    <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm"><span className="font-display text-neon-green">🌴 JUNGLE RUN</span><DifficultyBadge difficulty={difficulty} /><span className="font-display text-neon-yellow">🏆 {score}</span></div>
-    <div className="relative mx-auto rounded-xl border border-neon-green/30 overflow-hidden bg-gradient-to-b from-neon-green/5 to-neon-green/10" style={{width:W,height:H,maxWidth:"100%"}}>
+  return(<div className="flex flex-col h-full w-full gap-2">
+    <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm flex-shrink-0"><span className="font-display text-neon-green">🌴 JUNGLE RUN</span><DifficultyBadge difficulty={difficulty} /><span className="font-display text-neon-yellow">🏆 {score}</span></div>
+    <div ref={boardContainerRef} className="flex-1 min-h-0 flex items-center justify-center overflow-hidden">
+        <div className="relative rounded-xl border border-neon-green/30 overflow-hidden bg-gradient-to-b from-neon-green/5 to-neon-green/10" style={{width:W,height:H,transform:`scale(${boardScale})`,transformOrigin:'center center'}}>
       <div className="absolute left-0 right-0 bg-neon-green/20" style={{top:GROUND,height:H-GROUND}}/>
       <div className="absolute text-xl" style={{left:50,top:s.y}}>🏃</div>
       {s.obstacles.map((o,i)=>{const ox=o.x-s.scrollX;return <div key={i} className="absolute text-lg" style={{left:ox,top:o.type==="pit"?GROUND:GROUND-20}}>

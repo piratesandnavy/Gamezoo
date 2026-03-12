@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
@@ -18,6 +18,17 @@ export default function DuckHuntGame({ gameId, onGameOver }: GameComponentProps)
   const [round, setRound] = useState(1);
   const [gameOver, setGameOver] = useState(false);
   const nextId = useRef(0);
+
+
+  const boardContainerRef = useRef<HTMLDivElement>(null);
+  const [boardScale, setBoardScale] = useState(1);
+  const updateScale = useCallback(() => {
+    const el = boardContainerRef.current;
+    if (!el) return;
+    const cw = el.clientWidth, ch = el.clientHeight;
+    if (cw > 0 && ch > 0) setBoardScale(Math.min(cw / 300, ch / 300));
+  }, []);
+  useEffect(() => { updateScale(); window.addEventListener("resize", updateScale); return () => window.removeEventListener("resize", updateScale); }, [updateScale, started]);
 
   const difficulty = useDifficulty(score, baseDifficulty);
 
@@ -92,8 +103,8 @@ export default function DuckHuntGame({ gameId, onGameOver }: GameComponentProps)
   }
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm">
+    <div className="flex flex-col h-full w-full gap-2">
+      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm flex-shrink-0">
         <span className="font-display text-destructive">❌ {misses}/{maxMisses}</span>
         <DifficultyBadge difficulty={difficulty} />
         <span className="font-display text-neon-yellow">🏆 {score}</span>

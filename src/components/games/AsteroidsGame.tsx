@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import GameOverScreen from "@/components/games/GameOverScreen";
@@ -23,6 +23,17 @@ export default function AsteroidsGame({ gameId, onGameOver }: GameComponentProps
   });
   const keysRef = useRef(new Set<string>());
   const [,setTick] = useState(0);
+
+
+  const boardContainerRef = useRef<HTMLDivElement>(null);
+  const [boardScale, setBoardScale] = useState(1);
+  const updateScale = useCallback(() => {
+    const el = boardContainerRef.current;
+    if (!el) return;
+    const cw = el.clientWidth, ch = el.clientHeight;
+    if (cw > 0 && ch > 0) setBoardScale(Math.min(cw / W, ch / H));
+  }, []);
+  useEffect(() => { updateScale(); window.addEventListener("resize", updateScale); return () => window.removeEventListener("resize", updateScale); }, [updateScale, started]);
 
   const difficulty = useDifficulty(score, baseDifficulty);
 
@@ -113,13 +124,14 @@ export default function AsteroidsGame({ gameId, onGameOver }: GameComponentProps
   const s=stateRef.current;
   const sizeMap=[0,8,16,24];
   return(
-    <div className="space-y-3">
-      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm">
+    <div className="flex flex-col h-full w-full gap-2">
+      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm flex-shrink-0">
         <span className="font-display text-primary">☄️ {s.asteroids.length}</span>
         <DifficultyBadge difficulty={difficulty} />
         <span className="font-display text-neon-yellow">🏆 {score}</span>
       </div>
-      <div className="relative mx-auto rounded-xl border border-primary/30 overflow-hidden bg-background" style={{width:W,height:H,maxWidth:"100%"}}>
+      <div ref={boardContainerRef} className="flex-1 min-h-0 flex items-center justify-center overflow-hidden">
+        <div className="relative rounded-xl border border-primary/30 overflow-hidden bg-background" style={{width:W,height:H,transform:`scale(${boardScale})`,transformOrigin:'center center'}}>
         <div className="absolute text-lg" style={{left:s.px-8,top:s.py-8,transform:`rotate(${s.angle}rad)`}}>🔺</div>
         {s.bullets.map((b,i)=><div key={i} className="absolute w-1 h-1 bg-neon-yellow rounded-full" style={{left:b.x,top:b.y}} />)}
         {s.asteroids.map(a=><div key={a.id} className="absolute" style={{left:a.x-sizeMap[a.size]/2,top:a.y-sizeMap[a.size]/2,fontSize:sizeMap[a.size]}}>☄️</div>)}

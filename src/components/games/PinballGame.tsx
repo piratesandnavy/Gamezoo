@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
@@ -15,6 +15,17 @@ export default function PinballGame({gameId,onGameOver}:GameComponentProps){
   const [,setTick]=useState(0);
 
   const [baseDifficulty, setBaseDifficulty] = useState<DifficultyLevel>("normal");
+
+  const boardContainerRef = useRef<HTMLDivElement>(null);
+  const [boardScale, setBoardScale] = useState(1);
+  const updateScale = useCallback(() => {
+    const el = boardContainerRef.current;
+    if (!el) return;
+    const cw = el.clientWidth, ch = el.clientHeight;
+    if (cw > 0 && ch > 0) setBoardScale(Math.min(cw / W, ch / H));
+  }, []);
+  useEffect(() => { updateScale(); window.addEventListener("resize", updateScale); return () => window.removeEventListener("resize", updateScale); }, [updateScale, started]);
+
   const difficulty = useDifficulty(score, baseDifficulty);
 
   useEffect(()=>{if(!started||gameOver)return;
@@ -59,9 +70,10 @@ export default function PinballGame({gameId,onGameOver}:GameComponentProps){
   if(!started)return(<div className="text-center space-y-4 py-8"><p className="text-[11rem] leading-none animate-float">🔮</p><p className="font-display text-4xl text-foreground">CYBER PINBALL</p><p className="text-sm text-muted-foreground">Left/Right arrows or Z/? for flippers. Keep the ball alive!</p><button onClick={restart} className="rounded-lg bg-accent px-6 py-2 font-display text-sm text-accent-foreground tracking-wider hover:bg-accent/90">LAUNCH</button><p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Ball gets faster as you score!</p></div>);
 
   const s=stateRef.current;
-  return(<div className="space-y-3">
-    <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm"><span>🔮 ×{balls}</span><DifficultyBadge difficulty={difficulty} /><span className="font-display text-neon-yellow">🏆 {score}</span></div>
-    <div className="relative mx-auto rounded-xl border border-accent/30 overflow-hidden bg-background" style={{width:W,height:H,maxWidth:"100%"}}>
+  return(<div className="flex flex-col h-full w-full gap-2">
+    <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm flex-shrink-0"><span>🔮 ×{balls}</span><DifficultyBadge difficulty={difficulty} /><span className="font-display text-neon-yellow">🏆 {score}</span></div>
+    <div ref={boardContainerRef} className="flex-1 min-h-0 flex items-center justify-center overflow-hidden">
+        <div className="relative rounded-xl border border-accent/30 overflow-hidden bg-background" style={{width:W,height:H,transform:`scale(${boardScale})`,transformOrigin:'center center'}}>
       {BUMPERS.map((b,i)=><div key={i} className="absolute rounded-full bg-accent/30 border border-accent/50" style={{left:b.x-b.r,top:b.y-b.r,width:b.r*2,height:b.r*2}}/>)}
       <div className={`absolute h-2 rounded transition-transform ${s.leftFlip?"bg-primary glow-cyan -rotate-12":"bg-muted rotate-12"}`} style={{left:50,top:H-40,width:80}}/>
       <div className={`absolute h-2 rounded transition-transform ${s.rightFlip?"bg-primary glow-cyan rotate-12":"bg-muted -rotate-12"}`} style={{left:120,top:H-40,width:80}}/>

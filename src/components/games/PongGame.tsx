@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty } from "@/hooks/use-difficulty";
@@ -19,6 +19,17 @@ export default function PongGame({ gameId, onGameOver }: GameComponentProps) {
   });
 
   const totalScore = playerScore * 100;
+
+  const boardContainerRef = useRef<HTMLDivElement>(null);
+  const [boardScale, setBoardScale] = useState(1);
+  const updateScale = useCallback(() => {
+    const el = boardContainerRef.current;
+    if (!el) return;
+    const cw = el.clientWidth, ch = el.clientHeight;
+    if (cw > 0 && ch > 0) setBoardScale(Math.min(cw / W, ch / H));
+  }, []);
+  useEffect(() => { updateScale(); window.addEventListener("resize", updateScale); return () => window.removeEventListener("resize", updateScale); }, [updateScale, started]);
+
   const difficulty = useDifficulty(totalScore);
 
   useEffect(() => {
@@ -87,7 +98,7 @@ export default function PongGame({ gameId, onGameOver }: GameComponentProps) {
 
   const s = stateRef.current;
   return (
-    <div className="space-y-3">
+    <div className="flex flex-col h-full w-full gap-2">
       <div className="flex items-center justify-center gap-8 text-lg font-display">
         <span className="text-muted-foreground">AI: {aiScore}</span>
         <DifficultyBadge difficulty={difficulty} />
