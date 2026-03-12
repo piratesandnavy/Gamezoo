@@ -225,6 +225,24 @@ export default function Index() {
             Your central hub for internet's weirdest games. One account, one subscription, endless fun. Track your progress across every game.
           </motion.p>
 
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.25, duration: 0.5 }}
+            className="w-full max-w-md mx-auto"
+          >
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => { setSearchQuery(e.target.value); setVisibleCount(6); }}
+                placeholder="Search games..."
+                className="w-full h-11 rounded-lg border border-border bg-muted/50 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary font-display tracking-wider"
+              />
+            </div>
+          </motion.div>
+
           {!isAuthenticated && (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
