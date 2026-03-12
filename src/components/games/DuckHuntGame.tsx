@@ -72,6 +72,7 @@ export default function DuckHuntGame({ gameId, onGameOver }: GameComponentProps)
   }, [started, gameOver]);
 
   const shoot = (id: number) => {
+    playCapture();
     setDucks(prev => prev.map(d => d.id === id ? {...d, alive: false, dy: 5, dx: 0} : d));
     setScore(s => { const ns = s + 50; if (ns % 200 === 0) setRound(r => r + 1); return ns; });
   };
