@@ -3,6 +3,7 @@ import { Gamepad2, Play, Star, Users, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { GAMES } from "@/lib/games-data";
+import { useGameLiveStats } from "@/hooks/use-game-live-stats";
 
 const ultraGames = GAMES.filter((g) => g.tier === "ultra");
 
@@ -12,6 +13,7 @@ const COMING_SOON = [
 ];
 
 export default function UltraGamesShowcase() {
+  const { data: liveStats } = useGameLiveStats();
   return (
     <section className="space-y-6">
       <div className="space-y-1">
@@ -42,8 +44,8 @@ export default function UltraGamesShowcase() {
               <p className="text-xs text-muted-foreground line-clamp-2">{game.description}</p>
               <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
                 <span className="flex items-center gap-1"><Users className="h-3 w-3" />{game.playerCount}</span>
-                <span className="flex items-center gap-1"><Star className="h-3 w-3 text-neon-yellow" />{game.rating}</span>
-                <span className="flex items-center gap-1"><Play className="h-3 w-3" />{(game.totalPlays / 1000).toFixed(0)}K</span>
+                <span className="flex items-center gap-1"><Star className="h-3 w-3 text-neon-yellow" />{liveStats?.[game.id]?.avgRating ?? game.rating}</span>
+                <span className="flex items-center gap-1"><Play className="h-3 w-3" />{((liveStats?.[game.id]?.totalPlays ?? game.totalPlays) / 1000).toFixed(0)}K</span>
               </div>
               <Button asChild size="sm" className="font-display text-[10px] tracking-widest bg-accent text-accent-foreground hover:bg-accent/90">
                 <Link to={`/game/${game.id}`}>PLAY NOW</Link>

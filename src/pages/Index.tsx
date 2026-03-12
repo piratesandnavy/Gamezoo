@@ -20,6 +20,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
+import { useGameLiveStats } from "@/hooks/use-game-live-stats";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -109,17 +110,22 @@ export default function Index() {
     },
   });
 
+  const { data: liveStats } = useGameLiveStats();
+
+  const getPlays = (g: typeof GAMES[0]) => liveStats?.[g.id]?.totalPlays ?? g.totalPlays;
+  const getRating = (g: typeof GAMES[0]) => liveStats?.[g.id]?.avgRating ?? g.rating;
+
   const popularGames = useMemo(() => {
     if (popularSort === "rating") {
-      return [...GAMES].sort((a, b) => b.rating - a.rating).slice(0, 10);
+      return [...GAMES].sort((a, b) => getRating(b) - getRating(a)).slice(0, 10);
     }
     if (popularGameIds && popularGameIds.length > 0) {
       return popularGameIds
         .map((id) => GAMES.find((g) => g.id === id))
         .filter(Boolean) as typeof GAMES;
     }
-    return [...GAMES].sort((a, b) => b.totalPlays - a.totalPlays).slice(0, 10);
-  }, [popularSort, popularGameIds]);
+    return [...GAMES].sort((a, b) => getPlays(b) - getPlays(a)).slice(0, 10);
+  }, [popularSort, popularGameIds, liveStats]);
 
   const recentGames = useMemo(() => {
     // Prefer localStorage (zero DB calls), fallback to DB query
@@ -140,9 +146,9 @@ export default function Index() {
     }
     switch (sortBy) {
       case "popular":
-        return list.sort((a, b) => b.totalPlays - a.totalPlays);
+        return list.sort((a, b) => getPlays(b) - getPlays(a));
       case "rating":
-        return list.sort((a, b) => b.rating - a.rating);
+        return list.sort((a, b) => getRating(b) - getRating(a));
       case "name-asc":
         return list.sort((a, b) => a.title.localeCompare(b.title));
       case "name-desc":
@@ -154,7 +160,7 @@ export default function Index() {
       default:
         return list;
     }
-  }, [sortBy, searchQuery]);
+  }, [sortBy, searchQuery, liveStats]);
 
   return (
     <div className="min-h-screen">

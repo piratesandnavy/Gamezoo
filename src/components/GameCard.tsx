@@ -4,6 +4,7 @@ import { useAuth } from "@/lib/auth-context";
 import type { Game } from "@/lib/games-data";
 import { Button } from "@/components/ui/button";
 import { Link, useNavigate } from "react-router-dom";
+import { useGameLiveStats } from "@/hooks/use-game-live-stats";
 
 const colorMap: Record<string, string> = {
   cyan: "neon-border glow-cyan",
@@ -22,6 +23,7 @@ const tierBadge: Record<string, { label: string; cls: string }> = {
 export default function GameCard({ game, index, showRank = false }: { game: Game; index: number; showRank?: boolean }) {
   const { user, isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const { data: liveStats } = useGameLiveStats();
 
   const canAccess =
     game.tier === "free" ||
@@ -31,6 +33,11 @@ export default function GameCard({ game, index, showRank = false }: { game: Game
 
   const badge = tierBadge[game.tier];
   const isExternal = !!game.externalUrl;
+
+  // Use live DB stats when available, fall back to hardcoded values
+  const stats = liveStats?.[game.id];
+  const displayRating = stats?.avgRating ?? game.rating;
+  const displayPlays = stats ? stats.totalPlays : game.totalPlays;
 
   const handleCardClick = () => {
     if (canAccess) {
@@ -80,8 +87,8 @@ export default function GameCard({ game, index, showRank = false }: { game: Game
         <p className="text-[11px] sm:text-sm text-muted-foreground leading-relaxed line-clamp-2 hidden sm:block">{game.description}</p>
 
         <div className="flex items-center gap-1.5 sm:gap-3 text-[10px] sm:text-xs text-muted-foreground flex-wrap">
-          <span className="flex items-center gap-0.5 sm:gap-1"><Star className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-neon-yellow" /> {game.rating}</span>
-          <span className="flex items-center gap-0.5 sm:gap-1"><Play className="h-2.5 w-2.5 sm:h-3 sm:w-3" /> {(game.totalPlays / 1000).toFixed(0)}K</span>
+          <span className="flex items-center gap-0.5 sm:gap-1"><Star className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-neon-yellow" /> {displayRating}</span>
+          <span className="flex items-center gap-0.5 sm:gap-1"><Play className="h-2.5 w-2.5 sm:h-3 sm:w-3" /> {displayPlays >= 1000 ? `${(displayPlays / 1000).toFixed(0)}K` : displayPlays}</span>
           <span className="rounded bg-muted px-1.5 sm:px-2 py-0.5 hidden sm:inline">{game.genre}</span>
         </div>
 
