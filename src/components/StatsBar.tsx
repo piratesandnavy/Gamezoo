@@ -95,7 +95,7 @@ export default function StatsBar() {
       </motion.div>
 
       <Dialog open={showLevels} onOpenChange={setShowLevels}>
-        <DialogContent className="max-w-md max-h-[80vh] overflow-y-auto bg-background border-accent/30">
+        <DialogContent className="max-w-md max-h-[80vh] overflow-y-auto themed-scrollbar bg-background border-accent/30">
           <DialogHeader>
             <DialogTitle className="font-display text-2xl text-foreground flex items-center gap-2">
               <Trophy className="h-6 w-6 text-accent" /> Level Roadmap
