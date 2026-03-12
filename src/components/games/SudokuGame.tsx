@@ -44,17 +44,21 @@ export default function SudokuGame({gameId,onGameOver}:GameComponentProps){
   if(!started)return(<div className="text-center space-y-4 py-8"><p className="text-[11rem] leading-none animate-float">9️⃣</p><p className="font-display text-4xl text-foreground">SUDO GRID</p><p className="text-sm text-muted-foreground">Fill the 9×9 grid. Every row, column, and box must have 1-9.</p><button onClick={()=>setStarted(true)} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90 glow-cyan">SOLVE</button></div>);
 
   return(<div className="flex flex-col h-full w-full gap-2">
-    <div className="grid gap-0 mx-auto border border-primary/30 rounded-lg overflow-hidden" style={{gridTemplateColumns:"repeat(9,1fr)",maxWidth:320}}>
-      {grid.map((row,r)=>row.map((cell,c)=>{
-        const isFixed=puzzle.grid[r][c]!==0;const isSel=selected?.[0]===r&&selected?.[1]===c;const isErr=errors.has(`${r},${c}`);
-        const borderR=c===2||c===5?"border-r-2 border-r-primary/40":"";const borderB=r===2||r===5?"border-b-2 border-b-primary/40":"";
-        return <div key={`${r}-${c}`} onClick={()=>!isFixed&&setSelected([r,c])} className={`aspect-square flex items-center justify-center text-sm font-bold cursor-pointer border border-border/20 ${borderR} ${borderB} ${isSel?"bg-primary/20":isFixed?"bg-muted/30":"bg-muted/10"} ${isErr?"text-destructive":isFixed?"text-foreground":"text-primary"}`}>
-          {cell||""}
-        </div>;
-      }))}
+    <div className="flex-1 min-h-0 flex items-center justify-center">
+      <div className="grid gap-0 border border-primary/30 rounded-lg overflow-hidden" style={{gridTemplateColumns:"repeat(9,1fr)"}}>
+        {grid.map((row,r)=>row.map((cell,c)=>{
+          const isFixed=puzzle.grid[r][c]!==0;const isSel=selected?.[0]===r&&selected?.[1]===c;const isErr=errors.has(`${r},${c}`);
+          const borderR=c===2||c===5?"border-r-2 border-r-primary/40":"";const borderB=r===2||r===5?"border-b-2 border-b-primary/40":"";
+          return <div key={`${r}-${c}`} onClick={()=>!isFixed&&setSelected([r,c])} className={`aspect-square flex items-center justify-center text-sm font-bold cursor-pointer border border-border/20 ${borderR} ${borderB} ${isSel?"bg-primary/20":isFixed?"bg-muted/30":"bg-muted/10"} ${isErr?"text-destructive":isFixed?"text-foreground":"text-primary"}`}>
+            {cell||""}
+          </div>;
+        }))}
+      </div>
     </div>
-    <div className="grid grid-cols-9 gap-1 mx-auto" style={{maxWidth:320}}>
-      {[1,2,3,4,5,6,7,8,9].map(n=><button key={n} onClick={()=>handleInput(n)} className="rounded bg-muted py-2 text-sm font-bold text-foreground hover:bg-primary/20 active:bg-primary/30">{n}</button>)}
+    <div className="flex-1 min-h-0 flex items-center justify-center">
+      <div className="grid grid-cols-9 gap-1 mx-auto" style={{maxWidth:320}}>
+        {[1,2,3,4,5,6,7,8,9].map(n=><button key={n} onClick={()=>handleInput(n)} className="rounded bg-muted py-2 text-sm font-bold text-foreground hover:bg-primary/20 active:bg-primary/30">{n}</button>)}
+      </div>
     </div>
     {won&&<motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3"><p className="font-display text-xl text-neon-green">SOLVED! 🎉</p><button onClick={()=>{savedRef.current=false;setGrid(puzzle.grid.map(r=>[...r]));setErrors(new Set());setWon(false);}} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">NEW PUZZLE</button></motion.div>}
   </div>);

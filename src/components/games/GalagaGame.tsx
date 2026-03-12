@@ -75,12 +75,14 @@ export default function GalagaGame({gameId,onGameOver}:GameComponentProps){
       <DifficultyBadge difficulty={difficulty} />
       <span className="font-display text-neon-yellow">🏆 {score}</span>
     </div>
-    <div className="grid gap-px mx-auto rounded-lg overflow-hidden" style={{gridTemplateColumns:`repeat(${COLS},1fr)`,maxWidth:280}}>
-      {Array.from({length:ROWS},(_,y)=>Array.from({length:COLS},(_,x)=>{
-        const isP=x===px&&y===ROWS-1;const al=aliens.find(a=>a.alive&&a.x===x&&(a.swooping?Math.floor(a.y+a.sy)===y:a.y===y));
-        const bull=bullets.find(b=>b.x===x&&b.y===y);
-        return <div key={`${x}-${y}`} className="aspect-square flex items-center justify-center text-xs">{isP?"🚀":al?"👾":bull?<span className="w-0.5 h-2 bg-neon-yellow"/>:""}</div>;
-      }))}
+    <div className="flex-1 min-h-0 flex items-center justify-center">
+      <div className="grid gap-px rounded-lg overflow-hidden" style={{gridTemplateColumns:`repeat(${COLS},1fr)`}}>
+        {Array.from({length:ROWS},(_,y)=>Array.from({length:COLS},(_,x)=>{
+          const isP=x===px&&y===ROWS-1;const al=aliens.find(a=>a.alive&&a.x===x&&(a.swooping?Math.floor(a.y+a.sy)===y:a.y===y));
+          const bull=bullets.find(b=>b.x===x&&b.y===y);
+          return <div key={`${x}-${y}`} className="aspect-square flex items-center justify-center text-xs">{isP?"🚀":al?"👾":bull?<span className="w-0.5 h-2 bg-neon-yellow"/>:""}</div>;
+        }))}
+      </div>
     </div>
     <div className="flex gap-2 justify-center flex-shrink-0">
       <button onClick={()=>setPx(p=>Math.max(0,p-1))} className="rounded bg-muted px-4 py-2 font-bold">←</button>

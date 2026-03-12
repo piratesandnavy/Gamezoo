@@ -127,21 +127,23 @@ export default function FroggerGame({ gameId, onGameOver }: GameComponentProps) 
         <DifficultyBadge difficulty={difficulty} />
         <span className="font-display text-neon-yellow">🏆 {score}</span>
       </div>
-      <div className="grid gap-px mx-auto rounded-lg overflow-hidden" style={{gridTemplateColumns:`repeat(${COLS},1fr)`,maxWidth:300}}>
-        {[...Array(ROWS)].map((_,ry) => {
-          const y = ROWS - 1 - ry;
-          const lane = lanes[y];
-          return Array.from({length:COLS},(_,x) => {
-            const isPlayer = px === x && py === y;
-            const obs = lane.obstacles.find(o => Math.abs(Math.round(o.x) - x) < 0.6);
-            const bg = lane.type === "road" ? "bg-muted-foreground/20" : lane.type === "water" ? "bg-primary/15" : lane.type === "goal" ? "bg-neon-green/20" : "bg-muted/10";
-            return (
-              <div key={`${x}-${y}`} className={`aspect-square flex items-center justify-center text-sm ${bg}`}>
-                {isPlayer ? "🐸" : obs ? obs.emoji : ""}
-              </div>
-            );
-          });
-        })}
+      <div className="flex-1 min-h-0 flex items-center justify-center">
+        <div className="grid gap-px rounded-lg overflow-hidden" style={{gridTemplateColumns:`repeat(${COLS},1fr)`}}>
+          {[...Array(ROWS)].map((_,ry) => {
+            const y = ROWS - 1 - ry;
+            const lane = lanes[y];
+            return Array.from({length:COLS},(_,x) => {
+              const isPlayer = px === x && py === y;
+              const obs = lane.obstacles.find(o => Math.abs(Math.round(o.x) - x) < 0.6);
+              const bg = lane.type === "road" ? "bg-muted-foreground/20" : lane.type === "water" ? "bg-primary/15" : lane.type === "goal" ? "bg-neon-green/20" : "bg-muted/10";
+              return (
+                <div key={`${x}-${y}`} className={`aspect-square flex items-center justify-center text-sm ${bg}`}>
+                  {isPlayer ? "🐸" : obs ? obs.emoji : ""}
+                </div>
+              );
+            });
+          })}
+        </div>
       </div>
       <div className="grid grid-cols-3 gap-2 max-w-[160px] mx-auto flex-shrink-0">
         <div/><button onClick={() => move(0,1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↑</button><div/>

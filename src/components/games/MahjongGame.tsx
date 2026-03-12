@@ -52,12 +52,14 @@ export default function MahjongGame({gameId,onGameOver}:GameComponentProps){
         <span className="font-display text-neon-yellow">Moves: {moves}</span>
         <span className="font-display text-neon-green">Pairs: {matches}/{TILES.length}</span>
       </div>
-      <div className="grid grid-cols-6 gap-1.5 mx-auto" style={{maxWidth:320}}>
-        {tiles.map(t=>(
-          <div key={t.id} onClick={()=>handleClick(t.id)} className={`aspect-square rounded-lg flex items-center justify-center text-xl cursor-pointer transition-all ${t.matched?"opacity-20 scale-90":flipped.includes(t.id)?"bg-neon-yellow/20 border border-neon-yellow/40":"bg-muted hover:bg-muted/70 border border-border/30"}`}>
-            {(flipped.includes(t.id)||t.matched)?t.emoji:"?"}
-          </div>
-        ))}
+      <div className="flex-1 min-h-0 flex items-center justify-center">
+        <div className="grid grid-cols-6 gap-1.5 mx-auto" style={{maxWidth:320}}>
+          {tiles.map(t=>(
+            <div key={t.id} onClick={()=>handleClick(t.id)} className={`aspect-square rounded-lg flex items-center justify-center text-xl cursor-pointer transition-all ${t.matched?"opacity-20 scale-90":flipped.includes(t.id)?"bg-neon-yellow/20 border border-neon-yellow/40":"bg-muted hover:bg-muted/70 border border-border/30"}`}>
+              {(flipped.includes(t.id)||t.matched)?t.emoji:"?"}
+            </div>
+          ))}
+        </div>
       </div>
       {won&&<motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3"><p className="font-display text-xl text-neon-green">ALL MATCHED! 🎉</p><p className="text-muted-foreground">Moves: {moves}</p><button onClick={()=>{savedRef.current=false;setTiles(createBoard());setFlipped([]);setMoves(0);setMatches(0);}} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">PLAY AGAIN</button></motion.div>}
     </div>

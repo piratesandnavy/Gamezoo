@@ -96,13 +96,15 @@ export default function BombermanGame({gameId,onGameOver}:GameComponentProps){
 
   return(<div className="flex flex-col h-full w-full gap-2">
     <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm flex-shrink-0"><span className="font-display text-neon-yellow">💥 BOOM BOY</span><DifficultyBadge difficulty={difficulty} /><span className="font-display text-neon-yellow">🏆 {score}</span></div>
-    <div className="grid gap-px mx-auto rounded-lg overflow-hidden" style={{gridTemplateColumns:`repeat(${SIZE},1fr)`,maxWidth:300}}>
-      {grid.map((row,y)=>row.map((cell,x)=>{
-        const isP=px===x&&py===y;const enemy=enemies.find(e=>e.alive&&e.x===x&&e.y===y);
-        return <div key={`${x}-${y}`} className={`aspect-square flex items-center justify-center text-sm ${cell==="wall"?"bg-muted-foreground/30":cell==="block"?"bg-neon-yellow/15":cell==="bomb"?"bg-destructive/20":cell==="fire"?"bg-neon-yellow/50":"bg-muted/10"}`}>
-          {isP?"😎":enemy?"👹":cell==="bomb"?"💣":cell==="fire"?"🔥":cell==="block"?"📦":""}
-        </div>;
-      }))}
+    <div className="flex-1 min-h-0 flex items-center justify-center">
+      <div className="grid gap-px rounded-lg overflow-hidden" style={{gridTemplateColumns:`repeat(${SIZE},1fr)`}}>
+        {grid.map((row,y)=>row.map((cell,x)=>{
+          const isP=px===x&&py===y;const enemy=enemies.find(e=>e.alive&&e.x===x&&e.y===y);
+          return <div key={`${x}-${y}`} className={`aspect-square flex items-center justify-center text-sm ${cell==="wall"?"bg-muted-foreground/30":cell==="block"?"bg-neon-yellow/15":cell==="bomb"?"bg-destructive/20":cell==="fire"?"bg-neon-yellow/50":"bg-muted/10"}`}>
+            {isP?"😎":enemy?"👹":cell==="bomb"?"💣":cell==="fire"?"🔥":cell==="block"?"📦":""}
+          </div>;
+        }))}
+      </div>
     </div>
     <div className="flex flex-wrap gap-2 justify-center flex-shrink-0">
       <button onClick={()=>move(0,-1)} className="rounded bg-muted px-3 py-2 font-bold">↑</button>

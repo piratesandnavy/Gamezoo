@@ -187,21 +187,23 @@ export default function TetrisGame({ gameId, onGameOver }: GameComponentProps) {
         <DifficultyBadge difficulty={difficulty} />
         <span className="font-display text-neon-yellow">🏆 {score}</span>
       </div>
-      <div className="grid gap-px mx-auto rounded-lg overflow-hidden bg-border/20" style={{gridTemplateColumns: `repeat(${COLS}, 1fr)`, maxWidth: 240}}>
-        {display.map((row, y) => row.map((cell, x) => (
-          <div key={`${x}-${y}`} className={`aspect-square ${cell || "bg-muted/10"} border border-border/5`} />
-        )))}
+      <div className="flex-1 min-h-0 flex items-center justify-center">
+        <div className="grid gap-px rounded-lg overflow-hidden bg-border/20" style={{gridTemplateColumns: `repeat(${COLS}, 1fr)`}}>
+          {display.map((row, y) => row.map((cell, x) => (
+            <div key={`${x}-${y}`} className={`aspect-square ${cell || "bg-muted/10"} border border-border/5`} />
+          )))}
+        </div>
+        <div className="grid grid-cols-4 gap-2 max-w-[200px] mx-auto flex-shrink-0">
+          <button onClick={() => move(-1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">←</button>
+          <button onClick={rotatePiece} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↻</button>
+          <button onClick={() => move(1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">→</button>
+          <button onClick={hardDrop} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">⬇</button>
+          <button onClick={moveDown} className="col-span-4 rounded bg-muted p-2 text-center font-bold active:bg-primary/20 text-xs">SOFT DROP</button>
+        </div>
+        {gameOver && (
+          <GameOverScreen gameId="tetris" score={score} statLine={`Lines: ${lines}`} onRestart={restart} />
+        )}
       </div>
-      <div className="grid grid-cols-4 gap-2 max-w-[200px] mx-auto flex-shrink-0">
-        <button onClick={() => move(-1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">←</button>
-        <button onClick={rotatePiece} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↻</button>
-        <button onClick={() => move(1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">→</button>
-        <button onClick={hardDrop} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">⬇</button>
-        <button onClick={moveDown} className="col-span-4 rounded bg-muted p-2 text-center font-bold active:bg-primary/20 text-xs">SOFT DROP</button>
       </div>
-      {gameOver && (
-        <GameOverScreen gameId="tetris" score={score} statLine={`Lines: ${lines}`} onRestart={restart} />
-      )}
-    </div>
   );
 }

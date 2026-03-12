@@ -98,17 +98,19 @@ export default function CheckersGame({gameId,onGameOver}:GameComponentProps){
         <span className="font-display">⬜ {whiteCount} vs ⬛ {blackCount}</span>
         <span className="text-xs text-muted-foreground">{whiteTurn?"Your turn":"AI thinking..."}</span>
       </div>
-      <div className="grid gap-0 mx-auto rounded-lg overflow-hidden border border-secondary/30" style={{gridTemplateColumns:"repeat(8,1fr)",maxWidth:320}}>
-        {board.map((row,r)=>row.map((cell,c)=>{
-          const light=(r+c)%2===0;const isSel=selected?.[0]===r&&selected?.[1]===c;const isV=validSet.has(`${r},${c}`);
-          return(
-            <div key={`${r}-${c}`} onClick={()=>handleClick(r,c)} className={`aspect-square flex items-center justify-center cursor-pointer ${light?"bg-muted/15":"bg-muted/45"} ${isSel?"ring-2 ring-neon-yellow":""} ${isV?"bg-neon-green/20":""}`}>
-              {cell&&<span className={`text-xl ${cell==="w"||cell==="W"?"drop-shadow-[0_0_4px_hsl(var(--secondary))]":"drop-shadow-[0_0_4px_hsl(var(--foreground))]"}`}>
-                {cell==="w"?"⚪":cell==="W"?"👑":cell==="b"?"⚫":"🖤"}
-              </span>}
-            </div>
-          );
-        }))}
+      <div className="flex-1 min-h-0 flex items-center justify-center">
+        <div className="grid gap-0 rounded-lg overflow-hidden border border-secondary/30" style={{gridTemplateColumns:"repeat(8,1fr)"}}>
+          {board.map((row,r)=>row.map((cell,c)=>{
+            const light=(r+c)%2===0;const isSel=selected?.[0]===r&&selected?.[1]===c;const isV=validSet.has(`${r},${c}`);
+            return(
+              <div key={`${r}-${c}`} onClick={()=>handleClick(r,c)} className={`aspect-square flex items-center justify-center cursor-pointer ${light?"bg-muted/15":"bg-muted/45"} ${isSel?"ring-2 ring-neon-yellow":""} ${isV?"bg-neon-green/20":""}`}>
+                {cell&&<span className={`text-xl ${cell==="w"||cell==="W"?"drop-shadow-[0_0_4px_hsl(var(--secondary))]":"drop-shadow-[0_0_4px_hsl(var(--foreground))]"}`}>
+                  {cell==="w"?"⚪":cell==="W"?"👑":cell==="b"?"⚫":"🖤"}
+                </span>}
+              </div>
+            );
+          }))}
+        </div>
       </div>
       {gameOver&&(
         <motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3">

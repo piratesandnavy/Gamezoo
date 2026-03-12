@@ -98,21 +98,23 @@ export default function MinesweeperGame({ gameId, onGameOver }: GameComponentPro
           {flagMode ? "🚩 FLAG" : "👆 REVEAL"}
         </button>
       </div>
-      <div className="grid gap-px mx-auto rounded-lg overflow-hidden bg-border/20" style={{gridTemplateColumns: `repeat(${SIZE}, 1fr)`, maxWidth: 320}}>
-        {board.map((row, y) => row.map((cell, x) => (
-          <div
-            key={`${x}-${y}`}
-            onClick={() => reveal(x, y)}
-            onContextMenu={(e) => { e.preventDefault(); setFlagMode(true); reveal(x, y); setFlagMode(false); }}
-            className={`aspect-square flex items-center justify-center text-xs font-bold cursor-pointer select-none transition-colors ${
-              cell.revealed ? (cell.mine ? "bg-destructive/30" : "bg-muted/30") : "bg-muted hover:bg-muted/70"
-            }`}
-          >
-            {cell.flagged && !cell.revealed ? "🚩" :
-             cell.revealed && cell.mine ? "💣" :
-             cell.revealed && cell.adjacent > 0 ? <span className={numColors[cell.adjacent]}>{cell.adjacent}</span> : ""}
-          </div>
-        )))}
+      <div className="flex-1 min-h-0 flex items-center justify-center">
+        <div className="grid gap-px rounded-lg overflow-hidden bg-border/20" style={{gridTemplateColumns: `repeat(${SIZE}, 1fr)`}}>
+          {board.map((row, y) => row.map((cell, x) => (
+            <div
+              key={`${x}-${y}`}
+              onClick={() => reveal(x, y)}
+              onContextMenu={(e) => { e.preventDefault(); setFlagMode(true); reveal(x, y); setFlagMode(false); }}
+              className={`aspect-square flex items-center justify-center text-xs font-bold cursor-pointer select-none transition-colors ${
+                cell.revealed ? (cell.mine ? "bg-destructive/30" : "bg-muted/30") : "bg-muted hover:bg-muted/70"
+              }`}
+            >
+              {cell.flagged && !cell.revealed ? "🚩" :
+               cell.revealed && cell.mine ? "💣" :
+               cell.revealed && cell.adjacent > 0 ? <span className={numColors[cell.adjacent]}>{cell.adjacent}</span> : ""}
+            </div>
+          )))}
+        </div>
       </div>
       {gameOver && (
         <motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3">

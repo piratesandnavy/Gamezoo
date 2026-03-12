@@ -66,12 +66,14 @@ export default function DigDugGame({gameId,onGameOver}:GameComponentProps){
 
   return(<div className="flex flex-col h-full w-full gap-2">
     <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm flex-shrink-0"><span className="font-display text-primary">🐛 {enemies.filter(e=>e.alive).length} left</span><DifficultyBadge difficulty={difficulty} /><span className="font-display text-neon-yellow">🏆 {score}</span></div>
-    <div className="grid gap-px mx-auto rounded-lg overflow-hidden" style={{gridTemplateColumns:`repeat(${SIZE},1fr)`,maxWidth:300}}>
-      {grid.map((row,y)=>row.map((cell,x)=>{
-        const isP=px===x&&py===y;const enemy=enemies.find(e=>e.alive&&e.x===x&&e.y===y);
-        return <div key={`${x}-${y}`} className={`aspect-square flex items-center justify-center text-sm ${cell==="dirt"?"bg-neon-yellow/20":"bg-muted/10"}`}>
-          {isP?"⛏️":enemy?`🐛`:""}</div>;
-      }))}
+    <div className="flex-1 min-h-0 flex items-center justify-center">
+      <div className="grid gap-px rounded-lg overflow-hidden" style={{gridTemplateColumns:`repeat(${SIZE},1fr)`}}>
+        {grid.map((row,y)=>row.map((cell,x)=>{
+          const isP=px===x&&py===y;const enemy=enemies.find(e=>e.alive&&e.x===x&&e.y===y);
+          return <div key={`${x}-${y}`} className={`aspect-square flex items-center justify-center text-sm ${cell==="dirt"?"bg-neon-yellow/20":"bg-muted/10"}`}>
+            {isP?"⛏️":enemy?`🐛`:""}</div>;
+        }))}
+      </div>
     </div>
     <div className="grid grid-cols-3 gap-2 max-w-[160px] mx-auto flex-shrink-0">
       <div/><button onClick={()=>move(0,-1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↑</button><div/>

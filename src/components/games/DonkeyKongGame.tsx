@@ -61,12 +61,14 @@ export default function DonkeyKongGame({gameId,onGameOver}:GameComponentProps){
 
   return(<div className="flex flex-col h-full w-full gap-2">
     <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm flex-shrink-0"><span className="font-display text-secondary">🛢️ BARREL DASH</span><DifficultyBadge difficulty={difficulty} /><span className="font-display text-neon-yellow">🏆 {score}</span></div>
-    <div className="grid gap-px mx-auto rounded-lg overflow-hidden bg-border/10" style={{gridTemplateColumns:`repeat(${COLS},1fr)`,maxWidth:280}}>
-      {Array.from({length:ROWS},(_,y)=>Array.from({length:COLS},(_,x)=>{
-        const isP=px===x&&py===y;const isB=barrels.some(b=>b.x===x&&b.y===y);
-        const isPlatform=isPlat(x,y);const isApe=x===5&&y===0;
-        return <div key={`${x}-${y}`} className={`aspect-square flex items-center justify-center text-xs ${isPlatform?"bg-neon-yellow/10":"bg-muted/5"}`}>{isApe?"🦍":isP?"🏃":isB?"🛢️":""}</div>;
-      }))}
+    <div className="flex-1 min-h-0 flex items-center justify-center">
+      <div className="grid gap-px rounded-lg overflow-hidden bg-border/10" style={{gridTemplateColumns:`repeat(${COLS},1fr)`}}>
+        {Array.from({length:ROWS},(_,y)=>Array.from({length:COLS},(_,x)=>{
+          const isP=px===x&&py===y;const isB=barrels.some(b=>b.x===x&&b.y===y);
+          const isPlatform=isPlat(x,y);const isApe=x===5&&y===0;
+          return <div key={`${x}-${y}`} className={`aspect-square flex items-center justify-center text-xs ${isPlatform?"bg-neon-yellow/10":"bg-muted/5"}`}>{isApe?"🦍":isP?"🏃":isB?"🛢️":""}</div>;
+        }))}
+      </div>
     </div>
     <div className="flex gap-2 justify-center flex-shrink-0">
       <button onClick={()=>{pRef.current.x=Math.max(0,pRef.current.x-1);setPx(pRef.current.x);}} className="rounded bg-muted px-4 py-2 font-bold">←</button>
