@@ -171,7 +171,7 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
           else{playHitSound();setGameOver(true);}
         }
       });
-      if(s.x>1050){setWon(true);setScore(sc=>sc+500);setGameOver(true);}
+      if(s.x>1050){setWon(true);setScore(sc=>sc+500);setGameOver(true);playWinSound();}
       setTick(t=>t+1);
     },20);
     return()=>clearInterval(interval);
