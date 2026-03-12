@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { useDifficulty } from "@/hooks/use-difficulty";
+import DifficultyBadge from "@/components/games/DifficultyBadge";
 
 interface Missile{x:number;y:number;id:number;}
 interface Explosion{x:number;y:number;id:number;t:number;}
@@ -12,10 +14,14 @@ export default function MissileCommandGame({gameId,onGameOver}:GameComponentProp
   const [cities]=useState([50,100,150,200,250]);const [citiesAlive,setCitiesAlive]=useState([true,true,true,true,true]);
   const nextId=useRef(0);const containerRef=useRef<HTMLDivElement>(null);
 
+  const difficulty = useDifficulty(score);
+
   useEffect(()=>{if(!started||gameOver)return;
-    const spawn=setInterval(()=>{setMissiles(prev=>[...prev,{x:Math.random()*300,y:0,id:nextId.current++}]);},800);
+    const spawnRate = Math.max(200, 800 / difficulty.speedMultiplier);
+    const missileSpeed = 1 + difficulty.speedMultiplier;
+    const spawn=setInterval(()=>{setMissiles(prev=>[...prev,{x:Math.random()*300,y:0,id:nextId.current++}]);},spawnRate);
     const tick=setInterval(()=>{
-      setMissiles(prev=>prev.map(m=>({...m,y:m.y+2})).filter(m=>{
+      setMissiles(prev=>prev.map(m=>({...m,y:m.y+missileSpeed})).filter(m=>{
         if(m.y>=280){
           const hitCity=cities.findIndex((cx,i)=>citiesAlive[i]&&Math.abs(m.x-cx)<20);
           if(hitCity!==-1)setCitiesAlive(prev=>{const n=[...prev];n[hitCity]=false;if(n.every(c=>!c))setGameOver(true);return n;});
@@ -24,11 +30,10 @@ export default function MissileCommandGame({gameId,onGameOver}:GameComponentProp
         return true;
       }));
       setExplosions(prev=>prev.map(e=>({...e,t:e.t+1})).filter(e=>e.t<10));
-      // Check explosion hits
       setMissiles(prev=>prev.filter(m=>{const hit=explosions.some(e=>Math.hypot(m.x-e.x,m.y-e.y)<30);if(hit)setScore(s=>s+25);return!hit;}));
     },50);
     return()=>{clearInterval(spawn);clearInterval(tick);};
-  },[started,gameOver,cities,citiesAlive,explosions]);
+  },[started,gameOver,cities,citiesAlive,explosions,difficulty.speedMultiplier]);
 
   const handleClick=(e:React.MouseEvent)=>{
     const rect=containerRef.current?.getBoundingClientRect();if(!rect)return;
@@ -39,10 +44,10 @@ export default function MissileCommandGame({gameId,onGameOver}:GameComponentProp
   useEffect(()=>{if(gameOver&&!savedRef.current){savedRef.current=true;onGameOver(score,Math.round((Date.now()-startRef.current)/1000));}},[gameOver,score,onGameOver]);
   const restart=()=>{savedRef.current=false;startRef.current=Date.now();setMissiles([]);setExplosions([]);setCitiesAlive([true,true,true,true,true]);setScore(0);setGameOver(false);setStarted(true);};
 
-  if(!started)return(<div className="text-center space-y-4 py-8"><p className="text-[11rem] leading-none animate-float">🎯</p><p className="font-display text-4xl text-foreground">MISSILE GUARD</p><p className="text-sm text-muted-foreground">Click to launch counter-missiles! Defend your cities!</p><button onClick={restart} className="rounded-lg bg-secondary px-6 py-2 font-display text-sm text-secondary-foreground tracking-wider hover:bg-secondary/90">DEFEND!</button></div>);
+  if(!started)return(<div className="text-center space-y-4 py-8"><p className="text-[11rem] leading-none animate-float">🎯</p><p className="font-display text-4xl text-foreground">MISSILE GUARD</p><p className="text-sm text-muted-foreground">Click to launch counter-missiles! Defend your cities!</p><button onClick={restart} className="rounded-lg bg-secondary px-6 py-2 font-display text-sm text-secondary-foreground tracking-wider hover:bg-secondary/90">DEFEND!</button><p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Missiles get faster and more frequent as you score!</p></div>);
 
   return(<div className="space-y-3">
-    <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm"><span>🏙️ {citiesAlive.filter(Boolean).length}/5</span><span className="font-display text-neon-yellow">🏆 {score}</span></div>
+    <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm"><span>🏙️ {citiesAlive.filter(Boolean).length}/5</span><DifficultyBadge difficulty={difficulty} /><span className="font-display text-neon-yellow">🏆 {score}</span></div>
     <div ref={containerRef} onClick={handleClick} className="relative mx-auto rounded-xl border border-secondary/30 overflow-hidden bg-background cursor-crosshair" style={{width:300,height:300,maxWidth:"100%"}}>
       {missiles.map(m=><div key={m.id} className="absolute w-1.5 h-4 bg-destructive rounded-full" style={{left:m.x,top:m.y}}/>)}
       {explosions.map(e=><div key={e.id} className="absolute rounded-full bg-neon-yellow/40 border border-neon-yellow" style={{left:e.x-15-e.t*2,top:e.y-15-e.t*2,width:30+e.t*4,height:30+e.t*4}}/>)}

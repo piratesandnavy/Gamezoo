@@ -1,6 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { useDifficulty } from "@/hooks/use-difficulty";
+import DifficultyBadge from "@/components/games/DifficultyBadge";
+
 const SIZE=9;type Cell="wall"|"floor"|"bomb"|"fire"|"block";
 function initGrid():Cell[][]{
   const g:Cell[][]=Array.from({length:SIZE},(_,y)=>Array.from({length:SIZE},(_,x)=>{
@@ -20,6 +23,8 @@ export default function BombermanGame({gameId,onGameOver}:GameComponentProps){
   const [enemies,setEnemies]=useState<Enemy[]>([{x:8,y:8,alive:true},{x:6,y:6,alive:true}]);
   const pRef=useRef({x:0,y:0});
 
+  const difficulty = useDifficulty(score);
+
   const placeBomb=useCallback(()=>{
     const{x,y}=pRef.current;
     setGrid(prev=>{const g=prev.map(r=>[...r]);if(g[y][x]==="floor")g[y][x]="bomb";return g;});
@@ -34,9 +39,7 @@ export default function BombermanGame({gameId,onGameOver}:GameComponentProps){
             else g[ny][nx]="fire";
           }
         });
-        // Check enemy kills
         setEnemies(prev=>prev.map(e=>{if(e.alive&&g[e.y]?.[e.x]==="fire"){setScore(s=>s+100);return{...e,alive:false};}return e;}));
-        // Check self
         if(g[pRef.current.y]?.[pRef.current.x]==="fire")setGameOver(true);
         setTimeout(()=>setGrid(prev=>prev.map(r=>r.map(c=>c==="fire"?"floor":c))),500);
         return g;
@@ -62,15 +65,23 @@ export default function BombermanGame({gameId,onGameOver}:GameComponentProps){
   },[started,gameOver,move,placeBomb]);
 
   useEffect(()=>{if(!started||gameOver)return;
+    const enemySpeed = Math.max(200, 600 / difficulty.speedMultiplier);
+    const chaseProbability = Math.min(0.8, 0.15 + difficulty.index * 0.2);
     const interval=setInterval(()=>{setEnemies(prev=>prev.map(e=>{
       if(!e.alive)return e;
       const dirs=[[0,1],[0,-1],[1,0],[-1,0]].filter(([dx,dy])=>{const nx=e.x+dx,ny=e.y+dy;return nx>=0&&nx<SIZE&&ny>=0&&ny<SIZE&&grid[ny][nx]==="floor";});
-      const pick=dirs[Math.floor(Math.random()*dirs.length)];if(!pick)return e;
+      if(dirs.length===0)return e;
+      const sorted=[...dirs].sort((a,b)=>{
+        const da=Math.abs(e.x+a[0]-pRef.current.x)+Math.abs(e.y+a[1]-pRef.current.y);
+        const db=Math.abs(e.x+b[0]-pRef.current.x)+Math.abs(e.y+b[1]-pRef.current.y);
+        return da-db;
+      });
+      const pick=Math.random()<chaseProbability?sorted[0]:dirs[Math.floor(Math.random()*dirs.length)];
       const ne={...e,x:e.x+pick[0],y:e.y+pick[1]};
       if(ne.x===pRef.current.x&&ne.y===pRef.current.y)setGameOver(true);
       return ne;
-    }));},600);return()=>clearInterval(interval);
-  },[started,gameOver,grid]);
+    }));},enemySpeed);return()=>clearInterval(interval);
+  },[started,gameOver,grid,difficulty.speedMultiplier,difficulty.index]);
 
   const won=enemies.every(e=>!e.alive);
   useEffect(()=>{if(won&&started&&!gameOver){setScore(s=>s+300);setGameOver(true);}},[won,started,gameOver]);
@@ -78,10 +89,10 @@ export default function BombermanGame({gameId,onGameOver}:GameComponentProps){
 
   const restart=()=>{savedRef.current=false;startRef.current=Date.now();setGrid(initGrid());setPx(0);setPy(0);pRef.current={x:0,y:0};setEnemies([{x:8,y:8,alive:true},{x:6,y:6,alive:true}]);setScore(0);setGameOver(false);setStarted(true);};
 
-  if(!started)return(<div className="text-center space-y-4 py-8"><p className="text-[11rem] leading-none animate-float">💥</p><p className="font-display text-4xl text-foreground">BOOM BOY</p><p className="text-sm text-muted-foreground">Place bombs with Space, move with arrows. Blast enemies!</p><button onClick={restart} className="rounded-lg bg-neon-yellow px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90">BOOM!</button></div>);
+  if(!started)return(<div className="text-center space-y-4 py-8"><p className="text-[11rem] leading-none animate-float">💥</p><p className="font-display text-4xl text-foreground">BOOM BOY</p><p className="text-sm text-muted-foreground">Place bombs with Space, move with arrows. Blast enemies!</p><button onClick={restart} className="rounded-lg bg-neon-yellow px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90">BOOM!</button><p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Enemies get smarter and faster as you score!</p></div>);
 
   return(<div className="space-y-3">
-    <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm"><span className="font-display text-neon-yellow">💥 BOOM BOY</span><span className="font-display text-neon-yellow">🏆 {score}</span></div>
+    <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm"><span className="font-display text-neon-yellow">💥 BOOM BOY</span><DifficultyBadge difficulty={difficulty} /><span className="font-display text-neon-yellow">🏆 {score}</span></div>
     <div className="grid gap-px mx-auto rounded-lg overflow-hidden" style={{gridTemplateColumns:`repeat(${SIZE},1fr)`,maxWidth:300}}>
       {grid.map((row,y)=>row.map((cell,x)=>{
         const isP=px===x&&py===y;const enemy=enemies.find(e=>e.alive&&e.x===x&&e.y===y);

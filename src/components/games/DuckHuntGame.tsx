@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { useDifficulty } from "@/hooks/use-difficulty";
+import DifficultyBadge from "@/components/games/DifficultyBadge";
 
 interface Duck { id: number; x: number; y: number; dx: number; dy: number; alive: boolean; }
 
@@ -15,22 +17,26 @@ export default function DuckHuntGame({ gameId, onGameOver }: GameComponentProps)
   const [gameOver, setGameOver] = useState(false);
   const nextId = useRef(0);
 
+  const difficulty = useDifficulty(score);
+
   const spawnDuck = () => {
     const id = nextId.current++;
     const fromLeft = Math.random() > 0.5;
+    const speedMult = difficulty.speedMultiplier;
     setDucks(prev => [...prev, {
       id, x: fromLeft ? 0 : 280, y: 150 + Math.random() * 100,
-      dx: (fromLeft ? 1 : -1) * (2 + Math.random() * 2),
-      dy: -(1 + Math.random() * 2), alive: true,
+      dx: (fromLeft ? 1 : -1) * (2 + Math.random() * 2) * speedMult,
+      dy: -(1 + Math.random() * 2) * speedMult, alive: true,
     }]);
   };
 
   useEffect(() => {
     if (!started || gameOver) return;
     spawnDuck();
-    const interval = setInterval(spawnDuck, 2000 - Math.min(round * 100, 1500));
+    const spawnRate = Math.max(500, 2000 / difficulty.speedMultiplier - Math.min(round * 100, 1500));
+    const interval = setInterval(spawnDuck, spawnRate);
     return () => clearInterval(interval);
-  }, [started, gameOver, round]);
+  }, [started, gameOver, round, difficulty.speedMultiplier]);
 
   useEffect(() => {
     if (!started || gameOver) return;
@@ -45,7 +51,6 @@ export default function DuckHuntGame({ gameId, onGameOver }: GameComponentProps)
           if (nx < 0 || nx > 280) d.dx *= -1;
           return {...d, x: Math.max(0,Math.min(280,nx)), y: Math.max(0,Math.min(280,ny))};
         });
-        // Remove off-screen dead ducks
         return updated.filter(d => d.alive || d.y < 350);
       });
     }, 30);
@@ -57,8 +62,9 @@ export default function DuckHuntGame({ gameId, onGameOver }: GameComponentProps)
     setScore(s => { const ns = s + 50; if (ns % 200 === 0) setRound(r => r + 1); return ns; });
   };
 
+  const maxMisses = Math.max(5, Math.round(10 * difficulty.forgivenessMultiplier));
   const handleMiss = () => {
-    setMisses(m => { const nm = m + 1; if (nm >= 10) setGameOver(true); return nm; });
+    setMisses(m => { const nm = m + 1; if (nm >= maxMisses) setGameOver(true); return nm; });
   };
 
   useEffect(() => {
@@ -77,6 +83,7 @@ export default function DuckHuntGame({ gameId, onGameOver }: GameComponentProps)
         <p className="font-display text-4xl text-foreground">DUCK BLAST</p>
         <p className="text-sm text-muted-foreground">Click/tap the ducks to shoot them! Don't miss too many!</p>
         <button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90 glow-cyan">HUNT!</button>
+        <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Ducks get faster as you score!</p>
       </div>
     );
   }
@@ -84,8 +91,8 @@ export default function DuckHuntGame({ gameId, onGameOver }: GameComponentProps)
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm">
-        <span className="font-display text-destructive">❌ {misses}/10</span>
-        <span className="font-display text-neon-green">ROUND {round}</span>
+        <span className="font-display text-destructive">❌ {misses}/{maxMisses}</span>
+        <DifficultyBadge difficulty={difficulty} />
         <span className="font-display text-neon-yellow">🏆 {score}</span>
       </div>
       <div
@@ -93,9 +100,7 @@ export default function DuckHuntGame({ gameId, onGameOver }: GameComponentProps)
         style={{width:300,height:300,maxWidth:"100%"}}
         onClick={handleMiss}
       >
-        {/* Ground */}
         <div className="absolute bottom-0 left-0 right-0 h-12 bg-neon-green/20" />
-        {/* Dog */}
         <div className="absolute bottom-1 left-1/2 -translate-x-1/2 text-2xl select-none">🐕</div>
         {ducks.filter(d => d.alive).map(d => (
           <motion.div

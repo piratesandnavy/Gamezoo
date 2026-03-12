@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { useDifficulty } from "@/hooks/use-difficulty";
 
 const W = 300, H = 450;
 
@@ -18,6 +19,10 @@ export default function PipeDream({ onGameOver }: GameComponentProps) {
     obstacles: [] as Obstacle[], score: 0, over: false, timer: 0, fuel: 100
   });
 
+  const difficulty = useDifficulty(score);
+  const diffRef = useRef(difficulty);
+  diffRef.current = difficulty;
+
   const reset = () => {
     s.current = { rocketX: 60, rocketY: H / 2, vy: 0, thrust: false, obstacles: [], score: 0, over: false, timer: 0, fuel: 100 };
     savedRef.current = false; setScore(0); setGameOver(false); setStarted(false); startRef.current = Date.now();
@@ -30,36 +35,37 @@ export default function PipeDream({ onGameOver }: GameComponentProps) {
 
     const onDown = () => { st.thrust = true; };
     const onUp = () => { st.thrust = false; };
+    const onTouchStart = (e: TouchEvent) => { e.preventDefault(); st.thrust = true; };
+    const onTouchEnd = () => { st.thrust = false; };
     c.addEventListener("mousedown", onDown); c.addEventListener("mouseup", onUp);
+    c.addEventListener("touchstart", onTouchStart, { passive: false }); c.addEventListener("touchend", onTouchEnd);
 
     let raf: number;
     const loop = () => {
+      const diff = diffRef.current;
       st.timer++;
-      // physics - thrust goes UP, gravity goes DOWN
       if (st.thrust && st.fuel > 0) { st.vy -= 0.4; st.fuel = Math.max(0, st.fuel - 0.3); }
       st.vy += 0.2;
       st.vy = Math.max(-5, Math.min(5, st.vy));
       st.rocketY += st.vy;
 
-      // fuel regen
       if (!st.thrust) st.fuel = Math.min(100, st.fuel + 0.08);
 
-      // spawn obstacles - walls with multiple gaps
-      if (st.timer % 80 === 0) {
+      if (st.timer % Math.max(40, Math.round(80 / diff.speedMultiplier)) === 0) {
         const gapCount = 1 + (st.score > 10 ? 1 : 0);
         const gaps: { y: number; h: number }[] = [];
+        const gapSize = Math.max(50, 110 - st.score * 2 - diff.index * 10);
         for (let i = 0; i < gapCount; i++) {
-          gaps.push({ y: 40 + Math.random() * (H - 140), h: Math.max(70, 110 - st.score * 2) });
+          gaps.push({ y: 40 + Math.random() * (H - 140), h: gapSize });
         }
         gaps.sort((a, b) => a.y - b.y);
         st.obstacles.push({ x: W + 20, gaps, passed: false });
       }
 
-      const speed = 2 + st.score * 0.06;
+      const speed = (2 + st.score * 0.06) * diff.speedMultiplier;
       st.obstacles.forEach(o => { o.x -= speed; });
       st.obstacles = st.obstacles.filter(o => o.x > -50);
 
-      // collision
       const rr = 10;
       st.obstacles.forEach(o => {
         if (st.rocketX + rr > o.x && st.rocketX - rr < o.x + 30) {
@@ -80,9 +86,8 @@ export default function PipeDream({ onGameOver }: GameComponentProps) {
         if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
       }
 
-      // draw - space background
+      // draw
       ctx.fillStyle = "#0a0a2e"; ctx.fillRect(0, 0, W, H);
-      // stars
       for (let i = 0; i < 30; i++) {
         const sx = ((i * 97 + st.timer * 0.3) % W);
         const sy = (i * 73) % H;
@@ -90,9 +95,7 @@ export default function PipeDream({ onGameOver }: GameComponentProps) {
         ctx.fillRect(sx, sy, 1.5, 1.5);
       }
 
-      // obstacles
       st.obstacles.forEach(o => {
-        // draw solid wall with gaps
         ctx.fillStyle = "#455a64";
         let prevEnd = 0;
         o.gaps.forEach(g => {
@@ -100,7 +103,6 @@ export default function PipeDream({ onGameOver }: GameComponentProps) {
           prevEnd = g.y + g.h;
         });
         ctx.fillRect(o.x, prevEnd, 30, H - prevEnd);
-        // edges
         ctx.fillStyle = "#607d8b";
         o.gaps.forEach(g => {
           ctx.fillRect(o.x - 2, g.y - 4, 34, 4);
@@ -108,17 +110,13 @@ export default function PipeDream({ onGameOver }: GameComponentProps) {
         });
       });
 
-      // rocket
       ctx.save(); ctx.translate(st.rocketX, st.rocketY);
       const angle = st.vy * 0.06;
       ctx.rotate(angle);
-      // body
       ctx.fillStyle = "#e0e0e0"; ctx.beginPath();
       ctx.moveTo(15, 0); ctx.lineTo(-8, -7); ctx.lineTo(-8, 7); ctx.closePath(); ctx.fill();
-      // nose
       ctx.fillStyle = "#f44336"; ctx.beginPath();
       ctx.moveTo(15, 0); ctx.lineTo(10, -4); ctx.lineTo(10, 4); ctx.closePath(); ctx.fill();
-      // flame
       if (st.thrust && st.fuel > 0) {
         const flameLen = 8 + Math.random() * 8;
         ctx.fillStyle = "#ff9800"; ctx.beginPath();
@@ -131,6 +129,10 @@ export default function PipeDream({ onGameOver }: GameComponentProps) {
       // HUD
       ctx.fillStyle = "#fff"; ctx.font = "bold 24px monospace";
       ctx.fillText(`${st.score}`, W / 2 - 10, 40);
+      // difficulty label
+      ctx.fillStyle = diff.level === "insane" ? "#f44" : diff.level === "hard" ? "#f90" : diff.level === "normal" ? "#ff0" : "#4f4";
+      ctx.font = "bold 10px monospace";
+      ctx.fillText(diff.label.replace(/./u, "").trim(), W - 70, 20);
       // fuel bar
       ctx.fillStyle = "rgba(255,255,255,0.2)"; ctx.fillRect(15, H - 20, 80, 8);
       ctx.fillStyle = st.fuel > 25 ? "#4caf50" : "#f44336"; ctx.fillRect(15, H - 20, st.fuel * 0.8, 8);
@@ -139,7 +141,7 @@ export default function PipeDream({ onGameOver }: GameComponentProps) {
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
-    return () => { cancelAnimationFrame(raf); c.removeEventListener("mousedown", onDown); c.removeEventListener("mouseup", onUp); };
+    return () => { cancelAnimationFrame(raf); c.removeEventListener("mousedown", onDown); c.removeEventListener("mouseup", onUp); c.removeEventListener("touchstart", onTouchStart); c.removeEventListener("touchend", onTouchEnd); };
   }, [started, gameOver, onGameOver]);
 
   return (
@@ -148,6 +150,7 @@ export default function PipeDream({ onGameOver }: GameComponentProps) {
       {!started && !gameOver && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center space-y-2">
           <p className="text-muted-foreground text-sm">Hold to thrust up, release to fall! Fly through gaps! 🚀</p>
+          <p className="text-xs text-muted-foreground/70">⚡ Gets faster as you score!</p>
           <button onClick={() => setStarted(true)} className="px-6 py-2 bg-primary text-primary-foreground rounded-lg font-display">START</button>
         </motion.div>
       )}
