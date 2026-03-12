@@ -46,12 +46,13 @@ export default function SugarSmash({ onGameOver }: GameComponentProps) {
     const matches = findMatches(st.grid);
     if (matches.length === 0) {
       if (st.score >= st.target) {
+        playLevelUp();
         st.level++; st.moves = 25; st.target = st.target + 300 + st.level * 100;
         st.grid = makeGrid();
         let m2 = findMatches(st.grid);
         while (m2.length > 0) { st.grid = makeGrid(); m2 = findMatches(st.grid); }
       } else if (st.moves <= 0 && !st.over) {
-        st.over = true; setGameOver(true);
+        st.over = true; playGameOver(); setGameOver(true);
         if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
       }
       st.animating = false; return;
