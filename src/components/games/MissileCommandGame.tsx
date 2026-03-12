@@ -4,6 +4,7 @@ import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
+import { playShoot, playCapture, playHit, playGameOver } from "@/lib/game-sounds";
 
 interface Missile{x:number;y:number;id:number;}
 interface Explosion{x:number;y:number;id:number;t:number;}
