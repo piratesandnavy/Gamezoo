@@ -54,9 +54,9 @@ export default function PitfallGame({gameId,onGameOver}:GameComponentProps){
       s.obstacles.forEach(o=>{
         const ox=o.x-s.scrollX;
         if(ox>playerLeft-10&&ox<playerRight+10){
-          if(o.type==="pit"&&playerBottom>=GROUND-16)setGameOver(true);
-          if(o.type==="scorpion"&&playerBottom>=GROUND-20)setGameOver(true);
-          if(o.type==="log"&&playerBottom>=GROUND-24&&s.y<=GROUND-8)setGameOver(true);
+          if(o.type==="pit"&&playerBottom>=GROUND-16){playHit();setGameOver(true);}
+          if(o.type==="scorpion"&&playerBottom>=GROUND-20){playHit();setGameOver(true);}
+          if(o.type==="log"&&playerBottom>=GROUND-24&&s.y<=GROUND-8){playHit();setGameOver(true);}
         }
       });
       s.obstacles=s.obstacles.filter(o=>o.x-s.scrollX>-50);
