@@ -106,8 +106,10 @@ export default function TetrisGame({ gameId, onGameOver }: GameComponentProps) {
 
   const move = useCallback((dx: number) => {
     const p = pieceRef.current;
-    if (canPlace(boardRef.current, p.shape, p.x + dx, p.y))
+    if (canPlace(boardRef.current, p.shape, p.x + dx, p.y)) {
+      playMove();
       setPiece(prev => ({...prev, x: prev.x + dx}));
+    }
   }, []);
 
   const rotatePiece = useCallback(() => {
