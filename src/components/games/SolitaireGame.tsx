@@ -286,6 +286,7 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
   useEffect(() => {
     if (won && !savedRef.current) {
       savedRef.current = true;
+      playWin();
       onGameOver(Math.max(100, 1000 - moves * 2), Math.round((Date.now() - startRef.current) / 1000));
     }
   }, [won, moves, onGameOver]);
