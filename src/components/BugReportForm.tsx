@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { fireConfetti } from "@/lib/confetti";
 import { Bug, Send, Loader2, ChevronDown, ImagePlus, X, CheckCircle, Gem } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -12,9 +12,19 @@ import { GAMES } from "@/lib/games-data";
 
 const BUG_REPORT_GEMS_REWARD = 5;
 
-export default function BugReportForm() {
+export default function BugReportForm({ externalOpen }: { externalOpen?: boolean }) {
   const { user, isAuthenticated, refreshProfile } = useAuth();
   const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (externalOpen) {
+      setOpen(true);
+      setTimeout(() => {
+        containerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 100);
+    }
+  }, [externalOpen]);
   const [gameName, setGameName] = useState("");
   const [description, setDescription] = useState("");
   const [screenshot, setScreenshot] = useState<File | null>(null);
@@ -129,7 +139,7 @@ export default function BugReportForm() {
 
   return (
     <section className="container pb-10">
-      <div className="mx-auto max-w-xl rounded-xl gradient-card neon-border overflow-hidden">
+      <div ref={containerRef} className="mx-auto max-w-xl rounded-xl gradient-card neon-border overflow-hidden">
         <button
           onClick={() => setOpen(!open)}
           className="w-full flex items-center justify-between p-6 sm:px-8"

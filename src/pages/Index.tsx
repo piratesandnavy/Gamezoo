@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { getRecentGamesFromStorage } from "@/hooks/use-game-session";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/lib/auth-context";
@@ -49,6 +49,7 @@ export default function Index() {
   const [visibleCount, setVisibleCount] = useState(6);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
+  const [bugReportOpen, setBugReportOpen] = useState(false);
 
   // Fetch popular games by real session count (staleTime: 5 min)
   const { data: popularGameIds } = useQuery({
@@ -247,9 +248,20 @@ export default function Index() {
       {/* Continue Playing - only when logged in and has history */}
       {isAuthenticated && recentGames.length > 0 && (
         <section className="container pb-10">
-          <div className="mb-6 flex items-center gap-2">
-            <Clock className="h-5 w-5 text-neon-yellow" />
-            <h2 className="font-display text-xl font-bold tracking-wide text-foreground">CONTINUE PLAYING</h2>
+          <div className="mb-6 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Clock className="h-5 w-5 text-neon-yellow" />
+              <h2 className="font-display text-xl font-bold tracking-wide text-foreground">CONTINUE PLAYING</h2>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="gap-1.5 text-xs font-display tracking-wider text-muted-foreground hover:text-destructive"
+              onClick={() => setBugReportOpen(prev => !prev)}
+            >
+              <Bug className="h-3.5 w-3.5" />
+              REPORT A BUG
+            </Button>
           </div>
           <div className="flex gap-6 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-hide">
             {recentGames.map((game, i) => (
@@ -355,7 +367,7 @@ export default function Index() {
       </section>
 
       <SuggestGameForm />
-      <BugReportForm />
+      <BugReportForm externalOpen={bugReportOpen} />
 
       {/* Footer */}
       <footer className="mt-16 mb-8 text-center space-y-1">
