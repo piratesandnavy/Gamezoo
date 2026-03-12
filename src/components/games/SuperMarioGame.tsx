@@ -34,6 +34,24 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
   const stateRef = useRef({x:40,y:GROUND-16,vy:0,onGround:true,cameraX:0,facingLeft:false,...createLevel(0)});
   const keysRef = useRef(new Set<string>());
   const [,setTick] = useState(0);
+  const boardContainerRef = useRef<HTMLDivElement>(null);
+  const [boardScale, setBoardScale] = useState(1);
+
+  // Compute scale to fill container
+  const updateScale = useCallback(() => {
+    const el = boardContainerRef.current;
+    if (!el) return;
+    const cw = el.clientWidth, ch = el.clientHeight;
+    if (cw > 0 && ch > 0) {
+      setBoardScale(Math.min(cw / W, ch / H));
+    }
+  }, []);
+
+  useEffect(() => {
+    updateScale();
+    window.addEventListener("resize", updateScale);
+    return () => window.removeEventListener("resize", updateScale);
+  }, [updateScale, started]);
 
   const difficulty = useDifficulty(score);
 
