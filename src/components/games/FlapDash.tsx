@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
-import { useDifficulty } from "@/hooks/use-difficulty";
+import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
+import DifficultyPicker from "@/components/games/DifficultyPicker";
 
 const W = 300, H = 450, G = 0.35, FLAP = -5.5;
 
@@ -12,6 +13,7 @@ export default function FlapDash({ onGameOver }: GameComponentProps) {
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started, setStarted] = useState(false);
+  const [baseDifficulty, setBaseDifficulty] = useState<DifficultyLevel>("normal");
   const [gameOver, setGameOver] = useState(false);
   const [score, setScore] = useState(0);
   const s = useRef({
@@ -19,7 +21,7 @@ export default function FlapDash({ onGameOver }: GameComponentProps) {
     score: 0, over: false, timer: 0, birdAngle: 0
   });
 
-  const difficulty = useDifficulty(score);
+  const difficulty = useDifficulty(score, baseDifficulty);
   const diffRef = useRef(difficulty);
   diffRef.current = difficulty;
 
@@ -116,7 +118,8 @@ export default function FlapDash({ onGameOver }: GameComponentProps) {
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center space-y-2">
           <p className="text-muted-foreground text-sm">Click to flap! Navigate through the pipes! 🐤</p>
           <p className="text-xs text-muted-foreground/70">⚡ Gets faster as you score!</p>
-          <button onClick={() => setStarted(true)} className="px-6 py-2 bg-primary text-primary-foreground rounded-lg font-display">START</button>
+           <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} />
+           <button onClick={() => setStarted(true)} className="px-6 py-2 bg-primary text-primary-foreground rounded-lg font-display">START</button>
         </motion.div>
       )}
       {gameOver && (

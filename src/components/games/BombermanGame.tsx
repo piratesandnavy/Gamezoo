@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
-import { useDifficulty } from "@/hooks/use-difficulty";
+import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
+import DifficultyPicker from "@/components/games/DifficultyPicker";
 
 const SIZE=9;type Cell="wall"|"floor"|"bomb"|"fire"|"block";
 function initGrid():Cell[][]{
@@ -23,7 +24,8 @@ export default function BombermanGame({gameId,onGameOver}:GameComponentProps){
   const [enemies,setEnemies]=useState<Enemy[]>([{x:8,y:8,alive:true},{x:6,y:6,alive:true}]);
   const pRef=useRef({x:0,y:0});
 
-  const difficulty = useDifficulty(score);
+  const [baseDifficulty, setBaseDifficulty] = useState<DifficultyLevel>("normal");
+  const difficulty = useDifficulty(score, baseDifficulty);
 
   const placeBomb=useCallback(()=>{
     const{x,y}=pRef.current;
@@ -89,6 +91,7 @@ export default function BombermanGame({gameId,onGameOver}:GameComponentProps){
 
   const restart=()=>{savedRef.current=false;startRef.current=Date.now();setGrid(initGrid());setPx(0);setPy(0);pRef.current={x:0,y:0};setEnemies([{x:8,y:8,alive:true},{x:6,y:6,alive:true}]);setScore(0);setGameOver(false);setStarted(true);};
 
+  <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} />
   if(!started)return(<div className="text-center space-y-4 py-8"><p className="text-[11rem] leading-none animate-float">💥</p><p className="font-display text-4xl text-foreground">BOOM BOY</p><p className="text-sm text-muted-foreground">Place bombs with Space, move with arrows. Blast enemies!</p><button onClick={restart} className="rounded-lg bg-neon-yellow px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90">BOOM!</button><p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Enemies get smarter and faster as you score!</p></div>);
 
   return(<div className="space-y-3">

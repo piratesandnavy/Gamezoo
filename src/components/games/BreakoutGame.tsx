@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
-import { useDifficulty } from "@/hooks/use-difficulty";
+import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
+import DifficultyPicker from "@/components/games/DifficultyPicker";
 
 const W = 300, H = 400, COLS = 8, BRICK_ROWS = 5;
 const PADDLE_W = 50, BALL_R = 5;
@@ -21,6 +22,7 @@ export default function BreakoutGame({ gameId, onGameOver }: GameComponentProps)
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started, setStarted] = useState(false);
+  const [baseDifficulty, setBaseDifficulty] = useState<DifficultyLevel>("normal");
   const [score, setScore] = useState(0);
   const [lives, setLives] = useState(3);
   const [gameOver, setGameOver] = useState(false);
@@ -28,7 +30,7 @@ export default function BreakoutGame({ gameId, onGameOver }: GameComponentProps)
   const [,setTick] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const difficulty = useDifficulty(score);
+  const difficulty = useDifficulty(score, baseDifficulty);
 
   useEffect(() => {
     if (!started || gameOver) return;
@@ -91,6 +93,7 @@ export default function BreakoutGame({ gameId, onGameOver }: GameComponentProps)
         <p className="text-[11rem] leading-none animate-float">🧱</p>
         <p className="font-display text-4xl text-foreground">BRICK BREAKER</p>
         <p className="text-sm text-muted-foreground">Move the paddle to bounce the ball and smash all bricks!</p>
+        <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} />
         <button onClick={restart} className="rounded-lg bg-secondary px-6 py-2 font-display text-sm text-secondary-foreground tracking-wider hover:bg-secondary/90">BREAK</button>
         <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Ball speeds up as you score higher!</p>
       </div>

@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
-import { useDifficulty } from "@/hooks/use-difficulty";
+import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
+import DifficultyPicker from "@/components/games/DifficultyPicker";
 
 interface Duck { id: number; x: number; y: number; dx: number; dy: number; alive: boolean; }
 
@@ -10,6 +11,7 @@ export default function DuckHuntGame({ gameId, onGameOver }: GameComponentProps)
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started, setStarted] = useState(false);
+  const [baseDifficulty, setBaseDifficulty] = useState<DifficultyLevel>("normal");
   const [score, setScore] = useState(0);
   const [misses, setMisses] = useState(0);
   const [ducks, setDucks] = useState<Duck[]>([]);
@@ -17,7 +19,7 @@ export default function DuckHuntGame({ gameId, onGameOver }: GameComponentProps)
   const [gameOver, setGameOver] = useState(false);
   const nextId = useRef(0);
 
-  const difficulty = useDifficulty(score);
+  const difficulty = useDifficulty(score, baseDifficulty);
 
   const spawnDuck = () => {
     const id = nextId.current++;
@@ -82,6 +84,7 @@ export default function DuckHuntGame({ gameId, onGameOver }: GameComponentProps)
         <p className="text-[11rem] leading-none animate-float">🦆</p>
         <p className="font-display text-4xl text-foreground">DUCK BLAST</p>
         <p className="text-sm text-muted-foreground">Click/tap the ducks to shoot them! Don't miss too many!</p>
+        <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} />
         <button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90 glow-cyan">HUNT!</button>
         <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Ducks get faster as you score!</p>
       </div>

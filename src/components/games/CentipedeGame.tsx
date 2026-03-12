@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
-import { useDifficulty } from "@/hooks/use-difficulty";
+import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
+import DifficultyPicker from "@/components/games/DifficultyPicker";
 
 const COLS=12,ROWS=16;
 interface Seg{x:number;y:number;}
@@ -14,7 +15,8 @@ export default function CentipedeGame({gameId,onGameOver}:GameComponentProps){
   const [centipede,setCentipede]=useState<Seg[]>([]);const [bullets,setBullets]=useState<Bullet[]>([]);const [mushrooms]=useState<Set<string>>(()=>{const s=new Set<string>();for(let i=0;i<15;i++)s.add(`${Math.floor(Math.random()*COLS)},${3+Math.floor(Math.random()*(ROWS-5))}`);return s;});
   const [cDir,setCDir]=useState(1);const pxRef=useRef(6);pxRef.current=px;
 
-  const difficulty = useDifficulty(score);
+  const [baseDifficulty, setBaseDifficulty] = useState<DifficultyLevel>("normal");
+  const difficulty = useDifficulty(score, baseDifficulty);
 
   const spawnCent=()=>{const segs:Seg[]=[];for(let i=0;i<8;i++)segs.push({x:i,y:0});return segs;};
 
@@ -46,6 +48,7 @@ export default function CentipedeGame({gameId,onGameOver}:GameComponentProps){
   useEffect(()=>{if(gameOver&&!savedRef.current){savedRef.current=true;onGameOver(score,Math.round((Date.now()-startRef.current)/1000));}},[gameOver,score,onGameOver]);
   const restart=()=>{savedRef.current=false;startRef.current=Date.now();setPx(6);setScore(0);setBullets([]);setGameOver(false);setStarted(true);};
 
+  <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} />
   if(!started)return(<div className="text-center space-y-4 py-8"><p className="text-[11rem] leading-none animate-float">🐛</p><p className="font-display text-4xl text-foreground">BUG BLASTER</p><p className="text-sm text-muted-foreground">Shoot the centipede! Each hit splits it. Arrows + Space.</p><button onClick={restart} className="rounded-lg bg-neon-green px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90">BLAST!</button><p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Starts easy, centipede gets faster as you score!</p></div>);
 
   const centSet=new Set(centipede.map(s=>`${s.x},${s.y}`));

@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
-import { useDifficulty } from "@/hooks/use-difficulty";
+import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
+import DifficultyPicker from "@/components/games/DifficultyPicker";
 
 const W = 320, H = 240, GROUND = 200, GRAVITY = 0.5;
 
@@ -28,6 +29,7 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started,setStarted] = useState(false);
+  const [baseDifficulty, setBaseDifficulty] = useState<DifficultyLevel>("normal");
   const [score,setScore] = useState(0);
   const [gameOver,setGameOver] = useState(false);
   const [won,setWon] = useState(false);
@@ -53,7 +55,7 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
     return () => window.removeEventListener("resize", updateScale);
   }, [updateScale, started]);
 
-  const difficulty = useDifficulty(score);
+  const difficulty = useDifficulty(score, baseDifficulty);
 
   useEffect(()=>{
     if(!started||gameOver)return;
@@ -112,6 +114,7 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
         <p className="text-[11rem] leading-none animate-float">🪠</p>
         <p className="font-display text-4xl text-foreground">SUPER PLUMBER</p>
         <p className="text-sm text-muted-foreground">Run, jump, collect coins and stomp enemies! Arrows to move, ↑/Space to jump.</p>
+        <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} />
         <button onClick={restart} className="rounded-lg bg-secondary px-6 py-2 font-display text-sm text-secondary-foreground tracking-wider hover:bg-secondary/90">LET'S-A GO!</button>
         <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Enemies speed up as you score!</p>
       </div>

@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
-import { useDifficulty } from "@/hooks/use-difficulty";
+import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
+import DifficultyPicker from "@/components/games/DifficultyPicker";
 
 const W = 400, H = 350;
 const FRUITS = ["🍎", "🍊", "🍋", "🍉", "🍇", "🍓", "🥝"];
@@ -14,6 +15,7 @@ export default function SliceStorm({ onGameOver }: GameComponentProps) {
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started, setStarted] = useState(false);
+  const [baseDifficulty, setBaseDifficulty] = useState<DifficultyLevel>("normal");
   const [gameOver, setGameOver] = useState(false);
   const [score, setScore] = useState(0);
   const diffRef = useRef({ speedMult: 0.6, enemyMult: 0.5 });
@@ -22,7 +24,7 @@ export default function SliceStorm({ onGameOver }: GameComponentProps) {
     timer: 0, trail: [] as { x: number; y: number; t: number }[]
   });
 
-  const difficulty = useDifficulty(score);
+  const difficulty = useDifficulty(score, baseDifficulty);
   // Keep ref in sync for canvas loop
   diffRef.current = { speedMult: difficulty.speedMultiplier, enemyMult: difficulty.enemyMultiplier };
 
@@ -128,7 +130,8 @@ export default function SliceStorm({ onGameOver }: GameComponentProps) {
       {!started && !gameOver && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center space-y-2">
           <p className="text-muted-foreground text-sm">Swipe mouse across fruits to slice! Avoid 💣</p>
-          <button onClick={() => setStarted(true)} className="px-6 py-2 bg-primary text-primary-foreground rounded-lg font-display">START</button>
+           <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} />
+           <button onClick={() => setStarted(true)} className="px-6 py-2 bg-primary text-primary-foreground rounded-lg font-display">START</button>
           <p className="text-xs text-muted-foreground/70">⚡ Starts slow, gets intense as you score!</p>
         </motion.div>
       )}

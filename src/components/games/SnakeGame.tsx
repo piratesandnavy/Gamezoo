@@ -2,8 +2,9 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import GameOverScreen from "@/components/games/GameOverScreen";
-import { useDifficulty } from "@/hooks/use-difficulty";
+import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
+import DifficultyPicker from "@/components/games/DifficultyPicker";
 
 const SIZE = 15;
 
@@ -18,6 +19,7 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started, setStarted] = useState(false);
+  const [baseDifficulty, setBaseDifficulty] = useState<DifficultyLevel>("normal");
   const [snake, setSnake] = useState([{x:7,y:7}]);
   const [food, setFood] = useState({x:3,y:3});
   const [dir, setDir] = useState<{x:number;y:number}>({x:1,y:0});
@@ -30,7 +32,7 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
   const foodRef = useRef(food);
   dirRef.current = dir; snakeRef.current = snake; foodRef.current = food;
 
-  const difficulty = useDifficulty(score);
+  const difficulty = useDifficulty(score, baseDifficulty);
   // Effective speed: higher speedMultiplier = faster = lower interval
   const speed = Math.max(60, (baseSpeed - speedBonus) / difficulty.speedMultiplier);
 
@@ -89,6 +91,7 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
         <p className="text-[11rem] leading-none animate-float">🐍</p>
         <p className="font-display text-4xl text-foreground">PIXEL SNAKE</p>
         <p className="text-sm text-muted-foreground">Eat food, grow longer, don't crash. Arrow keys or WASD.</p>
+        <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} />
         <button onClick={restart} className="rounded-lg bg-neon-green px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90">SLITHER</button>
         <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Starts easy, gets faster as you score!</p>
       </div>

@@ -2,8 +2,9 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import GameOverScreen from "@/components/games/GameOverScreen";
-import { useDifficulty } from "@/hooks/use-difficulty";
+import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
+import DifficultyPicker from "@/components/games/DifficultyPicker";
 
 const GRID = [
   "##########",
@@ -88,6 +89,7 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started, setStarted] = useState(false);
+  const [baseDifficulty, setBaseDifficulty] = useState<DifficultyLevel>("normal");
   const touchRef = useRef<{ x: number; y: number } | null>(null);
   const gameAreaRef = useRef<HTMLDivElement>(null);
   const [px, setPx] = useState(1); const [py, setPy] = useState(1);
@@ -102,7 +104,7 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
   const ghostsRef = useRef(ghosts);
   ghostsRef.current = ghosts;
 
-  const difficulty = useDifficulty(score);
+  const difficulty = useDifficulty(score, baseDifficulty);
 
   const canMove = (x: number, y: number) => x >= 0 && x < COLS && y >= 0 && y < ROWS && GRID[y][x] !== "#";
 
@@ -223,6 +225,7 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
         <p className="text-[11rem] leading-none animate-float">😋</p>
         <p className="font-display text-4xl text-foreground">CHOMPER</p>
         <p className="text-sm text-muted-foreground">Eat all the dots, avoid the ghosts. Swipe, tap arrows, or use WASD.</p>
+        <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} />
         <button onClick={restart} className="rounded-lg bg-neon-yellow px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90">CHOMP!</button>
         <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Ghosts get smarter and faster as you score!</p>
       </div>

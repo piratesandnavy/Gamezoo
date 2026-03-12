@@ -23,12 +23,21 @@ const LEVELS: { threshold: number; config: Omit<DifficultyConfig, "speedMultipli
   { threshold: 1500, config: { level: "insane", label: "💀 INSANE", color: "text-destructive", index: 3, speed: 1.8, enemy: 1.8, forgiveness: 0.5 } },
 ];
 
+/** Base difficulty multipliers applied on top of auto-progression */
+const BASE_MULTIPLIERS: Record<DifficultyLevel, { speed: number; enemy: number; forgiveness: number }> = {
+  chill:  { speed: 0.7, enemy: 0.5, forgiveness: 1.5 },
+  normal: { speed: 1.0, enemy: 1.0, forgiveness: 1.0 },
+  hard:   { speed: 1.3, enemy: 1.3, forgiveness: 0.7 },
+  insane: { speed: 1.6, enemy: 1.6, forgiveness: 0.4 },
+};
+
 /**
  * Auto-progression difficulty based on current score.
- * Pass custom thresholds to override defaults.
+ * `baseDifficulty` is the user-chosen starting difficulty, which scales multipliers.
  */
 export function useDifficulty(
   score: number,
+  baseDifficulty: DifficultyLevel = "normal",
   customThresholds?: [number, number, number, number]
 ): DifficultyConfig {
   return useMemo(() => {
@@ -41,14 +50,17 @@ export function useDifficulty(
       }
     }
     const c = picked.config;
+    const base = BASE_MULTIPLIERS[baseDifficulty];
     return {
       level: c.level,
       label: c.label,
       color: c.color,
       index: c.index,
-      speedMultiplier: c.speed,
-      enemyMultiplier: c.enemy,
-      forgivenessMultiplier: c.forgiveness,
+      speedMultiplier: c.speed * base.speed,
+      enemyMultiplier: c.enemy * base.enemy,
+      forgivenessMultiplier: c.forgiveness * base.forgiveness,
     };
-  }, [score, customThresholds]);
+  }, [score, baseDifficulty, customThresholds]);
 }
+
+export { LEVELS, BASE_MULTIPLIERS };

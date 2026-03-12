@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
-import { useDifficulty } from "@/hooks/use-difficulty";
+import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
+import DifficultyPicker from "@/components/games/DifficultyPicker";
 
 const COLS = 9, ROWS = 11;
 const LANE_TYPES = ["safe","road","road","road","road","water","water","water","water","water","goal"];
@@ -32,6 +33,7 @@ export default function FroggerGame({ gameId, onGameOver }: GameComponentProps) 
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started, setStarted] = useState(false);
+  const [baseDifficulty, setBaseDifficulty] = useState<DifficultyLevel>("normal");
   const [px, setPx] = useState(4);
   const [py, setPy] = useState(0);
   const [lanes] = useState(() => createLanes(0.6));
@@ -42,7 +44,7 @@ export default function FroggerGame({ gameId, onGameOver }: GameComponentProps) 
   const [, setTick] = useState(0);
   const pRef = useRef({x:4,y:0});
 
-  const difficulty = useDifficulty(score);
+  const difficulty = useDifficulty(score, baseDifficulty);
 
   const move = useCallback((dx: number, dy: number) => {
     if (gameOver) return;
@@ -111,6 +113,7 @@ export default function FroggerGame({ gameId, onGameOver }: GameComponentProps) 
         <p className="text-[11rem] leading-none animate-float">🐸</p>
         <p className="font-display text-4xl text-foreground">ROAD HOPPER</p>
         <p className="text-sm text-muted-foreground">Cross busy roads and rivers to reach safety. Arrow keys to hop!</p>
+        <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} />
         <button onClick={restart} className="rounded-lg bg-neon-green px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90">HOP!</button>
         <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Traffic speeds up as you score higher!</p>
       </div>

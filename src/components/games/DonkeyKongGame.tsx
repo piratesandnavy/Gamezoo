@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
-import { useDifficulty } from "@/hooks/use-difficulty";
+import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
+import DifficultyPicker from "@/components/games/DifficultyPicker";
 
 const COLS=10,ROWS=12;
 interface Barrel{x:number;y:number;id:number;}
@@ -17,7 +18,8 @@ export default function DonkeyKongGame({gameId,onGameOver}:GameComponentProps){
   const platforms=[[0,ROWS-1,COLS],[2,ROWS-4,COLS-2],[0,ROWS-7,COLS-2],[2,ROWS-10,COLS-2]];
   const isPlat=(x:number,y:number)=>platforms.some(([px2,py2,w])=>y===py2&&x>=px2&&x<px2+w);
 
-  const difficulty = useDifficulty(score);
+  const [baseDifficulty, setBaseDifficulty] = useState<DifficultyLevel>("normal");
+  const difficulty = useDifficulty(score, baseDifficulty);
 
   useEffect(()=>{
     if(!started||gameOver)return;
@@ -54,6 +56,7 @@ export default function DonkeyKongGame({gameId,onGameOver}:GameComponentProps){
 
   const restart=()=>{savedRef.current=false;startRef.current=Date.now();setPx(1);setPy(ROWS-1);pRef.current={x:1,y:ROWS-1};setScore(0);setBarrels([]);setGameOver(false);setStarted(true);};
 
+  <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} />
   if(!started)return(<div className="text-center space-y-4 py-8"><p className="text-[11rem] leading-none animate-float">🛢️</p><p className="font-display text-4xl text-foreground">BARREL DASH</p><p className="text-sm text-muted-foreground">Dodge barrels and climb to the top! Arrows to move, ↑ to jump.</p><button onClick={restart} className="rounded-lg bg-secondary px-6 py-2 font-display text-sm text-secondary-foreground tracking-wider hover:bg-secondary/90">CLIMB!</button><p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Barrels get faster and more frequent as you score!</p></div>);
 
   return(<div className="space-y-3">
