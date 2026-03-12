@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Gamepad2 } from "lucide-react";
 import { motion } from "framer-motion";
-import Footer from "@/components/Footer";
+
 import { toast } from "sonner";
 
 export default function Login() {
@@ -145,7 +145,7 @@ export default function Login() {
           </button>
         </p>
       </motion.div>
-      <Footer />
+      
     </div>
   );
 }

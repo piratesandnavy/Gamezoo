@@ -7,7 +7,7 @@ import { ArrowLeft, Lock, Crown, Play, Star, Trophy, X, Bug } from "lucide-react
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import Footer from "@/components/Footer";
+
 import PixelDungeonGame from "@/components/games/PixelDungeonGame";
 import NeonRacersGame from "@/components/games/NeonRacersGame";
 import SkyWarriorsGame from "@/components/games/SkyWarriorsGame";
@@ -476,7 +476,7 @@ export default function GamePage() {
           </motion.div>
         </motion.div>
       )}
-      <Footer />
+      
     </div>
   );
 }

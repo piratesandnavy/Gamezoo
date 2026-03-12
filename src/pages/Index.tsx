@@ -7,7 +7,7 @@ import { GAMES } from "@/lib/games-data";
 import GameCard from "@/components/GameCard";
 import SuggestGameForm from "@/components/SuggestGameForm";
 import BugReportForm from "@/components/BugReportForm";
-import Footer from "@/components/Footer";
+
 import StatsBar from "@/components/StatsBar";
 import {
   Gamepad2, Sparkles, Clock, TrendingUp,
@@ -371,7 +371,7 @@ export default function Index() {
       <SuggestGameForm />
       <BugReportForm externalOpen={bugReportOpen} />
 
-      <Footer />
+      
     </div>
   );
 }

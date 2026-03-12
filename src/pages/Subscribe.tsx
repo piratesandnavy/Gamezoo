@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import Footer from "@/components/Footer";
+
 import { Check, Crown, Zap, Rocket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth-context";
@@ -112,7 +112,7 @@ export default function Subscribe() {
           ))}
         </div>
       </div>
-      <Footer />
+      
     </div>
   );
 }
