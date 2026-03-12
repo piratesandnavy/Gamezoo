@@ -256,11 +256,11 @@ export default function Index() {
             <Button
               variant="ghost"
               size="sm"
-              className="gap-1.5 text-xs font-display tracking-wider text-muted-foreground hover:text-destructive"
+              className="gap-1.5 text-xs font-display tracking-wider text-muted-foreground hover:text-foreground"
               onClick={() => setBugReportOpen(prev => !prev)}
             >
               <Bug className="h-3.5 w-3.5" />
-              REPORT A BUG
+              <span className="hidden sm:inline">REPORT A BUG</span>
             </Button>
           </div>
           <div className="flex gap-6 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-hide">
