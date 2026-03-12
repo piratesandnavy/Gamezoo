@@ -161,6 +161,14 @@ const GAME_COMPONENTS: Record<string, React.ComponentType<GameComponentProps>> =
   "beat-block": BeatBlock,
   "hex-spin": HexSpin,
   "vortex-run": VortexRun,
+  "sugar-smash": SugarSmash,
+  "candy-links": CandyLinks,
+  "ruin-dash": RuinDash,
+  "tomb-sprint": TombSprint,
+  "dot-link": DotLink,
+  "dot-burst": DotBurst,
+  "rail-rush": RailRush,
+  "street-dash": StreetDash,
 };
 
 export default function GamePage() {
