@@ -37,9 +37,9 @@ const PaymentSuccess = () => {
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-          className="mx-auto w-20 h-20 rounded-full bg-green-500/20 border-2 border-green-500/50 flex items-center justify-center"
+          className="mx-auto w-20 h-20 rounded-full bg-primary/20 border-2 border-primary/50 flex items-center justify-center"
         >
-          <CheckCircle className="h-10 w-10 text-green-400" />
+          <CheckCircle className="h-10 w-10 text-primary" />
         </motion.div>
 
         <motion.div
