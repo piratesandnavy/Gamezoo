@@ -67,6 +67,14 @@ import BladeSpin from "@/components/games/BladeSpin";
 import StarStick from "@/components/games/StarStick";
 import ColorGate from "@/components/games/ColorGate";
 import HueHop from "@/components/games/HueHop";
+import FlapDash from "@/components/games/FlapDash";
+import PipeDream from "@/components/games/PipeDream";
+import Slide2048 from "@/components/games/Slide2048";
+import MergeMania from "@/components/games/MergeMania";
+import GeoRunner from "@/components/games/GeoRunner";
+import BeatBlock from "@/components/games/BeatBlock";
+import HexSpin from "@/components/games/HexSpin";
+import VortexRun from "@/components/games/VortexRun";
 import { toast } from "sonner";
 
 import { useGameSession } from "@/hooks/use-game-session";
@@ -137,6 +145,14 @@ const GAME_COMPONENTS: Record<string, React.ComponentType<GameComponentProps>> =
   "star-stick": StarStick,
   "color-gate": ColorGate,
   "hue-hop": HueHop,
+  "flap-dash": FlapDash,
+  "pipe-dream": PipeDream,
+  "slide-2048": Slide2048,
+  "merge-mania": MergeMania,
+  "geo-runner": GeoRunner,
+  "beat-block": BeatBlock,
+  "hex-spin": HexSpin,
+  "vortex-run": VortexRun,
 };
 
 export default function GamePage() {
