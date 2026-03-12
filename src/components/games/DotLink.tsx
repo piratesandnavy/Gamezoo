@@ -43,7 +43,7 @@ export default function DotLink({ onGameOver }: GameComponentProps) {
       st.score += count * 20; st.moves--; playMatch();
     } else if (st.chain.length >= 2) {
       st.chain.forEach(([r, c]) => { st.grid[r][c] = -1; });
-      st.score += st.chain.length * 10 + (st.chain.length > 4 ? st.chain.length * 15 : 0);
+      st.score += st.chain.length * 10 + (st.chain.length > 4 ? st.chain.length * 15 : 0); playScore();
       st.moves--;
     }
     setScore(st.score);
