@@ -10,7 +10,7 @@ import BugReportForm from "@/components/BugReportForm";
 
 import StatsBar from "@/components/StatsBar";
 import {
-  Gamepad2, Sparkles, Clock, TrendingUp,
+  Gamepad2, Sparkles, Clock, TrendingUp, Toilet,
   Sword, Shield, Trophy, Target, Zap, Flame, Crown, Dice1,
   Crosshair, Heart, Star, Rocket, Ghost, Skull, Gem, Bug,
   Puzzle, Joystick, Timer, Bomb, Wand2, Swords, CircleDot, Hexagon,
