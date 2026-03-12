@@ -44,7 +44,7 @@ export default function MissileCommandGame({gameId,onGameOver}:GameComponentProp
         return true;
       }));
       setExplosions(prev=>prev.map(e=>({...e,t:e.t+1})).filter(e=>e.t<10));
-      setMissiles(prev=>prev.filter(m=>{const hit=explosions.some(e=>Math.hypot(m.x-e.x,m.y-e.y)<30);if(hit)setScore(s=>s+25);return!hit;}));
+      setMissiles(prev=>prev.filter(m=>{const hit=explosions.some(e=>Math.hypot(m.x-e.x,m.y-e.y)<30);if(hit){playCapture();setScore(s=>s+25);}return!hit;}));
     },50);
     return()=>{clearInterval(spawn);clearInterval(tick);};
   },[started,gameOver,cities,citiesAlive,explosions,difficulty.speedMultiplier]);
