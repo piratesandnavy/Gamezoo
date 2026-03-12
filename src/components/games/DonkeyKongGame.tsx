@@ -1,8 +1,12 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { useDifficulty } from "@/hooks/use-difficulty";
+import DifficultyBadge from "@/components/games/DifficultyBadge";
+
 const COLS=10,ROWS=12;
 interface Barrel{x:number;y:number;id:number;}
+
 export default function DonkeyKongGame({gameId,onGameOver}:GameComponentProps){
   const startRef=useRef(Date.now());const savedRef=useRef(false);
   const [started,setStarted]=useState(false);const [px,setPx]=useState(1);const [py,setPy]=useState(ROWS-1);
@@ -12,6 +16,8 @@ export default function DonkeyKongGame({gameId,onGameOver}:GameComponentProps){
   const pRef=useRef({x:1,y:ROWS-1});
   const platforms=[[0,ROWS-1,COLS],[2,ROWS-4,COLS-2],[0,ROWS-7,COLS-2],[2,ROWS-10,COLS-2]];
   const isPlat=(x:number,y:number)=>platforms.some(([px2,py2,w])=>y===py2&&x>=px2&&x<px2+w);
+
+  const difficulty = useDifficulty(score);
 
   useEffect(()=>{
     if(!started||gameOver)return;
@@ -30,26 +36,28 @@ export default function DonkeyKongGame({gameId,onGameOver}:GameComponentProps){
 
   useEffect(()=>{
     if(!started||gameOver)return;
+    const barrelSpeed = Math.max(120, 300 / difficulty.speedMultiplier);
+    const spawnRate = Math.max(500, 1500 / difficulty.speedMultiplier);
     const interval=setInterval(()=>{
       setBarrels(prev=>{
         const nb=prev.map(b=>({...b,y:b.y+1})).filter(b=>b.y<ROWS);
         if(nb.some(b=>b.x===pRef.current.x&&b.y===pRef.current.y))setGameOver(true);
         return nb;
       });
-    },300);
-    const spawn=setInterval(()=>setBarrels(prev=>[...prev,{x:5+Math.floor(Math.random()*3),y:0,id:nextId.current++}]),1500);
+    },barrelSpeed);
+    const spawn=setInterval(()=>setBarrels(prev=>[...prev,{x:5+Math.floor(Math.random()*3),y:0,id:nextId.current++}]),spawnRate);
     return()=>{clearInterval(interval);clearInterval(spawn);};
-  },[started,gameOver]);
+  },[started,gameOver,difficulty.speedMultiplier]);
 
   useEffect(()=>{if(pRef.current.y<=1){setScore(s=>s+500);setGameOver(true);}},[py]);
   useEffect(()=>{if(gameOver&&!savedRef.current){savedRef.current=true;onGameOver(score,Math.round((Date.now()-startRef.current)/1000));}},[gameOver,score,onGameOver]);
 
   const restart=()=>{savedRef.current=false;startRef.current=Date.now();setPx(1);setPy(ROWS-1);pRef.current={x:1,y:ROWS-1};setScore(0);setBarrels([]);setGameOver(false);setStarted(true);};
 
-  if(!started)return(<div className="text-center space-y-4 py-8"><p className="text-[11rem] leading-none animate-float">🛢️</p><p className="font-display text-4xl text-foreground">BARREL DASH</p><p className="text-sm text-muted-foreground">Dodge barrels and climb to the top! Arrows to move, ↑ to jump.</p><button onClick={restart} className="rounded-lg bg-secondary px-6 py-2 font-display text-sm text-secondary-foreground tracking-wider hover:bg-secondary/90">CLIMB!</button></div>);
+  if(!started)return(<div className="text-center space-y-4 py-8"><p className="text-[11rem] leading-none animate-float">🛢️</p><p className="font-display text-4xl text-foreground">BARREL DASH</p><p className="text-sm text-muted-foreground">Dodge barrels and climb to the top! Arrows to move, ↑ to jump.</p><button onClick={restart} className="rounded-lg bg-secondary px-6 py-2 font-display text-sm text-secondary-foreground tracking-wider hover:bg-secondary/90">CLIMB!</button><p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Barrels get faster and more frequent as you score!</p></div>);
 
   return(<div className="space-y-3">
-    <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm"><span className="font-display text-neon-yellow">🏆 {score}</span></div>
+    <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm"><span className="font-display text-secondary">🛢️ BARREL DASH</span><DifficultyBadge difficulty={difficulty} /><span className="font-display text-neon-yellow">🏆 {score}</span></div>
     <div className="grid gap-px mx-auto rounded-lg overflow-hidden bg-border/10" style={{gridTemplateColumns:`repeat(${COLS},1fr)`,maxWidth:280}}>
       {Array.from({length:ROWS},(_,y)=>Array.from({length:COLS},(_,x)=>{
         const isP=px===x&&py===y;const isB=barrels.some(b=>b.x===x&&b.y===y);

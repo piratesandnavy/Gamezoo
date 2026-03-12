@@ -1,14 +1,20 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { useDifficulty } from "@/hooks/use-difficulty";
+import DifficultyBadge from "@/components/games/DifficultyBadge";
+
 const COLS=12,ROWS=16;
 interface Seg{x:number;y:number;}
 interface Bullet{x:number;y:number;}
+
 export default function CentipedeGame({gameId,onGameOver}:GameComponentProps){
   const startRef=useRef(Date.now());const savedRef=useRef(false);
   const [started,setStarted]=useState(false);const [px,setPx]=useState(6);const [score,setScore]=useState(0);const [gameOver,setGameOver]=useState(false);
   const [centipede,setCentipede]=useState<Seg[]>([]);const [bullets,setBullets]=useState<Bullet[]>([]);const [mushrooms]=useState<Set<string>>(()=>{const s=new Set<string>();for(let i=0;i<15;i++)s.add(`${Math.floor(Math.random()*COLS)},${3+Math.floor(Math.random()*(ROWS-5))}`);return s;});
   const [cDir,setCDir]=useState(1);const pxRef=useRef(6);pxRef.current=px;
+
+  const difficulty = useDifficulty(score);
 
   const spawnCent=()=>{const segs:Seg[]=[];for(let i=0;i<8;i++)segs.push({x:i,y:0});return segs;};
 
@@ -18,6 +24,7 @@ export default function CentipedeGame({gameId,onGameOver}:GameComponentProps){
   },[started,gameOver]);
 
   useEffect(()=>{if(!started||gameOver)return;
+    const speed = Math.max(60, 150 / difficulty.speedMultiplier);
     const interval=setInterval(()=>{
       setBullets(prev=>prev.map(b=>({...b,y:b.y-1})).filter(b=>b.y>=0));
       setCentipede(prev=>{
@@ -26,7 +33,6 @@ export default function CentipedeGame({gameId,onGameOver}:GameComponentProps){
         let nx=head.x+d,ny=head.y;
         if(nx<0||nx>=COLS||mushrooms.has(`${nx},${ny}`)){ny++;d*=-1;setCDir(d);nx=head.x+d;}
         const newSegs=[{x:nx,y:ny},...prev.slice(0,-1)];
-        // Bullet collision
         setBullets(bp=>{let nb=[...bp];const idx=nb.findIndex(b=>newSegs.some(s=>s.x===b.x&&s.y===b.y));
           if(idx!==-1){const hitSeg=newSegs.findIndex(s=>s.x===nb[idx].x&&s.y===nb[idx].y);
             if(hitSeg!==-1){newSegs.splice(hitSeg,1);setScore(s=>s+10);mushrooms.add(`${nb[idx].x},${nb[idx].y}`);}
@@ -34,17 +40,17 @@ export default function CentipedeGame({gameId,onGameOver}:GameComponentProps){
         if(newSegs.some(s=>s.y>=ROWS-1))setGameOver(true);
         return newSegs;
       });
-    },150);return()=>clearInterval(interval);
-  },[started,gameOver,cDir,mushrooms]);
+    },speed);return()=>clearInterval(interval);
+  },[started,gameOver,cDir,mushrooms,difficulty.speedMultiplier]);
 
   useEffect(()=>{if(gameOver&&!savedRef.current){savedRef.current=true;onGameOver(score,Math.round((Date.now()-startRef.current)/1000));}},[gameOver,score,onGameOver]);
   const restart=()=>{savedRef.current=false;startRef.current=Date.now();setPx(6);setScore(0);setBullets([]);setGameOver(false);setStarted(true);};
 
-  if(!started)return(<div className="text-center space-y-4 py-8"><p className="text-[11rem] leading-none animate-float">🐛</p><p className="font-display text-4xl text-foreground">BUG BLASTER</p><p className="text-sm text-muted-foreground">Shoot the centipede! Each hit splits it. Arrows + Space.</p><button onClick={restart} className="rounded-lg bg-neon-green px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90">BLAST!</button></div>);
+  if(!started)return(<div className="text-center space-y-4 py-8"><p className="text-[11rem] leading-none animate-float">🐛</p><p className="font-display text-4xl text-foreground">BUG BLASTER</p><p className="text-sm text-muted-foreground">Shoot the centipede! Each hit splits it. Arrows + Space.</p><button onClick={restart} className="rounded-lg bg-neon-green px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90">BLAST!</button><p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Starts easy, centipede gets faster as you score!</p></div>);
 
   const centSet=new Set(centipede.map(s=>`${s.x},${s.y}`));
   return(<div className="space-y-3">
-    <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm"><span className="font-display text-neon-green">🐛 {centipede.length}</span><span className="font-display text-neon-yellow">🏆 {score}</span></div>
+    <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm"><span className="font-display text-neon-green">🐛 {centipede.length}</span><DifficultyBadge difficulty={difficulty} /><span className="font-display text-neon-yellow">🏆 {score}</span></div>
     <div className="grid gap-px mx-auto rounded-lg overflow-hidden" style={{gridTemplateColumns:`repeat(${COLS},1fr)`,maxWidth:280}}>
       {Array.from({length:ROWS},(_,y)=>Array.from({length:COLS},(_,x)=>{
         const isP=x===px&&y===ROWS-1;const isCent=centSet.has(`${x},${y}`);const isMush=mushrooms.has(`${x},${y}`);const isBull=bullets.some(b=>b.x===x&&b.y===y);

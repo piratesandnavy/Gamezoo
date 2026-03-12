@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { useDifficulty } from "@/hooks/use-difficulty";
+import DifficultyBadge from "@/components/games/DifficultyBadge";
 
 const W = 320, H = 240, GROUND = 200, GRAVITY = 0.5;
 
@@ -33,6 +35,8 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
   const keysRef = useRef(new Set<string>());
   const [,setTick] = useState(0);
 
+  const difficulty = useDifficulty(score);
+
   useEffect(()=>{
     if(!started||gameOver)return;
     const kd=(e:KeyboardEvent)=>{keysRef.current.add(e.key);if([" ","ArrowUp","ArrowLeft","ArrowRight"].includes(e.key))e.preventDefault();};
@@ -51,7 +55,6 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
       if(keys.has("ArrowRight")||keys.has("d")){s.x+=speed;s.facingLeft=false;}
       if((keys.has("ArrowUp")||keys.has("w")||keys.has(" "))&&s.onGround){s.vy=-10;s.onGround=false;}
       s.vy+=GRAVITY;s.y+=s.vy;
-      // Platform collision
       s.onGround=false;
       s.platforms.forEach(p=>{
         if(s.x+8>p.x&&s.x-8<p.x+p.w&&s.y+16>=p.y&&s.y+16<=p.y+10&&s.vy>=0){
@@ -59,25 +62,23 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
         }
       });
       if(s.y>H+50){setGameOver(true);return;}
-      // Camera
       s.cameraX=s.x-W/3;
-      // Coins
       s.coins.forEach(c=>{if(!c.collected&&Math.hypot(s.x-c.x,s.y-c.y)<20){c.collected=true;setScore(sc=>sc+50);}});
-      // Enemies
+      // Enemy speed scales with difficulty
+      const enemySpeedMult = difficulty.speedMultiplier;
       s.enemies.forEach(e=>{
         if(!e.alive)return;
-        e.x+=e.dx;
+        e.x+=e.dx * enemySpeedMult;
         if(Math.abs(s.x-e.x)<14&&Math.abs(s.y-e.y)<16){
           if(s.vy>0&&s.y<e.y){e.alive=false;s.vy=-8;setScore(sc=>sc+100);}
           else{setGameOver(true);}
         }
       });
-      // Flag
       if(s.x>1050){setWon(true);setScore(sc=>sc+500);setGameOver(true);}
       setTick(t=>t+1);
     },20);
     return()=>clearInterval(interval);
-  },[started,gameOver]);
+  },[started,gameOver,difficulty.speedMultiplier]);
 
   useEffect(()=>{if(gameOver&&!savedRef.current){savedRef.current=true;onGameOver(score,Math.round((Date.now()-startRef.current)/1000));}},[gameOver,score,onGameOver]);
 
@@ -94,6 +95,7 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
         <p className="font-display text-4xl text-foreground">SUPER PLUMBER</p>
         <p className="text-sm text-muted-foreground">Run, jump, collect coins and stomp enemies! Arrows to move, ↑/Space to jump.</p>
         <button onClick={restart} className="rounded-lg bg-secondary px-6 py-2 font-display text-sm text-secondary-foreground tracking-wider hover:bg-secondary/90">LET'S-A GO!</button>
+        <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Enemies speed up as you score!</p>
       </div>
     );
   }
@@ -104,18 +106,14 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
     <div className="space-y-3">
       <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm">
         <span className="font-display text-secondary">🪙 {s.coins.filter(c=>c.collected).length}/{s.coins.length}</span>
+        <DifficultyBadge difficulty={difficulty} />
         <span className="font-display text-neon-yellow">🏆 {score}</span>
       </div>
       <div className="relative mx-auto rounded-xl border border-secondary/30 overflow-hidden bg-gradient-to-b from-primary/5 to-transparent" style={{width:W,height:H,maxWidth:"100%"}}>
-        {/* Platforms */}
         {s.platforms.map((p,i)=><div key={i} className="absolute bg-neon-green/60 rounded-sm" style={{left:p.x-cx,top:p.y,width:p.w,height:8}} />)}
-        {/* Coins */}
         {s.coins.filter(c=>!c.collected).map((c,i)=><div key={i} className="absolute text-sm" style={{left:c.x-cx-6,top:c.y-6}}>🪙</div>)}
-        {/* Enemies */}
         {s.enemies.filter(e=>e.alive).map((e,i)=><div key={i} className="absolute text-lg" style={{left:e.x-cx-8,top:e.y-8}}>🍄</div>)}
-        {/* Flag */}
         <div className="absolute text-2xl" style={{left:1060-cx,top:GROUND-32}}>🚩</div>
-        {/* Player */}
         <div className="absolute text-xl" style={{left:s.x-cx-10,top:s.y-8,transform:s.facingLeft?"scaleX(1)":"scaleX(-1)"}}>🏃</div>
       </div>
       <div className="flex gap-3 justify-center md:hidden">
