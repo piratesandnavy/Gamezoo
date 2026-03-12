@@ -84,7 +84,7 @@ export default function PegPop({ onGameOver }: GameComponentProps) {
           if (dist < p.r + BALL_R) {
             p.hit = true;
             st.score += p.pts * st.multiplier; st.multiplier++;
-            setScore(st.score);
+            playBumper(); setScore(st.score);
             // bounce
             const nx = (st.ball!.x - p.x) / dist;
             const ny = (st.ball!.y - p.y) / dist;
