@@ -16,27 +16,39 @@ export type Database = {
     Tables: {
       bug_reports: {
         Row: {
+          admin_notes: string | null
+          admin_response: string | null
           created_at: string
           description: string
           game_name: string
           id: string
           screenshot_url: string | null
+          status: string
+          updated_at: string
           user_id: string | null
         }
         Insert: {
+          admin_notes?: string | null
+          admin_response?: string | null
           created_at?: string
           description: string
           game_name: string
           id?: string
           screenshot_url?: string | null
+          status?: string
+          updated_at?: string
           user_id?: string | null
         }
         Update: {
+          admin_notes?: string | null
+          admin_response?: string | null
           created_at?: string
           description?: string
           game_name?: string
           id?: string
           screenshot_url?: string | null
+          status?: string
+          updated_at?: string
           user_id?: string | null
         }
         Relationships: []
