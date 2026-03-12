@@ -80,13 +80,17 @@ export default function TetrisGame({ gameId, onGameOver }: GameComponentProps) {
     setBoard(newBoard);
     boardRef.current = newBoard;
     if (cleared > 0) {
+      playCapture();
       const pts = [0, 100, 300, 500, 800][cleared] * level;
       setScore(s => s + pts);
       setLines(l => {
         const nl = l + cleared;
+        if (Math.floor(nl / 10) + 1 > level) playLevelUp();
         setLevel(Math.floor(nl / 10) + 1);
         return nl;
       });
+    } else {
+      playDrop();
     }
     spawnPiece();
   }, [level, spawnPiece]);
