@@ -157,6 +157,7 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
     const card = { ...stock[stock.length - 1], faceUp: true };
     setStock(stock.slice(0, -1));
     setWaste([...waste, card]);
+    playCardFlip();
   };
 
   const canStack = (card: Card, target: Card | undefined, toFoundation: boolean): boolean => {
