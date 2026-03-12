@@ -30,7 +30,7 @@ export default function CandyLinks({ onGameOver }: GameComponentProps) {
     if (st.chain.length < 3) { st.chain = []; return; }
     st.animating = true;
     const pts = st.chain.length * 15 + (st.chain.length > 5 ? st.chain.length * 25 : 0);
-    st.score += pts; setScore(st.score);
+    st.score += pts; setScore(st.score); st.chain.length > 5 ? playMatch() : playScore();
     st.chain.forEach(([r, c]) => { st.grid[r][c] = -1; });
     st.chain = [];
     setTimeout(() => {
