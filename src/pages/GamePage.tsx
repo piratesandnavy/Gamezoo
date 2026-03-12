@@ -202,7 +202,8 @@ export default function GamePage() {
   const [expandDesc, setExpandDesc] = useState(false);
   const { saveSession } = useGameSession();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-
+  const isMobile = useIsMobile();
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const handleGameOver = useCallback((score: number, durationSeconds?: number) => {
     if (!gameId) return;
     saveSession({ gameId, score, durationSeconds });
