@@ -57,7 +57,7 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
       const d = dirRef.current;
       const head = {x: s[0].x + d.x, y: s[0].y + d.y};
       if (head.x < 0 || head.x >= SIZE || head.y < 0 || head.y >= SIZE || s.some(p => p.x === head.x && p.y === head.y)) {
-        setGameOver(true); return;
+        playHit(); setGameOver(true); return;
       }
       const newSnake = [head, ...s];
       if (head.x === foodRef.current.x && head.y === foodRef.current.y) {
