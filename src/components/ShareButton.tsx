@@ -77,6 +77,16 @@ export default function ShareButton({ gameTitle, gameId }: { gameTitle: string; 
                   SHARE
                 </button>
               </div>
+              <div className="flex flex-col items-center gap-2 pt-1">
+                <img
+                  src={`https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(shareUrl)}&bgcolor=1a1a2e&color=ffffff&format=png`}
+                  alt="QR code to share this game"
+                  className="rounded-lg border border-border/30"
+                  width={120}
+                  height={120}
+                />
+                <p className="font-display text-[10px] tracking-wider text-muted-foreground">SCAN TO PLAY</p>
+              </div>
             </div>
           </motion.div>
         )}
