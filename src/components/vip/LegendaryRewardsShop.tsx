@@ -48,7 +48,7 @@ export default function LegendaryRewardsShop() {
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
         {REWARDS.map((item, i) => {
           const style = rarityStyles[item.rarity];
           const isLocked = item.cost === null;
@@ -59,7 +59,7 @@ export default function LegendaryRewardsShop() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.05 }}
-              className={`relative rounded-xl gradient-card ${style.border} ${style.glow} p-5 space-y-3 group transition-all duration-300 hover:scale-[1.02]`}
+              className={`relative rounded-xl gradient-card ${style.border} ${style.glow} p-5 space-y-3 group transition-all duration-300 hover:scale-[1.02] min-w-[260px] max-w-[280px] flex-shrink-0 snap-start`}
             >
               {/* Rarity badge */}
               <div className="flex items-center justify-between">
