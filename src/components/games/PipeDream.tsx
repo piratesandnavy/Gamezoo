@@ -81,7 +81,7 @@ export default function PipeDream({ onGameOver }: GameComponentProps) {
             if (!savedRef.current) { savedRef.current = true; playGameOver(); onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
           }
         }
-        if (!o.passed && o.x + 30 < st.rocketX) { o.passed = true; st.score++; setScore(st.score); }
+        if (!o.passed && o.x + 30 < st.rocketX) { o.passed = true; st.score++; playScore(); setScore(st.score); }
       });
 
       if ((st.rocketY > H - 10 || st.rocketY < 10) && !st.over) {
