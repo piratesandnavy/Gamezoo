@@ -35,6 +35,7 @@ const App = () => (
             <Route path="/game/:gameId" element={<GamePage />} />
             <Route path="/admin/bugs" element={<AdminBugReports />} />
             <Route path="/payment-success" element={<PaymentSuccess />} />
+            <Route path="/invite/:username" element={<InvitePage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
