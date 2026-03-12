@@ -305,28 +305,27 @@ export default function Index() {
 
       {/* All Games Grid */}
       <section className="container pb-20">
-        <div className="mb-8 flex items-center justify-between">
-          <h2 className={`font-display text-xl font-bold tracking-wide text-foreground ${searchOpen ? "hidden sm:block" : ""}`}>ALL {sortedGames.length} GAMES</h2>
-          <div className="flex items-center gap-2">
-            {searchOpen ? (
-              <div className="flex items-center gap-1 flex-1">
-                <input
-                  autoFocus
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => { setSearchQuery(e.target.value); setVisibleCount(6); }}
-                  placeholder="Search games..."
-                  className="h-8 w-full rounded-md border border-border bg-muted/50 px-3 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary font-display tracking-wider"
-                />
-                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setSearchOpen(false); setSearchQuery(""); }}>
-                  <XIcon className="h-3.5 w-3.5" />
-                </Button>
-              </div>
-            ) : (
-              <Button variant="outline" size="icon" className="h-8 w-8 border-border hover:bg-muted" onClick={() => setSearchOpen(true)}>
-                <Search className="h-3.5 w-3.5" />
-              </Button>
-            )}
+        <div className="mb-8 flex items-center justify-between gap-2">
+          <h2 className={`font-display text-xl font-bold tracking-wide text-foreground shrink-0 ${searchOpen ? "hidden sm:block" : ""}`}>ALL {sortedGames.length} GAMES</h2>
+          {searchOpen && (
+            <input
+              autoFocus
+              type="text"
+              value={searchQuery}
+              onChange={(e) => { setSearchQuery(e.target.value); setVisibleCount(6); }}
+              placeholder="Search games..."
+              className="h-8 min-w-0 flex-1 rounded-md border border-border bg-muted/50 px-3 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary font-display tracking-wider"
+            />
+          )}
+          <div className="flex items-center gap-2 shrink-0">
+            <Button
+              variant={searchOpen ? "ghost" : "outline"}
+              size="icon"
+              className="h-8 w-8 border-border hover:bg-muted"
+              onClick={() => { if (searchOpen) { setSearchOpen(false); setSearchQuery(""); } else { setSearchOpen(true); } }}
+            >
+              {searchOpen ? <XIcon className="h-3.5 w-3.5" /> : <Search className="h-3.5 w-3.5" />}
+            </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="icon" className="h-8 w-8 border-border hover:bg-muted">
