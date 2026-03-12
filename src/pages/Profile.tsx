@@ -1,5 +1,6 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useAuth } from "@/lib/auth-context";
+import { supabase } from "@/integrations/supabase/client";
 import { Navigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Calendar, Crown, Pencil, X, Check, Rocket, Zap, ArrowUpRight, Camera, Copy, Gift, Users, Gem, Star, Trophy, Sparkles, QrCode } from "lucide-react";
@@ -25,7 +26,17 @@ export default function Profile() {
   const { user, isAuthenticated, loading, updateProfile } = useAuth();
   const [editing, setEditing] = useState(false);
   const [editUsername, setEditUsername] = useState("");
+  const [referralCount, setReferralCount] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!user) return;
+    supabase
+      .from("referrals")
+      .select("id", { count: "exact", head: true })
+      .eq("referrer_id", user.id)
+      .then(({ count }) => setReferralCount(count ?? 0));
+  }, [user]);
 
   const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -333,7 +344,7 @@ export default function Profile() {
             {/* Progress bar */}
             <div className="space-y-2 pt-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-display tracking-wider text-muted-foreground">0 / 5 FRIENDS INVITED</span>
+                <span className="font-display tracking-wider text-muted-foreground">{referralCount} / 5 FRIENDS INVITED</span>
                 <span className="font-display tracking-wider text-accent flex items-center gap-1">
                   <Star className="h-3 w-3" /> UNLOCK ALL REWARDS
                 </span>
@@ -341,7 +352,7 @@ export default function Profile() {
               <div className="h-2 rounded-full bg-muted/50 overflow-hidden">
                 <motion.div
                   initial={{ width: 0 }}
-                  animate={{ width: "0%" }}
+                  animate={{ width: `${Math.min(100, (referralCount / 5) * 100)}%` }}
                   transition={{ delay: 0.8, duration: 0.6 }}
                   className="h-full rounded-full bg-gradient-to-r from-accent via-secondary to-primary"
                 />
