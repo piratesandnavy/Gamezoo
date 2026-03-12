@@ -149,7 +149,7 @@ export default function BugReportForm({ externalOpen, defaultGameName }: {extern
         
           <div className="flex items-center gap-3">
             <Bug className="h-5 w-5 text-destructive" />
-            <h2 className="font-display text-lg font-bold tracking-wide text-foreground">
+            <h2 className="font-display text-lg font-bold tracking-wide text-foreground whitespace-nowrap">
               REPORT A BUG
             </h2>
           </div>
