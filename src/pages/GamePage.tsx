@@ -395,88 +395,81 @@ export default function GamePage() {
           </div>
         </div>
 
-        {/* Game area — single GameComponent instance, layout changes via CSS */}
-        {(() => {
-          const isTesla = isFullscreen && !isMobile && canAccess && !!GameComponent;
+        {/* Game area — single stable GameComponent, CSS-driven Tesla mode */}
+        {/* Tesla overlay backdrop */}
+        {isFullscreen && !isMobile && canAccess && GameComponent && (
+          <div className="fixed inset-0 z-40 bg-background/95 backdrop-blur-sm" onClick={() => setIsFullscreen(false)} />
+        )}
 
-          const gameContent = canAccess ? (
-            GameComponent ? (
-              <GameComponent gameId={gameId!} onGameOver={handleGameOver} />
-            ) : (
-              <p className="text-muted-foreground text-center py-8">Game loading...</p>
-            )
-          ) : (
-            <div className="flex flex-col items-center justify-center h-full gap-3">
-              <Lock className="h-8 w-8 text-destructive" />
-              <p className="font-display text-sm tracking-wider text-destructive">SUBSCRIPTION REQUIRED</p>
-              <p className="text-sm text-muted-foreground text-center">
-                This game requires a <span className="text-secondary font-medium">{game.tier.toUpperCase()}</span> subscription.
-              </p>
-              <Button asChild className="bg-secondary text-secondary-foreground hover:bg-secondary/90 font-display text-xs tracking-wider">
-                <Link to="/subscribe">UPGRADE NOW</Link>
-              </Button>
-            </div>
-          );
-
-          if (isTesla) {
-            return (
-              <div className="fixed inset-0 z-50 flex bg-background/95 backdrop-blur-sm">
-                {/* Close button */}
-                <button
-                  onClick={() => setIsFullscreen(false)}
-                  className="absolute top-4 right-4 z-50 p-2 rounded-lg bg-muted/80 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
-                  title="Exit Tesla Mode"
-                >
-                  <Minimize2 className="h-5 w-5" />
-                </button>
-
-                {/* Game board — left */}
-                <div className="flex-1 min-w-0 flex items-center justify-center p-4">
-                  <div className="h-full w-full max-w-[calc(100vh-2rem)] rounded-xl gradient-card neon-border overflow-hidden p-3 flex flex-col">
-                    <div className="flex-1 min-h-0">
-                      {gameContent}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Right sidebar */}
-                <div className="w-80 flex-shrink-0 flex flex-col gap-3 p-4 pr-6 justify-center overflow-y-auto">
-                  <div className="rounded-xl gradient-card neon-border p-4 text-center space-y-2">
-                    <p className="font-display text-sm tracking-wider text-foreground">{game.title}</p>
-                    <div className="flex items-center justify-center gap-3 text-xs text-muted-foreground">
-                      <span className="flex items-center gap-1"><Play className="h-3 w-3" /> {stats?.totalPlayed ?? 0}</span>
-                      <span className="flex items-center gap-1"><Trophy className="h-3 w-3 text-neon-yellow" /> {leaderboard?.[0]?.score ?? 0}</span>
-                      <span className="flex items-center gap-1"><Star className="h-3 w-3 text-neon-yellow" /> {ratingData?.avg ?? 0}</span>
-                    </div>
-                  </div>
-                  <BugReportForm defaultGameName={game.title} />
-                  <ShareButton gameTitle={game.title} gameId={game.id} />
-                </div>
-              </div>
-            );
-          }
-
-          return (
+        <div className={
+          isFullscreen && !isMobile && canAccess && GameComponent
+            ? "fixed inset-0 z-50 flex pointer-events-none"
+            : ""
+        }>
+          {/* Game board container */}
+          <div className={
+            isFullscreen && !isMobile && canAccess && GameComponent
+              ? "flex-1 min-w-0 flex items-center justify-center p-4 pointer-events-auto"
+              : ""
+          }>
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="min-h-[400px] rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
+              className={
+                isFullscreen && !isMobile && canAccess && GameComponent
+                  ? "h-full w-full max-w-[calc(100vh-2rem)] rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
+                  : "min-h-[400px] rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
+              }
             >
+              {/* Toggle button */}
               {!isMobile && canAccess && GameComponent && (
                 <button
-                  onClick={() => setIsFullscreen(true)}
+                  onClick={() => setIsFullscreen(!isFullscreen)}
                   className="absolute top-2 right-2 z-10 p-1.5 rounded-md bg-muted/60 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
-                  title="Tesla Mode"
+                  title={isFullscreen ? "Exit Tesla Mode" : "Tesla Mode"}
                 >
-                  <Maximize2 className="h-4 w-4" />
+                  {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
                 </button>
               )}
               <div className="flex-1 min-h-0 p-3">
-                {gameContent}
+                {canAccess ? (
+                  GameComponent ? (
+                    <GameComponent gameId={gameId!} onGameOver={handleGameOver} />
+                  ) : (
+                    <p className="text-muted-foreground text-center py-8">Game loading...</p>
+                  )
+                ) : (
+                  <div className="flex flex-col items-center justify-center h-full gap-3">
+                    <Lock className="h-8 w-8 text-destructive" />
+                    <p className="font-display text-sm tracking-wider text-destructive">SUBSCRIPTION REQUIRED</p>
+                    <p className="text-sm text-muted-foreground text-center">
+                      This game requires a <span className="text-secondary font-medium">{game.tier.toUpperCase()}</span> subscription.
+                    </p>
+                    <Button asChild className="bg-secondary text-secondary-foreground hover:bg-secondary/90 font-display text-xs tracking-wider">
+                      <Link to="/subscribe">UPGRADE NOW</Link>
+                    </Button>
+                  </div>
+                )}
               </div>
             </motion.div>
-          );
-        })()}
+          </div>
+
+          {/* Tesla sidebar */}
+          {isFullscreen && !isMobile && canAccess && GameComponent && (
+            <div className="w-80 flex-shrink-0 flex flex-col gap-3 p-4 pr-6 justify-center overflow-y-auto pointer-events-auto">
+              <div className="rounded-xl gradient-card neon-border p-4 text-center space-y-2">
+                <p className="font-display text-sm tracking-wider text-foreground">{game.title}</p>
+                <div className="flex items-center justify-center gap-3 text-xs text-muted-foreground">
+                  <span className="flex items-center gap-1"><Play className="h-3 w-3" /> {stats?.totalPlayed ?? 0}</span>
+                  <span className="flex items-center gap-1"><Trophy className="h-3 w-3 text-neon-yellow" /> {leaderboard?.[0]?.score ?? 0}</span>
+                  <span className="flex items-center gap-1"><Star className="h-3 w-3 text-neon-yellow" /> {ratingData?.avg ?? 0}</span>
+                </div>
+              </div>
+              <BugReportForm defaultGameName={game.title} />
+              <ShareButton gameTitle={game.title} gameId={game.id} />
+            </div>
+          )}
+        </div>
 
         {/* Bug Report & Share */}
         <div className="flex flex-col sm:flex-row gap-3">
