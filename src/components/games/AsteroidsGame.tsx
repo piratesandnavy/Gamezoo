@@ -69,7 +69,7 @@ export default function AsteroidsGame({ gameId, onGameOver }: GameComponentProps
       if(keys.has("ArrowRight")||keys.has("d")) s.angle += 0.1;
       if(keys.has("ArrowUp")||keys.has("w")) { s.dx+=Math.sin(s.angle)*0.15; s.dy-=Math.cos(s.angle)*0.15; }
       if(keys.has(" ")) {
-        keys.delete(" ");
+        keys.delete(" "); playShoot();
         s.bullets.push({x:s.px,y:s.py,dx:Math.sin(s.angle)*5,dy:-Math.cos(s.angle)*5});
       }
       s.px=(s.px+s.dx+W)%W; s.py=(s.py+s.dy+H)%H;
