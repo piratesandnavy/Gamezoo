@@ -31,7 +31,7 @@ export default function CentipedeGame({gameId,onGameOver}:GameComponentProps){
     const interval=setInterval(()=>{
       setBullets(prev=>prev.map(b=>({...b,y:b.y-1})).filter(b=>b.y>=0));
       setCentipede(prev=>{
-        if(prev.length===0){setScore(s=>s+200);return spawnCent();}
+        if(prev.length===0){playScore();setScore(s=>s+200);return spawnCent();}
         let d=cDir;const head=prev[0];
         let nx=head.x+d,ny=head.y;
         if(nx<0||nx>=COLS||mushrooms.has(`${nx},${ny}`)){ny++;d*=-1;setCDir(d);nx=head.x+d;}
