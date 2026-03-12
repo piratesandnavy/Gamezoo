@@ -13,6 +13,7 @@ import Profile from "./pages/Profile";
 import GamePage from "./pages/GamePage";
 import NotFound from "./pages/NotFound";
 import AdminBugReports from "./pages/AdminBugReports";
+import PaymentSuccess from "./pages/PaymentSuccess";
 
 const queryClient = new QueryClient();
 
