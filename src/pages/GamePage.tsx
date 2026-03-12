@@ -447,62 +447,64 @@ export default function GamePage() {
             ? "fixed inset-0 z-50 flex pointer-events-none"
             : ""
         }>
-          {/* Top-right exit fullscreen button */}
-          {isFullscreen && !isMobile && canAccess && GameComponent && (
-            <button
-              onClick={() => setIsFullscreen(false)}
-              className="fixed top-20 right-4 z-[45] pointer-events-auto p-2 rounded-lg bg-muted/80 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors shadow-lg backdrop-blur-sm"
-              title="Exit Tesla Mode"
-            >
-              <Minimize2 className="h-5 w-5" />
-            </button>
-          )}
           {/* Game board container */}
           <div className={
             isFullscreen && !isMobile && canAccess && GameComponent
               ? "flex-1 min-w-0 flex items-center justify-center p-4 pointer-events-auto"
               : ""
           }>
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className={
-                isFullscreen && !isMobile && canAccess && GameComponent
-                  ? "h-full w-full max-w-[calc(100vh-2rem)] rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
-                  : "min-h-[400px] rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
-              }
-            >
-              {/* Enter Tesla Mode button (only when not fullscreen) */}
-              {!isMobile && !isFullscreen && canAccess && GameComponent && (
+            <div className="relative">
+              {/* Exit Tesla Mode button — top-right outside the board */}
+              {isFullscreen && !isMobile && canAccess && GameComponent && (
                 <button
-                  onClick={() => setIsFullscreen(true)}
-                  className="absolute top-2 right-2 z-10 p-1.5 rounded-md bg-muted/60 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
-                  title="Tesla Mode"
+                  onClick={() => setIsFullscreen(false)}
+                  className="absolute -top-10 right-0 z-[55] pointer-events-auto p-2 rounded-lg bg-muted/80 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors shadow-lg backdrop-blur-sm"
+                  title="Exit Tesla Mode"
                 >
-                  <Maximize2 className="h-4 w-4" />
+                  <Minimize2 className="h-5 w-5" />
                 </button>
               )}
-              <div className="flex-1 min-h-0 p-3 flex flex-col items-center justify-center">
-                {canAccess ? (
-                  GameComponent ? (
-                    <GameComponent gameId={gameId!} onGameOver={handleGameOver} />
-                  ) : (
-                    <p className="text-muted-foreground text-center py-8">Game loading...</p>
-                  )
-                ) : (
-                  <div className="flex flex-col items-center justify-center h-full gap-3">
-                    <Lock className="h-8 w-8 text-destructive" />
-                    <p className="font-display text-sm tracking-wider text-destructive">SUBSCRIPTION REQUIRED</p>
-                    <p className="text-sm text-muted-foreground text-center">
-                      This game requires a <span className="text-secondary font-medium">{game.tier.toUpperCase()}</span> subscription.
-                    </p>
-                    <Button asChild className="bg-secondary text-secondary-foreground hover:bg-secondary/90 font-display text-xs tracking-wider">
-                      <Link to="/subscribe">UPGRADE NOW</Link>
-                    </Button>
-                  </div>
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className={
+                  isFullscreen && !isMobile && canAccess && GameComponent
+                    ? "h-full w-full max-w-[calc(100vh-2rem)] rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
+                    : "min-h-[400px] rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
+                }
+              >
+                {/* Enter Tesla Mode button (only when not fullscreen) */}
+                {!isMobile && !isFullscreen && canAccess && GameComponent && (
+                  <button
+                    onClick={() => setIsFullscreen(true)}
+                    className="absolute top-2 right-2 z-10 p-1.5 rounded-md bg-muted/60 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                    title="Tesla Mode"
+                  >
+                    <Maximize2 className="h-4 w-4" />
+                  </button>
                 )}
-              </div>
-            </motion.div>
+                <div className="flex-1 min-h-0 p-3 flex flex-col items-center justify-center">
+                  {canAccess ? (
+                    GameComponent ? (
+                      <GameComponent gameId={gameId!} onGameOver={handleGameOver} />
+                    ) : (
+                      <p className="text-muted-foreground text-center py-8">Game loading...</p>
+                    )
+                  ) : (
+                    <div className="flex flex-col items-center justify-center h-full gap-3">
+                      <Lock className="h-8 w-8 text-destructive" />
+                      <p className="font-display text-sm tracking-wider text-destructive">SUBSCRIPTION REQUIRED</p>
+                      <p className="text-sm text-muted-foreground text-center">
+                        This game requires a <span className="text-secondary font-medium">{game.tier.toUpperCase()}</span> subscription.
+                      </p>
+                      <Button asChild className="bg-secondary text-secondary-foreground hover:bg-secondary/90 font-display text-xs tracking-wider">
+                        <Link to="/subscribe">UPGRADE NOW</Link>
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              </motion.div>
+            </div>
           </div>
 
           {/* Tesla sidebar */}
