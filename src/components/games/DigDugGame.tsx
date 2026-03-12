@@ -24,7 +24,7 @@ export default function DigDugGame({gameId,onGameOver}:GameComponentProps){
     if(gameOver)return;const nx=pRef.current.x+dx,ny=pRef.current.y+dy;
     if(nx<0||nx>=SIZE||ny<0||ny>=SIZE)return;
     pRef.current={x:nx,y:ny};setPx(nx);setPy(ny);
-    setGrid(prev=>{const g=prev.map(r=>[...r]);g[ny][nx]="tunnel";return g;});
+    setGrid(prev=>{const g=prev.map(r=>[...r]);if(g[ny][nx]==="dirt") playDig(); g[ny][nx]="tunnel";return g;});
     setEnemies(prev=>prev.map(e=>{if(e.alive&&e.x===nx&&e.y===ny){
       const ni=e.inflating+1;if(ni>=3){setScore(s=>s+100);return{...e,alive:false,inflating:ni};}
       return{...e,inflating:ni};
