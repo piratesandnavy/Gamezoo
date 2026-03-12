@@ -4,6 +4,7 @@ import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
+import { playShoot, playCapture, playInvalid, playGameOver } from "@/lib/game-sounds";
 
 interface Duck { id: number; x: number; y: number; dx: number; dy: number; alive: boolean; }
 
