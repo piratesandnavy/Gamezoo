@@ -4,6 +4,7 @@ import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
+import { playShoot, playCapture, playGameOver, playLevelUp } from "@/lib/game-sounds";
 
 const COLS=11,ROWS=14;
 interface Alien{x:number;y:number;alive:boolean;swooping:boolean;sy:number;}
