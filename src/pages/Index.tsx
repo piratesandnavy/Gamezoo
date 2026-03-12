@@ -126,7 +126,7 @@ export default function Index() {
     const ids = localRecent.length > 0 ? localRecent : recentlyPlayedIds;
     if (!ids || ids.length === 0) return [];
     return ids
-      .slice(0, 3)
+      .slice(0, 6)
       .map((id) => GAMES.find((g) => g.id === id))
       .filter(Boolean) as typeof GAMES;
   }, [localRecent, recentlyPlayedIds]);
