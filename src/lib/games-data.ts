@@ -440,6 +440,7 @@ export const GAMES: Game[] = [
     rating: 4.5,
     color: "yellow",
     emoji: "✏️",
+    keywords: ["crossword", "crossword puzzle"],
   },
 
   // ── External games (other Lovable projects) ─────────────────
