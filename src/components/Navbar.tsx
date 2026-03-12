@@ -62,9 +62,9 @@ export default function Navbar() {
               <Link to="/profile">
                 <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground">
                   {user.avatarUrl ? (
-                    <img src={user.avatarUrl} alt={user.username} className="h-4 w-4 rounded-full border border-border object-cover" />
+                    <img src={user.avatarUrl} alt={user.username} className="h-8 w-8 rounded-full border border-border object-cover" />
                   ) : (
-                    <User className="h-4 w-4" />
+                    <User className="h-8 w-8" />
                   )}
                   <span className="hidden sm:inline">{user.username}</span>
                 </Button>
