@@ -444,7 +444,7 @@ export default function GamePage() {
             <button
               onClick={() => setIsFullscreen(false)}
               className="absolute top-4 right-4 z-50 p-2 rounded-lg bg-muted/80 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
-              title="Exit full screen"
+              title="Exit Tesla Mode"
             >
               <Minimize2 className="h-5 w-5" />
             </button>
