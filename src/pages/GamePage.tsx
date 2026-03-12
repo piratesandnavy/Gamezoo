@@ -254,14 +254,15 @@ export default function GamePage() {
       const userIds = [...new Set(data.map((d) => d.user_id))];
       const { data: profiles } = await supabase
         .from("profiles")
-        .select("user_id, username")
+        .select("user_id, username, avatar_url")
         .in("user_id", userIds);
 
-      const nameMap = new Map(profiles?.map((p) => [p.user_id, p.username]) ?? []);
+      const profileMap = new Map(profiles?.map((p) => [p.user_id, { username: p.username, avatar_url: p.avatar_url }]) ?? []);
 
       return data.map((d) => ({
         score: d.score,
-        username: nameMap.get(d.user_id) || "Anonymous",
+        username: profileMap.get(d.user_id)?.username || "Anonymous",
+        avatar_url: profileMap.get(d.user_id)?.avatar_url || null,
         played_at: d.played_at,
         user_id: d.user_id,
       }));
