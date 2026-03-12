@@ -367,7 +367,7 @@ export default function GamePage() {
       <div className="container max-w-2xl flex flex-col py-3 gap-3">
         {/* Compact header row */}
         <div className="flex items-center gap-3">
-          <Link to="/" className="shrink-0 text-muted-foreground hover:text-foreground transition-colors">
+          <Link to="/#continue-playing" className="shrink-0 text-muted-foreground hover:text-foreground transition-colors">
             <ArrowLeft className="h-5 w-5" />
           </Link>
           <span className="text-2xl">{game.emoji}</span>
