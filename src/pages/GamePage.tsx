@@ -76,6 +76,14 @@ import BeatBlock from "@/components/games/BeatBlock";
 import HexSpin from "@/components/games/HexSpin";
 import VortexRun from "@/components/games/VortexRun";
 import { toast } from "sonner";
+import SugarSmash from "@/components/games/SugarSmash";
+import CandyLinks from "@/components/games/CandyLinks";
+import RuinDash from "@/components/games/RuinDash";
+import TombSprint from "@/components/games/TombSprint";
+import DotLink from "@/components/games/DotLink";
+import DotBurst from "@/components/games/DotBurst";
+import RailRush from "@/components/games/RailRush";
+import StreetDash from "@/components/games/StreetDash";
 
 import { useGameSession } from "@/hooks/use-game-session";
 
