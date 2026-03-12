@@ -84,6 +84,14 @@ import DotLink from "@/components/games/DotLink";
 import DotBurst from "@/components/games/DotBurst";
 import RailRush from "@/components/games/RailRush";
 import StreetDash from "@/components/games/StreetDash";
+import JetBlitz from "@/components/games/JetBlitz";
+import ThrustRun from "@/components/games/ThrustRun";
+import BounceLift from "@/components/games/BounceLift";
+import SketchHop from "@/components/games/SketchHop";
+import SlopeSurf from "@/components/games/SlopeSurf";
+import HillDive from "@/components/games/HillDive";
+import RoofLeap from "@/components/games/RoofLeap";
+import GlassRun from "@/components/games/GlassRun";
 
 import { useGameSession } from "@/hooks/use-game-session";
 
