@@ -241,6 +241,9 @@ export default function Index() {
                 className="w-full h-11 rounded-lg border border-border bg-muted/50 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary font-display tracking-wider"
               />
             </div>
+            {searchQuery && isAuthenticated && (
+              <StatsBar compact />
+            )}
           </motion.div>
 
           {!isAuthenticated && (
@@ -266,7 +269,7 @@ export default function Index() {
       </section>
 
       {/* Stats */}
-      {isAuthenticated && (
+      {isAuthenticated && !searchQuery && (
         <section className="container pb-8">
           <StatsBar />
         </section>
