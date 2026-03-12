@@ -74,7 +74,7 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
       let speed=3;
       if(keys.has("ArrowLeft")||keys.has("a")){s.x-=speed;s.facingLeft=true;}
       if(keys.has("ArrowRight")||keys.has("d")){s.x+=speed;s.facingLeft=false;}
-      if((keys.has("ArrowUp")||keys.has("w")||keys.has(" "))&&s.onGround){s.vy=-10;s.onGround=false;playJumpSound();}
+      if((keys.has("ArrowUp")||keys.has("w")||keys.has(" "))&&s.onGround){s.vy=-10;s.onGround=false;playJump();}
       s.vy+=GRAVITY;s.y+=s.vy;
       s.onGround=false;
       s.platforms.forEach(p=>{
@@ -82,20 +82,19 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
           s.y=p.y-16;s.vy=0;s.onGround=true;
         }
       });
-      if(s.y>H+50){playFallSound();setGameOver(true);return;}
+      if(s.y>H+50){playLoseLife();setGameOver(true);return;}
       s.cameraX=s.x-W/3;
-      s.coins.forEach(c=>{if(!c.collected&&Math.hypot(s.x-c.x,s.y-c.y)<20){c.collected=true;playCoinSound();setScore(sc=>sc+50);}});
-      // Enemy speed scales with difficulty
+      s.coins.forEach(c=>{if(!c.collected&&Math.hypot(s.x-c.x,s.y-c.y)<20){c.collected=true;playCoin();setScore(sc=>sc+50);}});
       const enemySpeedMult = difficulty.speedMultiplier;
       s.enemies.forEach(e=>{
         if(!e.alive)return;
         e.x+=e.dx * enemySpeedMult;
         if(Math.abs(s.x-e.x)<14&&Math.abs(s.y-e.y)<16){
-          if(s.vy>0&&s.y<e.y){e.alive=false;s.vy=-8;playStompSound();setScore(sc=>sc+100);}
-          else{playHitSound();setGameOver(true);}
+          if(s.vy>0&&s.y<e.y){e.alive=false;s.vy=-8;playStomp();setScore(sc=>sc+100);}
+          else{playHit();setGameOver(true);}
         }
       });
-      if(s.x>1050){setWon(true);setScore(sc=>sc+500);setGameOver(true);playWinSound();}
+      if(s.x>1050){setWon(true);setScore(sc=>sc+500);setGameOver(true);playVictory();}
       setTick(t=>t+1);
     },20);
     return()=>clearInterval(interval);
