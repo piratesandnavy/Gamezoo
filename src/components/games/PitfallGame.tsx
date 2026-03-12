@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
-import { useDifficulty } from "@/hooks/use-difficulty";
+import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
+import DifficultyPicker from "@/components/games/DifficultyPicker";
 
 const W=300,H=200,GRAVITY=0.4,GROUND=180;
 interface Obstacle{x:number;type:"pit"|"log"|"scorpion";w:number;}
@@ -13,7 +14,7 @@ export default function PitfallGame({gameId,onGameOver}:GameComponentProps){
   const stateRef=useRef({y:GROUND-16,vy:0,scrollX:0,obstacles:[] as Obstacle[],nextSpawn:200});
   const keysRef=useRef(new Set<string>());const [,setTick]=useState(0);
 
-  const difficulty = useDifficulty(score);
+  const difficulty = useDifficulty(score, baseDifficulty);
 
   useEffect(()=>{if(!started||gameOver)return;
     const kd=(e:KeyboardEvent)=>{keysRef.current.add(e.key);if([" ","ArrowUp"].includes(e.key))e.preventDefault();};
@@ -53,6 +54,7 @@ export default function PitfallGame({gameId,onGameOver}:GameComponentProps){
   useEffect(()=>{if(gameOver&&!savedRef.current){savedRef.current=true;onGameOver(score,Math.round((Date.now()-startRef.current)/1000));}},[gameOver,score,onGameOver]);
   const restart=()=>{savedRef.current=false;startRef.current=Date.now();stateRef.current={y:GROUND-16,vy:0,scrollX:0,obstacles:[],nextSpawn:200};setScore(0);setGameOver(false);setStarted(true);};
 
+  <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} />
   if(!started)return(<div className="text-center space-y-4 py-8"><p className="text-[11rem] leading-none animate-float">🌴</p><p className="font-display text-4xl text-foreground">JUNGLE RUN</p><p className="text-sm text-muted-foreground">Jump over obstacles in the jungle! Space or ↑ to jump.</p><button onClick={restart} className="rounded-lg bg-neon-green px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90">RUN!</button><p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Speed and obstacles increase as you run!</p></div>);
 
   const s=stateRef.current;

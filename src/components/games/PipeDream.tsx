@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
-import { useDifficulty } from "@/hooks/use-difficulty";
+import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
+import DifficultyPicker from "@/components/games/DifficultyPicker";
 
 const W = 300, H = 450;
 
@@ -12,6 +13,7 @@ export default function PipeDream({ onGameOver }: GameComponentProps) {
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started, setStarted] = useState(false);
+  const [baseDifficulty, setBaseDifficulty] = useState<DifficultyLevel>("normal");
   const [gameOver, setGameOver] = useState(false);
   const [score, setScore] = useState(0);
   const s = useRef({
@@ -19,7 +21,7 @@ export default function PipeDream({ onGameOver }: GameComponentProps) {
     obstacles: [] as Obstacle[], score: 0, over: false, timer: 0, fuel: 100
   });
 
-  const difficulty = useDifficulty(score);
+  const difficulty = useDifficulty(score, baseDifficulty);
   const diffRef = useRef(difficulty);
   diffRef.current = difficulty;
 

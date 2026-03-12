@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
-import { useDifficulty } from "@/hooks/use-difficulty";
+import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
+import DifficultyPicker from "@/components/games/DifficultyPicker";
 
 const SIZE=10;type Cell="dirt"|"tunnel"|"player"|"enemy"|"empty";
 interface Enemy{x:number;y:number;alive:boolean;inflating:number;}
@@ -15,7 +16,7 @@ export default function DigDugGame({gameId,onGameOver}:GameComponentProps){
   const [enemies,setEnemies]=useState<Enemy[]>([{x:7,y:7,alive:true,inflating:0},{x:3,y:8,alive:true,inflating:0},{x:8,y:3,alive:true,inflating:0}]);
   const pRef=useRef({x:0,y:0});
 
-  const difficulty = useDifficulty(score);
+  const difficulty = useDifficulty(score, baseDifficulty);
 
   const move=useCallback((dx:number,dy:number)=>{
     if(gameOver)return;const nx=pRef.current.x+dx,ny=pRef.current.y+dy;
@@ -59,6 +60,7 @@ export default function DigDugGame({gameId,onGameOver}:GameComponentProps){
 
   const restart=()=>{savedRef.current=false;startRef.current=Date.now();setGrid(initGrid());setPx(0);setPy(0);pRef.current={x:0,y:0};setEnemies([{x:7,y:7,alive:true,inflating:0},{x:3,y:8,alive:true,inflating:0},{x:8,y:3,alive:true,inflating:0}]);setScore(0);setGameOver(false);setStarted(true);};
 
+  <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} />
   if(!started)return(<div className="text-center space-y-4 py-8"><p className="text-[11rem] leading-none animate-float">⛏️</p><p className="font-display text-4xl text-foreground">DIG DEEP</p><p className="text-sm text-muted-foreground">Dig tunnels and pump enemies! Arrow keys or WASD.</p><button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90 glow-cyan">DIG!</button><p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Enemies get faster and smarter as you score!</p></div>);
 
   return(<div className="space-y-3">

@@ -1,8 +1,9 @@
 import { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
-import { useDifficulty } from "@/hooks/use-difficulty";
+import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
+import DifficultyPicker from "@/components/games/DifficultyPicker";
 
 interface Missile{x:number;y:number;id:number;}
 interface Explosion{x:number;y:number;id:number;t:number;}
@@ -14,7 +15,7 @@ export default function MissileCommandGame({gameId,onGameOver}:GameComponentProp
   const [cities]=useState([50,100,150,200,250]);const [citiesAlive,setCitiesAlive]=useState([true,true,true,true,true]);
   const nextId=useRef(0);const containerRef=useRef<HTMLDivElement>(null);
 
-  const difficulty = useDifficulty(score);
+  const difficulty = useDifficulty(score, baseDifficulty);
 
   useEffect(()=>{if(!started||gameOver)return;
     const spawnRate = Math.max(200, 800 / difficulty.speedMultiplier);
@@ -44,6 +45,7 @@ export default function MissileCommandGame({gameId,onGameOver}:GameComponentProp
   useEffect(()=>{if(gameOver&&!savedRef.current){savedRef.current=true;onGameOver(score,Math.round((Date.now()-startRef.current)/1000));}},[gameOver,score,onGameOver]);
   const restart=()=>{savedRef.current=false;startRef.current=Date.now();setMissiles([]);setExplosions([]);setCitiesAlive([true,true,true,true,true]);setScore(0);setGameOver(false);setStarted(true);};
 
+  <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} />
   if(!started)return(<div className="text-center space-y-4 py-8"><p className="text-[11rem] leading-none animate-float">🎯</p><p className="font-display text-4xl text-foreground">MISSILE GUARD</p><p className="text-sm text-muted-foreground">Click to launch counter-missiles! Defend your cities!</p><button onClick={restart} className="rounded-lg bg-secondary px-6 py-2 font-display text-sm text-secondary-foreground tracking-wider hover:bg-secondary/90">DEFEND!</button><p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Missiles get faster and more frequent as you score!</p></div>);
 
   return(<div className="space-y-3">

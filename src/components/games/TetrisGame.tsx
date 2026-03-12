@@ -2,8 +2,9 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import GameOverScreen from "@/components/games/GameOverScreen";
-import { useDifficulty } from "@/hooks/use-difficulty";
+import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
+import DifficultyPicker from "@/components/games/DifficultyPicker";
 
 const COLS = 10;
 const ROWS = 20;
@@ -42,6 +43,7 @@ export default function TetrisGame({ gameId, onGameOver }: GameComponentProps) {
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started, setStarted] = useState(false);
+  const [baseDifficulty, setBaseDifficulty] = useState<DifficultyLevel>("normal");
   const [board, setBoard] = useState<Board>(() => Array.from({length: ROWS}, () => Array(COLS).fill(null)));
   const [piece, setPiece] = useState({shape: SHAPES[0], color: COLORS[0], x: 3, y: 0});
   const [score, setScore] = useState(0);
@@ -53,7 +55,7 @@ export default function TetrisGame({ gameId, onGameOver }: GameComponentProps) {
   boardRef.current = board;
   pieceRef.current = piece;
 
-  const difficulty = useDifficulty(score);
+  const difficulty = useDifficulty(score, baseDifficulty);
 
   const spawnPiece = useCallback(() => {
     const idx = Math.floor(Math.random() * SHAPES.length);
@@ -165,6 +167,7 @@ export default function TetrisGame({ gameId, onGameOver }: GameComponentProps) {
         <p className="text-[11rem] leading-none animate-float">🟦</p>
         <p className="font-display text-4xl text-foreground">BLOCK DROP</p>
         <p className="text-sm text-muted-foreground">Stack blocks, clear lines. Arrow keys to move, ↑ to rotate, Space to drop.</p>
+        <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} />
         <button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90 glow-cyan">START GAME</button>
         <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Starts easy, speeds up as you score!</p>
       </div>

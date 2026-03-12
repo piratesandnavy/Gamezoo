@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
-import { useDifficulty } from "@/hooks/use-difficulty";
+import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
+import DifficultyPicker from "@/components/games/DifficultyPicker";
 
 const W=250,H=400,BALL_R=6;
 const BUMPERS=[{x:80,y:120,r:15},{x:170,y:120,r:15},{x:125,y:200,r:15},{x:60,y:280,r:12},{x:190,y:280,r:12}];
@@ -13,7 +14,7 @@ export default function PinballGame({gameId,onGameOver}:GameComponentProps){
   const stateRef=useRef({bx:125,by:50,bdx:2,bdy:3,leftFlip:false,rightFlip:false});
   const [,setTick]=useState(0);
 
-  const difficulty = useDifficulty(score);
+  const difficulty = useDifficulty(score, baseDifficulty);
 
   useEffect(()=>{if(!started||gameOver)return;
     const kd=(e:KeyboardEvent)=>{if(e.key==="ArrowLeft"||e.key==="z")stateRef.current.leftFlip=true;if(e.key==="ArrowRight"||e.key==="/")stateRef.current.rightFlip=true;};
@@ -53,6 +54,7 @@ export default function PinballGame({gameId,onGameOver}:GameComponentProps){
   useEffect(()=>{if(gameOver&&!savedRef.current){savedRef.current=true;onGameOver(score,Math.round((Date.now()-startRef.current)/1000));}},[gameOver,score,onGameOver]);
   const restart=()=>{savedRef.current=false;startRef.current=Date.now();stateRef.current={bx:125,by:50,bdx:2,bdy:3,leftFlip:false,rightFlip:false};setScore(0);setBalls(3);setGameOver(false);setStarted(true);};
 
+  <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} />
   if(!started)return(<div className="text-center space-y-4 py-8"><p className="text-[11rem] leading-none animate-float">🔮</p><p className="font-display text-4xl text-foreground">CYBER PINBALL</p><p className="text-sm text-muted-foreground">Left/Right arrows or Z/? for flippers. Keep the ball alive!</p><button onClick={restart} className="rounded-lg bg-accent px-6 py-2 font-display text-sm text-accent-foreground tracking-wider hover:bg-accent/90">LAUNCH</button><p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Ball gets faster as you score!</p></div>);
 
   const s=stateRef.current;

@@ -1,8 +1,9 @@
 import { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
-import { useDifficulty } from "@/hooks/use-difficulty";
+import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
+import DifficultyPicker from "@/components/games/DifficultyPicker";
 
 // Simplified Q*bert: 7-row pyramid of cubes
 const PYRAMID = [[0],[0,0],[0,0,0],[0,0,0,0],[0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0,0]];
@@ -17,7 +18,7 @@ export default function QbertGame({gameId,onGameOver}:GameComponentProps){
   const [enemies,setEnemies]=useState<QEnemy[]>([]);
   const pRef=useRef({r:0,c:0});
 
-  const difficulty = useDifficulty(score);
+  const difficulty = useDifficulty(score, baseDifficulty);
 
   const move=(dr:number,dc:number)=>{
     if(gameOver)return;
@@ -83,6 +84,7 @@ export default function QbertGame({gameId,onGameOver}:GameComponentProps){
 
   const restart=()=>{savedRef.current=false;startRef.current=Date.now();setGrid(PYRAMID.map(r=>r.map(()=>0)));setPr(0);setPc(0);pRef.current={r:0,c:0};setEnemies([]);setScore(0);setGameOver(false);setStarted(true);};
 
+  <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} />
   if(!started)return(<div className="text-center space-y-4 py-8"><p className="text-[11rem] leading-none animate-float">🔶</p><p className="font-display text-4xl text-foreground">CUBE HOPPER</p><p className="text-sm text-muted-foreground">Hop on all cubes to change their color. Q/W/A/S or arrows to hop!</p><button onClick={restart} className="rounded-lg bg-accent px-6 py-2 font-display text-sm text-accent-foreground tracking-wider hover:bg-accent/90">HOP!</button><p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Enemies appear and get smarter as you score!</p></div>);
 
   return(<div className="space-y-3">

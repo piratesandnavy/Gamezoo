@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
-import { useDifficulty } from "@/hooks/use-difficulty";
+import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
+import DifficultyPicker from "@/components/games/DifficultyPicker";
 
 const COLS=11,ROWS=14;
 interface Alien{x:number;y:number;alive:boolean;swooping:boolean;sy:number;}
@@ -15,7 +16,7 @@ export default function GalagaGame({gameId,onGameOver}:GameComponentProps){
   const [aliens,setAliens]=useState<Alien[]>([]);const [bullets,setBullets]=useState<Bullet[]>([]);const [dir,setDir]=useState(1);
   const pxRef=useRef(5);pxRef.current=px;
 
-  const difficulty = useDifficulty(score);
+  const difficulty = useDifficulty(score, baseDifficulty);
 
   const spawnWave=(w:number)=>{
     const rows = Math.min(2 + Math.floor((w * difficulty.enemyMultiplier) / 2), 5);
@@ -61,6 +62,7 @@ export default function GalagaGame({gameId,onGameOver}:GameComponentProps){
       <p className="text-[11rem] leading-none animate-float">🚀</p>
       <p className="font-display text-4xl text-foreground">GALAXY SWARM</p>
       <p className="text-sm text-muted-foreground">Blast alien swarms! Arrows to move, Space to shoot.</p>
+      <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} />
       <button onClick={restart} className="rounded-lg bg-accent px-6 py-2 font-display text-sm text-accent-foreground tracking-wider hover:bg-accent/90">LAUNCH!</button>
       <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Aliens get faster and swoop more as you score!</p>
     </div>

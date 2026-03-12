@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
-import { useDifficulty } from "@/hooks/use-difficulty";
+import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
+import DifficultyPicker from "@/components/games/DifficultyPicker";
 
 const W = 400, H = 350;
 const FRUITS = ["🍎", "🍊", "🍋", "🍉", "🍇", "🍓", "🥝"];
@@ -14,6 +15,7 @@ export default function SliceStorm({ onGameOver }: GameComponentProps) {
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started, setStarted] = useState(false);
+  const [baseDifficulty, setBaseDifficulty] = useState<DifficultyLevel>("normal");
   const [gameOver, setGameOver] = useState(false);
   const [score, setScore] = useState(0);
   const diffRef = useRef({ speedMult: 0.6, enemyMult: 0.5 });
@@ -22,7 +24,7 @@ export default function SliceStorm({ onGameOver }: GameComponentProps) {
     timer: 0, trail: [] as { x: number; y: number; t: number }[]
   });
 
-  const difficulty = useDifficulty(score);
+  const difficulty = useDifficulty(score, baseDifficulty);
   // Keep ref in sync for canvas loop
   diffRef.current = { speedMult: difficulty.speedMultiplier, enemyMult: difficulty.enemyMultiplier };
 
