@@ -401,6 +401,7 @@ export const GAMES: Game[] = [
     rating: 4.3,
     color: "magenta",
     emoji: "🔴",
+    keywords: ["checkers", "draughts"],
   },
   {
     id: "backgammon",
