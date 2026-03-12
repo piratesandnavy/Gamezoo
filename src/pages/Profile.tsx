@@ -1,10 +1,10 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 
 import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
 import { Navigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Calendar, Crown, Pencil, X, Check, Rocket, Zap, ArrowUpRight, Camera, Copy, Gift, Users, Gem, Star, Trophy, Sparkles, QrCode, ShieldCheck } from "lucide-react";
+import { Calendar, Crown, Pencil, X, Check, Rocket, Zap, ArrowUpRight, Camera, Copy, Gift, Users, Gem, Star, Trophy, Sparkles, QrCode, ShieldCheck, CheckCircle } from "lucide-react";
 import StatsBar from "@/components/StatsBar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,7 +28,18 @@ export default function Profile() {
   const [editing, setEditing] = useState(false);
   const [editUsername, setEditUsername] = useState("");
   const [referralCount, setReferralCount] = useState(0);
+  const [claimedMilestones, setClaimedMilestones] = useState<Set<number>>(new Set());
+  const [claimingMilestone, setClaimingMilestone] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const fetchMilestones = useCallback(async () => {
+    if (!user) return;
+    const { data } = await supabase
+      .from("referral_milestone_claims")
+      .select("milestone_count")
+      .eq("user_id", user.id);
+    if (data) setClaimedMilestones(new Set(data.map(d => d.milestone_count)));
+  }, [user]);
 
   useEffect(() => {
     if (!user) return;
@@ -37,7 +48,32 @@ export default function Profile() {
       .select("id", { count: "exact", head: true })
       .eq("referrer_id", user.id)
       .then(({ count }) => setReferralCount(count ?? 0));
-  }, [user]);
+    fetchMilestones();
+  }, [user, fetchMilestones]);
+
+  const handleClaimMilestone = async (milestoneCount: number, reward: string, gemAmount: number) => {
+    if (!user || claimingMilestone !== null) return;
+    setClaimingMilestone(milestoneCount);
+    try {
+      const { error } = await supabase
+        .from("referral_milestone_claims")
+        .insert({ user_id: user.id, milestone_count: milestoneCount, reward_text: reward });
+      if (error) throw error;
+      // Award gems
+      if (gemAmount > 0) {
+        await supabase
+          .from("profiles")
+          .update({ gems: (user.gems ?? 0) + gemAmount })
+          .eq("user_id", user.id);
+      }
+      setClaimedMilestones(prev => new Set([...prev, milestoneCount]));
+      toast.success(`🎉 Claimed: ${reward}!`);
+    } catch {
+      toast.error("Failed to claim reward");
+    } finally {
+      setClaimingMilestone(null);
+    }
+  };
 
   const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -259,22 +295,52 @@ export default function Profile() {
             {/* Reward tiers */}
             <div className="grid grid-cols-3 gap-3">
               {[
-                { count: 1, reward: "50 Gems", icon: Gem, color: "text-neon-yellow", bg: "bg-neon-yellow/10 border-neon-yellow/30" },
-                { count: 3, reward: "Rare Badge", icon: ShieldCheck, color: "text-primary", bg: "bg-primary/10 border-primary/30" },
-                { count: 5, reward: "500 Gems + Epic Loot", icon: Sparkles, color: "text-secondary", bg: "bg-secondary/10 border-secondary/30" },
-              ].map((tier, i) => (
-                <motion.div
-                  key={tier.count}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.4 + i * 0.1 }}
-                  className={`rounded-xl border p-3 text-center space-y-1 ${tier.bg}`}
-                >
-                  <tier.icon className={`h-5 w-5 mx-auto ${tier.color}`} />
-                  <p className="font-display text-[10px] tracking-widest text-muted-foreground">{tier.count} FRIEND{tier.count > 1 ? "S" : ""}</p>
-                  <p className={`font-display text-xs tracking-wider font-bold ${tier.color}`}>{tier.reward}</p>
-                </motion.div>
-              ))}
+                { count: 1, reward: "50 Gems", gems: 50, icon: Gem, color: "text-neon-yellow", bg: "bg-neon-yellow/10 border-neon-yellow/30" },
+                { count: 3, reward: "Rare Badge", gems: 0, icon: ShieldCheck, color: "text-primary", bg: "bg-primary/10 border-primary/30" },
+                { count: 5, reward: "500 Gems + Epic Loot", gems: 500, icon: Sparkles, color: "text-secondary", bg: "bg-secondary/10 border-secondary/30" },
+              ].map((tier, i) => {
+                const isClaimed = claimedMilestones.has(tier.count);
+                const canClaim = referralCount >= tier.count && !isClaimed;
+                return (
+                  <motion.div
+                    key={tier.count}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.4 + i * 0.1 }}
+                    className={`rounded-xl border p-3 text-center space-y-1.5 relative overflow-hidden ${
+                      isClaimed
+                        ? "bg-neon-green/10 border-neon-green/40"
+                        : canClaim
+                        ? `${tier.bg} ring-2 ring-neon-green/50`
+                        : tier.bg
+                    }`}
+                  >
+                    {isClaimed && (
+                      <div className="absolute top-1 right-1">
+                        <CheckCircle className="h-4 w-4 text-neon-green" />
+                      </div>
+                    )}
+                    <tier.icon className={`h-5 w-5 mx-auto ${isClaimed ? "text-neon-green" : tier.color}`} />
+                    <p className="font-display text-[10px] tracking-widest text-muted-foreground">
+                      {tier.count} FRIEND{tier.count > 1 ? "S" : ""}
+                    </p>
+                    <p className={`font-display text-xs tracking-wider font-bold ${isClaimed ? "text-neon-green" : tier.color}`}>
+                      {tier.reward}
+                    </p>
+                    {isClaimed ? (
+                      <p className="font-display text-[9px] tracking-widest text-neon-green">✓ CLAIMED</p>
+                    ) : canClaim ? (
+                      <button
+                        onClick={() => handleClaimMilestone(tier.count, tier.reward, tier.gems)}
+                        disabled={claimingMilestone !== null}
+                        className="w-full rounded-lg bg-neon-green/20 border border-neon-green/40 px-2 py-1 font-display text-[10px] tracking-widest text-neon-green hover:bg-neon-green/30 transition-colors disabled:opacity-50"
+                      >
+                        {claimingMilestone === tier.count ? "..." : "CLAIM"}
+                      </button>
+                    ) : null}
+                  </motion.div>
+                );
+              })}
             </div>
 
             {/* Referral link */}

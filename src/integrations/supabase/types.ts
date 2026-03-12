@@ -293,6 +293,30 @@ export type Database = {
         }
         Relationships: []
       }
+      referral_milestone_claims: {
+        Row: {
+          claimed_at: string
+          id: string
+          milestone_count: number
+          reward_text: string
+          user_id: string
+        }
+        Insert: {
+          claimed_at?: string
+          id?: string
+          milestone_count: number
+          reward_text: string
+          user_id: string
+        }
+        Update: {
+          claimed_at?: string
+          id?: string
+          milestone_count?: number
+          reward_text?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       referrals: {
         Row: {
           created_at: string
