@@ -438,8 +438,9 @@ export default function GamePage() {
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-background/95 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex bg-background/95 backdrop-blur-sm"
           >
+            {/* Close button */}
             <button
               onClick={() => setIsFullscreen(false)}
               className="absolute top-4 right-4 z-50 p-2 rounded-lg bg-muted/80 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
@@ -447,16 +448,24 @@ export default function GamePage() {
             >
               <Minimize2 className="h-5 w-5" />
             </button>
-            <div className="flex items-center gap-6 px-8">
-              <div className="origin-center" style={{ transform: "scale(2)" }}>
-                <div className="rounded-xl gradient-card neon-border overflow-hidden p-3">
+
+            {/* Game board — fills left side */}
+            <div className="flex-1 min-w-0 flex items-center justify-center p-4">
+              <div className="h-full w-full max-w-[calc(100vh-2rem)] rounded-xl gradient-card neon-border overflow-hidden p-3 flex flex-col">
+                <div className="flex-1 min-h-0">
                   <GameComponent gameId={gameId!} onGameOver={handleGameOver} />
                 </div>
               </div>
-              <div className="flex flex-col gap-3 w-72 flex-shrink-0 self-center">
-                <BugReportForm defaultGameName={game.title} />
-                <ShareButton gameTitle={game.title} gameId={game.id} />
+            </div>
+
+            {/* Right sidebar — report, share, game info */}
+            <div className="w-72 flex-shrink-0 flex flex-col gap-3 p-4 pr-6 justify-center overflow-y-auto">
+              <div className="rounded-xl gradient-card neon-border p-4 text-center space-y-1">
+                <p className="font-display text-sm tracking-wider text-foreground">{game.title}</p>
+                <p className="text-xs text-muted-foreground">{stats?.totalPlayed ?? 0} plays</p>
               </div>
+              <BugReportForm defaultGameName={game.title} />
+              <ShareButton gameTitle={game.title} gameId={game.id} />
             </div>
           </motion.div>
         )}
