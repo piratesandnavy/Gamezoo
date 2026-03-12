@@ -115,6 +115,12 @@ const GAME_COMPONENTS: Record<string, React.ComponentType<GameComponentProps>> =
   "fort-fauna": FortFauna,
   "hill-glider": HillGlider,
   "wave-rider": WaveRider,
+  "office-toss": OfficeToss,
+  "dart-fling": DartFling,
+  "gem-swap": GemSwap,
+  "crystal-chain": CrystalChain,
+  "peg-pop": PegPop,
+  "bounce-blitz": BounceBlitz,
 };
 
 export default function GamePage() {
