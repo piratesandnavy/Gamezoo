@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playSelect, playScore, playInvalid, playVictory } from "@/lib/game-sounds";
 
 const PUZZLES = [
   {grid:[
@@ -28,10 +29,9 @@ export default function SudokuGame({gameId,onGameOver}:GameComponentProps){
     if(puzzle.grid[r][c]!==0)return;
     const ng=grid.map(r=>[...r]);ng[r][c]=n;setGrid(ng);
     const ne=new Set(errors);
-    if(n!==puzzle.solution[r][c])ne.add(`${r},${c}`);else ne.delete(`${r},${c}`);
+    if(n!==puzzle.solution[r][c]){ne.add(`${r},${c}`);playInvalid();}else{ne.delete(`${r},${c}`);playScore();}
     setErrors(ne);
-    // Check win
-    if(ng.every((row,ri)=>row.every((cell,ci)=>cell===puzzle.solution[ri][ci]))){setWon(true);}
+    if(ng.every((row,ri)=>row.every((cell,ci)=>cell===puzzle.solution[ri][ci]))){playVictory();setWon(true);}
   };
 
   useEffect(()=>{if(!started)return;

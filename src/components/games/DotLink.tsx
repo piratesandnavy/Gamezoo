@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playSelect, playScore, playMatch, playGameOver } from "@/lib/game-sounds";
 
 const COLS = 6, ROWS = 6, CS = 50;
 const W = COLS * CS, H = ROWS * CS + 40;
@@ -27,6 +28,7 @@ export default function DotLink({ onGameOver }: GameComponentProps) {
   const clearChain = () => {
     const st = s.current;
     if (st.chain.length < 2) { st.chain = []; return; }
+    playSelect();
     // check if it forms a loop (first and last adjacent)
     const isLoop = st.chain.length >= 4 &&
       Math.abs(st.chain[0][0] - st.chain[st.chain.length-1][0]) + Math.abs(st.chain[0][1] - st.chain[st.chain.length-1][1]) === 1;
@@ -38,10 +40,10 @@ export default function DotLink({ onGameOver }: GameComponentProps) {
       for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
         if (st.grid[r][c] === color) { st.grid[r][c] = -1; count++; }
       }
-      st.score += count * 20; st.moves--;
+      st.score += count * 20; st.moves--; playMatch();
     } else if (st.chain.length >= 2) {
       st.chain.forEach(([r, c]) => { st.grid[r][c] = -1; });
-      st.score += st.chain.length * 10 + (st.chain.length > 4 ? st.chain.length * 15 : 0);
+      st.score += st.chain.length * 10 + (st.chain.length > 4 ? st.chain.length * 15 : 0); playScore();
       st.moves--;
     }
     setScore(st.score);
@@ -55,7 +57,7 @@ export default function DotLink({ onGameOver }: GameComponentProps) {
     }
 
     if (st.moves <= 0 && !st.over) {
-      st.over = true; setGameOver(true);
+      st.over = true; playGameOver(); setGameOver(true);
       if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
     }
   };

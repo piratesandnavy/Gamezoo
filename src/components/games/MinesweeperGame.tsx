@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playSelect, playScore, playInvalid, playVictory, playGameOver } from "@/lib/game-sounds";
 
 const SIZE = 10;
 const MINES = 15;
@@ -42,8 +43,8 @@ export default function MinesweeperGame({ gameId, onGameOver }: GameComponentPro
     if (gameOver) return;
     const b = board.map(r => r.map(c => ({...c})));
     if (b[y][x].flagged || b[y][x].revealed) return;
-    if (flagMode) { b[y][x].flagged = !b[y][x].flagged; setBoard(b); return; }
-    if (b[y][x].mine) { b[y][x].revealed = true; setBoard(b); setGameOver(true); return; }
+    if (flagMode) { b[y][x].flagged = !b[y][x].flagged; playInvalid(); setBoard(b); return; }
+    if (b[y][x].mine) { b[y][x].revealed = true; setBoard(b); playGameOver(); setGameOver(true); return; }
     // Flood fill
     const stack = [[x,y]];
     while (stack.length) {
@@ -56,9 +57,9 @@ export default function MinesweeperGame({ gameId, onGameOver }: GameComponentPro
       }
     }
     setBoard(b);
-    // Check win
+    playSelect();
     const unrevealed = b.flat().filter(c => !c.revealed && !c.mine).length;
-    if (unrevealed === 0) { setWon(true); setGameOver(true); }
+    if (unrevealed === 0) { playVictory(); setWon(true); setGameOver(true); }
   };
 
   useEffect(() => {

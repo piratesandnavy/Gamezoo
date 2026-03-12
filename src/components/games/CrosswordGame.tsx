@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playSelect, playScore, playVictory } from "@/lib/game-sounds";
 
 const PUZZLES = [{
   size: 8,
@@ -34,10 +35,9 @@ export default function CrosswordGame({gameId,onGameOver}:GameComponentProps){
     const letter=key.toUpperCase();
     if(letter.length===1&&letter>="A"&&letter<="Z"){
       const ng=userGrid.map(r=>[...r]);ng[r][c]=letter;setUserGrid(ng);
-      // Auto-advance
+      if(letter===puzzle.grid[r][c]) playScore(); else playSelect();
       if(c<puzzle.size-1&&puzzle.grid[r][c+1]!==" ")setSelected([r,c+1]);
-      // Check win
-      if(ng.every((row,ri)=>row.every((cell,ci)=>puzzle.grid[ri][ci]===" "||cell===puzzle.grid[ri][ci])))setWon(true);
+      if(ng.every((row,ri)=>row.every((cell,ci)=>puzzle.grid[ri][ci]===" "||cell===puzzle.grid[ri][ci]))){playVictory();setWon(true);}
     }
   };
 
