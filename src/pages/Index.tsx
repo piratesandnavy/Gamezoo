@@ -255,7 +255,50 @@ export default function Index() {
         </section>
       )}
 
-      {/* Continue Playing - only when logged in and has history */}
+      {/* Search Bar — between stats and continue playing */}
+      <section className="container pb-8">
+        <div className="max-w-md mx-auto space-y-4">
+          {/* Search results appear ABOVE the input */}
+          {searchQuery && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3 }}
+              className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3 max-w-none -mx-4 sm:mx-0"
+              style={{ maxWidth: 'calc(100vw - 2rem)', marginLeft: 'calc(-50vw + 50%)', marginRight: 'calc(-50vw + 50%)', padding: '0 1rem' }}
+            >
+              {sortedGames.slice(0, visibleCount).map((game, i) => (
+                <GameCard key={game.id} game={game} index={i} />
+              ))}
+            </motion.div>
+          )}
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => { setSearchQuery(e.target.value); setVisibleCount(6); }}
+              placeholder="Search games..."
+              className="w-full h-11 rounded-lg border border-border bg-muted/50 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary font-display tracking-wider"
+            />
+          </div>
+          {searchQuery && isAuthenticated && (
+            <StatsBar compact />
+          )}
+          {searchQuery && visibleCount < sortedGames.length && (
+            <div className="flex justify-center">
+              <Button
+                variant="outline"
+                onClick={() => setVisibleCount((c) => Math.min(c + 6, sortedGames.length))}
+                className="font-display text-xs tracking-wider border-border hover:bg-muted gap-2"
+              >
+                SHOW MORE GAMES
+              </Button>
+            </div>
+          )}
+        </div>
+      </section>
+
       {isAuthenticated && recentGames.length > 0 && !searchQuery && (
         <section id="continue-playing" className="container pb-10">
           <div className="mb-6 flex items-center justify-between">
