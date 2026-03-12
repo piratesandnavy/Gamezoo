@@ -151,6 +151,7 @@ export default function TetrisGame({ gameId, onGameOver }: GameComponentProps) {
   useEffect(() => {
     if (gameOver && !savedRef.current) {
       savedRef.current = true;
+      playGameOver();
       onGameOver(score, Math.round((Date.now() - startRef.current) / 1000));
     }
   }, [gameOver, score, onGameOver]);

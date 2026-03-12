@@ -112,7 +112,7 @@ export default function SpaceInvadersGame({ gameId, onGameOver }: GameComponentP
     setPx(6); setBullets([]); setInvaders(createWave(1, 0.5)); setInvDir(1); setScore(0); setWave(1); setGameOver(false); setStarted(true);
   };
 
-  const shoot = useCallback(() => setBullets(b => b.length < 3 ? [...b, {x: pxRef.current, y: ROWS - 2}] : b), []);
+  const shoot = useCallback(() => { playShoot(); setBullets(b => b.length < 3 ? [...b, {x: pxRef.current, y: ROWS - 2}] : b); }, []);
 
   if (!started) {
     return (

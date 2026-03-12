@@ -52,6 +52,7 @@ export default function MissileCommandGame({gameId,onGameOver}:GameComponentProp
   const handleClick=(e:React.MouseEvent)=>{
     const rect=containerRef.current?.getBoundingClientRect();if(!rect)return;
     const x=(e.clientX-rect.left)/rect.width*300;const y=(e.clientY-rect.top)/rect.height*300;
+    playShoot();
     setExplosions(prev=>[...prev,{x,y,id:nextId.current++,t:0}]);
   };
 

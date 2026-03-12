@@ -79,7 +79,8 @@ export default function DuckHuntGame({ gameId, onGameOver }: GameComponentProps)
 
   const maxMisses = Math.max(5, Math.round(10 * difficulty.forgivenessMultiplier));
   const handleMiss = () => {
-    setMisses(m => { const nm = m + 1; if (nm >= maxMisses) setGameOver(true); return nm; });
+    playInvalid();
+    setMisses(m => { const nm = m + 1; if (nm >= maxMisses) { playGameOver(); setGameOver(true); } return nm; });
   };
 
   useEffect(() => {

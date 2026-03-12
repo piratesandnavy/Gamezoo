@@ -54,8 +54,9 @@ export default function PinballGame({gameId,onGameOver}:GameComponentProps){
         if(s.rightFlip&&s.bx>110&&s.bx<200){playBounce();s.bdy=-6-Math.random()*2;s.bdx=(s.bx-155)/20;setScore(sc=>sc+10);}
       }
       if(s.by>H){
+        playLoseLife();
         const livesLeft = Math.max(1, Math.round(3 * difficulty.forgivenessMultiplier));
-        if(balls<=1){setGameOver(true);setBalls(0);}
+        if(balls<=1){playGameOver();setGameOver(true);setBalls(0);}
         else{setBalls(b=>b-1);s.bx=125;s.by=50;s.bdx=2;s.bdy=3;}
       }
       const maxSpeed = 6 + difficulty.speedMultiplier;

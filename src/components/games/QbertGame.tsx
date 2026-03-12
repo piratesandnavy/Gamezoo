@@ -82,7 +82,7 @@ export default function QbertGame({gameId,onGameOver}:GameComponentProps){
   },[started,gameOver,difficulty.speedMultiplier,difficulty.enemyMultiplier,difficulty.index,enemies.length,grid.length]);
 
   const won=grid.every(r=>r.every(c=>c===1));
-  useEffect(()=>{if(won){setScore(s=>s+500);setGameOver(true);}},[won]);
+  useEffect(()=>{if(won){playVictory();setScore(s=>s+500);setGameOver(true);}},[won]);
   useEffect(()=>{if(gameOver&&!savedRef.current){savedRef.current=true;onGameOver(score,Math.round((Date.now()-startRef.current)/1000));}},[gameOver,score,onGameOver]);
 
   const restart=()=>{savedRef.current=false;startRef.current=Date.now();setGrid(PYRAMID.map(r=>r.map(()=>0)));setPr(0);setPc(0);pRef.current={r:0,c:0};setEnemies([]);setScore(0);setGameOver(false);setStarted(true);};

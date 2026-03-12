@@ -92,7 +92,7 @@ export default function BreakoutGame({ gameId, onGameOver }: GameComponentProps)
   }, [started, gameOver, difficulty.speedMultiplier]);
 
   useEffect(() => {
-    if (gameOver && !savedRef.current) { savedRef.current = true; onGameOver(score, Math.round((Date.now()-startRef.current)/1000)); }
+    if (gameOver && !savedRef.current) { savedRef.current = true; if (!stateRef.current.bricks.every(b=>!b.alive)) playGameOver(); onGameOver(score, Math.round((Date.now()-startRef.current)/1000)); }
   }, [gameOver, score, onGameOver]);
 
   const restart = () => {

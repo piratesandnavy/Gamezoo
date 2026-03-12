@@ -92,7 +92,7 @@ export default function AsteroidsGame({ gameId, onGameOver }: GameComponentProps
         return true;
       });
       s.asteroids.push(...newAsteroids);
-      if(s.asteroids.some(a=>Math.hypot(s.px-a.x,s.py-a.y)<a.size*7)) setGameOver(true);
+      if(s.asteroids.some(a=>Math.hypot(s.px-a.x,s.py-a.y)<a.size*7)) { playHit(); setGameOver(true); }
       if(s.asteroids.length<2) spawnAsteroids(Math.max(2, Math.round(3 * difficulty.enemyMultiplier)));
       setTick(t=>t+1);
     },30);

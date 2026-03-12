@@ -57,7 +57,7 @@ export default function DigDugGame({gameId,onGameOver}:GameComponentProps){
   },[started,gameOver,difficulty.speedMultiplier,difficulty.index]);
 
   const won=enemies.every(e=>!e.alive);
-  useEffect(()=>{if(won&&started){setScore(s=>s+300);setGameOver(true);}},[won,started]);
+  useEffect(()=>{if(won&&started){playVictory();setScore(s=>s+300);setGameOver(true);}},[won,started]);
   useEffect(()=>{if(gameOver&&!savedRef.current){savedRef.current=true;onGameOver(score,Math.round((Date.now()-startRef.current)/1000));}},[gameOver,score,onGameOver]);
 
   const restart=()=>{savedRef.current=false;startRef.current=Date.now();setGrid(initGrid());setPx(0);setPy(0);pRef.current={x:0,y:0};setEnemies([{x:7,y:7,alive:true,inflating:0},{x:3,y:8,alive:true,inflating:0},{x:8,y:3,alive:true,inflating:0}]);setScore(0);setGameOver(false);setStarted(true);};

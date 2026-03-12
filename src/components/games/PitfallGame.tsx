@@ -81,7 +81,7 @@ export default function PitfallGame({gameId,onGameOver}:GameComponentProps){
           {o.type==="pit"?"🕳️":o.type==="scorpion"?"🦂":"🪵"}</div>;})}
       </div>
     </div>
-    <button onClick={()=>{if(stateRef.current.y>=GROUND-17)stateRef.current.vy=-8;}} className="w-full rounded bg-muted py-3 font-display text-sm text-foreground flex-shrink-0 active:bg-primary/20">TAP TO JUMP</button>
+    <button onClick={()=>{if(stateRef.current.y>=GROUND-17){playJump();stateRef.current.vy=-8;}}} className="w-full rounded bg-muted py-3 font-display text-sm text-foreground flex-shrink-0 active:bg-primary/20">TAP TO JUMP</button>
     {gameOver&&<motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3 flex-shrink-0"><p className="font-display text-xl text-destructive">GAME OVER</p><p className="text-muted-foreground">Distance: <span className="text-neon-yellow font-display">{score}</span></p><button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">TRY AGAIN</button></motion.div>}
   </div>);
 }

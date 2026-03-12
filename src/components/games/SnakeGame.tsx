@@ -84,7 +84,7 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
   };
 
   const changeDir = (d: {x:number;y:number}) => {
-    if (d.x !== -dirRef.current.x || d.y !== -dirRef.current.y) setDir(d);
+    if (d.x !== -dirRef.current.x || d.y !== -dirRef.current.y) { playMove(); setDir(d); }
   };
 
   if (!started) {

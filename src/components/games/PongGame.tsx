@@ -77,7 +77,7 @@ export default function PongGame({ gameId, onGameOver }: GameComponentProps) {
   }, [started, gameOver, difficulty.speedMultiplier, difficulty.index]);
 
   useEffect(() => {
-    if (gameOver && !savedRef.current) { savedRef.current = true; onGameOver(playerScore * 100, Math.round((Date.now() - startRef.current) / 1000)); }
+    if (gameOver && !savedRef.current) { savedRef.current = true; if(playerScore>=5) playVictory(); else playGameOver(); onGameOver(playerScore * 100, Math.round((Date.now() - startRef.current) / 1000)); }
   }, [gameOver, playerScore, onGameOver]);
 
   const restart = () => {
