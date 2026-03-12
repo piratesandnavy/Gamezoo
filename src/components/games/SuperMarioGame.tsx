@@ -83,7 +83,7 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
 
   const restart=()=>{
     savedRef.current=false;startRef.current=Date.now();
-    stateRef.current={x:40,y:GROUND-16,vy:0,onGround:true,cameraX:0,...createLevel(0)};
+    stateRef.current={x:40,y:GROUND-16,vy:0,onGround:true,cameraX:0,facingLeft:false,...createLevel(0)};
     setScore(0);setGameOver(false);setWon(false);setStarted(true);
   };
 
