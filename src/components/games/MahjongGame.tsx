@@ -53,7 +53,7 @@ export default function MahjongGame({gameId,onGameOver}:GameComponentProps){
         <span className="font-display text-neon-green">Pairs: {matches}/{TILES.length}</span>
       </div>
       <div className="flex-1 min-h-0 flex items-center justify-center">
-        <div className="grid grid-cols-6 gap-1.5 mx-auto" style={{maxWidth:320}}>
+        <div className="grid grid-cols-6 gap-1.5" style={{aspectRatio:'1/1',maxHeight:'100%',maxWidth:'100%'}}>
           {tiles.map(t=>(
             <div key={t.id} onClick={()=>handleClick(t.id)} className={`aspect-square rounded-lg flex items-center justify-center text-xl cursor-pointer transition-all ${t.matched?"opacity-20 scale-90":flipped.includes(t.id)?"bg-neon-yellow/20 border border-neon-yellow/40":"bg-muted hover:bg-muted/70 border border-border/30"}`}>
               {(flipped.includes(t.id)||t.matched)?t.emoji:"?"}
