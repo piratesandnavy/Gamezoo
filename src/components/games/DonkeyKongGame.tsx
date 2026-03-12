@@ -4,6 +4,7 @@ import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
+import { playJump, playScore, playHit, playVictory, playGameOver } from "@/lib/game-sounds";
 
 const COLS=10,ROWS=12;
 interface Barrel{x:number;y:number;id:number;}
