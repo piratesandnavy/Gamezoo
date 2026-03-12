@@ -38,7 +38,7 @@ export default function MissileCommandGame({gameId,onGameOver}:GameComponentProp
       setMissiles(prev=>prev.map(m=>({...m,y:m.y+missileSpeed})).filter(m=>{
         if(m.y>=280){
           const hitCity=cities.findIndex((cx,i)=>citiesAlive[i]&&Math.abs(m.x-cx)<20);
-          if(hitCity!==-1)setCitiesAlive(prev=>{const n=[...prev];n[hitCity]=false;if(n.every(c=>!c))setGameOver(true);return n;});
+          if(hitCity!==-1)setCitiesAlive(prev=>{const n=[...prev];n[hitCity]=false;playHit();if(n.every(c=>!c)){playGameOver();setGameOver(true);}return n;});
           return false;
         }
         return true;
