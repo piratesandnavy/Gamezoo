@@ -145,6 +145,7 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
     startRef.current = Date.now();
     savedRef.current = false;
     setStarted(true);
+    playShuffle();
   }, []);
 
   const drawCard = () => {
