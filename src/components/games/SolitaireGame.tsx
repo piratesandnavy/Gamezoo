@@ -358,6 +358,7 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
         >
           NEW GAME
         </button>
+      </div>
 
       {/* Win screen */}
       <AnimatePresence>
