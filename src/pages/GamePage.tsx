@@ -408,7 +408,7 @@ export default function GamePage() {
               className="absolute top-2 right-2 z-10 p-1.5 rounded-md bg-muted/60 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
               title={isFullscreen ? "Exit Tesla Mode" : "Tesla Mode"}
             >
-              {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Zap className="h-4 w-4" />}
+              {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
             </button>
           )}
           <div className="flex-1 min-h-0 p-3">
