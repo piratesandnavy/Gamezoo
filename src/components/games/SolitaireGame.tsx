@@ -2,6 +2,87 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 
+// Web Audio API synthesized sound effects
+const getCtx = () => new (window.AudioContext || (window as any).webkitAudioContext)();
+
+const playCardPlace = () => {
+  try {
+    const ctx = getCtx(); const o = ctx.createOscillator(); const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination); o.type = "sine";
+    o.frequency.setValueAtTime(600, ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(400, ctx.currentTime + 0.08);
+    g.gain.setValueAtTime(0.15, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
+    o.start(); o.stop(ctx.currentTime + 0.1);
+  } catch {}
+};
+
+const playCardFlip = () => {
+  try {
+    const ctx = getCtx(); const o = ctx.createOscillator(); const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination); o.type = "triangle";
+    o.frequency.setValueAtTime(800, ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(1200, ctx.currentTime + 0.05);
+    g.gain.setValueAtTime(0.1, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
+    o.start(); o.stop(ctx.currentTime + 0.06);
+  } catch {}
+};
+
+const playFoundation = () => {
+  try {
+    const ctx = getCtx();
+    [0, 0.08].forEach((delay, i) => {
+      const o = ctx.createOscillator(); const g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination); o.type = "sine";
+      o.frequency.setValueAtTime(i === 0 ? 523 : 784, ctx.currentTime + delay);
+      g.gain.setValueAtTime(0.15, ctx.currentTime + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.12);
+      o.start(ctx.currentTime + delay); o.stop(ctx.currentTime + delay + 0.12);
+    });
+  } catch {}
+};
+
+const playInvalid = () => {
+  try {
+    const ctx = getCtx(); const o = ctx.createOscillator(); const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination); o.type = "square";
+    o.frequency.setValueAtTime(200, ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(150, ctx.currentTime + 0.1);
+    g.gain.setValueAtTime(0.08, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+    o.start(); o.stop(ctx.currentTime + 0.12);
+  } catch {}
+};
+
+const playWin = () => {
+  try {
+    const ctx = getCtx();
+    [523, 659, 784, 1047].forEach((freq, i) => {
+      const o = ctx.createOscillator(); const g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination); o.type = "sine";
+      const t = ctx.currentTime + i * 0.15;
+      o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.2, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+      o.start(t); o.stop(t + 0.3);
+    });
+  } catch {}
+};
+
+const playShuffle = () => {
+  try {
+    const ctx = getCtx();
+    for (let i = 0; i < 5; i++) {
+      const o = ctx.createOscillator(); const g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination); o.type = "triangle";
+      const t = ctx.currentTime + i * 0.04;
+      o.frequency.setValueAtTime(300 + Math.random() * 400, t);
+      g.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+      o.start(t); o.stop(t + 0.05);
+    }
+  } catch {}
+};
+
 const SUITS = ["♠", "♥", "♦", "♣"] as const;
 const RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
 type Card = { suit: string; rank: string; red: boolean; faceUp: boolean };
@@ -64,6 +145,7 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
     startRef.current = Date.now();
     savedRef.current = false;
     setStarted(true);
+    playShuffle();
   }, []);
 
   const drawCard = () => {
@@ -75,6 +157,7 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
     const card = { ...stock[stock.length - 1], faceUp: true };
     setStock(stock.slice(0, -1));
     setWaste([...waste, card]);
+    playCardFlip();
   };
 
   const canStack = (card: Card, target: Card | undefined, toFoundation: boolean): boolean => {
@@ -104,6 +187,7 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
       }
       setMoves((m) => m + 1);
       setSelected(null);
+      playFoundation();
       return true;
     }
     return false;
@@ -132,10 +216,12 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
           setColumns(newCols);
           setMoves((m) => m + 1);
           setSelected(null);
+          playCardPlace();
           return;
         }
       }
       setSelected(null);
+      playInvalid();
     } else {
       if (col[cardIdx]?.faceUp) setSelected({ from: "column", col: colIdx, idx: cardIdx });
     }
@@ -187,6 +273,7 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
         setColumns(newCols);
       }
       setMoves((m) => m + 1);
+      playFoundation();
     }
     setSelected(null);
   };
@@ -200,6 +287,7 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
   useEffect(() => {
     if (won && !savedRef.current) {
       savedRef.current = true;
+      playWin();
       onGameOver(Math.max(100, 1000 - moves * 2), Math.round((Date.now() - startRef.current) / 1000));
     }
   }, [won, moves, onGameOver]);
