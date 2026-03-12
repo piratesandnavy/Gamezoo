@@ -67,7 +67,7 @@ export default function DotBurst({ onGameOver }: GameComponentProps) {
       if (cluster.length < 2) return;
 
       const pts = cluster.length * cluster.length * 5;
-      st.score += pts; setScore(st.score); st.pops++;
+      st.score += pts; setScore(st.score); st.pops++; cluster.length > 4 ? playScore() : playCapture();
       cluster.forEach(([r2, c2]) => { st.grid[r2][c2] = -1; });
 
       // gravity
