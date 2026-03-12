@@ -145,6 +145,7 @@ export default function Login() {
           </button>
         </p>
       </motion.div>
+      <Footer />
     </div>
   );
 }

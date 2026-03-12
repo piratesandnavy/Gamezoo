@@ -361,7 +361,8 @@ export default function Profile() {
             </div>
           </div>
         </motion.div>
-      </div>
+    </div>
+      <Footer />
     </div>
   );
 }

@@ -184,5 +184,7 @@ export default function AdminBugReports() {
         )}
       </AnimatePresence>
     </div>
+      <Footer />
+    </div>
   );
 }

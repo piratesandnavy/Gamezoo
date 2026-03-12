@@ -83,6 +83,7 @@ export default function VipClub() {
         <UltraGamesShowcase />
         <VipCommunity />
       </div>
+      <Footer />
     </div>
   );
 }
