@@ -103,6 +103,12 @@ const GAME_COMPONENTS: Record<string, React.ComponentType<GameComponentProps>> =
   "sky-hopper": SkyHopper,
   "slice-storm": SliceStorm,
   "chop-blitz": ChopBlitz,
+  "snip-snack": SnipSnack,
+  "thread-drop": ThreadDrop,
+  "garden-guard": GardenGuard,
+  "fort-fauna": FortFauna,
+  "hill-glider": HillGlider,
+  "wave-rider": WaveRider,
 };
 
 export default function GamePage() {
