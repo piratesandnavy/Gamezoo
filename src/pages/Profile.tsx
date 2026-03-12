@@ -2,7 +2,7 @@ import { useState, useRef } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { Navigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Calendar, Crown, Pencil, X, Check, Rocket, Zap, ArrowUpRight, Camera } from "lucide-react";
+import { Calendar, Crown, Pencil, X, Check, Rocket, Zap, ArrowUpRight, Camera, Copy, Gift, Users, Gem, Star, Trophy, Sparkles } from "lucide-react";
 import StatsBar from "@/components/StatsBar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
