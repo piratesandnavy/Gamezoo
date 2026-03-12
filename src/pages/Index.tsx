@@ -297,33 +297,6 @@ export default function Index() {
         )}
       </section>
 
-      {isAuthenticated && recentGames.length > 0 && !searchQuery && (
-        <section id="continue-playing" className="container pb-10">
-          <div className="mb-6 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Toilet className="h-5 w-5 text-neon-yellow" />
-              <h2 className="font-display text-xl font-bold tracking-wide text-foreground">CONTINUE PLAYING</h2>
-            </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="gap-1.5 text-xs font-display tracking-wider text-muted-foreground hover:text-foreground"
-              onClick={() => { setBugReportOpen(prev => !prev); setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" }), 100); }}
-            >
-              <Bug className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">REPORT A BUG</span>
-            </Button>
-          </div>
-          <div className="flex gap-6 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-hide">
-            {recentGames.map((game, i) => (
-              <div key={game.id} className="w-[280px] sm:w-[300px] snap-start shrink-0">
-                <GameCard game={game} index={i} />
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
       {/* Popular Games */}
       {!searchQuery && (
       <section className="container pb-12">
@@ -354,6 +327,33 @@ export default function Index() {
           </motion.div>
         </AnimatePresence>
       </section>
+      )}
+
+      {isAuthenticated && recentGames.length > 0 && !searchQuery && (
+        <section id="continue-playing" className="container pb-10">
+          <div className="mb-6 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Toilet className="h-5 w-5 text-neon-yellow" />
+              <h2 className="font-display text-xl font-bold tracking-wide text-foreground">CONTINUE PLAYING</h2>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="gap-1.5 text-xs font-display tracking-wider text-muted-foreground hover:text-foreground"
+              onClick={() => { setBugReportOpen(prev => !prev); setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" }), 100); }}
+            >
+              <Bug className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">REPORT A BUG</span>
+            </Button>
+          </div>
+          <div className="flex gap-6 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-hide">
+            {recentGames.map((game, i) => (
+              <div key={game.id} className="w-[280px] sm:w-[300px] snap-start shrink-0">
+                <GameCard game={game} index={i} />
+              </div>
+            ))}
+          </div>
+        </section>
       )}
 
       {/* All Games Grid */}
