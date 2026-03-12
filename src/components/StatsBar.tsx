@@ -59,7 +59,7 @@ export default function StatsBar({ compact = false }: { compact?: boolean }) {
   const stats = [
     { icon: Zap, label: "Points", value: user.points.toLocaleString(), color: "text-primary", onClick: () => setShowPointsMilestone(true) },
     { icon: Gem, label: "Gems", value: user.gems.toLocaleString(), color: "text-neon-yellow", onClick: () => setShowGemShop(true) },
-    { icon: Flame, label: "Streak", value: `${user.streak} days`, color: "text-secondary", onClick: () => setShowStreak(true) },
+    { icon: Flame, label: "Streak", value: `${user.streak} ${user.streak === 1 ? "day" : "days"}`, color: "text-secondary", onClick: () => setShowStreak(true) },
     { icon: Trophy, label: "Level", value: user.level, color: "text-accent", onClick: () => setShowLevels(true) },
   ];
 
