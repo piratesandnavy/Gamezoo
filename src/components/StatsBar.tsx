@@ -83,7 +83,7 @@ export default function StatsBar({ compact = false }: { compact?: boolean }) {
       >
         {!compact && (
           <div className="absolute inset-0 flex items-center justify-center z-10 pointer-events-none md:hidden">
-            <div className="w-14 h-14 rounded-full bg-background border-2 border-accent/40 shadow-lg flex items-center justify-center overflow-hidden">
+            <div className="w-28 h-28 rounded-full bg-background border-2 border-accent/40 shadow-lg flex items-center justify-center overflow-hidden">
               {user.avatarUrl ? (
                 <img src={user.avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
               ) : (
