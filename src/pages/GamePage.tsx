@@ -102,11 +102,13 @@ export default function GamePage() {
   const handleGameOver = useCallback((score: number, durationSeconds?: number) => {
     if (!gameId) return;
     saveSession({ gameId, score, durationSeconds });
-    // Auto-scroll to bottom so play-again button is visible
+    // Refresh leaderboard & stats after session save
     setTimeout(() => {
+      queryClient.invalidateQueries({ queryKey: ["game-leaderboard", gameId] });
+      queryClient.invalidateQueries({ queryKey: ["game-stats", gameId] });
       scrollContainerRef.current?.scrollTo({ top: scrollContainerRef.current.scrollHeight, behavior: "smooth" });
-    }, 300);
-  }, [gameId, saveSession]);
+    }, 500);
+  }, [gameId, saveSession, queryClient]);
 
   if (!game) return <Navigate to="/" />;
 
