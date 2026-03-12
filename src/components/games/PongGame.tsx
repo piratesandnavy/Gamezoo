@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
+import { playBounce, playScore, playVictory, playGameOver } from "@/lib/game-sounds";
 
 const W = 300, H = 400, PADDLE_W = 60, PADDLE_H = 8, BALL_R = 6;
 
