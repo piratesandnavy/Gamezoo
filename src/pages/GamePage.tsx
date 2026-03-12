@@ -422,7 +422,7 @@ export default function GamePage() {
         </motion.div>
 
         {/* Bug Report & Share */}
-        <div className="flex gap-3">
+        <div className="flex flex-col sm:flex-row gap-3">
           <div className="flex-1 min-w-0">
             <BugReportForm defaultGameName={game.title} />
           </div>
