@@ -271,6 +271,7 @@ export const GAMES: Game[] = [
     rating: 4.3,
     color: "purple",
     emoji: "🔶",
+    keywords: ["qbert", "q*bert", "q bert"],
   },
   {
     id: "dig-dug",
