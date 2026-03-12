@@ -217,8 +217,8 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
           : "border-border/40 hover:border-primary/60"
         }
         ${card.red
-          ? "text-red-500"
-          : "text-foreground"
+          ? "text-red-600"
+          : "text-gray-900"
         }
         bg-gradient-to-br from-slate-100 via-gray-50 to-slate-200 shadow-md
       `}
