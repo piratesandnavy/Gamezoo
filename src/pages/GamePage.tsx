@@ -547,9 +547,9 @@ export default function GamePage() {
               </button>
             </div>
 
-            {leaderboard && leaderboard.length > 0 ? (
+            {leaderboard && leaderboard.top.length > 0 ? (
               <div className="space-y-2">
-                {leaderboard.map((entry, i) => (
+                {leaderboard.top.map((entry, i) => (
                   <div
                     key={i}
                     className={`flex items-center gap-3 rounded-lg px-4 py-3 ${
@@ -577,6 +577,33 @@ export default function GamePage() {
                     <span className="font-display text-sm font-bold text-foreground">{entry.score.toLocaleString()}</span>
                   </div>
                 ))}
+
+                {/* Current user's rank if not in top 10 */}
+                {leaderboard.currentUserEntry && (
+                  <>
+                    <div className="flex items-center gap-2 py-1">
+                      <div className="flex-1 border-t border-dashed border-muted-foreground/30" />
+                      <span className="text-[10px] text-muted-foreground font-display">YOUR RANK</span>
+                      <div className="flex-1 border-t border-dashed border-muted-foreground/30" />
+                    </div>
+                    <div className="flex items-center gap-3 rounded-lg px-4 py-3 bg-primary/10 border border-primary/20">
+                      <span className="font-display text-sm font-black w-6 text-center text-primary">
+                        {leaderboard.currentUserEntry.rank}
+                      </span>
+                      <div className="h-7 w-7 rounded-full bg-muted flex items-center justify-center overflow-hidden shrink-0">
+                        {leaderboard.currentUserEntry.avatar_url ? (
+                          <img src={leaderboard.currentUserEntry.avatar_url} alt="" className="h-full w-full object-cover" />
+                        ) : (
+                          <span className="font-display text-xs font-bold text-muted-foreground">
+                            {leaderboard.currentUserEntry.username?.charAt(0)?.toUpperCase() || "?"}
+                          </span>
+                        )}
+                      </div>
+                      <span className="flex-1 text-sm text-primary font-medium truncate">{leaderboard.currentUserEntry.username}</span>
+                      <span className="font-display text-sm font-bold text-primary">{leaderboard.currentUserEntry.score.toLocaleString()}</span>
+                    </div>
+                  </>
+                )}
               </div>
             ) : (
               <p className="text-sm text-muted-foreground text-center py-6">No scores yet. Be the first to play!</p>
