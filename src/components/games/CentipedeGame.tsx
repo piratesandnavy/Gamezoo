@@ -38,7 +38,7 @@ export default function CentipedeGame({gameId,onGameOver}:GameComponentProps){
         const newSegs=[{x:nx,y:ny},...prev.slice(0,-1)];
         setBullets(bp=>{let nb=[...bp];const idx=nb.findIndex(b=>newSegs.some(s=>s.x===b.x&&s.y===b.y));
           if(idx!==-1){const hitSeg=newSegs.findIndex(s=>s.x===nb[idx].x&&s.y===nb[idx].y);
-            if(hitSeg!==-1){newSegs.splice(hitSeg,1);setScore(s=>s+10);mushrooms.add(`${nb[idx].x},${nb[idx].y}`);}
+            if(hitSeg!==-1){newSegs.splice(hitSeg,1);playCapture();setScore(s=>s+10);mushrooms.add(`${nb[idx].x},${nb[idx].y}`);}
             nb.splice(idx,1);}return nb;});
         if(newSegs.some(s=>s.y>=ROWS-1))setGameOver(true);
         return newSegs;
