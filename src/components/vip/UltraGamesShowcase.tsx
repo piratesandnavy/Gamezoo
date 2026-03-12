@@ -3,6 +3,7 @@ import { Gamepad2, Play, Star, Users, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { GAMES } from "@/lib/games-data";
+import { useGameLiveStats } from "@/hooks/use-game-live-stats";
 
 const ultraGames = GAMES.filter((g) => g.tier === "ultra");
 
