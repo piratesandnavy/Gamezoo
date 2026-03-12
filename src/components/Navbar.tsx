@@ -1,11 +1,26 @@
+import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/lib/auth-context";
-import { Gamepad2, User, LogOut, Crown } from "lucide-react";
+import { Gamepad2, User, LogOut, Crown, Volume2, VolumeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { setMuted, isMuted } from "@/lib/game-sounds";
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
   const location = useLocation();
+  const [muted, setMutedState] = useState(() => {
+    const stored = localStorage.getItem("gamezoo-muted");
+    const m = stored === "true";
+    setMuted(m);
+    return m;
+  });
+
+  const toggleMute = () => {
+    const next = !muted;
+    setMutedState(next);
+    setMuted(next);
+    localStorage.setItem("gamezoo-muted", String(next));
+  };
 
   const subscribeLink = (() => {
     if (!user || !user.isSubscribed || user.subscriptionTier === "free") {
@@ -51,6 +66,9 @@ export default function Navbar() {
         </div>
 
         <div className="flex items-center gap-1.5">
+          <Button variant="ghost" size="icon" onClick={toggleMute} className="text-muted-foreground hover:text-foreground" title={muted ? "Unmute sounds" : "Mute sounds"}>
+            {muted ? <VolumeOff className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+          </Button>
           {isAuthenticated && user ? (
             <>
               {user.isSubscribed && (
