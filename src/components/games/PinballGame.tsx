@@ -4,6 +4,7 @@ import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
+import { playBumper, playFlipper, playBounce, playLoseLife, playGameOver } from "@/lib/game-sounds";
 
 const W=250,H=400,BALL_R=6;
 const BUMPERS=[{x:80,y:120,r:15},{x:170,y:120,r:15},{x:125,y:200,r:15},{x:60,y:280,r:12},{x:190,y:280,r:12}];
