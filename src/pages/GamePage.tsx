@@ -421,8 +421,15 @@ export default function GamePage() {
           </div>
         </motion.div>
 
-        {/* Bug Report */}
-        <BugReportForm defaultGameName={game.title} />
+        {/* Bug Report & Share */}
+        <div className="flex gap-3">
+          <div className="flex-1 min-w-0">
+            <BugReportForm defaultGameName={game.title} />
+          </div>
+          <div className="flex-1 min-w-0">
+            <ShareButton gameTitle={game.title} gameId={game.id} />
+          </div>
+        </div>
       </div>
 
       {/* Leaderboard popup */}
