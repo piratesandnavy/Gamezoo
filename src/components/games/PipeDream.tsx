@@ -1,0 +1,162 @@
+import { useState, useEffect, useRef } from "react";
+import { motion } from "framer-motion";
+import type { GameComponentProps } from "@/pages/GamePage";
+
+const W = 300, H = 450;
+
+interface Obstacle { x: number; gaps: { y: number; h: number }[]; passed: boolean }
+
+export default function PipeDream({ onGameOver }: GameComponentProps) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const startRef = useRef(Date.now());
+  const savedRef = useRef(false);
+  const [started, setStarted] = useState(false);
+  const [gameOver, setGameOver] = useState(false);
+  const [score, setScore] = useState(0);
+  const s = useRef({
+    rocketX: 60, rocketY: H / 2, vy: 0, thrust: false,
+    obstacles: [] as Obstacle[], score: 0, over: false, timer: 0, fuel: 100
+  });
+
+  const reset = () => {
+    s.current = { rocketX: 60, rocketY: H / 2, vy: 0, thrust: false, obstacles: [], score: 0, over: false, timer: 0, fuel: 100 };
+    savedRef.current = false; setScore(0); setGameOver(false); setStarted(false); startRef.current = Date.now();
+  };
+
+  useEffect(() => {
+    if (!started || gameOver) return;
+    const c = canvasRef.current!; const ctx = c.getContext("2d")!;
+    const st = s.current;
+
+    const onDown = () => { st.thrust = true; };
+    const onUp = () => { st.thrust = false; };
+    c.addEventListener("mousedown", onDown); c.addEventListener("mouseup", onUp);
+
+    let raf: number;
+    const loop = () => {
+      st.timer++;
+      // physics - thrust goes UP, gravity goes DOWN
+      if (st.thrust && st.fuel > 0) { st.vy -= 0.4; st.fuel = Math.max(0, st.fuel - 0.3); }
+      st.vy += 0.2;
+      st.vy = Math.max(-5, Math.min(5, st.vy));
+      st.rocketY += st.vy;
+
+      // fuel regen
+      if (!st.thrust) st.fuel = Math.min(100, st.fuel + 0.08);
+
+      // spawn obstacles - walls with multiple gaps
+      if (st.timer % 80 === 0) {
+        const gapCount = 1 + (st.score > 10 ? 1 : 0);
+        const gaps: { y: number; h: number }[] = [];
+        for (let i = 0; i < gapCount; i++) {
+          gaps.push({ y: 40 + Math.random() * (H - 140), h: Math.max(70, 110 - st.score * 2) });
+        }
+        gaps.sort((a, b) => a.y - b.y);
+        st.obstacles.push({ x: W + 20, gaps, passed: false });
+      }
+
+      const speed = 2 + st.score * 0.06;
+      st.obstacles.forEach(o => { o.x -= speed; });
+      st.obstacles = st.obstacles.filter(o => o.x > -50);
+
+      // collision
+      const rr = 10;
+      st.obstacles.forEach(o => {
+        if (st.rocketX + rr > o.x && st.rocketX - rr < o.x + 30) {
+          let inGap = false;
+          for (const g of o.gaps) {
+            if (st.rocketY > g.y && st.rocketY < g.y + g.h) { inGap = true; break; }
+          }
+          if (!inGap && !st.over) {
+            st.over = true; setGameOver(true);
+            if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
+          }
+        }
+        if (!o.passed && o.x + 30 < st.rocketX) { o.passed = true; st.score++; setScore(st.score); }
+      });
+
+      if ((st.rocketY > H - 10 || st.rocketY < 10) && !st.over) {
+        st.over = true; setGameOver(true);
+        if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
+      }
+
+      // draw - space background
+      ctx.fillStyle = "#0a0a2e"; ctx.fillRect(0, 0, W, H);
+      // stars
+      for (let i = 0; i < 30; i++) {
+        const sx = ((i * 97 + st.timer * 0.3) % W);
+        const sy = (i * 73) % H;
+        ctx.fillStyle = `rgba(255,255,255,${0.3 + (i % 3) * 0.2})`;
+        ctx.fillRect(sx, sy, 1.5, 1.5);
+      }
+
+      // obstacles
+      st.obstacles.forEach(o => {
+        // draw solid wall with gaps
+        ctx.fillStyle = "#455a64";
+        let prevEnd = 0;
+        o.gaps.forEach(g => {
+          ctx.fillRect(o.x, prevEnd, 30, g.y - prevEnd);
+          prevEnd = g.y + g.h;
+        });
+        ctx.fillRect(o.x, prevEnd, 30, H - prevEnd);
+        // edges
+        ctx.fillStyle = "#607d8b";
+        o.gaps.forEach(g => {
+          ctx.fillRect(o.x - 2, g.y - 4, 34, 4);
+          ctx.fillRect(o.x - 2, g.y + g.h, 34, 4);
+        });
+      });
+
+      // rocket
+      ctx.save(); ctx.translate(st.rocketX, st.rocketY);
+      const angle = st.vy * 0.06;
+      ctx.rotate(angle);
+      // body
+      ctx.fillStyle = "#e0e0e0"; ctx.beginPath();
+      ctx.moveTo(15, 0); ctx.lineTo(-8, -7); ctx.lineTo(-8, 7); ctx.closePath(); ctx.fill();
+      // nose
+      ctx.fillStyle = "#f44336"; ctx.beginPath();
+      ctx.moveTo(15, 0); ctx.lineTo(10, -4); ctx.lineTo(10, 4); ctx.closePath(); ctx.fill();
+      // flame
+      if (st.thrust && st.fuel > 0) {
+        const flameLen = 8 + Math.random() * 8;
+        ctx.fillStyle = "#ff9800"; ctx.beginPath();
+        ctx.moveTo(-8, -3); ctx.lineTo(-8 - flameLen, 0); ctx.lineTo(-8, 3); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#ffd600"; ctx.beginPath();
+        ctx.moveTo(-8, -1.5); ctx.lineTo(-8 - flameLen * 0.6, 0); ctx.lineTo(-8, 1.5); ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+
+      // HUD
+      ctx.fillStyle = "#fff"; ctx.font = "bold 24px monospace";
+      ctx.fillText(`${st.score}`, W / 2 - 10, 40);
+      // fuel bar
+      ctx.fillStyle = "rgba(255,255,255,0.2)"; ctx.fillRect(15, H - 20, 80, 8);
+      ctx.fillStyle = st.fuel > 25 ? "#4caf50" : "#f44336"; ctx.fillRect(15, H - 20, st.fuel * 0.8, 8);
+      ctx.fillStyle = "#999"; ctx.font = "9px monospace"; ctx.fillText("FUEL", 15, H - 24);
+
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => { cancelAnimationFrame(raf); c.removeEventListener("mousedown", onDown); c.removeEventListener("mouseup", onUp); };
+  }, [started, gameOver, onGameOver]);
+
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <canvas ref={canvasRef} width={W} height={H} className="rounded-lg border border-border w-full max-w-[375px]" style={{ aspectRatio: `${W}/${H}` }} />
+      {!started && !gameOver && (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center space-y-2">
+          <p className="text-muted-foreground text-sm">Hold to thrust up, release to fall! Fly through gaps! 🚀</p>
+          <button onClick={() => setStarted(true)} className="px-6 py-2 bg-primary text-primary-foreground rounded-lg font-display">START</button>
+        </motion.div>
+      )}
+      {gameOver && (
+        <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-center space-y-2">
+          <p className="font-display text-lg text-foreground">Score: {score}</p>
+          <button onClick={reset} className="px-6 py-2 bg-primary text-primary-foreground rounded-lg font-display">PLAY AGAIN</button>
+        </motion.div>
+      )}
+    </div>
+  );
+}
