@@ -82,13 +82,14 @@ export default function GameCard({ game, index }: { game: Game; index: number })
 
         {canAccess ? (
           <Button
-            className="w-full font-display text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90"
+            size="sm"
+            className="w-full font-display text-[10px] sm:text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 h-7 sm:h-9"
             onClick={(e) => e.stopPropagation()}
             asChild
           >
             {isExternal ? (
-              <a href={game.externalUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
-                PLAY NOW <ExternalLink className="h-3 w-3" />
+              <a href={game.externalUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 sm:gap-2">
+                PLAY <ExternalLink className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
               </a>
             ) : (
               <Link to={`/game/${game.id}`}>PLAY NOW</Link>
@@ -98,11 +99,12 @@ export default function GameCard({ game, index }: { game: Game; index: number })
           <Button
             asChild
             variant="outline"
-            className="w-full font-display text-xs tracking-wider border-secondary/40 text-secondary hover:bg-secondary/10"
+            size="sm"
+            className="w-full font-display text-[10px] sm:text-xs tracking-wider border-secondary/40 text-secondary hover:bg-secondary/10 h-7 sm:h-9"
             onClick={(e) => e.stopPropagation()}
           >
-            <Link to="/subscribe" className="flex items-center gap-2">
-              <Lock className="h-3 w-3" /> UNLOCK WITH {game.tier.toUpperCase()}
+            <Link to="/subscribe" className="flex items-center gap-1 sm:gap-2">
+              <Lock className="h-2.5 w-2.5 sm:h-3 sm:w-3" /> {game.tier.toUpperCase()}
             </Link>
           </Button>
         )}
