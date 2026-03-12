@@ -23,7 +23,7 @@ const GAME_VOICES: Record<string, { lose: string[]; win: string[]; icon: string 
   pacman: {
     lose: ["The ghosts ate well tonight.", "Chomped by the chomper.", "Blinky sends his regards.", "You had ONE job — eat dots."],
     win: ["MAZE CLEARED!", "Every dot devoured.", "The ghosts are crying."],
-    icon: "🍽️",
+    icon: "😋",
   },
 };
 
