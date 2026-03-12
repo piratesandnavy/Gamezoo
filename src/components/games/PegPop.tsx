@@ -100,7 +100,7 @@ export default function PegPop({ onGameOver }: GameComponentProps) {
         if (st.ball.y > H - 30) {
           const bucket = Math.floor(st.ball.x / (W / 5));
           const bonuses = [50, 100, 200, 100, 50];
-          st.score += bonuses[Math.min(bucket, 4)]; setScore(st.score);
+          st.score += bonuses[Math.min(bucket, 4)]; playScore(); setScore(st.score);
           st.ball = null;
           // check end
           if (st.shots <= 0 || st.pegs.every(p => p.hit)) {
