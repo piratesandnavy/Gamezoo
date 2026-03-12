@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty } from "@/hooks/use-difficulty";
@@ -34,6 +34,24 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
   const stateRef = useRef({x:40,y:GROUND-16,vy:0,onGround:true,cameraX:0,facingLeft:false,...createLevel(0)});
   const keysRef = useRef(new Set<string>());
   const [,setTick] = useState(0);
+  const boardContainerRef = useRef<HTMLDivElement>(null);
+  const [boardScale, setBoardScale] = useState(1);
+
+  // Compute scale to fill container
+  const updateScale = useCallback(() => {
+    const el = boardContainerRef.current;
+    if (!el) return;
+    const cw = el.clientWidth, ch = el.clientHeight;
+    if (cw > 0 && ch > 0) {
+      setBoardScale(Math.min(cw / W, ch / H));
+    }
+  }, []);
+
+  useEffect(() => {
+    updateScale();
+    window.addEventListener("resize", updateScale);
+    return () => window.removeEventListener("resize", updateScale);
+  }, [updateScale, started]);
 
   const difficulty = useDifficulty(score);
 
@@ -109,8 +127,8 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
         <DifficultyBadge difficulty={difficulty} />
         <span className="font-display text-neon-yellow">🏆 {score}</span>
       </div>
-      <div className="flex-1 min-h-0 flex items-center justify-center">
-        <div className="relative rounded-xl border border-secondary/30 overflow-hidden bg-gradient-to-b from-primary/5 to-transparent w-full h-full" style={{maxWidth:W,maxHeight:H}}>
+      <div ref={boardContainerRef} className="flex-1 min-h-0 flex items-center justify-center overflow-hidden">
+        <div className="relative rounded-xl border border-secondary/30 overflow-hidden bg-gradient-to-b from-primary/5 to-transparent" style={{width:W,height:H,transform:`scale(${boardScale})`,transformOrigin:'center center'}}>
           {s.platforms.map((p,i)=><div key={i} className="absolute bg-neon-green/60 rounded-sm" style={{left:p.x-cx,top:p.y,width:p.w,height:8}} />)}
           {s.coins.filter(c=>!c.collected).map((c,i)=><div key={i} className="absolute text-sm" style={{left:c.x-cx-6,top:c.y-6}}>🪙</div>)}
           {s.enemies.filter(e=>e.alive).map((e,i)=><div key={i} className="absolute text-lg" style={{left:e.x-cx-8,top:e.y-8}}>🍄</div>)}
