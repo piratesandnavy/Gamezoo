@@ -121,12 +121,13 @@ export default function BreakoutGame({ gameId, onGameOver }: GameComponentProps)
       </div>
       <div ref={boardContainerRef} className="flex-1 min-h-0 flex items-center justify-center overflow-hidden">
         <div ref={containerRef} className="relative rounded-xl border border-secondary/30 overflow-hidden bg-muted/10 touch-none" style={{width:W,height:H,transform:`scale(${boardScale})`,transformOrigin:'center center'}}>
-        {s.bricks.filter(b=>b.alive).map((br,i) => <div key={i} className={`absolute ${br.color} rounded-sm`} style={{left:br.x,top:br.y,width:br.w,height:br.h}} />)}
-        <div className="absolute bg-primary rounded glow-cyan" style={{left:s.px-PADDLE_W/2,top:H-18,width:PADDLE_W,height:8}} />
-        <div className="absolute bg-foreground rounded-full" style={{left:s.ball.x-BALL_R,top:s.ball.y-BALL_R,width:BALL_R*2,height:BALL_R*2}} />
+          {s.bricks.filter(b=>b.alive).map((br,i) => <div key={i} className={`absolute ${br.color} rounded-sm`} style={{left:br.x,top:br.y,width:br.w,height:br.h}} />)}
+          <div className="absolute bg-primary rounded glow-cyan" style={{left:s.px-PADDLE_W/2,top:H-18,width:PADDLE_W,height:8}} />
+          <div className="absolute bg-foreground rounded-full" style={{left:s.ball.x-BALL_R,top:s.ball.y-BALL_R,width:BALL_R*2,height:BALL_R*2}} />
+        </div>
       </div>
       {gameOver && (
-        <motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3">
+        <motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3 flex-shrink-0">
           <p className={`font-display text-xl ${s.bricks.every(b=>!b.alive)?"text-neon-green":"text-destructive"}`}>
             {s.bricks.every(b=>!b.alive)?"ALL CLEAR!":"GAME OVER"}
           </p>
