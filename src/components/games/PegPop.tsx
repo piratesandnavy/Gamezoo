@@ -52,6 +52,7 @@ export default function PegPop({ onGameOver }: GameComponentProps) {
     const onMove = (e: MouseEvent) => { if (!st.ball) { const r = rect(); st.aimX = (e.clientX - r.left) * (W / r.width); } };
     const onClick = () => {
       if (st.ball || st.shots <= 0) return;
+      playDrop();
       st.ball = { x: st.aimX, y: 20, vx: 0, vy: 2 };
       st.shots--; st.multiplier = 1;
     };
