@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { fireConfetti } from "@/lib/confetti";
 import { Bug, Send, Loader2, ChevronDown, ImagePlus, X, CheckCircle, Gem } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -17,11 +17,14 @@ export default function BugReportForm({ externalOpen }: { externalOpen?: boolean
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // React to external open trigger
-  useState(() => {});
-  if (externalOpen && !open) {
-    // handled via useEffect below
-  }
+  useEffect(() => {
+    if (externalOpen) {
+      setOpen(true);
+      setTimeout(() => {
+        containerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 100);
+    }
+  }, [externalOpen]);
   const [gameName, setGameName] = useState("");
   const [description, setDescription] = useState("");
   const [screenshot, setScreenshot] = useState<File | null>(null);
