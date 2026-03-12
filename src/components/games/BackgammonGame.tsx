@@ -58,16 +58,18 @@ export default function BackgammonGame({gameId,onGameOver}:GameComponentProps){
       <span className="font-display text-neon-yellow">🏆 {score}</span>
     </div>
     {/* Board */}
-    <div className="flex gap-0.5 mx-auto rounded-lg overflow-hidden bg-neon-yellow/5 p-2 border border-neon-yellow/20" style={{maxWidth:360}}>
-      {positions.map(pos=>(
-        <div key={pos} className="flex-1 flex flex-col items-center gap-0.5">
-          <span className="text-[8px] text-muted-foreground">{pos<13?pos:"🏠"}</span>
-          <div className="min-h-[60px] flex flex-col gap-0.5 items-center justify-end">
-            {playerPieces.map((p,i)=>p.pos===pos?<div key={`p${i}`} onClick={()=>handlePieceClick(i)} className="w-4 h-4 rounded-full bg-primary cursor-pointer hover:ring-2 ring-neon-yellow"/>:null)}
-            {aiPieces.map((p,i)=>p.pos===pos?<div key={`a${i}`} className="w-4 h-4 rounded-full bg-secondary"/>:null)}
+    <div className="flex-1 min-h-0 flex items-center justify-center">
+      <div className="flex gap-0.5 rounded-lg overflow-hidden bg-neon-yellow/5 p-2 border border-neon-yellow/20 max-h-full w-full">
+        {positions.map(pos=>(
+          <div key={pos} className="flex-1 flex flex-col items-center gap-0.5">
+            <span className="text-[8px] text-muted-foreground">{pos<13?pos:"🏠"}</span>
+            <div className="min-h-[60px] flex flex-col gap-0.5 items-center justify-end">
+              {playerPieces.map((p,i)=>p.pos===pos?<div key={`p${i}`} onClick={()=>handlePieceClick(i)} className="w-4 h-4 rounded-full bg-primary cursor-pointer hover:ring-2 ring-neon-yellow"/>:null)}
+              {aiPieces.map((p,i)=>p.pos===pos?<div key={`a${i}`} className="w-4 h-4 rounded-full bg-secondary"/>:null)}
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
     {turn==="player"&&!rolled&&!gameOver&&(
       <div className="text-center"><button onClick={()=>roll()} className="rounded-lg bg-neon-yellow px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90">🎲 ROLL DICE</button></div>

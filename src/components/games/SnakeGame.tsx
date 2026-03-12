@@ -107,13 +107,15 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
         <DifficultyBadge difficulty={difficulty} />
         <span className="font-display text-neon-yellow">🏆 {score}</span>
       </div>
-      <div className="grid gap-px mx-auto rounded-lg overflow-hidden bg-border/10" style={{gridTemplateColumns:`repeat(${SIZE},1fr)`,maxWidth:320}}>
-        {Array.from({length:SIZE},(_,y) => Array.from({length:SIZE},(_,x) => {
-          const isHead = snake[0].x===x && snake[0].y===y;
-          const isSnake = snakeSet.has(`${x},${y}`);
-          const isFood = food.x===x && food.y===y;
-          return <div key={`${x}-${y}`} className={`aspect-square ${isHead?"bg-neon-green":isSnake?"bg-neon-green/50":isFood?"bg-neon-yellow":"bg-muted/10"} rounded-sm`} />;
-        }))}
+      <div className="flex-1 min-h-0 flex items-center justify-center">
+        <div className="grid gap-px rounded-lg overflow-hidden bg-border/10" style={{gridTemplateColumns:`repeat(${SIZE},1fr)`,aspectRatio:'1/1',maxHeight:'100%',maxWidth:'100%'}}>
+          {Array.from({length:SIZE},(_,y) => Array.from({length:SIZE},(_,x) => {
+            const isHead = snake[0].x===x && snake[0].y===y;
+            const isSnake = snakeSet.has(`${x},${y}`);
+            const isFood = food.x===x && food.y===y;
+            return <div key={`${x}-${y}`} className={`aspect-square ${isHead?"bg-neon-green":isSnake?"bg-neon-green/50":isFood?"bg-neon-yellow":"bg-muted/10"} rounded-sm`} />;
+          }))}
+        </div>
       </div>
       <div className="grid grid-cols-3 gap-2 max-w-[160px] mx-auto flex-shrink-0">
         <div/><button onClick={() => changeDir({x:0,y:-1})} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↑</button><div/>
