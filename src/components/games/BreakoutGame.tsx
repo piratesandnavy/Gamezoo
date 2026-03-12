@@ -82,7 +82,7 @@ export default function BreakoutGame({ gameId, onGameOver }: GameComponentProps)
       s.bricks.forEach(br => {
         if (!br.alive) return;
         if (b.x>br.x && b.x<br.x+br.w && b.y>br.y && b.y<br.y+br.h) {
-          br.alive = false; b.dy*=-1; setScore(sc=>sc+20);
+          br.alive = false; b.dy*=-1; playBreak(); setScore(sc=>sc+20);
         }
       });
       if (s.bricks.every(br=>!br.alive)) { setScore(sc=>sc+500); setGameOver(true); }
