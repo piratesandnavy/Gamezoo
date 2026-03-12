@@ -13,6 +13,7 @@ import Profile from "./pages/Profile";
 import GamePage from "./pages/GamePage";
 import NotFound from "./pages/NotFound";
 import AdminBugReports from "./pages/AdminBugReports";
+import PaymentSuccess from "./pages/PaymentSuccess";
 
 const queryClient = new QueryClient();
 
@@ -32,6 +33,7 @@ const App = () => (
             <Route path="/profile" element={<Profile />} />
             <Route path="/game/:gameId" element={<GamePage />} />
             <Route path="/admin/bugs" element={<AdminBugReports />} />
+            <Route path="/payment-success" element={<PaymentSuccess />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
