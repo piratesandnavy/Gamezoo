@@ -4,6 +4,7 @@ import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
+import { playBounce, playBreak, playLoseLife, playVictory, playGameOver } from "@/lib/game-sounds";
 
 const W = 300, H = 400, COLS = 8, BRICK_ROWS = 5;
 const PADDLE_W = 50, BALL_R = 5;
