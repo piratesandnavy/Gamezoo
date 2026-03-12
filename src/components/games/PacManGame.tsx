@@ -135,6 +135,34 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
     return () => window.removeEventListener("keydown", handler);
   }, [started, gameOver, movePlayer]);
 
+  // Swipe gesture support
+  useEffect(() => {
+    if (!started || gameOver) return;
+    const el = gameAreaRef.current;
+    if (!el) return;
+    const onTouchStart = (e: TouchEvent) => {
+      const t = e.touches[0];
+      touchRef.current = { x: t.clientX, y: t.clientY };
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      if (!touchRef.current) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - touchRef.current.x;
+      const dy = t.clientY - touchRef.current.y;
+      touchRef.current = null;
+      const absDx = Math.abs(dx), absDy = Math.abs(dy);
+      if (Math.max(absDx, absDy) < 20) return; // too short
+      if (absDx > absDy) movePlayer(dx > 0 ? 1 : -1, 0);
+      else movePlayer(0, dy > 0 ? 1 : -1);
+    };
+    el.addEventListener("touchstart", onTouchStart, { passive: true });
+    el.addEventListener("touchend", onTouchEnd, { passive: true });
+    return () => {
+      el.removeEventListener("touchstart", onTouchStart);
+      el.removeEventListener("touchend", onTouchEnd);
+    };
+  }, [started, gameOver, movePlayer]);
+
   // Ghost movement — speed and aggression scale with difficulty
   useEffect(() => {
     if (!started || gameOver) return;
