@@ -447,9 +447,15 @@ export default function GamePage() {
             >
               <Minimize2 className="h-5 w-5" />
             </button>
-            <div className="origin-center" style={{ transform: "scale(2)" }}>
-              <div className="rounded-xl gradient-card neon-border overflow-hidden p-3">
-                <GameComponent gameId={gameId!} onGameOver={handleGameOver} />
+            <div className="flex items-center gap-6 px-8">
+              <div className="origin-center" style={{ transform: "scale(2)" }}>
+                <div className="rounded-xl gradient-card neon-border overflow-hidden p-3">
+                  <GameComponent gameId={gameId!} onGameOver={handleGameOver} />
+                </div>
+              </div>
+              <div className="flex flex-col gap-3 w-72 flex-shrink-0 self-center">
+                <BugReportForm defaultGameName={game.title} />
+                <ShareButton gameTitle={game.title} gameId={game.id} />
               </div>
             </div>
           </motion.div>
