@@ -45,7 +45,7 @@ export default function DonkeyKongGame({gameId,onGameOver}:GameComponentProps){
     const interval=setInterval(()=>{
       setBarrels(prev=>{
         const nb=prev.map(b=>({...b,y:b.y+1})).filter(b=>b.y<ROWS);
-        if(nb.some(b=>b.x===pRef.current.x&&b.y===pRef.current.y))setGameOver(true);
+        if(nb.some(b=>b.x===pRef.current.x&&b.y===pRef.current.y)){playHit();setGameOver(true);}
         return nb;
       });
     },barrelSpeed);
