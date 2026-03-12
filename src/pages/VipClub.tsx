@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import Footer from "@/components/Footer";
+
 import { Crown, Lock, Rocket } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/button";
