@@ -1,9 +1,10 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import { useParams, Navigate, Link } from "react-router-dom";
 import { useAuth } from "@/lib/auth-context";
 import { GAMES } from "@/lib/games-data";
 import { motion } from "framer-motion";
-import { ArrowLeft, Lock, Crown, Play, Star, Trophy, X, Bug } from "lucide-react";
+import { ArrowLeft, Lock, Crown, Play, Star, Trophy, X, Bug, Maximize, Minimize } from "lucide-react";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
