@@ -193,6 +193,7 @@ export const GAMES: Game[] = [
     rating: 4.6,
     color: "green",
     emoji: "🐸",
+    keywords: ["frogger"],
   },
   {
     id: "centipede",
