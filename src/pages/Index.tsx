@@ -277,7 +277,7 @@ export default function Index() {
 
       {/* Continue Playing - only when logged in and has history */}
       {isAuthenticated && recentGames.length > 0 && !searchQuery && (
-        <section className="container pb-10">
+        <section id="continue-playing" className="container pb-10">
           <div className="mb-6 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Toilet className="h-5 w-5 text-neon-yellow" />
