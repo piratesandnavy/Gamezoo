@@ -238,5 +238,128 @@ export function playUIClick() {
   osc("sine", 1000, 0.04, 0.03, t, 800, 0.02);
 }
 
+// ═══════════════════════════════════════════════════════════════
+//  ARCADE-SPECIFIC SOUNDS
+// ═══════════════════════════════════════════════════════════════
+
+/** Laser / shoot — 8-bit pew */
+export function playShoot() {
+  if (_muted) return;
+  const t = ctx().currentTime;
+  osc("square", 900, 0.1, 0.1, t, 300, 0.08);
+}
+
+/** Eat / chomp — quick ascending gulp */
+export function playEat() {
+  if (_muted) return;
+  const t = ctx().currentTime;
+  osc("sine", 500, 0.12, 0.07, t, 800, 0.05);
+}
+
+/** Hop / jump — bouncy sine rise */
+export function playJump() {
+  if (_muted) return;
+  const t = ctx().currentTime;
+  osc("sine", 280, 0.1, 0.14, t, 560, 0.1);
+}
+
+/** Hit / damage taken — distorted low buzz */
+export function playHit() {
+  if (_muted) return;
+  const t = ctx().currentTime;
+  osc("sawtooth", 300, 0.14, 0.2, t, 80, 0.18);
+}
+
+/** Stomp / squash enemy — punch down */
+export function playStomp() {
+  if (_muted) return;
+  const t = ctx().currentTime;
+  osc("square", 250, 0.15, 0.1, t, 100, 0.08);
+}
+
+/** Coin / pickup — bright two-tone ding */
+export function playCoin() {
+  if (_muted) return;
+  const t = ctx().currentTime;
+  osc("sine", 988, 0.14, 0.08, t);
+  osc("sine", 1319, 0.14, 0.12, t + 0.06);
+}
+
+/** Paddle bounce — short bright tap */
+export function playBounce() {
+  if (_muted) return;
+  const t = ctx().currentTime;
+  osc("triangle", 700, 0.1, 0.06, t, 900, 0.04);
+}
+
+/** Brick break — crunchy pop */
+export function playBreak() {
+  if (_muted) return;
+  const t = ctx().currentTime;
+  osc("square", 400, 0.1, 0.05, t, 200, 0.04);
+  osc("triangle", 800, 0.06, 0.08, t + 0.02);
+}
+
+/** Ball lost / life lost — descending wah */
+export function playLoseLife() {
+  if (_muted) return;
+  const t = ctx().currentTime;
+  osc("sine", 500, 0.12, 0.35, t, 100, 0.3);
+}
+
+/** Bumper hit (pinball) — springy boing */
+export function playBumper() {
+  if (_muted) return;
+  const t = ctx().currentTime;
+  osc("sine", 600, 0.14, 0.1, t, 1200, 0.06);
+  osc("triangle", 1200, 0.06, 0.08, t + 0.04);
+}
+
+/** Flipper — mechanical snap */
+export function playFlipper() {
+  if (_muted) return;
+  const t = ctx().currentTime;
+  osc("square", 500, 0.08, 0.04, t, 800, 0.03);
+}
+
+/** Dig — earthy crunch */
+export function playDig() {
+  if (_muted) return;
+  const c = ctx();
+  const t = c.currentTime;
+  const len = c.sampleRate * 0.06;
+  const buf = c.createBuffer(1, len, c.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
+  const src = c.createBufferSource();
+  src.buffer = buf;
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.08, t);
+  src.connect(g);
+  g.connect(master());
+  src.start(t);
+  src.stop(t + 0.06);
+  osc("sine", 250, 0.06, 0.08, t, 150, 0.06);
+}
+
+/** Splash — water death */
+export function playSplash() {
+  if (_muted) return;
+  const c = ctx();
+  const t = c.currentTime;
+  const len = c.sampleRate * 0.2;
+  const buf = c.createBuffer(1, len, c.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) * 0.8;
+  const src = c.createBufferSource();
+  src.buffer = buf;
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.1, t);
+  src.connect(g);
+  g.connect(master());
+  src.start(t);
+  src.stop(t + 0.2);
+}
+
 /** Explosion — reuse the explosion sound pattern */
 export { playExplosionSound as playExplosion } from "./explosionSound";
