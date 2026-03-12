@@ -1,0 +1,86 @@
+import { useState } from "react";
+import { Share2, Check, Link as LinkIcon } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { toast } from "sonner";
+
+export default function ShareButton({ gameTitle, gameId }: { gameTitle: string; gameId: string }) {
+  const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const shareUrl = `${window.location.origin}/game/${gameId}`;
+  const shareText = `🎮 Check out ${gameTitle} on GameZoo!`;
+
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      toast.success("Link copied!");
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error("Failed to copy link");
+    }
+  };
+
+  const handleNativeShare = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: gameTitle, text: shareText, url: shareUrl });
+      } catch { /* user cancelled */ }
+    } else {
+      handleCopyLink();
+    }
+  };
+
+  return (
+    <div className="mx-auto w-full max-w-xl rounded-xl gradient-card neon-border overflow-hidden">
+      <button
+        onClick={() => setOpen(!open)}
+        className="w-full flex items-center justify-between p-6 sm:px-8"
+      >
+        <div className="flex items-center gap-3">
+          <Share2 className="h-5 w-5 text-primary" />
+          <h2 className="font-display text-lg font-bold tracking-wide text-foreground">
+            SHARE THE FUN
+          </h2>
+        </div>
+        <motion.div animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.2 }}>
+          <svg className="h-5 w-5 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+        </motion.div>
+      </button>
+
+      <AnimatePresence mode="wait">
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="overflow-hidden"
+          >
+            <div className="px-6 pb-6 sm:px-8 space-y-3">
+              <p className="text-sm text-muted-foreground">
+                Share this game with friends and challenge them to beat your score!
+              </p>
+              <div className="flex gap-2">
+                <button
+                  onClick={handleCopyLink}
+                  className="flex-1 flex items-center justify-center gap-2 rounded-lg bg-muted/50 border border-border/30 px-4 py-2.5 font-display text-xs tracking-wider text-foreground hover:bg-muted transition-colors"
+                >
+                  {copied ? <Check className="h-4 w-4 text-neon-green" /> : <LinkIcon className="h-4 w-4" />}
+                  {copied ? "COPIED!" : "COPY LINK"}
+                </button>
+                <button
+                  onClick={handleNativeShare}
+                  className="flex-1 flex items-center justify-center gap-2 rounded-lg bg-primary/20 border border-primary/30 px-4 py-2.5 font-display text-xs tracking-wider text-primary hover:bg-primary/30 transition-colors"
+                >
+                  <Share2 className="h-4 w-4" />
+                  SHARE
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
