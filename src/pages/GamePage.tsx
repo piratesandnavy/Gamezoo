@@ -59,6 +59,14 @@ import GemSwap from "@/components/games/GemSwap";
 import CrystalChain from "@/components/games/CrystalChain";
 import PegPop from "@/components/games/PegPop";
 import BounceBlitz from "@/components/games/BounceBlitz";
+import SpiralDrop from "@/components/games/SpiralDrop";
+import RingFall from "@/components/games/RingFall";
+import StackSnap from "@/components/games/StackSnap";
+import TowerRise from "@/components/games/TowerRise";
+import BladeSpin from "@/components/games/BladeSpin";
+import StarStick from "@/components/games/StarStick";
+import ColorGate from "@/components/games/ColorGate";
+import HueHop from "@/components/games/HueHop";
 import { toast } from "sonner";
 
 import { useGameSession } from "@/hooks/use-game-session";
@@ -121,6 +129,14 @@ const GAME_COMPONENTS: Record<string, React.ComponentType<GameComponentProps>> =
   "crystal-chain": CrystalChain,
   "peg-pop": PegPop,
   "bounce-blitz": BounceBlitz,
+  "spiral-drop": SpiralDrop,
+  "ring-fall": RingFall,
+  "stack-snap": StackSnap,
+  "tower-rise": TowerRise,
+  "blade-spin": BladeSpin,
+  "star-stick": StarStick,
+  "color-gate": ColorGate,
+  "hue-hop": HueHop,
 };
 
 export default function GamePage() {
