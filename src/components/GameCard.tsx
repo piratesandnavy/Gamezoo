@@ -72,7 +72,7 @@ export default function GameCard({ game, index, showRank = false }: { game: Game
       <div className="p-3 sm:p-5 space-y-2 sm:space-y-3">
         <div className="flex items-start justify-between gap-1 sm:gap-2">
           <h3 className="font-display text-xs sm:text-base font-bold tracking-wide text-foreground line-clamp-1">{game.title}</h3>
-          <span className={`shrink-0 rounded-full px-1.5 sm:px-2 py-0.5 text-[8px] sm:text-[10px] font-display tracking-widest ${badge.cls}`}>
+          <span className={`shrink-0 rounded-full px-1.5 sm:px-2 py-0.5 text-[8px] sm:text-[10px] font-display tracking-widest hidden sm:inline ${badge.cls}`}>
             {badge.label}
           </span>
         </div>
