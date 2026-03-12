@@ -28,7 +28,18 @@ export default function Profile() {
   const [editing, setEditing] = useState(false);
   const [editUsername, setEditUsername] = useState("");
   const [referralCount, setReferralCount] = useState(0);
+  const [claimedMilestones, setClaimedMilestones] = useState<Set<number>>(new Set());
+  const [claimingMilestone, setClaimingMilestone] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const fetchMilestones = useCallback(async () => {
+    if (!user) return;
+    const { data } = await supabase
+      .from("referral_milestone_claims")
+      .select("milestone_count")
+      .eq("user_id", user.id);
+    if (data) setClaimedMilestones(new Set(data.map(d => d.milestone_count)));
+  }, [user]);
 
   useEffect(() => {
     if (!user) return;
@@ -37,7 +48,32 @@ export default function Profile() {
       .select("id", { count: "exact", head: true })
       .eq("referrer_id", user.id)
       .then(({ count }) => setReferralCount(count ?? 0));
-  }, [user]);
+    fetchMilestones();
+  }, [user, fetchMilestones]);
+
+  const handleClaimMilestone = async (milestoneCount: number, reward: string, gemAmount: number) => {
+    if (!user || claimingMilestone !== null) return;
+    setClaimingMilestone(milestoneCount);
+    try {
+      const { error } = await supabase
+        .from("referral_milestone_claims")
+        .insert({ user_id: user.id, milestone_count: milestoneCount, reward_text: reward });
+      if (error) throw error;
+      // Award gems
+      if (gemAmount > 0) {
+        await supabase
+          .from("profiles")
+          .update({ gems: (user.gems ?? 0) + gemAmount })
+          .eq("user_id", user.id);
+      }
+      setClaimedMilestones(prev => new Set([...prev, milestoneCount]));
+      toast.success(`🎉 Claimed: ${reward}!`);
+    } catch {
+      toast.error("Failed to claim reward");
+    } finally {
+      setClaimingMilestone(null);
+    }
+  };
 
   const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
