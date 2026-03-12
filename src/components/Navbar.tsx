@@ -66,6 +66,9 @@ export default function Navbar() {
         </div>
 
         <div className="flex items-center gap-1.5">
+          <Button variant="ghost" size="icon" onClick={toggleMute} className="text-muted-foreground hover:text-foreground" title={muted ? "Unmute sounds" : "Mute sounds"}>
+            {muted ? <VolumeOff className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+          </Button>
           {isAuthenticated && user ? (
             <>
               {user.isSubscribed && (
