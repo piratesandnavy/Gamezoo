@@ -177,7 +177,7 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
     return()=>clearInterval(interval);
   },[started,gameOver,difficulty.speedMultiplier]);
 
-  useEffect(()=>{if(gameOver&&!savedRef.current){savedRef.current=true;onGameOver(score,Math.round((Date.now()-startRef.current)/1000));}},[gameOver,score,onGameOver]);
+  useEffect(()=>{if(gameOver&&!savedRef.current){savedRef.current=true;if(!won)playGameOverSound();onGameOver(score,Math.round((Date.now()-startRef.current)/1000));}},[gameOver,won,score,onGameOver]);
 
   const restart=()=>{
     savedRef.current=false;startRef.current=Date.now();
