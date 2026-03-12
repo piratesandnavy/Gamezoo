@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playGameOver, playHit, playScore } from "@/lib/game-sounds";
 
 const W = 400, H = 350;
 const FRUITS = ["🍎", "🍊", "🍋", "🍉", "🍇", "🍓", "🥝", "🍌", "🍑"];
@@ -33,16 +34,16 @@ export default function ChopBlitz({ onGameOver }: GameComponentProps) {
       st.targets.forEach(t => {
         if (!t.chopped && Math.hypot(mx - t.x, my - t.y) < 28) {
           t.chopped = true;
-          if (t.bomb) { st.lives--; st.combo = 0; }
+          if (t.bomb) { playHit(); st.lives--; st.combo = 0; }
           else {
             const now = st.timer;
             if (now - st.lastChopT < 15) { st.combo++; } else { st.combo = 1; }
             st.lastChopT = now;
-            const pts = 30 * st.combo; st.score += pts; setScore(st.score);
+            const pts = 30 * st.combo; st.score += pts; playScore(); setScore(st.score);
             hit = true;
           }
           if (st.lives <= 0 && !st.over) {
-            st.over = true; setGameOver(true);
+            st.over = true; playGameOver(); setGameOver(true);
             if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
           }
         }
@@ -66,10 +67,10 @@ export default function ChopBlitz({ onGameOver }: GameComponentProps) {
       }
       // expire
       st.targets.forEach(t => {
-        if (!t.chopped && !t.bomb && st.timer - t.spawnT > t.lifespan) { t.chopped = true; st.lives--; st.combo = 0; }
+        if (!t.chopped && !t.bomb && st.timer - t.spawnT > t.lifespan) { t.chopped = true; playHit(); st.lives--; st.combo = 0; }
       });
       if (st.lives <= 0 && !st.over) {
-        st.over = true; setGameOver(true);
+        st.over = true; playGameOver(); setGameOver(true);
         if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
       }
       st.targets = st.targets.filter(t => !t.chopped || st.timer - t.spawnT < t.lifespan + 15);

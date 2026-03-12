@@ -4,6 +4,7 @@ import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
+import { playGameOver, playHit, playScore } from "@/lib/game-sounds";
 
 const W = 400, H = 350;
 const FRUITS = ["🍎", "🍊", "🍋", "🍉", "🍇", "🍓", "🥝"];
@@ -77,8 +78,8 @@ export default function SliceStorm({ onGameOver }: GameComponentProps) {
           st.fruits.forEach(f => {
             if (!f.sliced && Math.hypot(st.mx - f.x, st.my - f.y) < 25) {
               f.sliced = true;
-              if (f.bomb) { st.lives--; if (st.lives <= 0 && !st.over) { st.over = true; setGameOver(true); if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); } } }
-              else { st.score += 50; setScore(st.score); }
+              if (f.bomb) { playHit(); st.lives--; if (st.lives <= 0 && !st.over) { st.over = true; playGameOver(); setGameOver(true); if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); } } }
+              else { st.score += 50; playScore(); setScore(st.score); }
             }
           });
         }
@@ -87,10 +88,10 @@ export default function SliceStorm({ onGameOver }: GameComponentProps) {
 
       // missed fruits
       st.fruits.forEach(f => {
-        if (!f.sliced && !f.bomb && f.y > H + 40) { st.lives--; f.sliced = true; }
+        if (!f.sliced && !f.bomb && f.y > H + 40) { playHit(); st.lives--; f.sliced = true; }
       });
       if (st.lives <= 0 && !st.over) {
-        st.over = true; setGameOver(true);
+        st.over = true; playGameOver(); setGameOver(true);
         if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
       }
       st.fruits = st.fruits.filter(f => f.y < H + 60 || !f.sliced);

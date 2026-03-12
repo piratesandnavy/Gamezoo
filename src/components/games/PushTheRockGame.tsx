@@ -3,6 +3,7 @@ import { ArrowUp, ArrowDown, ArrowLeft, ArrowRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { playExplosionSound } from "@/lib/explosionSound";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playGameOver } from "@/lib/game-sounds";
 
 // ── Map Data ──────────────────────────────────────────
 const MAP_DATA = [
@@ -239,7 +240,7 @@ export default function PushTheRockGame({ gameId, onGameOver }: GameComponentPro
         setExplosionReport(coastalHits);
       }
       const allLand = getAllLandCells();
-      if (allLand.every(c => newDestroyed.has(`${c.row},${c.col}`))) setGameOver(true);
+      if (allLand.every(c => newDestroyed.has(`${c.row},${c.col}`))) playGameOver(); setGameOver(true);
     }, 1200);
 
     updateDb({ destroyed_cells: Array.from(newDestroyed), polluted_cells: Array.from(newPolluted), bomb_start_time: null, game_over: false });

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playCoin, playGameOver, playHit, playScore } from "@/lib/game-sounds";
 
 const W = 400, H = 300;
 
@@ -66,7 +67,7 @@ export default function JetBlitz({ onGameOver }: GameComponentProps) {
           if (st.y < z.y1 || st.y + 16 > z.y2) {
             // near the zapper bar
             if (Math.abs(z.x - 40) < 12) {
-              if (!st.over) { st.over = true; setGameOver(true); if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); } }
+              if (!st.over) { st.over = true; playGameOver(); setGameOver(true); if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); } }
             }
           }
         }
@@ -74,7 +75,7 @@ export default function JetBlitz({ onGameOver }: GameComponentProps) {
 
       st.coins.forEach(co => {
         if (!co.collected && Math.hypot(40 - co.x, st.y + 8 - co.y) < 16) {
-          co.collected = true; st.score += 25; setScore(st.score);
+          co.collected = true; st.score += 25; playScore(); setScore(st.score);
         }
       });
 

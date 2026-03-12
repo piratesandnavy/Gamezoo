@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playGameOver, playHit, playScore } from "@/lib/game-sounds";
 
 const W = 400, H = 280;
 
@@ -86,7 +87,7 @@ export default function SlopeSurf({ onGameOver }: GameComponentProps) {
           // going downhill while diving = boost!
           st.boost = Math.min(st.boost + 0.15, 4);
           st.perfect++;
-          if (st.perfect > 10) { st.score += 5; setScore(st.score); }
+          if (st.perfect > 10) { st.score += 5; playScore(); setScore(st.score); }
         } else if (slope < -0.15) {
           // going uphill, launch!
           st.vy = -(2 + st.boost * 1.5);
@@ -104,7 +105,7 @@ export default function SlopeSurf({ onGameOver }: GameComponentProps) {
       // out of bounds
       if (st.birdY < -50) st.birdY = -50;
       if (st.birdY > H + 20) {
-        st.over = true; setGameOver(true);
+        st.over = true; playGameOver(); setGameOver(true);
         if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
       }
 

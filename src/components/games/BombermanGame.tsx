@@ -4,6 +4,7 @@ import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
+import { playGameOver, playScore } from "@/lib/game-sounds";
 
 const SIZE=9;type Cell="wall"|"floor"|"bomb"|"fire"|"block";
 function initGrid():Cell[][]{
@@ -37,12 +38,12 @@ export default function BombermanGame({gameId,onGameOver}:GameComponentProps){
         [[0,1],[0,-1],[1,0],[-1,0]].forEach(([dx,dy])=>{
           const nx=bx+dx,ny=by+dy;
           if(nx>=0&&nx<SIZE&&ny>=0&&ny<SIZE&&g[ny][nx]!=="wall"){
-            if(g[ny][nx]==="block"){g[ny][nx]="fire";setScore(s=>s+10);}
+            if(g[ny][nx]==="block"){g[ny][nx]="fire";playScore(); setScore(s=>s+10);}
             else g[ny][nx]="fire";
           }
         });
-        setEnemies(prev=>prev.map(e=>{if(e.alive&&g[e.y]?.[e.x]==="fire"){setScore(s=>s+100);return{...e,alive:false};}return e;}));
-        if(g[pRef.current.y]?.[pRef.current.x]==="fire")setGameOver(true);
+        setEnemies(prev=>prev.map(e=>{if(e.alive&&g[e.y]?.[e.x]==="fire"){playScore(); setScore(s=>s+100);return{...e,alive:false};}return e;}));
+        if(g[pRef.current.y]?.[pRef.current.x]==="fire")playGameOver(); setGameOver(true);
         setTimeout(()=>setGrid(prev=>prev.map(r=>r.map(c=>c==="fire"?"floor":c))),500);
         return g;
       });
@@ -53,7 +54,7 @@ export default function BombermanGame({gameId,onGameOver}:GameComponentProps){
     if(gameOver)return;const nx=pRef.current.x+dx,ny=pRef.current.y+dy;
     if(nx<0||nx>=SIZE||ny<0||ny>=SIZE)return;
     const cell=grid[ny][nx];if(cell==="wall"||cell==="block"||cell==="bomb")return;
-    if(cell==="fire"){setGameOver(true);return;}
+    if(cell==="fire"){playGameOver(); setGameOver(true);return;}
     pRef.current={x:nx,y:ny};setPx(nx);setPy(ny);
   },[gameOver,grid]);
 
@@ -80,13 +81,13 @@ export default function BombermanGame({gameId,onGameOver}:GameComponentProps){
       });
       const pick=Math.random()<chaseProbability?sorted[0]:dirs[Math.floor(Math.random()*dirs.length)];
       const ne={...e,x:e.x+pick[0],y:e.y+pick[1]};
-      if(ne.x===pRef.current.x&&ne.y===pRef.current.y)setGameOver(true);
+      if(ne.x===pRef.current.x&&ne.y===pRef.current.y)playGameOver(); setGameOver(true);
       return ne;
     }));},enemySpeed);return()=>clearInterval(interval);
   },[started,gameOver,grid,difficulty.speedMultiplier,difficulty.index]);
 
   const won=enemies.every(e=>!e.alive);
-  useEffect(()=>{if(won&&started&&!gameOver){setScore(s=>s+300);setGameOver(true);}},[won,started,gameOver]);
+  useEffect(()=>{if(won&&started&&!gameOver){playScore(); setScore(s=>s+300);playGameOver(); setGameOver(true);}},[won,started,gameOver]);
   useEffect(()=>{if(gameOver&&!savedRef.current){savedRef.current=true;onGameOver(score,Math.round((Date.now()-startRef.current)/1000));}},[gameOver,score,onGameOver]);
 
   const restart=()=>{savedRef.current=false;startRef.current=Date.now();setGrid(initGrid());setPx(0);setPy(0);pRef.current={x:0,y:0};setEnemies([{x:8,y:8,alive:true},{x:6,y:6,alive:true}]);setScore(0);setGameOver(false);setStarted(true);};

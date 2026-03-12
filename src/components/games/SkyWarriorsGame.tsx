@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playCoin, playGameOver, playHit, playScore, playShoot } from "@/lib/game-sounds";
 
 interface Enemy {
   id: number;
@@ -54,7 +55,7 @@ export default function SkyWarriorsGame({ gameId, onGameOver }: GameComponentPro
 
   const restart = () => {
     savedRef.current = false;
-    setScore(0);
+    playScore(); setScore(0);
     setPlayerX(50);
     playerXRef.current = 50;
     setEnemies([]);
@@ -148,7 +149,7 @@ export default function SkyWarriorsGame({ gameId, onGameOver }: GameComponentPro
             const newHp = h - reached.length;
             if (newHp <= 0) {
               gameOverRef.current = true;
-              setGameOver(true);
+              playGameOver(); setGameOver(true);
             }
             return Math.max(0, newHp);
           });
@@ -170,7 +171,7 @@ export default function SkyWarriorsGame({ gameId, onGameOver }: GameComponentPro
           });
           const killed = updated.filter(e => e.hp <= 0);
           if (killed.length > 0) {
-            setScore(s => s + killed.reduce((acc, e) => acc + e.maxHp * 15, 0));
+            playScore(); setScore(s => s + killed.reduce((acc, e) => acc + e.maxHp * 15, 0));
           }
           return updated.filter(e => e.hp > 0);
         });
@@ -178,7 +179,7 @@ export default function SkyWarriorsGame({ gameId, onGameOver }: GameComponentPro
       });
 
       // Wave progression
-      setScore(s => {
+      playScore(); setScore(s => {
         if (s > 0 && s % 200 === 0) setWave(w => w + 1);
         return s;
       });

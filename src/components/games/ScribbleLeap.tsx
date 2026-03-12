@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playGameOver, playHit, playJump, playScore } from "@/lib/game-sounds";
 
 const W = 300, H = 400, PW = 50, PH = 8, PLAYER_R = 10, JUMP_V = -7;
 
@@ -24,7 +25,7 @@ export default function ScribbleLeap({ onGameOver }: GameComponentProps) {
 
   const reset = () => {
     s.current = { px: W / 2, py: H * 0.7, vy: JUMP_V, plats: genPlats(H, 20), maxH: 0, score: 0, over: false, keys: new Set() };
-    savedRef.current = false; setScore(0); setGameOver(false); setStarted(false); startRef.current = Date.now();
+    savedRef.current = false; playScore(); setScore(0); setGameOver(false); setStarted(false); startRef.current = Date.now();
   };
 
   useEffect(() => {
@@ -49,7 +50,7 @@ export default function ScribbleLeap({ onGameOver }: GameComponentProps) {
       if (st.py < H * 0.4) {
         const shift = H * 0.4 - st.py;
         st.py = H * 0.4; st.plats.forEach(p => p.y += shift);
-        st.maxH += shift; st.score = Math.floor(st.maxH / 10); setScore(st.score);
+        st.maxH += shift; st.score = Math.floor(st.maxH / 10); playScore(); setScore(st.score);
         // remove off-screen, add new
         st.plats = st.plats.filter(p => p.y < H + 20);
         while (st.plats.length < 15) {
@@ -71,7 +72,7 @@ export default function ScribbleLeap({ onGameOver }: GameComponentProps) {
 
       // fall off
       if (st.py > H + 50 && !st.over) {
-        st.over = true; setGameOver(true);
+        st.over = true; playGameOver(); setGameOver(true);
         if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
       }
 

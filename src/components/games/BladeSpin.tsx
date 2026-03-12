@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playGameOver, playHit, playLevelUp, playScore } from "@/lib/game-sounds";
 
 const W = 350, H = 450;
 
@@ -55,24 +56,24 @@ export default function BladeSpin({ onGameOver }: GameComponentProps) {
           }
 
           if (hit) {
-            st.over = true; setGameOver(true);
+            st.over = true; playGameOver(); setGameOver(true);
             if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
           } else {
             st.knives.push({ angle: normalizedNew, stuck: true });
             st.knifeCount--;
             st.score += 10;
-            setScore(st.score);
+            playScore(); setScore(st.score);
 
             if (st.knifeCount <= 0) {
               // next level
-              st.level++;
+              playLevelUp(); st.level++;
               st.knifeCount = 8 + st.level;
               st.knives = [];
               st.logSpeed = 0.015 + st.level * 0.005;
               // add direction changes
               if (st.level > 2) st.logSpeed *= (Math.random() > 0.5 ? 1 : -1);
               st.score += 50;
-              setScore(st.score);
+              playScore(); setScore(st.score);
             }
           }
           st.throwing = false;

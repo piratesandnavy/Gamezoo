@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playGameOver, playHit, playScore } from "@/lib/game-sounds";
 
 const W = 300, H = 500;
 
@@ -21,7 +22,7 @@ export default function TowerRise({ onGameOver }: GameComponentProps) {
 
   const reset = () => {
     s.current = { tower: [], craneX: 0, craneDir: 1, dropping: null, score: 0, over: false, speed: 2, blockW: 80, scrollY: 0, colors: s.current.colors };
-    savedRef.current = false; setScore(0); setGameOver(false); setStarted(false); startRef.current = Date.now();
+    savedRef.current = false; playScore(); setScore(0); setGameOver(false); setStarted(false); startRef.current = Date.now();
   };
 
   useEffect(() => {
@@ -61,7 +62,7 @@ export default function TowerRise({ onGameOver }: GameComponentProps) {
             const prev = st.tower[st.tower.length - 1];
             const overlap = Math.min(st.dropping.x + st.dropping.w, prev.x + prev.w) - Math.max(st.dropping.x, prev.x);
             if (overlap <= 0) {
-              st.over = true; setGameOver(true);
+              st.over = true; playGameOver(); setGameOver(true);
               if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
               st.dropping = null;
               return;
@@ -72,7 +73,7 @@ export default function TowerRise({ onGameOver }: GameComponentProps) {
           st.tower.push({ ...st.dropping });
           st.score += 10;
           st.speed = Math.min(5, 2 + st.tower.length * 0.15);
-          setScore(st.score);
+          playScore(); setScore(st.score);
           st.dropping = null;
 
           // scroll

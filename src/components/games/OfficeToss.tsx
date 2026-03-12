@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playGameOver, playHit, playScore } from "@/lib/game-sounds";
 
 const W = 350, H = 400, G = 0.18;
 
@@ -27,7 +28,7 @@ export default function OfficeToss({ onGameOver }: GameComponentProps) {
     const st = s.current;
     st.round++;
     if (st.round >= st.maxRounds) {
-      st.over = true; setGameOver(true); setScore(st.score);
+      st.over = true; playGameOver(); setGameOver(true); setScore(st.score);
       if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
       return;
     }
@@ -86,7 +87,7 @@ export default function OfficeToss({ onGameOver }: GameComponentProps) {
           st.paper.landed = true;
           const dist = Math.abs(st.paper.x - st.binX);
           const pts = dist < 8 ? 150 : dist < 20 ? 100 : 50;
-          st.score += pts; setScore(st.score);
+          st.score += pts; playScore(); setScore(st.score);
           setTimeout(() => nextRound(), 500);
         }
         // missed

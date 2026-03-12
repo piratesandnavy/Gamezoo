@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playGameOver, playHit, playScore } from "@/lib/game-sounds";
 
 const W = 450, H = 300;
 
@@ -59,7 +60,7 @@ export default function WaveRider({ onGameOver }: GameComponentProps) {
 
         // air bonus landing
         if (st.airTime > 20) {
-          st.combo++; st.score += st.airTime * st.combo; setScore(st.score);
+          st.combo++; st.score += st.airTime * st.combo; playScore(); setScore(st.score);
           st.bestAir = Math.max(st.bestAir, st.airTime);
         }
         st.airTime = 0;
@@ -70,7 +71,7 @@ export default function WaveRider({ onGameOver }: GameComponentProps) {
         } else if (slope < -0.15) {
           st.speed = Math.max(1, st.speed - 0.05);
           if (st.speed < 1.2 && !st.over) {
-            st.over = true; setGameOver(true);
+            st.over = true; playGameOver(); setGameOver(true);
             if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
           }
         }
@@ -83,7 +84,7 @@ export default function WaveRider({ onGameOver }: GameComponentProps) {
 
       st.offset += st.speed;
       st.score += Math.floor(st.speed * 0.5);
-      setScore(st.score);
+      playScore(); setScore(st.score);
 
       // draw ocean
       const grad = ctx.createLinearGradient(0, 0, 0, H);

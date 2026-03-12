@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { motion, AnimatePresence } from "framer-motion";
+import { playCoin, playGameOver, playScore } from "@/lib/game-sounds";
 
 interface Question {
   question: string;
@@ -64,7 +65,7 @@ export default function QuizBlitzGame({ gameId, onGameOver }: GameComponentProps
     savedRef.current = false;
     setQuestions(shuffle(QUESTIONS).slice(0, 10));
     setCurrent(0);
-    setScore(0);
+    playScore(); setScore(0);
     setStreak(0);
     setSelected(null);
     setTimeLeft(10);
@@ -87,7 +88,7 @@ export default function QuizBlitzGame({ gameId, onGameOver }: GameComponentProps
 
   const nextQuestion = useCallback(() => {
     if (current + 1 >= questions.length) {
-      setGameOver(true);
+      playGameOver(); setGameOver(true);
     } else {
       setCurrent(c => c + 1);
       setSelected(null);
@@ -105,7 +106,7 @@ export default function QuizBlitzGame({ gameId, onGameOver }: GameComponentProps
     if (isCorrect) {
       const bonus = streak >= 3 ? 30 : streak >= 2 ? 20 : 10;
       const timeBonus = timeLeft * 5;
-      setScore(s => s + bonus + timeBonus);
+      playScore(); setScore(s => s + bonus + timeBonus);
       setStreak(s => s + 1);
     } else {
       setStreak(0);

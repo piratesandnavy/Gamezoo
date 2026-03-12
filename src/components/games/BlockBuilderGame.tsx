@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playGameOver } from "@/lib/game-sounds";
 
 const GRID_SIZE = 12;
 const UNDO_REDO_COST = 100;

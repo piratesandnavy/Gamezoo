@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playCoin, playGameOver, playHit, playLevelUp, playScore } from "@/lib/game-sounds";
 
 const W = 350, H = 450;
 
@@ -63,7 +64,7 @@ export default function StarStick({ onGameOver }: GameComponentProps) {
             if (diff < 0.22) { hitStar = true; break; }
           }
           if (hitStar) {
-            st.over = true; setGameOver(true);
+            st.over = true; playGameOver(); setGameOver(true);
             if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
           } else {
             st.stars.push({ angle: newAngle });
@@ -78,12 +79,12 @@ export default function StarStick({ onGameOver }: GameComponentProps) {
             });
             setScore(st.score);
             if (st.ammo <= 0) {
-              st.level++; st.ammo = 10 + st.level;
+              playLevelUp(); st.level++; st.ammo = 10 + st.level;
               st.stars = []; st.apples = [];
               for (let i = 0; i < 1 + st.level; i++) st.apples.push({ angle: Math.random() * Math.PI * 2, collected: false });
               st.discSpeed = 0.02 + st.level * 0.008;
               if (st.level > 2 && Math.random() > 0.5) st.discSpeed *= -1;
-              st.score += 30; setScore(st.score);
+              st.score += 30; playScore(); setScore(st.score);
             }
           }
           st.throwing = false;

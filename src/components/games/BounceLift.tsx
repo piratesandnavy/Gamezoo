@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playBounce, playGameOver, playHit, playJump, playScore } from "@/lib/game-sounds";
 
 const W = 300, H = 450;
 
@@ -25,7 +26,7 @@ export default function BounceLift({ onGameOver }: GameComponentProps) {
       plats.push({ x: Math.random() * (W - 60), y: H - 40 - i * 40, w: 55, type: "normal" });
     }
     s.current = { px: W / 2, py: H - 60, vy: -7, mouseX: W / 2, platforms: plats, cameraY: 0, score: 0, over: false, maxHeight: 0 };
-    savedRef.current = false; setScore(0); setGameOver(false); setStarted(false); startRef.current = Date.now();
+    savedRef.current = false; playScore(); setScore(0); setGameOver(false); setStarted(false); startRef.current = Date.now();
   };
 
   useEffect(() => {
@@ -81,9 +82,9 @@ export default function BounceLift({ onGameOver }: GameComponentProps) {
             if (p.type === "break") {
               p.y = 99999; // remove
             } else if (p.type === "spring") {
-              st.vy = -12;
+              playJump(); st.vy = -12;
             } else {
-              st.vy = -7;
+              playJump(); st.vy = -7;
             }
           }
         });
@@ -103,7 +104,7 @@ export default function BounceLift({ onGameOver }: GameComponentProps) {
       if (height > st.maxHeight) {
         st.maxHeight = height;
         st.score = height;
-        setScore(st.score);
+        playScore(); setScore(st.score);
       }
 
       // spawn new platforms above
@@ -124,7 +125,7 @@ export default function BounceLift({ onGameOver }: GameComponentProps) {
 
       // fell off screen
       if (st.py > H + 30) {
-        st.over = true; setGameOver(true);
+        st.over = true; playGameOver(); setGameOver(true);
         if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
       }
 

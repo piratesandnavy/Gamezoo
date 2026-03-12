@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playGameOver, playHit, playScore } from "@/lib/game-sounds";
 
 const W = 350, H = 400, G = 0.12;
 
@@ -29,7 +30,7 @@ export default function DartFling({ onGameOver }: GameComponentProps) {
     const st = s.current;
     st.round++;
     if (st.round >= st.maxRounds) {
-      st.over = true; setGameOver(true); setScore(st.score);
+      st.over = true; playGameOver(); setGameOver(true); setScore(st.score);
       if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
       return;
     }
@@ -92,7 +93,7 @@ export default function DartFling({ onGameOver }: GameComponentProps) {
           st.dart.stuck = true;
           let pts = 0;
           for (const ring of rings) { if (dist <= ring.r) { pts = ring.pts; break; } }
-          st.score += pts; setScore(st.score);
+          st.score += pts; playScore(); setScore(st.score);
           setTimeout(() => nextRound(), 500);
         }
         if (st.dart.y > H + 20 || st.dart.x < -20 || st.dart.x > W + 20) {

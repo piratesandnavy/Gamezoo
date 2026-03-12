@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playBounce, playGameOver, playHit, playLevelUp, playScore } from "@/lib/game-sounds";
 
 const W = 350, H = 400;
 
@@ -122,10 +123,10 @@ export default function ThreadDrop({ onGameOver }: GameComponentProps) {
       // check buckets
       st.buckets.forEach(b => {
         if (st.ball.x > b.x && st.ball.x < b.x + b.w && st.ball.y + st.ball.r > b.y) {
-          st.score += b.points; setScore(st.score);
-          st.level++;
+          st.score += b.points; playScore(); setScore(st.score);
+          playLevelUp(); st.level++;
           if (st.level >= 6) {
-            st.over = true; setGameOver(true);
+            st.over = true; playGameOver(); setGameOver(true);
             if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
           } else {
             const nl = makeLevel(st.level);
@@ -136,7 +137,7 @@ export default function ThreadDrop({ onGameOver }: GameComponentProps) {
 
       // fell off
       if (st.ball.y > H + 30 && !st.over) {
-        st.over = true; setGameOver(true);
+        st.over = true; playGameOver(); setGameOver(true);
         if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
       }
 

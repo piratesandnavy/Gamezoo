@@ -1,6 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { playCoin, playGameOver, playLevelUp } from "@/lib/game-sounds";
 
 interface Character {
   name: string;
@@ -155,7 +156,7 @@ export default function ShadowQuestGame({ gameId, onGameOver }: GameComponentPro
 
     if (newHp <= 0) {
       setPlayer(p => ({ ...p, hp: 0 }));
-      setGameOver(true);
+      playGameOver(); setGameOver(true);
       addLog("💀 You have fallen...");
     } else {
       setPlayer(p => ({ ...p, hp: newHp }));
