@@ -367,7 +367,7 @@ export default function Index() {
       </section>
 
       <SuggestGameForm />
-      <BugReportForm />
+      <BugReportForm externalOpen={bugReportOpen} />
 
       {/* Footer */}
       <footer className="mt-16 mb-8 text-center space-y-1">
