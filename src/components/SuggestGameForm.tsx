@@ -280,7 +280,7 @@ export default function SuggestGameForm() {
                 <Button
                   type="submit"
                   disabled={loading}
-                  className="w-full font-display text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan"
+                  className="w-full font-display text-xs tracking-wider bg-gradient-to-r from-yellow-500 via-amber-400 to-yellow-500 text-background hover:from-yellow-400 hover:via-amber-300 hover:to-yellow-400 shadow-[0_0_20px_hsl(45,100%,50%,0.3)] hover:shadow-[0_0_30px_hsl(45,100%,50%,0.5)]"
                 >
                   {loading ? (
                     <Loader2 className="h-4 w-4 animate-spin mr-2" />
