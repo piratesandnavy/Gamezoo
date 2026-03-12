@@ -29,6 +29,7 @@ export default function StatsBar() {
   const { user, isAuthenticated } = useAuth();
   const [showLevels, setShowLevels] = useState(false);
   const [showGemShop, setShowGemShop] = useState(false);
+  const [showPointsMilestone, setShowPointsMilestone] = useState(false);
   const [purchasing, setPurchasing] = useState<string | null>(null);
 
   if (!user) return null;
