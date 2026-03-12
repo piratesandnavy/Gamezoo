@@ -509,6 +509,7 @@ export default function GamePage() {
           {isFullscreen && !isMobile && canAccess && GameComponent && (
             <div className="flex-1 min-w-0 flex flex-col gap-3 p-4 items-center justify-center overflow-y-auto pointer-events-auto max-w-sm mx-auto">
               <div className="rounded-xl gradient-card neon-border p-4 text-center space-y-2">
+                <span className="text-4xl">{game.emoji}</span>
                 <p className="font-display text-sm tracking-wider text-foreground">{game.title}</p>
                 <div className="flex items-center justify-center gap-3 text-xs text-muted-foreground">
                   <span className="flex items-center gap-1"><Play className="h-3 w-3" /> {stats?.totalPlayed ?? 0}</span>
