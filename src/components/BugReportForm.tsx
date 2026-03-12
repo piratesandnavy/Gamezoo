@@ -12,7 +12,7 @@ import { GAMES } from "@/lib/games-data";
 
 const BUG_REPORT_GEMS_REWARD = 5;
 
-export default function BugReportForm({ externalOpen }: { externalOpen?: boolean }) {
+export default function BugReportForm({ externalOpen, defaultGameName }: { externalOpen?: boolean; defaultGameName?: string }) {
   const { user, isAuthenticated, refreshProfile } = useAuth();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -25,7 +25,11 @@ export default function BugReportForm({ externalOpen }: { externalOpen?: boolean
       }, 100);
     }
   }, [externalOpen]);
-  const [gameName, setGameName] = useState("");
+  const [gameName, setGameName] = useState(defaultGameName || "");
+
+  useEffect(() => {
+    if (defaultGameName) setGameName(defaultGameName);
+  }, [defaultGameName]);
   const [description, setDescription] = useState("");
   const [screenshot, setScreenshot] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
