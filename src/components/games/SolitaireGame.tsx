@@ -273,6 +273,7 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
         setColumns(newCols);
       }
       setMoves((m) => m + 1);
+      playFoundation();
     }
     setSelected(null);
   };
