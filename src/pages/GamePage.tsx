@@ -13,6 +13,33 @@ import SkyWarriorsGame from "@/components/games/SkyWarriorsGame";
 import QuizBlitzGame from "@/components/games/QuizBlitzGame";
 import BlockBuilderGame from "@/components/games/BlockBuilderGame";
 import ShadowQuestGame from "@/components/games/ShadowQuestGame";
+import TetrisGame from "@/components/games/TetrisGame";
+import MinesweeperGame from "@/components/games/MinesweeperGame";
+import MahjongGame from "@/components/games/MahjongGame";
+import PacManGame from "@/components/games/PacManGame";
+import SpaceInvadersGame from "@/components/games/SpaceInvadersGame";
+import DonkeyKongGame from "@/components/games/DonkeyKongGame";
+import GalagaGame from "@/components/games/GalagaGame";
+import FroggerGame from "@/components/games/FroggerGame";
+import CentipedeGame from "@/components/games/CentipedeGame";
+import AsteroidsGame from "@/components/games/AsteroidsGame";
+import BreakoutGame from "@/components/games/BreakoutGame";
+import PongGame from "@/components/games/PongGame";
+import MissileCommandGame from "@/components/games/MissileCommandGame";
+import QbertGame from "@/components/games/QbertGame";
+import DigDugGame from "@/components/games/DigDugGame";
+import SuperMarioGame from "@/components/games/SuperMarioGame";
+import SnakeGame from "@/components/games/SnakeGame";
+import BombermanGame from "@/components/games/BombermanGame";
+import DuckHuntGame from "@/components/games/DuckHuntGame";
+import PitfallGame from "@/components/games/PitfallGame";
+import PinballGame from "@/components/games/PinballGame";
+import SolitaireGame from "@/components/games/SolitaireGame";
+import ChessGame from "@/components/games/ChessGame";
+import CheckersGame from "@/components/games/CheckersGame";
+import BackgammonGame from "@/components/games/BackgammonGame";
+import SudokuGame from "@/components/games/SudokuGame";
+import CrosswordGame from "@/components/games/CrosswordGame";
 import { toast } from "sonner";
 
 import { useGameSession } from "@/hooks/use-game-session";
@@ -29,6 +56,33 @@ const GAME_COMPONENTS: Record<string, React.ComponentType<GameComponentProps>> =
   game4: QuizBlitzGame,
   game5: BlockBuilderGame,
   game6: ShadowQuestGame,
+  tetris: TetrisGame,
+  minesweeper: MinesweeperGame,
+  mahjong: MahjongGame,
+  pacman: PacManGame,
+  "space-invaders": SpaceInvadersGame,
+  "donkey-kong": DonkeyKongGame,
+  galaga: GalagaGame,
+  frogger: FroggerGame,
+  centipede: CentipedeGame,
+  asteroids: AsteroidsGame,
+  breakout: BreakoutGame,
+  pong: PongGame,
+  "missile-command": MissileCommandGame,
+  qbert: QbertGame,
+  "dig-dug": DigDugGame,
+  "super-mario": SuperMarioGame,
+  snake: SnakeGame,
+  bomberman: BombermanGame,
+  "duck-hunt": DuckHuntGame,
+  pitfall: PitfallGame,
+  pinball: PinballGame,
+  solitaire: SolitaireGame,
+  chess: ChessGame,
+  checkers: CheckersGame,
+  backgammon: BackgammonGame,
+  sudoku: SudokuGame,
+  crossword: CrosswordGame,
 };
 
 export default function GamePage() {
