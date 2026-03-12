@@ -245,9 +245,11 @@ export default function Index() {
             <Clock className="h-5 w-5 text-neon-yellow" />
             <h2 className="font-display text-xl font-bold tracking-wide text-foreground">CONTINUE PLAYING</h2>
           </div>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="flex gap-6 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-hide">
             {recentGames.map((game, i) => (
-              <GameCard key={game.id} game={game} index={i} />
+              <div key={game.id} className="w-[280px] sm:w-[300px] snap-start shrink-0">
+                <GameCard game={game} index={i} />
+              </div>
             ))}
           </div>
         </section>
