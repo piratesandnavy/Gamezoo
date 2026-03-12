@@ -418,6 +418,9 @@ export default function GamePage() {
             )}
           </div>
         </motion.div>
+
+        {/* Bug Report */}
+        <BugReportForm defaultGameName={game.title} />
       </div>
 
       {/* Leaderboard popup */}
