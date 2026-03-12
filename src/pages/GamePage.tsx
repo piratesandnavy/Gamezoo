@@ -502,7 +502,7 @@ export default function GamePage() {
                 <p className="font-display text-sm tracking-wider text-foreground">{game.title}</p>
                 <div className="flex items-center justify-center gap-3 text-xs text-muted-foreground">
                   <span className="flex items-center gap-1"><Play className="h-3 w-3" /> {stats?.totalPlayed ?? 0}</span>
-                  <span className="flex items-center gap-1"><Trophy className="h-3 w-3 text-neon-yellow" /> {leaderboard?.[0]?.score ?? 0}</span>
+                  <span className="flex items-center gap-1"><Trophy className="h-3 w-3 text-neon-yellow" /> {leaderboard?.top?.[0]?.score ?? 0}</span>
                   <span className="flex items-center gap-1"><Star className="h-3 w-3 text-neon-yellow" /> {ratingData?.avg ?? 0}</span>
                 </div>
               </div>
