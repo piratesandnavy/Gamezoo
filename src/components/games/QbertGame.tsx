@@ -74,7 +74,7 @@ export default function QbertGame({gameId,onGameOver}:GameComponentProps){
         });
         const pick=Math.random()<chaseProbability?sorted[0]:dirs[Math.floor(Math.random()*dirs.length)];
         const ne={r:e.r+pick[0],c:e.c+pick[1]};
-        if(ne.r===pRef.current.r&&ne.c===pRef.current.c)setGameOver(true);
+        if(ne.r===pRef.current.r&&ne.c===pRef.current.c){playHit();setGameOver(true);}
         return ne;
       }).filter(e=>e.r>=0&&e.r<grid.length&&e.c>=0&&e.c<grid[e.r].length));
     },enemySpeed);
