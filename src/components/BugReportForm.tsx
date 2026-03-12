@@ -12,7 +12,7 @@ import { GAMES } from "@/lib/games-data";
 
 const BUG_REPORT_GEMS_REWARD = 5;
 
-export default function BugReportForm({ externalOpen, defaultGameName }: { externalOpen?: boolean; defaultGameName?: string }) {
+export default function BugReportForm({ externalOpen, defaultGameName }: {externalOpen?: boolean;defaultGameName?: string;}) {
   const { user, isAuthenticated, refreshProfile } = useAuth();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -81,9 +81,9 @@ export default function BugReportForm({ externalOpen, defaultGameName }: { exter
     if (screenshot) {
       const ext = screenshot.name.split(".").pop();
       const path = `${user.id}/${Date.now()}.${ext}`;
-      const { error: uploadError } = await supabase.storage
-        .from("bug-screenshots")
-        .upload(path, screenshot);
+      const { error: uploadError } = await supabase.storage.
+      from("bug-screenshots").
+      upload(path, screenshot);
 
       if (uploadError) {
         toast.error("Failed to upload screenshot");
@@ -91,9 +91,9 @@ export default function BugReportForm({ externalOpen, defaultGameName }: { exter
         return;
       }
 
-      const { data: urlData } = supabase.storage
-        .from("bug-screenshots")
-        .getPublicUrl(path);
+      const { data: urlData } = supabase.storage.
+      from("bug-screenshots").
+      getPublicUrl(path);
       screenshotUrl = urlData.publicUrl;
     }
 
@@ -101,7 +101,7 @@ export default function BugReportForm({ externalOpen, defaultGameName }: { exter
       user_id: user.id,
       game_name: gameName.trim().slice(0, 200),
       description: description.trim().slice(0, 2000),
-      screenshot_url: screenshotUrl,
+      screenshot_url: screenshotUrl
     });
 
     setLoading(false);
@@ -121,10 +121,10 @@ export default function BugReportForm({ externalOpen, defaultGameName }: { exter
   const handleClaimGems = async () => {
     if (!isAuthenticated || !user?.id) return;
     setClaiming(true);
-    await supabase
-      .from("profiles")
-      .update({ gems: (user.gems || 0) + BUG_REPORT_GEMS_REWARD })
-      .eq("user_id", user.id);
+    await supabase.
+    from("profiles").
+    update({ gems: (user.gems || 0) + BUG_REPORT_GEMS_REWARD }).
+    eq("user_id", user.id);
     await refreshProfile?.();
     setGemsClaimed(true);
     fireConfetti();
@@ -144,9 +144,9 @@ export default function BugReportForm({ externalOpen, defaultGameName }: { exter
   return (
     <div ref={containerRef} className="mx-auto w-full max-w-xl rounded-xl gradient-card neon-border overflow-hidden">
         <button
-          onClick={() => setOpen(!open)}
-          className="w-full flex items-center justify-between p-6 sm:px-8"
-        >
+        onClick={() => setOpen(!open)}
+        className="w-full flex items-center justify-between p-6 sm:px-8">
+        
           <div className="flex items-center gap-3">
             <Bug className="h-5 w-5 text-destructive" />
             <h2 className="font-display text-lg font-bold tracking-wide text-foreground">
@@ -159,27 +159,27 @@ export default function BugReportForm({ externalOpen, defaultGameName }: { exter
         </button>
 
         <AnimatePresence mode="wait">
-          {open && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.25 }}
-              className="overflow-hidden"
-            >
+          {open &&
+        <motion.div
+          initial={{ height: 0, opacity: 0 }}
+          animate={{ height: "auto", opacity: 1 }}
+          exit={{ height: 0, opacity: 0 }}
+          transition={{ duration: 0.25 }}
+          className="overflow-hidden">
+          
               <AnimatePresence mode="wait">
-                {submitted ? (
-                  <motion.div
-                    key="thanks"
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.9 }}
-                    className="px-6 sm:px-8 pb-6 sm:pb-8 flex flex-col items-center justify-center py-8 gap-4"
-                  >
+                {submitted ?
+            <motion.div
+              key="thanks"
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              className="px-6 sm:px-8 pb-6 sm:pb-8 flex flex-col items-center justify-center py-8 gap-4">
+              
                     <motion.div
-                      animate={{ scale: [1, 1.2, 1] }}
-                      transition={{ duration: 0.5 }}
-                    >
+                animate={{ scale: [1, 1.2, 1] }}
+                transition={{ duration: 0.5 }}>
+                
                       <CheckCircle className="h-12 w-12 text-neon-yellow" />
                     </motion.div>
                     <p className="font-display text-base tracking-wider text-foreground text-center">
@@ -189,142 +189,142 @@ export default function BugReportForm({ externalOpen, defaultGameName }: { exter
                       Thanks for helping us squash bugs! 🐛✨
                     </p>
 
-                    {isAuthenticated && !gemsClaimed ? (
-                      <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.4 }}
-                        className="flex flex-col items-center gap-3"
-                      >
+                    {isAuthenticated && !gemsClaimed ?
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.4 }}
+                className="flex flex-col items-center gap-3">
+                
                         <p className="text-sm text-muted-foreground text-center">
                           You earned a reward!
                         </p>
                         <Button
-                          onClick={handleClaimGems}
-                          disabled={claiming}
-                          className="font-display text-xs tracking-wider bg-neon-yellow/20 text-neon-yellow border border-neon-yellow/30 hover:bg-neon-yellow/30"
-                          variant="outline"
-                        >
-                          {claiming ? (
-                            <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                          ) : (
-                            <Gem className="h-4 w-4 mr-2" />
-                          )}
+                  onClick={handleClaimGems}
+                  disabled={claiming}
+                  className="font-display text-xs tracking-wider bg-neon-yellow/20 text-neon-yellow border border-neon-yellow/30 hover:bg-neon-yellow/30"
+                  variant="outline">
+                  
+                          {claiming ?
+                  <Loader2 className="h-4 w-4 animate-spin mr-2" /> :
+
+                  <Gem className="h-4 w-4 mr-2" />
+                  }
                           COLLECT {BUG_REPORT_GEMS_REWARD} GEMS
                         </Button>
-                      </motion.div>
-                    ) : gemsClaimed ? (
-                      <motion.p
-                        initial={{ opacity: 0, scale: 0.5 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        className="font-display text-sm tracking-wider text-neon-yellow text-center"
-                      >
+                      </motion.div> :
+              gemsClaimed ?
+              <motion.p
+                initial={{ opacity: 0, scale: 0.5 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="font-display text-sm tracking-wider text-neon-yellow text-center">
+                
                         ✅ GEMS COLLECTED!
-                      </motion.p>
-                    ) : (
-                      <Button
-                        onClick={handleDismiss}
-                        variant="ghost"
-                        className="font-display text-xs tracking-wider text-muted-foreground"
-                      >
+                      </motion.p> :
+
+              <Button
+                onClick={handleDismiss}
+                variant="ghost"
+                className="font-display text-xs tracking-wider text-muted-foreground">
+                
                         DISMISS
                       </Button>
-                    )}
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key="form"
-                    initial={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="px-6 sm:px-8 pb-6 sm:pb-8 space-y-4"
-                  >
+              }
+                  </motion.div> :
+
+            <motion.div
+              key="form"
+              initial={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="px-6 sm:px-8 pb-6 sm:pb-8 space-y-4">
+              
                     <p className="text-sm text-muted-foreground leading-relaxed">
                       Found something broken? Let us know and we'll squash it! 🐛
                     </p>
 
                     <form onSubmit={handleSubmit} className="space-y-4">
                       <div>
-                        <select
-                          value={gameName}
-                          onChange={(e) => setGameName(e.target.value)}
-                          className="w-full rounded-md bg-muted/50 border border-border px-3 py-2 text-sm text-foreground font-body"
-                        >
-                          <option value="">Select a game...</option>
-                          {GAMES.map((g) => (
-                            <option key={g.id} value={g.title}>
-                              {g.emoji} {g.title}
-                            </option>
-                          ))}
-                          <option value="Other">Other</option>
-                        </select>
+                        
+
+
+
+
+
+
+
+
+
+
+
+                  
                       </div>
 
                       <Textarea
-                        placeholder="Describe the bug... What happened? What did you expect?"
-                        value={description}
-                        onChange={(e) => setDescription(e.target.value)}
-                        maxLength={2000}
-                        rows={4}
-                        className="bg-muted/50 border-border font-body resize-none"
-                      />
+                  placeholder="Describe the bug... What happened? What did you expect?"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  maxLength={2000}
+                  rows={4}
+                  className="bg-muted/50 border-border font-body resize-none" />
+                
 
                       {/* Screenshot upload */}
                       <div>
                         <input
-                          ref={fileRef}
-                          type="file"
-                          accept="image/*"
-                          onChange={handleFileChange}
-                          className="hidden"
-                        />
-                        {previewUrl ? (
-                          <div className="relative inline-block">
+                    ref={fileRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleFileChange}
+                    className="hidden" />
+                  
+                        {previewUrl ?
+                  <div className="relative inline-block">
                             <img
-                              src={previewUrl}
-                              alt="Screenshot preview"
-                              className="h-20 w-auto rounded-lg border border-border"
-                            />
+                      src={previewUrl}
+                      alt="Screenshot preview"
+                      className="h-20 w-auto rounded-lg border border-border" />
+                    
                             <button
-                              type="button"
-                              onClick={clearScreenshot}
-                              className="absolute -top-2 -right-2 rounded-full bg-destructive text-destructive-foreground p-0.5"
-                            >
+                      type="button"
+                      onClick={clearScreenshot}
+                      className="absolute -top-2 -right-2 rounded-full bg-destructive text-destructive-foreground p-0.5">
+                      
                               <X className="h-3 w-3" />
                             </button>
-                          </div>
-                        ) : (
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => fileRef.current?.click()}
-                            className="font-display text-[10px] tracking-wider text-muted-foreground border-border gap-1.5"
-                          >
+                          </div> :
+
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => fileRef.current?.click()}
+                    className="font-display text-[10px] tracking-wider text-muted-foreground border-border gap-1.5">
+                    
                             <ImagePlus className="h-3.5 w-3.5" />
                             ATTACH SCREENSHOT (OPTIONAL)
                           </Button>
-                        )}
+                  }
                       </div>
 
                       <Button
-                        type="submit"
-                        disabled={loading || !isAuthenticated}
-                        className="w-full font-display text-xs tracking-wider bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                      >
-                        {loading ? (
-                          <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                        ) : (
-                          <Send className="h-4 w-4 mr-2" />
-                        )}
+                  type="submit"
+                  disabled={loading || !isAuthenticated}
+                  className="w-full font-display text-xs tracking-wider bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                  
+                        {loading ?
+                  <Loader2 className="h-4 w-4 animate-spin mr-2" /> :
+
+                  <Send className="h-4 w-4 mr-2" />
+                  }
                         {isAuthenticated ? "SUBMIT BUG REPORT" : "SIGN IN TO REPORT"}
                       </Button>
                     </form>
                   </motion.div>
-                )}
+            }
               </AnimatePresence>
             </motion.div>
-          )}
+        }
         </AnimatePresence>
-    </div>
-  );
+    </div>);
+
 }
