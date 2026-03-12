@@ -294,11 +294,27 @@ export default function Index() {
       {/* All Games Grid */}
       <section className="container pb-20">
         <div className="mb-8 flex items-center justify-between">
-          <h2 className="font-display text-xl font-bold tracking-wide text-foreground">ALL {GAMES.length} GAMES</h2>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="icon" className="h-8 w-8 border-border hover:bg-muted">
-                  <ArrowUpDown className="h-3.5 w-3.5" />
+          <h2 className="font-display text-xl font-bold tracking-wide text-foreground">ALL {sortedGames.length} GAMES</h2>
+          <div className="flex items-center gap-2">
+            {searchOpen ? (
+              <div className="flex items-center gap-1">
+                <input
+                  autoFocus
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => { setSearchQuery(e.target.value); setVisibleCount(6); }}
+                  placeholder="Search games..."
+                  className="h-8 w-40 sm:w-56 rounded-md border border-border bg-muted/50 px-3 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary font-display tracking-wider"
+                />
+                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setSearchOpen(false); setSearchQuery(""); }}>
+                  <XIcon className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+            ) : (
+              <Button variant="outline" size="icon" className="h-8 w-8 border-border hover:bg-muted" onClick={() => setSearchOpen(true)}>
+                <Search className="h-3.5 w-3.5" />
+              </Button>
+            )}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="font-display text-xs tracking-wider">
