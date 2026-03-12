@@ -158,7 +158,7 @@ export default function SuggestGameForm() {
         <div className="flex items-center gap-3">
           <Lightbulb className="h-6 w-6 text-neon-yellow" />
           <h2 className="font-display text-xl font-bold tracking-wide text-foreground">
-            SUGGEST A GAME
+            SUGGEST A GAME?
           </h2>
         </div>
 
