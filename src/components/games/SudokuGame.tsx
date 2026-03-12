@@ -45,7 +45,7 @@ export default function SudokuGame({gameId,onGameOver}:GameComponentProps){
 
   return(<div className="flex flex-col h-full w-full gap-2">
     <div className="flex-1 min-h-0 flex items-center justify-center">
-      <div className="grid gap-0 border border-primary/30 rounded-lg overflow-hidden" style={{gridTemplateColumns:"repeat(9,1fr)"}}>
+      <div className="grid gap-0 border border-primary/30 rounded-lg overflow-hidden" style={{gridTemplateColumns:"repeat(9,1fr)",aspectRatio:'9/9',maxHeight:'100%',maxWidth:'100%'}}>
         {grid.map((row,r)=>row.map((cell,c)=>{
           const isFixed=puzzle.grid[r][c]!==0;const isSel=selected?.[0]===r&&selected?.[1]===c;const isErr=errors.has(`${r},${c}`);
           const borderR=c===2||c===5?"border-r-2 border-r-primary/40":"";const borderB=r===2||r===5?"border-b-2 border-b-primary/40":"";
