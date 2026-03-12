@@ -141,6 +141,7 @@ export const GAMES: Game[] = [
     rating: 4.9,
     color: "yellow",
     emoji: "😮",
+    keywords: ["pac-man", "pacman", "pac man"],
   },
   {
     id: "space-invaders",
