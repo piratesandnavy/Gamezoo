@@ -94,12 +94,12 @@ export default function DailySpinWheel({ userPoints, userGems, userId, multiplie
 
   return (
     <section className="space-y-6">
-      <div className="flex items-center justify-between flex-wrap gap-4">
+      <div className="flex flex-col items-center text-center gap-4">
         <div className="space-y-1">
-          <h2 className="font-display text-xl md:text-2xl font-bold tracking-wider text-foreground flex items-center gap-2">
+          <h2 className="font-display text-xl md:text-2xl font-bold tracking-wider text-foreground flex items-center justify-center gap-2">
             <Gift className="h-5 w-5 text-accent" /> DAILY SPIN
           </h2>
-          <p className="text-sm text-muted-foreground flex items-center gap-2">
+          <p className="text-sm text-muted-foreground flex items-center justify-center gap-2">
             Spin once per day for exclusive rewards.
           </p>
         </div>
