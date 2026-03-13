@@ -115,9 +115,8 @@ export default function Index() {
   const getRating = (g: typeof GAMES[0]) => liveStats?.[g.id]?.avgRating ?? g.rating;
 
   const topChartOptions = useMemo(() => {
-    const genreSet = new Set(GAMES.map(g => g.genre));
-    const genres = [...genreSet].slice(0, 8);
-    return ["plays", "rating", ...genres] as const;
+    const categories = [...new Set(GAMES.map(g => getCategory(g)))].slice(0, 8);
+    return ["plays", "rating", ...categories] as const;
   }, []);
 
   const popularSortKey = topChartOptions[popularSortIndex % topChartOptions.length];
