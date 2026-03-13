@@ -154,8 +154,6 @@ export default function Index() {
         return list.sort((a, b) => b.title.localeCompare(a.title));
       case "newest":
         return list.reverse();
-      case "genre":
-        return list.sort((a, b) => a.genre.localeCompare(b.genre));
       default:
         return list;
     }
