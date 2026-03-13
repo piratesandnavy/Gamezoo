@@ -400,7 +400,7 @@ export default function PushTheRockGame({ gameId, onGameOver }: GameComponentPro
 
         {/* Rock indicator */}
         {!isExploding && (
-          <div className={`absolute w-2.5 h-2.5 md:w-3 md:h-3 rounded-sm border transition-all duration-300 ${isBomb ? "bg-destructive border-destructive animate-pulse" : "border-primary"}`}
+          <div className={`absolute w-2.5 h-2.5 md:w-4 md:h-4 rounded-sm border transition-all duration-300 ${isBomb ? "bg-destructive border-destructive animate-pulse" : "border-primary"}`}
             style={{
               left: `${(rockPos.col / COLS) * 100}%`, top: `${(rockPos.row / ROWS) * 100}%`, transform: "translate(-50%, -50%)",
               background: isBomb ? undefined : "hsl(30 40% 45%)",
