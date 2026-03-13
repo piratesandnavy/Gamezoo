@@ -19,7 +19,7 @@ const rarityColors: Record<string, string> = {
 
 const tierConfig: Record<string, { label: string; icon: React.ElementType; next: string | null; nextLabel: string }> = {
   free: { label: "FREE", icon: Zap, next: "pro", nextLabel: "Upgrade to PRO" },
-  pro: { label: "PRO", icon: Crown, next: "ultra", nextLabel: "Upgrade to ULTRA" },
+  pro: { label: "PRO", icon: Rocket, next: "ultra", nextLabel: "Upgrade to ULTRA" },
   ultra: { label: "ULTRA", icon: Rocket, next: null, nextLabel: "" },
 };
 
