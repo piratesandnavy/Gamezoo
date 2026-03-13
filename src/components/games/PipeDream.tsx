@@ -16,6 +16,7 @@ export default function PipeDream({ onGameOver, controlsPortalRef }: GameCompone
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started, setStarted] = useState(false);
+  const [countdown, setCountdown] = useState<string | null>(null);
   const [baseDifficulty, setBaseDifficulty] = useState<DifficultyLevel>("normal");
   const [gameOver, setGameOver] = useState(false);
   const [score, setScore] = useState(0);
@@ -30,7 +31,24 @@ export default function PipeDream({ onGameOver, controlsPortalRef }: GameCompone
 
   const reset = () => {
     s.current = { rocketX: 60, rocketY: H / 2, vy: 0, thrust: false, obstacles: [], score: 0, over: false, timer: 0, fuel: 100 };
-    savedRef.current = false; setScore(0); setGameOver(false); setStarted(false); startRef.current = Date.now();
+    savedRef.current = false; setScore(0); setGameOver(false); setStarted(false); setCountdown(null); startRef.current = Date.now();
+  };
+
+  const beginCountdown = () => {
+    const steps = ["3", "2", "1", "READY", "GO!"];
+    let i = 0;
+    setCountdown(steps[0]);
+    const iv = setInterval(() => {
+      i++;
+      if (i < steps.length) {
+        setCountdown(steps[i]);
+      } else {
+        clearInterval(iv);
+        setCountdown(null);
+        setStarted(true);
+        startRef.current = Date.now();
+      }
+    }, 700);
   };
 
   useEffect(() => {
@@ -171,14 +189,30 @@ export default function PipeDream({ onGameOver, controlsPortalRef }: GameCompone
   ) : null;
 
   return (
-    <div className="flex flex-col items-center gap-3">
-      <canvas ref={canvasRef} width={W} height={H} className="rounded-lg border border-border w-full max-w-[375px]" style={{ aspectRatio: `${W}/${H}` }} />
-      {!started && !gameOver && (
+    <div className="flex flex-col items-center gap-3 relative">
+      <div className="relative">
+        <canvas ref={canvasRef} width={W} height={H} className="rounded-lg border border-border w-full max-w-[375px]" style={{ aspectRatio: `${W}/${H}` }} />
+        {countdown && (
+          <motion.div
+            key={countdown}
+            initial={{ scale: 2, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.5, opacity: 0 }}
+            transition={{ duration: 0.35, ease: "easeOut" }}
+            className="absolute inset-0 flex items-center justify-center bg-background/60 backdrop-blur-sm rounded-lg"
+          >
+            <span className="font-display text-5xl font-bold text-primary drop-shadow-[0_0_20px_hsl(var(--primary)/0.6)]">
+              {countdown}
+            </span>
+          </motion.div>
+        )}
+      </div>
+      {!started && !gameOver && !countdown && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center space-y-2">
           <p className="text-muted-foreground text-sm">Hold to thrust up, release to fall! Fly through gaps! 🚀</p>
           <p className="text-xs text-muted-foreground/70">⚡ Gets faster as you score!</p>
            <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} />
-           <button onClick={() => setStarted(true)} className="px-6 py-2 bg-primary text-primary-foreground rounded-lg font-display">START</button>
+           <button onClick={beginCountdown} className="px-6 py-2 bg-primary text-primary-foreground rounded-lg font-display">START</button>
         </motion.div>
       )}
       {controls && !(controlsPortalRef?.current) && controls}
