@@ -366,7 +366,7 @@ export default function PushTheRockGame({ gameId, onGameOver }: GameComponentPro
       {screenFlash && <div className="fixed inset-0 z-50 pointer-events-none" style={{ animation: "explosion-flash 0.6s ease-out forwards" }} />}
 
       {/* Stats bar */}
-      <div className="flex items-center justify-between rounded-lg bg-muted/50 border border-border px-3 py-1.5 text-xs">
+      <div className="flex items-center justify-between rounded-lg bg-muted/50 border border-border px-3 py-1.5 text-xs md:text-sm">
         <span>🪨 {getRegionName(rockPos.row, rockPos.col)}</span>
         <span className="font-display text-primary">{totalPushes.toLocaleString()} pushes</span>
         {destroyedCells.size > 0 && <span className="text-destructive">{destroyedCells.size} destroyed</span>}
@@ -375,12 +375,12 @@ export default function PushTheRockGame({ gameId, onGameOver }: GameComponentPro
       {/* Bomb warning */}
       {isBomb && (
         <div className="rounded-lg bg-destructive/20 border border-destructive px-3 py-1.5 text-center animate-pulse">
-          <p className="font-display text-[10px] text-destructive">⚠️ BOMB! PUSH TO DEFUSE! {bombCountdown !== undefined && formatCountdown(bombCountdown)}</p>
+          <p className="font-display text-[10px] md:text-sm text-destructive">⚠️ BOMB! PUSH TO DEFUSE! {bombCountdown !== undefined && formatCountdown(bombCountdown)}</p>
         </div>
       )}
 
       {/* Map */}
-      <div className={`relative ${isShaking ? "animate-shake" : ""}`} style={{ maxWidth: 800, margin: "0 auto" }}>
+      <div className={`relative ${isShaking ? "animate-shake" : ""}`} style={{ maxWidth: 1200, margin: "0 auto" }}>
         <div className="grid gap-0 border border-border rounded-lg overflow-hidden" style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)`, aspectRatio: "2/1" }}>
           {MAP_DATA.flat().map((cell, i) => {
             const row = Math.floor(i / COLS), col = i % COLS;
@@ -400,7 +400,7 @@ export default function PushTheRockGame({ gameId, onGameOver }: GameComponentPro
 
         {/* Rock indicator */}
         {!isExploding && (
-          <div className={`absolute w-2.5 h-2.5 md:w-3 md:h-3 rounded-sm border transition-all duration-300 ${isBomb ? "bg-destructive border-destructive animate-pulse" : "border-primary"}`}
+          <div className={`absolute w-2.5 h-2.5 md:w-4 md:h-4 rounded-sm border transition-all duration-300 ${isBomb ? "bg-destructive border-destructive animate-pulse" : "border-primary"}`}
             style={{
               left: `${(rockPos.col / COLS) * 100}%`, top: `${(rockPos.row / ROWS) * 100}%`, transform: "translate(-50%, -50%)",
               background: isBomb ? undefined : "hsl(30 40% 45%)",
@@ -420,28 +420,28 @@ export default function PushTheRockGame({ gameId, onGameOver }: GameComponentPro
       {/* Controls */}
       <div className="flex items-center justify-center gap-4">
         {/* Direction picker */}
-        <div className="grid grid-cols-3 grid-rows-3 w-20 h-20 gap-0.5">
+        <div className="grid grid-cols-3 grid-rows-3 w-20 h-20 md:w-28 md:h-28 gap-0.5">
           <div />
-          <button onClick={() => setDirection("up")} className={`flex items-center justify-center rounded-sm border-2 transition-all ${direction === "up" ? "bg-primary text-primary-foreground border-primary" : "bg-muted text-muted-foreground border-border hover:bg-accent"}`}><ArrowUp className="w-3.5 h-3.5" /></button>
+          <button onClick={() => setDirection("up")} className={`flex items-center justify-center rounded-sm border-2 transition-all ${direction === "up" ? "bg-primary text-primary-foreground border-primary" : "bg-muted text-muted-foreground border-border hover:bg-accent"}`}><ArrowUp className="w-3.5 h-3.5 md:w-5 md:h-5" /></button>
           <div />
-          <button onClick={() => setDirection("left")} className={`flex items-center justify-center rounded-sm border-2 transition-all ${direction === "left" ? "bg-primary text-primary-foreground border-primary" : "bg-muted text-muted-foreground border-border hover:bg-accent"}`}><ArrowLeft className="w-3.5 h-3.5" /></button>
-          <div className="flex items-center justify-center"><span className="text-xs">🪨</span></div>
-          <button onClick={() => setDirection("right")} className={`flex items-center justify-center rounded-sm border-2 transition-all ${direction === "right" ? "bg-primary text-primary-foreground border-primary" : "bg-muted text-muted-foreground border-border hover:bg-accent"}`}><ArrowRight className="w-3.5 h-3.5" /></button>
+          <button onClick={() => setDirection("left")} className={`flex items-center justify-center rounded-sm border-2 transition-all ${direction === "left" ? "bg-primary text-primary-foreground border-primary" : "bg-muted text-muted-foreground border-border hover:bg-accent"}`}><ArrowLeft className="w-3.5 h-3.5 md:w-5 md:h-5" /></button>
+          <div className="flex items-center justify-center"><span className="text-xs md:text-base">🪨</span></div>
+          <button onClick={() => setDirection("right")} className={`flex items-center justify-center rounded-sm border-2 transition-all ${direction === "right" ? "bg-primary text-primary-foreground border-primary" : "bg-muted text-muted-foreground border-border hover:bg-accent"}`}><ArrowRight className="w-3.5 h-3.5 md:w-5 md:h-5" /></button>
           <div />
-          <button onClick={() => setDirection("down")} className={`flex items-center justify-center rounded-sm border-2 transition-all ${direction === "down" ? "bg-primary text-primary-foreground border-primary" : "bg-muted text-muted-foreground border-border hover:bg-accent"}`}><ArrowDown className="w-3.5 h-3.5" /></button>
+          <button onClick={() => setDirection("down")} className={`flex items-center justify-center rounded-sm border-2 transition-all ${direction === "down" ? "bg-primary text-primary-foreground border-primary" : "bg-muted text-muted-foreground border-border hover:bg-accent"}`}><ArrowDown className="w-3.5 h-3.5 md:w-5 md:h-5" /></button>
           <div />
         </div>
 
         {/* Push button */}
-        <button onClick={handlePush} className={`px-8 py-4 font-display text-sm bg-primary text-primary-foreground rounded-lg border-b-4 border-primary/70 transition-all hover:brightness-110 active:border-b-2 active:translate-y-0.5 ${isPushing ? "border-b-2 translate-y-0.5" : ""}`}>
+        <button onClick={handlePush} className={`px-8 py-4 md:px-12 md:py-6 font-display text-sm md:text-base bg-primary text-primary-foreground rounded-lg border-b-4 border-primary/70 transition-all hover:brightness-110 active:border-b-2 active:translate-y-0.5 ${isPushing ? "border-b-2 translate-y-0.5" : ""}`}>
           🪨 PUSH
         </button>
       </div>
 
       {/* Idle timer selector */}
-      <div className="rounded-lg bg-muted/30 border border-border p-2 text-center space-y-1 max-w-xs mx-auto">
-        <p className="font-display text-[9px] text-destructive">⚠️ BOMB RULE</p>
-        <p className="text-[10px] text-muted-foreground">If idle too long, the rock becomes a bomb!</p>
+      <div className="rounded-lg bg-muted/30 border border-border p-2 text-center space-y-1 max-w-xs md:max-w-md mx-auto">
+        <p className="font-display text-[9px] md:text-xs text-destructive">⚠️ BOMB RULE</p>
+        <p className="text-[10px] md:text-sm text-muted-foreground">If idle too long, the rock becomes a bomb!</p>
         <div className="flex items-center justify-center gap-1">
           <span className="text-[10px] text-muted-foreground">limit:</span>
           {IDLE_OPTIONS.map(opt => (
