@@ -49,7 +49,7 @@ export default function Index() {
   const { isAuthenticated, user } = useAuth();
   const isMobile = useIsMobile();
   const [sortBy, setSortBy] = useState<SortOption>("popular");
-  const [popularSort, setPopularSort] = useState<"plays" | "rating">("rating");
+  const [popularSort, setPopularSort] = useState<"plays" | "rating">("plays");
   const [visibleCount, setVisibleCount] = useState(6);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
