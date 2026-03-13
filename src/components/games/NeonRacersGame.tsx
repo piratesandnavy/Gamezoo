@@ -170,12 +170,26 @@ export default function NeonRacersGame({ gameId, onGameOver }: GameComponentProp
           🏎️
         </motion.div>
 
-        {/* Touch zones */}
-        <div className="absolute inset-0 grid grid-cols-2 md:hidden">
+        {/* Touch zones (invisible, all sizes) */}
+        <div className="absolute inset-0 grid grid-cols-2">
           <button className="opacity-0" onClick={() => moveLane(-1)} />
           <button className="opacity-0" onClick={() => moveLane(1)} />
         </div>
       </div>
+
+      {/* Visible touch buttons */}
+      {!gameOver && (
+        <div className="flex items-center justify-center gap-8 py-2">
+          <button
+            className="touch-none w-14 h-14 md:w-16 md:h-16 rounded-full bg-muted/60 border border-secondary/30 flex items-center justify-center active:bg-secondary/30"
+            onClick={() => moveLane(-1)}
+          ><ChevronLeft className="w-6 h-6 text-foreground" /></button>
+          <button
+            className="touch-none w-14 h-14 md:w-16 md:h-16 rounded-full bg-muted/60 border border-secondary/30 flex items-center justify-center active:bg-secondary/30"
+            onClick={() => moveLane(1)}
+          ><ChevronRight className="w-6 h-6 text-foreground" /></button>
+        </div>
+      )}
 
       {gameOver && (
         <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="text-center space-y-3">

@@ -247,6 +247,29 @@ export default function SkyWarriorsGame({ gameId, onGameOver }: GameComponentPro
         </motion.div>
       </div>
 
+      {!gameOver && (
+        <div className="flex items-center justify-between px-4 py-2">
+          <button
+            className="touch-none w-12 h-12 md:w-14 md:h-14 rounded-full bg-muted/60 border border-accent/30 flex items-center justify-center active:bg-accent/30"
+            onPointerDown={() => keysRef.current.add("ArrowLeft")}
+            onPointerUp={() => keysRef.current.delete("ArrowLeft")}
+            onPointerLeave={() => keysRef.current.delete("ArrowLeft")}
+          ><ChevronLeft className="w-5 h-5 text-foreground" /></button>
+          <button
+            className="touch-none w-14 h-14 md:w-16 md:h-16 rounded-full bg-destructive/60 border border-destructive/30 flex items-center justify-center active:bg-destructive/40"
+            onPointerDown={() => { keysRef.current.add(" "); }}
+            onPointerUp={() => keysRef.current.delete(" ")}
+            onPointerLeave={() => keysRef.current.delete(" ")}
+          ><Circle className="w-5 h-5 text-foreground fill-foreground" /></button>
+          <button
+            className="touch-none w-12 h-12 md:w-14 md:h-14 rounded-full bg-muted/60 border border-accent/30 flex items-center justify-center active:bg-accent/30"
+            onPointerDown={() => keysRef.current.add("ArrowRight")}
+            onPointerUp={() => keysRef.current.delete("ArrowRight")}
+            onPointerLeave={() => keysRef.current.delete("ArrowRight")}
+          ><ChevronRight className="w-5 h-5 text-foreground" /></button>
+        </div>
+      )}
+
       {gameOver && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center space-y-3">
           <p className="font-display text-xl text-destructive">DEFEATED!</p>
