@@ -6,7 +6,7 @@ import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
 import { playJump, playCoin, playStomp, playHit, playLoseLife, playVictory, playGameOver } from "@/lib/game-sounds";
 
-const W = 320, H = 240, GROUND = 200, GRAVITY = 0.5;
+const W = 480, H = 270, GROUND = 230, GRAVITY = 0.5;
 
 interface Platform { x:number; y:number; w:number; }
 interface Coin { x:number; y:number; collected:boolean; }
