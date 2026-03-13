@@ -299,7 +299,7 @@ export default function Index() {
       <section className="container pb-12">
         <div className="mb-6 flex items-center gap-2">
           <TrendingUp className="h-5 w-5 text-secondary" />
-          <h2 className="font-display text-xl font-bold tracking-wide text-foreground">POPULAR GAMES</h2>
+          <h2 className="font-display text-xl font-bold tracking-wide text-foreground">TOP 10 CHARTS</h2>
           <button
             onClick={() => setPopularSort(popularSort === "rating" ? "plays" : "rating")}
             className="ml-auto text-xs text-muted-foreground font-display tracking-wider hover:text-primary transition-colors cursor-pointer"
