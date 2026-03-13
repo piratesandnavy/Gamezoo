@@ -180,22 +180,12 @@ export default function Profile() {
                     )
                   )}
                 </div>
-                <div className="flex flex-col sm:flex-row sm:items-center gap-3 mt-3 pt-3 border-t border-border/30">
-                  <div className="flex items-center gap-3 flex-1 min-w-0">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 shrink-0">
-                      <tier.icon className="h-4 w-4 text-primary" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-display text-xs font-bold tracking-widest text-foreground">{tier.label}</p>
-                      <p className="text-[10px] text-muted-foreground">
-                        {user.subscriptionTier === "free" ? "Free forever" : user.subscriptionTier === "pro" ? "All Pro games + leaderboards" : "All games + VIP Club + early access"}
-                      </p>
-                    </div>
-                    {user.subscriptionTier !== "free" && (
-                      <Button asChild variant="outline" size="sm" className="sm:hidden font-display text-[10px] tracking-wider whitespace-nowrap h-7">
-                        <Link to="/subscribe">MANAGE PLAN</Link>
-                      </Button>
-                    )}
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 mt-3 pt-3 border-t border-border/30">
+                  <div className="flex-1 min-w-0">
+                    <p className="font-display text-xs font-bold tracking-widest text-foreground">{tier.label}</p>
+                    <p className="text-[10px] text-muted-foreground">
+                      {user.subscriptionTier === "free" ? "Free forever" : user.subscriptionTier === "pro" ? "All Pro games + leaderboards" : "All games + VIP Club + early access"}
+                    </p>
                   </div>
                   <div className="flex gap-2 shrink-0">
                     {tier.next && (
@@ -206,7 +196,7 @@ export default function Profile() {
                       </Button>
                     )}
                     {user.subscriptionTier !== "free" && (
-                      <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex font-display text-[10px] tracking-wider whitespace-nowrap h-7">
+                      <Button asChild variant="outline" size="sm" className="font-display text-[10px] tracking-wider whitespace-nowrap h-7">
                         <Link to="/subscribe">MANAGE PLAN</Link>
                       </Button>
                     )}
