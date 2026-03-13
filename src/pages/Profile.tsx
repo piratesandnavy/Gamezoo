@@ -164,6 +164,9 @@ export default function Profile() {
                   </button>
                 </div>
                 <p className="text-sm text-muted-foreground">{user.email}</p>
+                <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <Calendar className="h-3 w-3" /> Joined {new Date(user.joinedAt).toLocaleDateString()}
+                </span>
                 <div className="flex items-center gap-3 mt-1">
                   {user.isSubscribed && (
                     user.subscriptionTier === "ultra" ? (
@@ -176,9 +179,6 @@ export default function Profile() {
                       </span>
                     )
                   )}
-                  <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <Calendar className="h-3 w-3" /> Joined {new Date(user.joinedAt).toLocaleDateString()}
-                  </span>
                 </div>
                 <div className="flex items-center gap-3 mt-3 pt-3 border-t border-border/30">
                   <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 shrink-0">
