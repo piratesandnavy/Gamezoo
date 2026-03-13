@@ -109,7 +109,9 @@ export default function StatsBar({ compact = false }: { compact?: boolean }) {
               onClick={s.onClick}
               className={`flex flex-col items-center gap-2 rounded-xl bg-muted/50 neon-border px-4 py-5 text-center ${s.onClick ? "cursor-pointer hover:bg-muted/70 transition-colors" : ""}`}
             >
-              <s.icon className={`h-8 w-8 ${s.color}`} />
+              <motion.div initial={{ rotate: 0 }} animate={{ rotate: 360 }} transition={{ duration: 0.6, ease: "easeInOut" }}>
+                <s.icon className={`h-8 w-8 ${s.color}`} />
+              </motion.div>
               <p className="font-display text-2xl font-black text-foreground leading-none">{s.value}</p>
               <p className="text-[10px] font-display tracking-widest text-muted-foreground uppercase">{s.label}</p>
             </div>
