@@ -133,6 +133,24 @@ export default function PushTheRockGame({ gameId, onGameOver }: GameComponentPro
     await supabase.from("game_state" as any).update({ ...updates, updated_at: new Date().toISOString() } as any).eq("id", 1);
   }, []);
 
+  const resetWorld = useCallback(async () => {
+    const allLand = getAllLandCells();
+    const spawn = allLand[Math.floor(Math.random() * allLand.length)];
+    await supabase.from("game_state" as any).update({
+      rock_col: spawn.col,
+      rock_row: spawn.row,
+      last_push_time: new Date().toISOString(),
+      bomb_start_time: null,
+      destroyed_cells: [],
+      polluted_cells: [],
+      game_over: false,
+      total_pushes: 0,
+      idle_limit: 3600,
+      updated_at: new Date().toISOString(),
+    } as any).eq("id", 1);
+    window.location.reload();
+  }, []);
+
   const applyDbState = useCallback((data: GameState) => {
     setRockPos({ col: data.rock_col, row: data.rock_row });
     setTotalPushes(data.total_pushes);
