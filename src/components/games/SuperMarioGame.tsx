@@ -198,7 +198,7 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
     const dm = diffMultsRef.current;
     const level = createLevel(0, dm);
     savedRef.current=false;startRef.current=Date.now();
-    stateRef.current={x:40,y:GROUND-16,vy:0,onGround:true,cameraX:0,facingLeft:false,isMoving:false,frameCount:0,psychedelicLevel:30,...level};
+    stateRef.current={x:40,y:GROUND-16,vy:0,onGround:true,cameraX:0,facingLeft:false,isMoving:false,frameCount:0,psychedelicLevel:30,bgCars:[],...level};
     setCurrentLevel(lvl);
     setPsychedelicLevel(30);
     setScore(0);setGameOver(false);setWon(false);setStarted(true);setDeathPhase(null);setStompActive(false);
