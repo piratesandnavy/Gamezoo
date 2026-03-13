@@ -225,7 +225,7 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
   const CardFace = ({ card, isSelected, small }: { card: Card; isSelected?: boolean; small?: boolean }) => (
     <div
       className={`
-        ${small ? "w-10 h-14 text-sm" : "w-12 h-[4.25rem] sm:w-14 sm:h-[4.75rem] text-base sm:text-lg"}
+        ${small ? "w-9 h-[3.25rem] text-[10px] sm:w-10 sm:h-14 sm:text-sm" : "w-[2.5rem] h-[3.5rem] text-[11px] sm:w-14 sm:h-[4.75rem] sm:text-lg"}
         rounded-lg border-2 font-bold flex flex-col justify-between p-1 select-none transition-all duration-150
         ${isSelected
           ? "border-neon-yellow shadow-[0_0_12px_hsl(var(--neon-yellow)/0.5)] scale-105 z-10"
