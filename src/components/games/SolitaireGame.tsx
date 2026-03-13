@@ -290,7 +290,7 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
   }
 
   return (
-    <div className="space-y-3 max-w-2xl mx-auto">
+    <div className="space-y-3 max-w-2xl mx-auto px-1 sm:px-0">
       {/* Top bar: stock/waste + stats + foundations */}
       <div className="flex items-start justify-between gap-1 sm:gap-2">
         {/* Stock & Waste */}
