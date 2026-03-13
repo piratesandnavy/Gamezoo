@@ -159,26 +159,20 @@ export default function Profile() {
               <>
                 <div className="flex items-center gap-2">
                   <h1 className="font-display text-2xl font-bold tracking-wide text-foreground">{user.username}</h1>
-                  <button onClick={startEdit} className="text-muted-foreground hover:text-primary transition-colors">
-                    <Pencil className="h-4 w-4" />
-                  </button>
-                </div>
-                <p className="text-sm text-muted-foreground">{user.email}</p>
-                <div className="flex items-center gap-3 mt-1">
                   {user.isSubscribed && (
                     user.subscriptionTier === "ultra" ? (
-                      <Link to="/vip-club" className="flex items-center gap-1 rounded-full bg-secondary/10 neon-border-magenta px-3 py-0.5 text-[10px] font-display text-secondary tracking-widest hover:bg-secondary/20 transition-colors">
+                      <Link to="/vip-club" className="flex items-center gap-1 rounded-full bg-secondary/10 neon-border-magenta px-2 py-0.5 text-[10px] font-display text-secondary tracking-widest hover:bg-secondary/20 transition-colors">
                         <Crown className="h-3 w-3" /> {user.subscriptionTier.toUpperCase()}
                       </Link>
                     ) : (
-                      <span className="flex items-center gap-1 rounded-full bg-secondary/10 neon-border-magenta px-3 py-0.5 text-[10px] font-display text-secondary tracking-widest">
+                      <span className="flex items-center gap-1 rounded-full bg-secondary/10 neon-border-magenta px-2 py-0.5 text-[10px] font-display text-secondary tracking-widest">
                         <Crown className="h-3 w-3" /> {user.subscriptionTier.toUpperCase()}
                       </span>
                     )
                   )}
-                  <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <Calendar className="h-3 w-3" /> Joined {new Date(user.joinedAt).toLocaleDateString()}
-                  </span>
+                  <button onClick={startEdit} className="text-muted-foreground hover:text-primary transition-colors">
+                    <Pencil className="h-4 w-4" />
+                  </button>
                 </div>
                 <div className="flex items-center gap-3 mt-3 pt-3 border-t border-border/30">
                   <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 shrink-0">
