@@ -328,7 +328,7 @@ export default function Index() {
         </div>
         <AnimatePresence mode="wait">
           <motion.div
-            key={popularSortLabel}
+            key={popularSortKey}
             initial={{ opacity: 0, x: 30 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -30 }}
