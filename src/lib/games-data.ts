@@ -288,7 +288,7 @@ export const GAMES: Game[] = [
   },
   {
     id: "super-mario",
-    title: "Super Plumber",
+    title: "Psychedelic Escape",
     description: "Run, jump, and stomp through side-scrolling levels. Collect coins and reach the flag!",
     genre: "Platformer",
     tier: "free",
