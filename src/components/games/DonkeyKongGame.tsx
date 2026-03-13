@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from "react";
-import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
@@ -10,7 +9,7 @@ import { playJump, playScore, playHit, playVictory, playGameOver } from "@/lib/g
 const COLS=10,ROWS=12;
 interface Barrel{x:number;y:number;id:number;}
 
-export default function DonkeyKongGame({gameId,onGameOver,controlsPortalRef}:GameComponentProps){
+export default function DonkeyKongGame({gameId,onGameOver}:GameComponentProps){
   const startRef=useRef(Date.now());const savedRef=useRef(false);
   const [started,setStarted]=useState(false);const [px,setPx]=useState(1);const [py,setPy]=useState(ROWS-1);
   const [score,setScore]=useState(0);const [gameOver,setGameOver]=useState(false);
@@ -81,7 +80,7 @@ export default function DonkeyKongGame({gameId,onGameOver,controlsPortalRef}:Gam
           <button onClick={()=>{pRef.current.x=Math.min(COLS-1,pRef.current.x+1);setPx(pRef.current.x);}} className="rounded bg-muted px-4 py-2 font-bold">→</button>
         </div>
       );
-      return controlsPortalRef?.current ? createPortal(controls, controlsPortalRef.current) : controls;
+      return controlsPortalRef?.current ? createPortal(controls.current) : controls;
     })()}
     {gameOver&&<motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3"><p className={`font-display text-xl ${py<=1?"text-neon-green":"text-destructive"}`}>{py<=1?"RESCUED!":"GAME OVER"}</p><p className="text-muted-foreground">Score: <span className="text-neon-yellow font-display">{score}</span></p><button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">TRY AGAIN</button></motion.div>}
   </div>);

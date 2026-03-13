@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import GameOverScreen from "@/components/games/GameOverScreen";
@@ -17,7 +16,7 @@ function randomFood(snake: {x:number;y:number}[]): {x:number;y:number} {
   return pos;
 }
 
-export default function SnakeGame({ gameId, onGameOver, controlsPortalRef }: GameComponentProps) {
+export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started, setStarted] = useState(false);
@@ -129,7 +128,7 @@ export default function SnakeGame({ gameId, onGameOver, controlsPortalRef }: Gam
             <button onClick={() => changeDir({x:1,y:0})} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">→</button>
           </div>
         );
-        return controlsPortalRef?.current ? createPortal(controls, controlsPortalRef.current) : controls;
+        return controlsPortalRef?.current ? createPortal(controls.current) : controls;
       })()}
       {gameOver && (
         <GameOverScreen gameId="snake" score={score} statLine={`Length: ${snake.length}`} onRestart={restart} />

@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import GameOverScreen from "@/components/games/GameOverScreen";
@@ -91,7 +90,7 @@ function initPowerPellets(grid: string[]) {
 
 const POWER_DURATION = 5000; // 5 seconds
 
-export default function PacManGame({ gameId, onGameOver, controlsPortalRef }: GameComponentProps) {
+export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started, setStarted] = useState(false);
@@ -413,7 +412,7 @@ export default function PacManGame({ gameId, onGameOver, controlsPortalRef }: Ga
           </div>
         );
         return controlsPortalRef?.current
-          ? createPortal(controls, controlsPortalRef.current)
+          ? createPortal(controls.current)
           : controls;
       })()}
       {gameOver && (

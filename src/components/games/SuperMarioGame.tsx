@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
@@ -49,7 +48,7 @@ const SHARD_EXITS = [
 
 type DeathPhase = null | "flash" | "fracture" | "done";
 
-export default function SuperMarioGame({ gameId, onGameOver, controlsPortalRef }: GameComponentProps) {
+export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProps) {
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started,setStarted] = useState(false);
@@ -273,7 +272,7 @@ export default function SuperMarioGame({ gameId, onGameOver, controlsPortalRef }
             <button onTouchStart={()=>keysRef.current.add("ArrowRight")} onTouchEnd={()=>keysRef.current.delete("ArrowRight")} onMouseDown={()=>keysRef.current.add("ArrowRight")} onMouseUp={()=>keysRef.current.delete("ArrowRight")} className="rounded-lg bg-muted px-6 py-4 text-xl font-bold active:bg-primary/20 select-none">→</button>
           </div>
         );
-        return controlsPortalRef?.current ? createPortal(controls, controlsPortalRef.current) : controls;
+        return controlsPortalRef?.current ? createPortal(controls.current) : controls;
       })()}
       {(gameOver || deathPhase === "done") && (
         <motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3 flex-shrink-0">

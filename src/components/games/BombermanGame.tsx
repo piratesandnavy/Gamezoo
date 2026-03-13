@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
@@ -19,7 +18,7 @@ function initGrid():Cell[][]{
 }
 interface Enemy{x:number;y:number;alive:boolean;}
 
-export default function BombermanGame({gameId,onGameOver,controlsPortalRef}:GameComponentProps){
+export default function BombermanGame({gameId,onGameOver}:GameComponentProps){
   const startRef=useRef(Date.now());const savedRef=useRef(false);
   const [started,setStarted]=useState(false);const [grid,setGrid]=useState(initGrid);
   const [px,setPx]=useState(0);const [py,setPy]=useState(0);const [score,setScore]=useState(0);const [gameOver,setGameOver]=useState(false);
@@ -118,7 +117,7 @@ export default function BombermanGame({gameId,onGameOver,controlsPortalRef}:Game
           <button onClick={placeBomb} className="rounded bg-destructive px-3 py-2 text-destructive-foreground font-display text-sm">💣</button>
         </div>
       );
-      return controlsPortalRef?.current ? createPortal(controls, controlsPortalRef.current) : controls;
+      return controlsPortalRef?.current ? createPortal(controls.current) : controls;
     })()}
     {gameOver&&<motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3"><p className={`font-display text-xl ${won?"text-neon-green":"text-destructive"}`}>{won?"ALL CLEAR!":"BLOWN UP!"}</p><button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">TRY AGAIN</button></motion.div>}
   </div>);

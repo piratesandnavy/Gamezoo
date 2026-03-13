@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import GameOverScreen from "@/components/games/GameOverScreen";
@@ -41,7 +40,7 @@ function canPlace(board: Board, shape: number[][], px: number, py: number) {
   return true;
 }
 
-export default function TetrisGame({ gameId, onGameOver, controlsPortalRef }: GameComponentProps) {
+export default function TetrisGame({ gameId, onGameOver }: GameComponentProps) {
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started, setStarted] = useState(false);
@@ -212,7 +211,7 @@ export default function TetrisGame({ gameId, onGameOver, controlsPortalRef }: Ga
               <button onClick={moveDown} className="col-span-4 rounded bg-muted p-2 text-center font-bold active:bg-primary/20 text-xs">SOFT DROP</button>
             </div>
           );
-          return controlsPortalRef?.current ? createPortal(controls, controlsPortalRef.current) : controls;
+          return controlsPortalRef?.current ? createPortal(controls.current) : controls;
         })()}
         {gameOver && (
           <GameOverScreen gameId="tetris" score={score} statLine={`Lines: ${lines}`} onRestart={restart} />

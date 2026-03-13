@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
@@ -11,7 +10,7 @@ const SIZE=10;type Cell="dirt"|"tunnel"|"player"|"enemy"|"empty";
 interface Enemy{x:number;y:number;alive:boolean;inflating:number;}
 function initGrid(){const g:Cell[][]=Array.from({length:SIZE},()=>Array(SIZE).fill("dirt"));g[0][0]="tunnel";return g;}
 
-export default function DigDugGame({gameId,onGameOver,controlsPortalRef}:GameComponentProps){
+export default function DigDugGame({gameId,onGameOver}:GameComponentProps){
   const startRef=useRef(Date.now());const savedRef=useRef(false);
   const [started,setStarted]=useState(false);const [grid,setGrid]=useState(initGrid);
   const [px,setPx]=useState(0);const [py,setPy]=useState(0);const [score,setScore]=useState(0);const [gameOver,setGameOver]=useState(false);
@@ -86,7 +85,7 @@ export default function DigDugGame({gameId,onGameOver,controlsPortalRef}:GameCom
           <button onClick={()=>move(1,0)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">→</button>
         </div>
       );
-      return controlsPortalRef?.current ? createPortal(controls, controlsPortalRef.current) : controls;
+      return controlsPortalRef?.current ? createPortal(controls.current) : controls;
     })()}
     {gameOver&&<motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3"><p className={`font-display text-xl ${won?"text-neon-green":"text-destructive"}`}>{won?"ALL CLEAR!":"CAUGHT!"}</p><button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">TRY AGAIN</button></motion.div>}
   </div>);
