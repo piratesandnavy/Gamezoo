@@ -23,6 +23,8 @@ function createLevel(offset: number, diff: DiffMultipliers) {
   const platforms: Platform[] = [{x:-100+offset,y:GROUND,w:2000}];
   const coins: Coin[] = [];
   const enemies: Enemy[] = [];
+  const bgTrees: BgItem[] = [];
+  const bgHouses: BgItem[] = [];
   const gapBase = 120 * diff.speedMult;
   const enemyThreshold = Math.max(0.15, 0.7 - diff.enemyMult * 0.25);
   for (let i=0;i<8;i++) {
@@ -32,8 +34,15 @@ function createLevel(offset: number, diff: DiffMultipliers) {
     coins.push({x:px+20,y:py-20,collected:false});
     if (Math.random()>enemyThreshold) enemies.push({x:px+30+offset,y:GROUND-16,dx:-1,alive:true});
   }
+  // Generate background scenery
+  for (let x = -50 + offset; x < 1200 + offset; x += 80 + Math.random() * 70) {
+    bgTrees.push({ x, y: GROUND - 22, emoji: "🌳", size: "text-2xl" });
+  }
+  for (let x = 100 + offset; x < 1200 + offset; x += 200 + Math.random() * 100) {
+    bgHouses.push({ x, y: GROUND - 30, emoji: "🏠", size: "text-3xl" });
+  }
   const flagX = 1050 + (diff.speedMult - 1) * 200;
-  return {platforms,coins,enemies,flagX};
+  return {platforms,coins,enemies,flagX,bgTrees,bgHouses};
 }
 
 type DeathPhase = null | "dying" | "done";
