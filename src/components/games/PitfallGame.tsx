@@ -6,7 +6,7 @@ import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
 import { playJump, playHit, playGameOver } from "@/lib/game-sounds";
 
-const W=300,H=200,GRAVITY=0.4,GROUND=180;
+const W=480,H=270,GRAVITY=0.4,GROUND=250;
 interface Obstacle{x:number;type:"pit"|"log"|"scorpion";w:number;}
 
 export default function PitfallGame({gameId,onGameOver}:GameComponentProps){

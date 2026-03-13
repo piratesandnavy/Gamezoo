@@ -7,7 +7,7 @@ import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
 import { playShoot, playCapture, playHit, playGameOver } from "@/lib/game-sounds";
 
-const W = 300, H = 350;
+const W = 480, H = 270;
 interface Asteroid { x:number;y:number;dx:number;dy:number;size:number;id:number; }
 interface Bullet { x:number;y:number;dx:number;dy:number; }
 
