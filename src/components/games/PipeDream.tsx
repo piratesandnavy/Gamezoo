@@ -31,7 +31,24 @@ export default function PipeDream({ onGameOver, controlsPortalRef }: GameCompone
 
   const reset = () => {
     s.current = { rocketX: 60, rocketY: H / 2, vy: 0, thrust: false, obstacles: [], score: 0, over: false, timer: 0, fuel: 100 };
-    savedRef.current = false; setScore(0); setGameOver(false); setStarted(false); startRef.current = Date.now();
+    savedRef.current = false; setScore(0); setGameOver(false); setStarted(false); setCountdown(null); startRef.current = Date.now();
+  };
+
+  const beginCountdown = () => {
+    const steps = ["3", "2", "1", "READY", "GO!"];
+    let i = 0;
+    setCountdown(steps[0]);
+    const iv = setInterval(() => {
+      i++;
+      if (i < steps.length) {
+        setCountdown(steps[i]);
+      } else {
+        clearInterval(iv);
+        setCountdown(null);
+        setStarted(true);
+        startRef.current = Date.now();
+      }
+    }, 700);
   };
 
   useEffect(() => {
