@@ -314,7 +314,7 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
               {f.length > 0 ? (
                 <CardFace card={f[f.length - 1]} small />
               ) : (
-                <div className="w-10 h-14 rounded-lg border-2 border-dashed border-primary/30 flex items-center justify-center text-primary/30 text-lg select-none">
+                <div className="w-9 h-[3.25rem] sm:w-10 sm:h-14 rounded-lg border-2 border-dashed border-primary/30 flex items-center justify-center text-primary/30 text-sm sm:text-lg select-none">
                   {SUITS[i]}
                 </div>
               )}
