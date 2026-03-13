@@ -203,12 +203,12 @@ export default function SuperMarioGame({ gameId, onGameOver, controlsPortalRef }
         <DifficultyBadge difficulty={difficulty} />
         <span className="font-display text-neon-yellow">🏆 {score}</span>
       </div>
-      <div ref={boardContainerRef} className="flex-1 min-h-0 flex items-center justify-center overflow-hidden relative">
+      <div ref={boardContainerRef} className="flex-1 min-h-0 flex items-center justify-center overflow-hidden relative w-full">
         <div
-          className="relative rounded-xl border border-secondary/30 overflow-hidden bg-gradient-to-b from-primary/5 to-transparent"
+          className="relative rounded-xl border border-secondary/30 overflow-hidden bg-gradient-to-b from-primary/5 to-transparent w-full"
           style={{
-            width: W,
-            height: H,
+            maxWidth: W,
+            aspectRatio: `${W}/${H}`,
             transform: `scale(${canvasScale})`,
             transformOrigin: 'center center',
             filter: `hue-rotate(${canvasHue}deg)`,
