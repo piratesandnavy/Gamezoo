@@ -225,7 +225,7 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
   const CardFace = ({ card, isSelected, small }: { card: Card; isSelected?: boolean; small?: boolean }) => (
     <div
       className={`
-        ${small ? "w-10 h-14 text-sm" : "w-12 h-[4.25rem] sm:w-14 sm:h-[4.75rem] text-base sm:text-lg"}
+        ${small ? "w-9 h-[3.25rem] text-[10px] sm:w-10 sm:h-14 sm:text-sm" : "w-[2.5rem] h-[3.5rem] text-[11px] sm:w-14 sm:h-[4.75rem] sm:text-lg"}
         rounded-lg border-2 font-bold flex flex-col justify-between p-1 select-none transition-all duration-150
         ${isSelected
           ? "border-neon-yellow shadow-[0_0_12px_hsl(var(--neon-yellow)/0.5)] scale-105 z-10"
@@ -246,7 +246,7 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
   const CardBack = ({ small }: { small?: boolean }) => (
     <div
       className={`
-        ${small ? "w-10 h-14" : "w-12 h-[4.25rem] sm:w-14 sm:h-[4.75rem]"}
+        ${small ? "w-9 h-[3.25rem] sm:w-10 sm:h-14" : "w-[2.5rem] h-[3.5rem] sm:w-14 sm:h-[4.75rem]"}
         rounded-lg border-2 border-primary/30 select-none
         bg-gradient-to-br from-primary/20 via-primary/10 to-secondary/10
         flex items-center justify-center shadow-md
@@ -262,7 +262,7 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
     <div
       onClick={onClick}
       className={`
-        w-12 h-[4.25rem] sm:w-14 sm:h-[4.75rem] rounded-lg border-2 border-dashed flex items-center justify-center cursor-pointer select-none text-lg
+        w-[2.5rem] h-[3.5rem] sm:w-14 sm:h-[4.75rem] rounded-lg border-2 border-dashed flex items-center justify-center cursor-pointer select-none text-sm sm:text-lg
         ${accent ? "border-primary/40 text-primary/40" : "border-border/30 text-muted-foreground/30"}
         hover:border-primary/50 transition-colors
       `}
@@ -290,7 +290,7 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
   }
 
   return (
-    <div className="space-y-3 max-w-2xl mx-auto">
+    <div className="space-y-3 max-w-2xl mx-auto px-1 sm:px-0">
       {/* Top bar: stock/waste + stats + foundations */}
       <div className="flex items-start justify-between gap-1 sm:gap-2">
         {/* Stock & Waste */}
@@ -314,7 +314,7 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
               {f.length > 0 ? (
                 <CardFace card={f[f.length - 1]} small />
               ) : (
-                <div className="w-10 h-14 rounded-lg border-2 border-dashed border-primary/30 flex items-center justify-center text-primary/30 text-lg select-none">
+                <div className="w-9 h-[3.25rem] sm:w-10 sm:h-14 rounded-lg border-2 border-dashed border-primary/30 flex items-center justify-center text-primary/30 text-sm sm:text-lg select-none">
                   {SUITS[i]}
                 </div>
               )}
@@ -324,13 +324,13 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
       </div>
 
       {/* Tableau */}
-      <div className="flex gap-1.5 sm:gap-2">
+      <div className="flex gap-1 sm:gap-2">
         {columns.map((col, ci) => (
-          <div key={ci} className="flex-1 min-w-0 relative" style={{ minHeight: "4.75rem" }}>
+          <div key={ci} className="flex-1 min-w-0 relative" style={{ minHeight: "3.5rem" }}>
             {col.length === 0 ? (
               <div
                 onClick={() => handleEmptyColumnClick(ci)}
-                className="w-full h-[4.25rem] sm:h-[4.75rem] rounded-lg border-2 border-dashed border-border/20 cursor-pointer hover:border-primary/30 transition-colors"
+                className="w-full h-[3.5rem] sm:h-[4.75rem] rounded-lg border-2 border-dashed border-border/20 cursor-pointer hover:border-primary/30 transition-colors"
               />
             ) : (
               col.map((card, idx) => {
