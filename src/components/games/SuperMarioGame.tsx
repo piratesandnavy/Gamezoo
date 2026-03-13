@@ -419,7 +419,7 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
             style={{
               left: s.x-cx-10,
               top: s.y-8 + getPlayerBob(),
-              transform: `${s.facingLeft ? "scaleX(-1)" : "scaleX(1)"} rotate(${!s.onGround && s.vy > 0 ? Math.min((s.vy / 10) * 360, 360) : 0}deg)`,
+              transform: `${s.facingLeft ? "scaleX(1)" : "scaleX(-1)"} rotate(${!s.onGround && s.vy > 0 ? Math.min((s.vy / 10) * 360, 360) : 0}deg)`,
             }}
             animate={isDying ? {
               scale: 0,
