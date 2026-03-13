@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, type RefObject } from "react";
 import { useParams, Navigate, Link } from "react-router-dom";
 import { useAuth } from "@/lib/auth-context";
 import { GAMES } from "@/lib/games-data";
@@ -102,6 +102,7 @@ import { useGameSession } from "@/hooks/use-game-session";
 export interface GameComponentProps {
   gameId: string;
   onGameOver: (score: number, durationSeconds?: number) => void;
+  controlsPortalRef?: RefObject<HTMLDivElement | null>;
 }
 
 const GAME_COMPONENTS: Record<string, React.ComponentType<GameComponentProps>> = {
@@ -204,6 +205,7 @@ export default function GamePage() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const controlsPortalRef = useRef<HTMLDivElement>(null);
   const handleGameOver = useCallback((score: number, durationSeconds?: number) => {
     if (!gameId) return;
     saveSession({ gameId, score, durationSeconds });
@@ -486,7 +488,7 @@ export default function GamePage() {
                 <div className="flex-1 min-h-0 p-3 flex flex-col items-center justify-center">
                   {canAccess ? (
                     GameComponent ? (
-                      <GameComponent gameId={gameId!} onGameOver={handleGameOver} />
+                      <GameComponent gameId={gameId!} onGameOver={handleGameOver} controlsPortalRef={isFullscreen && !isMobile ? controlsPortalRef : undefined} />
                     ) : (
                       <p className="text-muted-foreground text-center py-8">Game loading...</p>
                     )
@@ -544,6 +546,8 @@ export default function GamePage() {
                   )}
                 </div>
               </div>
+              {/* External controls portal target — between info box and bug report */}
+              <div ref={controlsPortalRef} className="w-full flex flex-col items-center" />
               <BugReportForm defaultGameName={game.title} />
               <ShareButton gameTitle={game.title} gameId={game.id} />
             </div>

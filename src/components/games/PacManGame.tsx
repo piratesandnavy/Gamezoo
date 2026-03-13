@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import GameOverScreen from "@/components/games/GameOverScreen";
@@ -90,7 +91,7 @@ function initPowerPellets(grid: string[]) {
 
 const POWER_DURATION = 5000; // 5 seconds
 
-export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
+export default function PacManGame({ gameId, onGameOver, controlsPortalRef }: GameComponentProps) {
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started, setStarted] = useState(false);
@@ -400,12 +401,19 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
           }))}
         </div>
       </div>
-      <div className="grid grid-cols-3 gap-2 max-w-[160px] mx-auto flex-shrink-0">
-        <div /><button onClick={() => movePlayer(0, -1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↑</button><div />
-        <button onClick={() => movePlayer(-1, 0)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">←</button>
-        <button onClick={() => movePlayer(0, 1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↓</button>
-        <button onClick={() => movePlayer(1, 0)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">→</button>
-      </div>
+      {(() => {
+        const controls = (
+          <div className="grid grid-cols-3 gap-2 max-w-[160px] mx-auto flex-shrink-0">
+            <div /><button onClick={() => movePlayer(0, -1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↑</button><div />
+            <button onClick={() => movePlayer(-1, 0)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">←</button>
+            <button onClick={() => movePlayer(0, 1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↓</button>
+            <button onClick={() => movePlayer(1, 0)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">→</button>
+          </div>
+        );
+        return controlsPortalRef?.current
+          ? createPortal(controls, controlsPortalRef.current)
+          : controls;
+      })()}
       {gameOver && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center space-y-3 flex-shrink-0 py-2">
           <p className={`font-display text-xl ${wonLevel ? "text-neon-green" : "text-destructive"}`}>
