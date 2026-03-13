@@ -48,7 +48,7 @@ export default function Index() {
   const { isAuthenticated, user } = useAuth();
   const isMobile = useIsMobile();
   const [sortBy, setSortBy] = useState<SortOption>("rating");
-  const [popularSort, setPopularSort] = useState<"plays" | "rating">("plays");
+  const [popularSortIndex, setPopularSortIndex] = useState(0);
   const [visibleCount, setVisibleCount] = useState(6);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -114,17 +114,31 @@ export default function Index() {
   const getPlays = (g: typeof GAMES[0]) => liveStats?.[g.id]?.totalPlays ?? g.totalPlays;
   const getRating = (g: typeof GAMES[0]) => liveStats?.[g.id]?.avgRating ?? g.rating;
 
+  const topChartGenres = useMemo(() => {
+    const genreSet = new Set(GAMES.map(g => g.genre));
+    const genres = [...genreSet].slice(0, 8);
+    return [...genres, "plays"] as const;
+  }, []);
+
+  const popularSortLabel = topChartGenres[popularSortIndex % topChartGenres.length];
+  const cyclePopularSort = () => setPopularSortIndex(i => (i + 1) % topChartGenres.length);
+
   const popularGames = useMemo(() => {
-    if (popularSort === "rating") {
-      return [...GAMES].sort((a, b) => getRating(b) - getRating(a)).slice(0, 10);
+    const key = topChartGenres[popularSortIndex % topChartGenres.length];
+    if (key === "plays") {
+      if (popularGameIds && popularGameIds.length > 0) {
+        return popularGameIds
+          .map((id) => GAMES.find((g) => g.id === id))
+          .filter(Boolean) as typeof GAMES;
+      }
+      return [...GAMES].sort((a, b) => getPlays(b) - getPlays(a)).slice(0, 10);
     }
-    if (popularGameIds && popularGameIds.length > 0) {
-      return popularGameIds
-        .map((id) => GAMES.find((g) => g.id === id))
-        .filter(Boolean) as typeof GAMES;
-    }
-    return [...GAMES].sort((a, b) => getPlays(b) - getPlays(a)).slice(0, 10);
-  }, [popularSort, popularGameIds, liveStats]);
+    // Filter by genre, sort by rating
+    return [...GAMES]
+      .filter(g => g.genre === key)
+      .sort((a, b) => getRating(b) - getRating(a))
+      .slice(0, 10);
+  }, [popularSortIndex, topChartGenres, popularGameIds, liveStats]);
 
   const recentGames = useMemo(() => {
     // Prefer localStorage (zero DB calls), fallback to DB query
@@ -301,15 +315,15 @@ export default function Index() {
           <TrendingUp className="h-5 w-5 text-secondary" />
           <h2 className="font-display text-base sm:text-xl font-bold tracking-wide text-foreground whitespace-nowrap">TOP 10 CHARTS</h2>
           <button
-            onClick={() => setPopularSort(popularSort === "rating" ? "plays" : "rating")}
+            onClick={cyclePopularSort}
             className="ml-auto text-xs text-muted-foreground font-display tracking-wider hover:text-primary transition-colors cursor-pointer"
           >
-            {popularSort === "rating" ? "BY RATING" : "BY TOTAL PLAYS"}
+            BY {String(popularSortLabel).toUpperCase()}
           </button>
         </div>
         <AnimatePresence mode="wait">
           <motion.div
-            key={popularSort}
+            key={popularSortLabel}
             initial={{ opacity: 0, x: 30 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -30 }}
