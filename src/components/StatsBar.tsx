@@ -108,8 +108,10 @@ export default function StatsBar({ compact = false }: { compact?: boolean }) {
         className={compact ? "flex items-center gap-2 justify-center" : "relative grid grid-cols-2 md:grid-cols-4 gap-3"}
       >
         {!compact && (
-          <div className="absolute inset-0 flex items-center justify-center z-10 pointer-events-none md:hidden">
-            <div className="w-28 h-28 rounded-full bg-background border-2 border-accent/40 shadow-lg flex items-center justify-center overflow-hidden">
+          <div className="absolute inset-0 flex items-center justify-center z-10 md:hidden">
+            <div
+              onClick={handleOpenLeaderboard}
+              className="w-28 h-28 rounded-full bg-background border-2 border-accent/40 shadow-lg flex items-center justify-center overflow-hidden cursor-pointer hover:border-accent/70 transition-colors">
               {user.avatarUrl ? (
                 <img src={user.avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
               ) : (
