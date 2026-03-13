@@ -114,17 +114,19 @@ export default function Index() {
   const getPlays = (g: typeof GAMES[0]) => liveStats?.[g.id]?.totalPlays ?? g.totalPlays;
   const getRating = (g: typeof GAMES[0]) => liveStats?.[g.id]?.avgRating ?? g.rating;
 
-  const topChartGenres = useMemo(() => {
+  const topChartOptions = useMemo(() => {
     const genreSet = new Set(GAMES.map(g => g.genre));
     const genres = [...genreSet].slice(0, 8);
-    return [...genres, "plays"] as const;
+    return ["plays", "rating", ...genres] as const;
   }, []);
 
-  const popularSortLabel = topChartGenres[popularSortIndex % topChartGenres.length];
-  const cyclePopularSort = () => setPopularSortIndex(i => (i + 1) % topChartGenres.length);
+  const popularSortKey = topChartOptions[popularSortIndex % topChartOptions.length];
+  const cyclePopularSort = () => setPopularSortIndex(i => (i + 1) % topChartOptions.length);
+
+  const popularSortLabel = popularSortKey === "plays" ? "TOTAL PLAYS" : popularSortKey === "rating" ? "RATING" : popularSortKey.toUpperCase();
 
   const popularGames = useMemo(() => {
-    const key = topChartGenres[popularSortIndex % topChartGenres.length];
+    const key = topChartOptions[popularSortIndex % topChartOptions.length];
     if (key === "plays") {
       if (popularGameIds && popularGameIds.length > 0) {
         return popularGameIds
@@ -133,12 +135,15 @@ export default function Index() {
       }
       return [...GAMES].sort((a, b) => getPlays(b) - getPlays(a)).slice(0, 10);
     }
+    if (key === "rating") {
+      return [...GAMES].sort((a, b) => getRating(b) - getRating(a)).slice(0, 10);
+    }
     // Filter by genre, sort by rating
     return [...GAMES]
       .filter(g => g.genre === key)
       .sort((a, b) => getRating(b) - getRating(a))
       .slice(0, 10);
-  }, [popularSortIndex, topChartGenres, popularGameIds, liveStats]);
+  }, [popularSortIndex, topChartOptions, popularGameIds, liveStats]);
 
   const recentGames = useMemo(() => {
     // Prefer localStorage (zero DB calls), fallback to DB query
@@ -318,12 +323,12 @@ export default function Index() {
             onClick={cyclePopularSort}
             className="ml-auto text-xs text-muted-foreground font-display tracking-wider hover:text-primary transition-colors cursor-pointer"
           >
-            BY {String(popularSortLabel).toUpperCase()}
+            {popularSortKey === "plays" || popularSortKey === "rating" ? `BY ${popularSortLabel}` : `IN ${popularSortLabel}`}
           </button>
         </div>
         <AnimatePresence mode="wait">
           <motion.div
-            key={popularSortLabel}
+            key={popularSortKey}
             initial={{ opacity: 0, x: 30 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -30 }}
