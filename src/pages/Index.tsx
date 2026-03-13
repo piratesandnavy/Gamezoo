@@ -47,7 +47,7 @@ const SORT_LABELS: Record<SortOption, string> = {
 export default function Index() {
   const { isAuthenticated, user } = useAuth();
   const isMobile = useIsMobile();
-  const [sortBy, setSortBy] = useState<SortOption>("newest");
+  const [sortBy, setSortBy] = useState<SortOption>("rating");
   const [popularSort, setPopularSort] = useState<"plays" | "rating">("plays");
   const [visibleCount, setVisibleCount] = useState(6);
   const [searchQuery, setSearchQuery] = useState("");
