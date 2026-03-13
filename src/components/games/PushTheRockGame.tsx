@@ -439,9 +439,9 @@ export default function PushTheRockGame({ gameId, onGameOver }: GameComponentPro
       </div>
 
       {/* Idle timer selector */}
-      <div className="rounded-lg bg-muted/30 border border-border p-2 text-center space-y-1 max-w-xs mx-auto">
-        <p className="font-display text-[9px] text-destructive">⚠️ BOMB RULE</p>
-        <p className="text-[10px] text-muted-foreground">If idle too long, the rock becomes a bomb!</p>
+      <div className="rounded-lg bg-muted/30 border border-border p-2 text-center space-y-1 max-w-xs md:max-w-md mx-auto">
+        <p className="font-display text-[9px] md:text-xs text-destructive">⚠️ BOMB RULE</p>
+        <p className="text-[10px] md:text-sm text-muted-foreground">If idle too long, the rock becomes a bomb!</p>
         <div className="flex items-center justify-center gap-1">
           <span className="text-[10px] text-muted-foreground">limit:</span>
           {IDLE_OPTIONS.map(opt => (
