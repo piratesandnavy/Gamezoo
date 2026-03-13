@@ -38,6 +38,43 @@ export default function BugReportForm({ externalOpen, defaultGameName }: {extern
   const [gemsClaimed, setGemsClaimed] = useState(false);
   const [claiming, setClaiming] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [isDictating, setIsDictating] = useState(false);
+  const recognitionRef = useRef<any>(null);
+
+  const toggleDictation = () => {
+    if (isDictating) {
+      recognitionRef.current?.stop();
+      setIsDictating(false);
+      return;
+    }
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      toast.error("Speech recognition is not supported in your browser");
+      return;
+    }
+    const recognition = new SpeechRecognition();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = "en-US";
+    let finalTranscript = description;
+    recognition.onresult = (event: any) => {
+      let interim = "";
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const transcript = event.results[i][0].transcript;
+        if (event.results[i].isFinal) {
+          finalTranscript += (finalTranscript ? " " : "") + transcript;
+        } else {
+          interim += transcript;
+        }
+      }
+      setDescription(finalTranscript + (interim ? " " + interim : ""));
+    };
+    recognition.onerror = () => { setIsDictating(false); };
+    recognition.onend = () => { setIsDictating(false); };
+    recognitionRef.current = recognition;
+    recognition.start();
+    setIsDictating(true);
+  };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
