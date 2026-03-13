@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { fireConfetti } from "@/lib/confetti";
-import { Bug, Send, Loader2, ChevronDown, ImagePlus, X, CheckCircle, Gem, Mic, MicOff } from "lucide-react";
+import { Bug, Send, Loader2, ChevronDown, ImagePlus, X, CheckCircle, Gem, Mic } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -309,7 +309,7 @@ export default function BugReportForm({ externalOpen, defaultGameName }: {extern
                     onClick={toggleDictation}
                     className={`absolute bottom-2 right-2 p-2 rounded-full transition-colors ${isDictating ? "bg-destructive text-destructive-foreground animate-pulse" : "bg-muted text-muted-foreground hover:text-foreground hover:bg-muted/80"}`}
                     title={isDictating ? "Stop dictation" : "Start dictation"}>
-                          {isDictating ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                          <Mic className="h-4 w-4" />
                         </button>
                       </div>
 
