@@ -265,11 +265,16 @@ export default function SuperMarioGame({ gameId, onGameOver, controlsPortalRef }
           )}
         </AnimatePresence>
       </div>
-      <div className="flex gap-3 justify-center flex-shrink-0">
-        <button onTouchStart={()=>keysRef.current.add("ArrowLeft")} onTouchEnd={()=>keysRef.current.delete("ArrowLeft")} onMouseDown={()=>keysRef.current.add("ArrowLeft")} onMouseUp={()=>keysRef.current.delete("ArrowLeft")} className="rounded-lg bg-muted px-6 py-4 text-xl font-bold active:bg-primary/20 select-none">←</button>
-        <button onTouchStart={()=>keysRef.current.add("ArrowUp")} onTouchEnd={()=>keysRef.current.delete("ArrowUp")} onMouseDown={()=>keysRef.current.add("ArrowUp")} onMouseUp={()=>keysRef.current.delete("ArrowUp")} className="rounded-lg bg-primary px-8 py-4 font-display text-base text-primary-foreground active:bg-primary/80 select-none">JUMP</button>
-        <button onTouchStart={()=>keysRef.current.add("ArrowRight")} onTouchEnd={()=>keysRef.current.delete("ArrowRight")} onMouseDown={()=>keysRef.current.add("ArrowRight")} onMouseUp={()=>keysRef.current.delete("ArrowRight")} className="rounded-lg bg-muted px-6 py-4 text-xl font-bold active:bg-primary/20 select-none">→</button>
-      </div>
+      {(() => {
+        const controls = (
+          <div className="flex gap-3 justify-center flex-shrink-0">
+            <button onTouchStart={()=>keysRef.current.add("ArrowLeft")} onTouchEnd={()=>keysRef.current.delete("ArrowLeft")} onMouseDown={()=>keysRef.current.add("ArrowLeft")} onMouseUp={()=>keysRef.current.delete("ArrowLeft")} className="rounded-lg bg-muted px-6 py-4 text-xl font-bold active:bg-primary/20 select-none">←</button>
+            <button onTouchStart={()=>keysRef.current.add("ArrowUp")} onTouchEnd={()=>keysRef.current.delete("ArrowUp")} onMouseDown={()=>keysRef.current.add("ArrowUp")} onMouseUp={()=>keysRef.current.delete("ArrowUp")} className="rounded-lg bg-primary px-8 py-4 font-display text-base text-primary-foreground active:bg-primary/80 select-none">JUMP</button>
+            <button onTouchStart={()=>keysRef.current.add("ArrowRight")} onTouchEnd={()=>keysRef.current.delete("ArrowRight")} onMouseDown={()=>keysRef.current.add("ArrowRight")} onMouseUp={()=>keysRef.current.delete("ArrowRight")} className="rounded-lg bg-muted px-6 py-4 text-xl font-bold active:bg-primary/20 select-none">→</button>
+          </div>
+        );
+        return controlsPortalRef?.current ? createPortal(controls, controlsPortalRef.current) : controls;
+      })()}
       {(gameOver || deathPhase === "done") && (
         <motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3 flex-shrink-0">
           <p className={`font-display text-xl ${won?"text-neon-green":"text-destructive"}`}>{won?"LEVEL COMPLETE!":"GAME OVER"}</p>
