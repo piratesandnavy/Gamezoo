@@ -114,17 +114,31 @@ export default function Index() {
   const getPlays = (g: typeof GAMES[0]) => liveStats?.[g.id]?.totalPlays ?? g.totalPlays;
   const getRating = (g: typeof GAMES[0]) => liveStats?.[g.id]?.avgRating ?? g.rating;
 
+  const topChartGenres = useMemo(() => {
+    const genreSet = new Set(GAMES.map(g => g.genre));
+    const genres = [...genreSet].slice(0, 8);
+    return [...genres, "plays"] as const;
+  }, []);
+
+  const popularSortLabel = topChartGenres[popularSortIndex % topChartGenres.length];
+  const cyclePopularSort = () => setPopularSortIndex(i => (i + 1) % topChartGenres.length);
+
   const popularGames = useMemo(() => {
-    if (popularSort === "rating") {
-      return [...GAMES].sort((a, b) => getRating(b) - getRating(a)).slice(0, 10);
+    const key = topChartGenres[popularSortIndex % topChartGenres.length];
+    if (key === "plays") {
+      if (popularGameIds && popularGameIds.length > 0) {
+        return popularGameIds
+          .map((id) => GAMES.find((g) => g.id === id))
+          .filter(Boolean) as typeof GAMES;
+      }
+      return [...GAMES].sort((a, b) => getPlays(b) - getPlays(a)).slice(0, 10);
     }
-    if (popularGameIds && popularGameIds.length > 0) {
-      return popularGameIds
-        .map((id) => GAMES.find((g) => g.id === id))
-        .filter(Boolean) as typeof GAMES;
-    }
-    return [...GAMES].sort((a, b) => getPlays(b) - getPlays(a)).slice(0, 10);
-  }, [popularSort, popularGameIds, liveStats]);
+    // Filter by genre, sort by rating
+    return [...GAMES]
+      .filter(g => g.genre === key)
+      .sort((a, b) => getRating(b) - getRating(a))
+      .slice(0, 10);
+  }, [popularSortIndex, topChartGenres, popularGameIds, liveStats]);
 
   const recentGames = useMemo(() => {
     // Prefer localStorage (zero DB calls), fallback to DB query
