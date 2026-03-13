@@ -6,6 +6,8 @@ import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
 import { playShoot, playCapture, playHit, playGameOver } from "@/lib/game-sounds";
 
+const W = 480, H = 300;
+
 interface Missile{x:number;y:number;id:number;}
 interface Explosion{x:number;y:number;id:number;t:number;}
 
@@ -13,7 +15,7 @@ export default function MissileCommandGame({gameId,onGameOver}:GameComponentProp
   const startRef=useRef(Date.now());const savedRef=useRef(false);
   const [started,setStarted]=useState(false);const [score,setScore]=useState(0);const [gameOver,setGameOver]=useState(false);
   const [missiles,setMissiles]=useState<Missile[]>([]);const [explosions,setExplosions]=useState<Explosion[]>([]);
-  const [cities]=useState([50,100,150,200,250]);const [citiesAlive,setCitiesAlive]=useState([true,true,true,true,true]);
+  const [cities]=useState([60,140,220,340,420]);const [citiesAlive,setCitiesAlive]=useState([true,true,true,true,true]);
   const nextId=useRef(0);const containerRef=useRef<HTMLDivElement>(null);
 
   const [baseDifficulty, setBaseDifficulty] = useState<DifficultyLevel>("normal");
@@ -24,7 +26,7 @@ export default function MissileCommandGame({gameId,onGameOver}:GameComponentProp
     const el = boardContainerRef.current;
     if (!el) return;
     const cw = el.clientWidth, ch = el.clientHeight;
-    if (cw > 0 && ch > 0) setBoardScale(Math.min(cw / 300, ch / 300));
+    if (cw > 0 && ch > 0) setBoardScale(Math.min(cw / W, ch / H));
   }, []);
   useEffect(() => { updateScale(); window.addEventListener("resize", updateScale); return () => window.removeEventListener("resize", updateScale); }, [updateScale, started]);
 
@@ -33,10 +35,10 @@ export default function MissileCommandGame({gameId,onGameOver}:GameComponentProp
   useEffect(()=>{if(!started||gameOver)return;
     const spawnRate = Math.max(200, 800 / difficulty.speedMultiplier);
     const missileSpeed = 1 + difficulty.speedMultiplier;
-    const spawn=setInterval(()=>{setMissiles(prev=>[...prev,{x:Math.random()*300,y:0,id:nextId.current++}]);},spawnRate);
+    const spawn=setInterval(()=>{setMissiles(prev=>[...prev,{x:Math.random()*W,y:0,id:nextId.current++}]);},spawnRate);
     const tick=setInterval(()=>{
       setMissiles(prev=>prev.map(m=>({...m,y:m.y+missileSpeed})).filter(m=>{
-        if(m.y>=280){
+        if(m.y>=H-20){
           const hitCity=cities.findIndex((cx,i)=>citiesAlive[i]&&Math.abs(m.x-cx)<20);
           if(hitCity!==-1)setCitiesAlive(prev=>{const n=[...prev];n[hitCity]=false;playHit();if(n.every(c=>!c)){playGameOver();setGameOver(true);}return n;});
           return false;
@@ -51,7 +53,7 @@ export default function MissileCommandGame({gameId,onGameOver}:GameComponentProp
 
   const handleClick=(e:React.MouseEvent)=>{
     const rect=containerRef.current?.getBoundingClientRect();if(!rect)return;
-    const x=(e.clientX-rect.left)/rect.width*300;const y=(e.clientY-rect.top)/rect.height*300;
+    const x=(e.clientX-rect.left)/rect.width*W;const y=(e.clientY-rect.top)/rect.height*H;
     playShoot();
     setExplosions(prev=>[...prev,{x,y,id:nextId.current++,t:0}]);
   };
@@ -65,7 +67,7 @@ export default function MissileCommandGame({gameId,onGameOver}:GameComponentProp
   return(<div className="flex flex-col h-full w-full gap-2">
     <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm flex-shrink-0"><span>🏙️ {citiesAlive.filter(Boolean).length}/5</span><DifficultyBadge difficulty={difficulty} /><span className="font-display text-neon-yellow">🏆 {score}</span></div>
     <div ref={boardContainerRef} className="flex-1 min-h-0 flex items-center justify-center overflow-hidden">
-      <div ref={containerRef} onClick={handleClick} className="relative rounded-xl border border-secondary/30 overflow-hidden bg-background cursor-crosshair" style={{width:300,height:300,transform:`scale(${boardScale})`,transformOrigin:'center center'}}>
+      <div ref={containerRef} onClick={handleClick} className="relative rounded-xl border border-secondary/30 overflow-hidden bg-background cursor-crosshair" style={{width:W,height:H,transform:`scale(${boardScale})`,transformOrigin:'center center'}}>
         {missiles.map(m=><div key={m.id} className="absolute w-1.5 h-4 bg-destructive rounded-full" style={{left:m.x,top:m.y}}/>)}
         {explosions.map(e=><div key={e.id} className="absolute rounded-full bg-neon-yellow/40 border border-neon-yellow" style={{left:e.x-15-e.t*2,top:e.y-15-e.t*2,width:30+e.t*4,height:30+e.t*4}}/>)}
         {cities.map((cx,i)=><div key={i} className="absolute bottom-0 text-lg" style={{left:cx-8}}>{citiesAlive[i]?"🏙️":"💥"}</div>)}
