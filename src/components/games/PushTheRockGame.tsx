@@ -133,6 +133,24 @@ export default function PushTheRockGame({ gameId, onGameOver }: GameComponentPro
     await supabase.from("game_state" as any).update({ ...updates, updated_at: new Date().toISOString() } as any).eq("id", 1);
   }, []);
 
+  const resetWorld = useCallback(async () => {
+    const allLand = getAllLandCells();
+    const spawn = allLand[Math.floor(Math.random() * allLand.length)];
+    await supabase.from("game_state" as any).update({
+      rock_col: spawn.col,
+      rock_row: spawn.row,
+      last_push_time: new Date().toISOString(),
+      bomb_start_time: null,
+      destroyed_cells: [],
+      polluted_cells: [],
+      game_over: false,
+      total_pushes: 0,
+      idle_limit: 3600,
+      updated_at: new Date().toISOString(),
+    } as any).eq("id", 1);
+    window.location.reload();
+  }, []);
+
   const applyDbState = useCallback((data: GameState) => {
     setRockPos({ col: data.rock_col, row: data.rock_row });
     setTotalPushes(data.total_pushes);
@@ -330,7 +348,7 @@ export default function PushTheRockGame({ gameId, onGameOver }: GameComponentPro
         ))}
       </div>
       {isTsunami && pollutionCount > 0 && <p className="text-xs text-accent">☠️ {pollutionCount} ocean cells polluted</p>}
-      <button onClick={() => window.location.reload()} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">NEW WORLD</button>
+      <button onClick={resetWorld} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">NEW WORLD</button>
     </div>
   );
 
@@ -339,7 +357,7 @@ export default function PushTheRockGame({ gameId, onGameOver }: GameComponentPro
     <div className="text-center space-y-4 py-8">
       <p className="font-display text-2xl text-destructive animate-pulse">☢️ WORLD DESTROYED ☢️</p>
       <p className="text-sm text-muted-foreground">The rock has obliterated the entire map.</p>
-      <button onClick={() => window.location.reload()} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">START OVER</button>
+      <button onClick={resetWorld} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">START OVER</button>
     </div>
   );
 
