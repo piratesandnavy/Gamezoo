@@ -111,7 +111,7 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
   if(!started){
     return(
       <div className="text-center space-y-4 py-8">
-        <p className="text-[11rem] leading-none animate-float">🏃🍄</p>
+        <p className="text-[11rem] leading-none animate-float">🌀</p>
         <p className="font-display text-4xl text-foreground">PSYCHEDELIC ESCAPE</p>
         <p className="text-sm text-muted-foreground">Run, jump, collect coins and stomp enemies! Arrows to move, ↑/Space to jump.</p>
         <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} />
