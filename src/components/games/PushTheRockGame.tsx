@@ -366,7 +366,7 @@ export default function PushTheRockGame({ gameId, onGameOver }: GameComponentPro
       {screenFlash && <div className="fixed inset-0 z-50 pointer-events-none" style={{ animation: "explosion-flash 0.6s ease-out forwards" }} />}
 
       {/* Stats bar */}
-      <div className="flex items-center justify-between rounded-lg bg-muted/50 border border-border px-3 py-1.5 text-xs">
+      <div className="flex items-center justify-between rounded-lg bg-muted/50 border border-border px-3 py-1.5 text-xs md:text-sm">
         <span>🪨 {getRegionName(rockPos.row, rockPos.col)}</span>
         <span className="font-display text-primary">{totalPushes.toLocaleString()} pushes</span>
         {destroyedCells.size > 0 && <span className="text-destructive">{destroyedCells.size} destroyed</span>}
