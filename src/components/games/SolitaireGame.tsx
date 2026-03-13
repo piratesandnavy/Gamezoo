@@ -330,7 +330,7 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
             {col.length === 0 ? (
               <div
                 onClick={() => handleEmptyColumnClick(ci)}
-                className="w-full h-[4.25rem] sm:h-[4.75rem] rounded-lg border-2 border-dashed border-border/20 cursor-pointer hover:border-primary/30 transition-colors"
+                className="w-full h-[3.5rem] sm:h-[4.75rem] rounded-lg border-2 border-dashed border-border/20 cursor-pointer hover:border-primary/30 transition-colors"
               />
             ) : (
               col.map((card, idx) => {
