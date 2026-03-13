@@ -89,7 +89,7 @@ export default function GameCard({ game, index, showRank = false }: { game: Game
         <div className="flex items-center gap-1.5 sm:gap-3 text-[10px] sm:text-xs text-muted-foreground flex-wrap">
           <span className="flex items-center gap-0.5 sm:gap-1"><Star className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-neon-yellow" /> {displayRating}</span>
           <span className="flex items-center gap-0.5 sm:gap-1"><Play className="h-2.5 w-2.5 sm:h-3 sm:w-3" /> {displayPlays >= 1000 ? `${(displayPlays / 1000).toFixed(0)}K` : displayPlays}</span>
-          <span className="rounded bg-muted px-1.5 sm:px-2 py-0.5 hidden sm:inline">{game.genre}</span>
+          <span className="rounded bg-muted px-1.5 sm:px-2 py-0.5 hidden sm:inline">{getCategory(game)}</span>
         </div>
 
         {canAccess ? (
