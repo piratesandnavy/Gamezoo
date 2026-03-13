@@ -21,8 +21,8 @@ function createLevel(offset: number, diff: DiffMultipliers) {
   const platforms: Platform[] = [{x:-100+offset,y:GROUND,w:2000}];
   const coins: Coin[] = [];
   const enemies: Enemy[] = [];
-  const gapBase = 120 * diff.speedMult; // wider gaps at higher difficulty
-  const enemyThreshold = Math.max(0.15, 0.7 - diff.enemyMult * 0.25); // lower = more enemies
+  const gapBase = 120 * diff.speedMult;
+  const enemyThreshold = Math.max(0.15, 0.7 - diff.enemyMult * 0.25);
   for (let i=0;i<8;i++) {
     const px = 150+i*gapBase+offset+Math.random()*40;
     const py = GROUND-40-Math.random()*60;
@@ -30,7 +30,6 @@ function createLevel(offset: number, diff: DiffMultipliers) {
     coins.push({x:px+20,y:py-20,collected:false});
     if (Math.random()>enemyThreshold) enemies.push({x:px+30+offset,y:GROUND-16,dx:-1,alive:true});
   }
-  // Flag distance scales with difficulty
   const flagX = 1050 + (diff.speedMult - 1) * 200;
   return {platforms,coins,enemies,flagX};
 }
@@ -46,7 +45,8 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
   const [gameOver,setGameOver] = useState(false);
   const [won,setWon] = useState(false);
   const [currentLevel, setCurrentLevel] = useState(1);
-  const stateRef = useRef({x:40,y:GROUND-16,vy:0,onGround:true,cameraX:0,facingLeft:false,isMoving:false,frameCount:0,flagX:1050,...createLevel(0,{speedMult:1,enemyMult:1})});
+  const [psychedelicLevel, setPsychedelicLevel] = useState(30);
+  const stateRef = useRef({x:40,y:GROUND-16,vy:0,onGround:true,cameraX:0,facingLeft:false,isMoving:false,frameCount:0,psychedelicLevel:30,flagX:1050,...createLevel(0,{speedMult:1,enemyMult:1})});
   const keysRef = useRef(new Set<string>());
   const [,setTick] = useState(0);
   const boardContainerRef = useRef<HTMLDivElement>(null);
@@ -91,7 +91,7 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
     return () => clearTimeout(t);
   }, [stompActive]);
 
-  // Death phase sequencer — "dying" for 800ms then done
+  // Death phase sequencer
   useEffect(() => {
     if (deathPhase === "dying") {
       const t = setTimeout(() => {
@@ -141,8 +141,18 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
       });
       if(s.y>H+50){playLoseLife();triggerDeath(false);return;}
       s.cameraX=s.x-W/3;
-      s.coins.forEach(c=>{if(!c.collected&&Math.hypot(s.x-c.x,s.y-c.y)<20){c.collected=true;playCoin();setScore(sc=>sc+50);}});
+      // Coins: collecting sobers you up
+      s.coins.forEach(c=>{
+        if(!c.collected&&Math.hypot(s.x-c.x,s.y-c.y)<20){
+          c.collected=true;
+          playCoin();
+          setScore(sc=>sc+50);
+          s.psychedelicLevel = Math.max(0, s.psychedelicLevel - 10);
+          setPsychedelicLevel(s.psychedelicLevel);
+        }
+      });
       const enemySpeedMult = diffMultsRef.current.speedMult;
+      // Enemies: stomping intensifies the trip
       s.enemies.forEach(e=>{
         if(!e.alive)return;
         e.x+=e.dx * enemySpeedMult;
@@ -150,6 +160,8 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
           if(s.vy>0&&s.y<e.y){
             e.alive=false;s.vy=-8;playStomp();setScore(sc=>sc+100);
             setStompActive(true);
+            s.psychedelicLevel = Math.min(100, s.psychedelicLevel + 15);
+            setPsychedelicLevel(s.psychedelicLevel);
           }
           else{triggerDeath(false);}
         }
@@ -166,8 +178,9 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
     const dm = diffMultsRef.current;
     const level = createLevel(0, dm);
     savedRef.current=false;startRef.current=Date.now();
-    stateRef.current={x:40,y:GROUND-16,vy:0,onGround:true,cameraX:0,facingLeft:false,isMoving:false,frameCount:0,...level};
+    stateRef.current={x:40,y:GROUND-16,vy:0,onGround:true,cameraX:0,facingLeft:false,isMoving:false,frameCount:0,psychedelicLevel:30,...level};
     setCurrentLevel(lvl);
+    setPsychedelicLevel(30);
     setScore(0);setGameOver(false);setWon(false);setStarted(true);setDeathPhase(null);setStompActive(false);
   }, []);
 
@@ -184,7 +197,6 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
     if (deathPhase === "dying") return "😵";
     if (!s.onGround) return "🤸";
     if (s.isMoving) {
-      // Alternate between two emojis every ~200ms (10 frames at 20ms interval)
       return s.frameCount % 20 < 10 ? "🏃" : "🚶";
     }
     return "🧍";
@@ -203,30 +215,75 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
         <p className="text-[11rem] leading-none animate-float">🌀</p>
         <p className="font-display text-4xl text-foreground">PSYCHEDELIC ESCAPE</p>
         <p className="text-sm text-muted-foreground">Run, jump, collect coins and stomp enemies! Arrows to move, ↑/Space to jump.</p>
+        <p className="text-xs text-muted-foreground/60">🪙 Coins calm you down · 🍄 Stomping mushrooms intensifies the trip!</p>
         <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} />
         <button onClick={restart} className="rounded-lg bg-secondary px-6 py-2 font-display text-sm text-secondary-foreground tracking-wider hover:bg-secondary/90">LET'S-A GO!</button>
-        <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Enemies speed up as you score!</p>
       </div>
     );
   }
 
   const s=stateRef.current;
   const cx=s.cameraX;
+  const pLvl = psychedelicLevel;
+  const fc = s.frameCount;
 
-  // Progressive hue shift based on score
-  const hueShift = Math.min(score * 0.8, 360);
+  // === Psychedelic-level-driven visual effects ===
+  const hueRotate = pLvl * 3.6; // 0–360
+  const saturateVal = 1 + pLvl * 0.03; // 1–4
+  const skewDeg = pLvl > 50 ? Math.sin(fc * 0.05) * (pLvl - 50) * 0.1 : 0;
+  const breatheScale = pLvl > 75 ? Math.sin(fc * 0.03) * 0.02 : 0;
+  const isDreamMode = pLvl >= 75;
+
   // Stomp pulse adds extra hue + scale
-  const canvasScale = stompActive ? boardScale * 1.03 : boardScale;
-  const canvasHue = stompActive ? hueShift + 90 : hueShift;
+  const canvasScale = (stompActive ? boardScale * 1.03 : boardScale) + breatheScale;
+  const canvasHue = stompActive ? hueRotate + 90 : hueRotate;
 
   // Dying board effects
   const isDying = deathPhase === "dying";
   const boardFilter = isDying
     ? `hue-rotate(${canvasHue}deg) blur(12px) saturate(0)`
-    : `hue-rotate(${canvasHue}deg)`;
+    : `hue-rotate(${canvasHue}deg) saturate(${saturateVal})`;
   const boardTransform = isDying
-    ? `scale(${canvasScale * 0.8})`
-    : `scale(${canvasScale})`;
+    ? `scale(${canvasScale * 0.8}) skewX(0deg)`
+    : `scale(${canvasScale}) skewX(${skewDeg}deg)`;
+
+  // Dream-mode background gradient
+  const dreamBg = isDreamMode
+    ? `linear-gradient(${(fc * 2) % 360}deg, hsl(${(fc * 3) % 360} 80% 15%), hsl(${(fc * 3 + 120) % 360} 70% 10%), hsl(${(fc * 3 + 240) % 360} 90% 12%))`
+    : pLvl > 40
+      ? `linear-gradient(180deg, hsl(${canvasHue} 30% 8%), hsl(${(canvasHue + 60) % 360} 20% 5%))`
+      : undefined;
+
+  // Dream-mode board border glow
+  const dreamBorder = isDreamMode
+    ? `0 0 20px hsl(${(fc * 4) % 360} 100% 50%), 0 0 40px hsl(${(fc * 4 + 120) % 360} 100% 40%)`
+    : pLvl > 50
+      ? `0 0 ${(pLvl - 50) * 0.4}px hsl(${canvasHue} 80% 50%)`
+      : undefined;
+
+  // Platform glow for dream mode
+  const platformStyle = (p: Platform) => {
+    const base: React.CSSProperties = { left: p.x - cx, top: p.y, width: p.w, height: 8 };
+    if (isDreamMode) {
+      const glowHue = (fc * 3 + p.x) % 360;
+      base.boxShadow = `0 0 12px hsl(${glowHue} 100% 60%), 0 -4px 20px hsl(${glowHue} 100% 50% / 0.4)`;
+    } else if (pLvl > 40) {
+      base.boxShadow = `0 0 ${(pLvl - 40) * 0.2}px hsl(${canvasHue} 70% 50% / 0.3)`;
+    }
+    return base;
+  };
+
+  // Coin aura for dream mode
+  const coinStyle = (c: Coin) => {
+    const base: React.CSSProperties = { left: c.x - cx - 6, top: c.y - 6 };
+    if (isDreamMode) {
+      base.filter = `drop-shadow(0 0 6px hsl(${(fc * 5 + c.x) % 360} 100% 70%))`;
+    }
+    return base;
+  };
+
+  // Psychedelic meter bar color
+  const meterGradient = `linear-gradient(90deg, hsl(120 60% 50%), hsl(60 80% 50%) 30%, hsl(30 90% 50%) 60%, hsl(280 80% 50%) 80%, hsl(300 90% 40%))`;
 
   return(
     <div className="flex flex-col h-full w-full gap-2">
@@ -238,9 +295,28 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
         </div>
         <span className="font-display text-neon-yellow">🏆 {score}</span>
       </div>
+
+      {/* Psychedelic meter */}
+      <div className="flex items-center gap-2 px-4 flex-shrink-0">
+        <span className="text-xs font-display text-muted-foreground">🧠</span>
+        <div className="flex-1 h-2 rounded-full bg-muted/50 overflow-hidden border border-border/30">
+          <div
+            className="h-full rounded-full transition-all duration-300"
+            style={{
+              width: `${pLvl}%`,
+              background: meterGradient,
+              boxShadow: pLvl > 60 ? `0 0 8px hsl(280 80% 60% / 0.6)` : undefined,
+            }}
+          />
+        </div>
+        <span className="text-xs font-display" style={{ color: pLvl > 75 ? 'hsl(280 80% 60%)' : pLvl > 40 ? 'hsl(40 80% 60%)' : 'hsl(120 60% 50%)' }}>
+          {pLvl > 75 ? '🌀 DREAMING' : pLvl > 50 ? '😵‍💫 TRIPPING' : pLvl > 20 ? '😶‍🌫️ HAZY' : '😌 SOBER'}
+        </span>
+      </div>
+
       <div ref={boardContainerRef} className="flex-1 min-h-0 flex items-center justify-center overflow-hidden relative">
         <div
-          className="relative rounded-xl border border-secondary/30 overflow-hidden bg-gradient-to-b from-primary/5 to-transparent"
+          className="relative rounded-xl overflow-hidden"
           style={{
             width: W,
             height: H,
@@ -251,15 +327,28 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
               ? 'transform 0.8s ease-in, filter 0.8s ease-in'
               : stompActive
                 ? 'transform 0.1s ease-out, filter 0.1s ease-out'
-                : 'filter 0.5s ease',
+                : 'filter 0.3s ease, transform 0.3s ease',
+            background: dreamBg || undefined,
+            boxShadow: dreamBorder || undefined,
+            border: isDreamMode ? 'none' : '1px solid hsl(var(--secondary) / 0.3)',
           }}
         >
-          {s.platforms.map((p,i)=><div key={i} className="absolute bg-neon-green/60 rounded-sm" style={{left:p.x-cx,top:p.y,width:p.w,height:8}} />)}
-          {s.coins.filter(c=>!c.collected).map((c,i)=><div key={i} className="absolute text-sm" style={{left:c.x-cx-6,top:c.y-6}}>🪙</div>)}
+          {/* Dream mode: animated rainbow overlay */}
+          {isDreamMode && (
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background: `radial-gradient(circle at ${50 + Math.sin(fc * 0.02) * 30}% ${50 + Math.cos(fc * 0.015) * 20}%, hsl(${(fc * 4) % 360} 80% 50% / 0.08), transparent 60%)`,
+              }}
+            />
+          )}
+
+          {s.platforms.map((p,i)=><div key={i} className="absolute bg-neon-green/60 rounded-sm" style={platformStyle(p)} />)}
+          {s.coins.filter(c=>!c.collected).map((c,i)=><div key={i} className="absolute text-sm" style={coinStyle(c)}>🪙</div>)}
           {s.enemies.filter(e=>e.alive).map((e,i)=><div key={i} className="absolute text-lg" style={{left:e.x-cx-8,top:e.y-8}}>🍄</div>)}
           <div className="absolute text-2xl" style={{left:(s.flagX+10)-cx,top:GROUND-32}}>🚩</div>
 
-          {/* Player character with animated emoji */}
+          {/* Player character */}
           <motion.div
             className="absolute text-xl"
             style={{
