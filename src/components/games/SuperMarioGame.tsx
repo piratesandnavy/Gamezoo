@@ -11,6 +11,8 @@ const W = 480, H = 270, GROUND = 230, GRAVITY = 0.5;
 interface Platform { x:number; y:number; w:number; }
 interface Coin { x:number; y:number; collected:boolean; }
 interface Enemy { x:number; y:number; dx:number; alive:boolean; }
+interface BgItem { x:number; y:number; emoji:string; size:string; }
+interface BgCar { x:number; y:number; dx:number; emoji:string; }
 
 interface DiffMultipliers {
   speedMult: number;
