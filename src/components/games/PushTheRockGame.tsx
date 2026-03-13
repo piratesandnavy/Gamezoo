@@ -380,7 +380,7 @@ export default function PushTheRockGame({ gameId, onGameOver }: GameComponentPro
       )}
 
       {/* Map */}
-      <div className={`relative ${isShaking ? "animate-shake" : ""}`} style={{ maxWidth: 800, margin: "0 auto" }}>
+      <div className={`relative ${isShaking ? "animate-shake" : ""}`} style={{ maxWidth: 1200, margin: "0 auto" }}>
         <div className="grid gap-0 border border-border rounded-lg overflow-hidden" style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)`, aspectRatio: "2/1" }}>
           {MAP_DATA.flat().map((cell, i) => {
             const row = Math.floor(i / COLS), col = i % COLS;
