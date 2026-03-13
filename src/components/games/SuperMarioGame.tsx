@@ -11,6 +11,8 @@ const W = 480, H = 270, GROUND = 230, GRAVITY = 0.5;
 interface Platform { x:number; y:number; w:number; }
 interface Coin { x:number; y:number; collected:boolean; }
 interface Enemy { x:number; y:number; dx:number; alive:boolean; }
+interface BgItem { x:number; y:number; emoji:string; size:string; }
+interface BgCar { x:number; y:number; dx:number; emoji:string; }
 
 interface DiffMultipliers {
   speedMult: number;
@@ -21,6 +23,8 @@ function createLevel(offset: number, diff: DiffMultipliers) {
   const platforms: Platform[] = [{x:-100+offset,y:GROUND,w:2000}];
   const coins: Coin[] = [];
   const enemies: Enemy[] = [];
+  const bgTrees: BgItem[] = [];
+  const bgHouses: BgItem[] = [];
   const gapBase = 120 * diff.speedMult;
   const enemyThreshold = Math.max(0.15, 0.7 - diff.enemyMult * 0.25);
   for (let i=0;i<8;i++) {
@@ -30,8 +34,15 @@ function createLevel(offset: number, diff: DiffMultipliers) {
     coins.push({x:px+20,y:py-20,collected:false});
     if (Math.random()>enemyThreshold) enemies.push({x:px+30+offset,y:GROUND-16,dx:-1,alive:true});
   }
+  // Generate background scenery
+  for (let x = -50 + offset; x < 1200 + offset; x += 80 + Math.random() * 70) {
+    bgTrees.push({ x, y: GROUND - 22, emoji: "🌳", size: "text-2xl" });
+  }
+  for (let x = 100 + offset; x < 1200 + offset; x += 200 + Math.random() * 100) {
+    bgHouses.push({ x, y: GROUND - 30, emoji: "🏠", size: "text-3xl" });
+  }
   const flagX = 1050 + (diff.speedMult - 1) * 200;
-  return {platforms,coins,enemies,flagX};
+  return {platforms,coins,enemies,flagX,bgTrees,bgHouses};
 }
 
 type DeathPhase = null | "dying" | "done";
@@ -46,7 +57,7 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
   const [won,setWon] = useState(false);
   const [currentLevel, setCurrentLevel] = useState(1);
   const [psychedelicLevel, setPsychedelicLevel] = useState(30);
-  const stateRef = useRef({x:40,y:GROUND-16,vy:0,onGround:true,cameraX:0,facingLeft:false,isMoving:false,frameCount:0,psychedelicLevel:30,flagX:1050,...createLevel(0,{speedMult:1,enemyMult:1})});
+  const stateRef = useRef({x:40,y:GROUND-16,vy:0,onGround:true,cameraX:0,facingLeft:false,isMoving:false,frameCount:0,psychedelicLevel:30,flagX:1050,bgCars:[] as BgCar[],...createLevel(0,{speedMult:1,enemyMult:1})});
   const keysRef = useRef(new Set<string>());
   const [,setTick] = useState(0);
   const boardContainerRef = useRef<HTMLDivElement>(null);
@@ -167,6 +178,15 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
         }
       });
       if(s.x>s.flagX){triggerDeath(true);}
+      // Move background cars
+      s.bgCars.forEach(c => { c.x += c.dx; });
+      s.bgCars = s.bgCars.filter(c => c.x > s.cameraX - 60 && c.x < s.cameraX + W + 60);
+      // Spawn new cars when sober
+      if (s.psychedelicLevel < 20 && s.frameCount % 120 === 0) {
+        const dir = Math.random() > 0.5 ? 1 : -1;
+        const carEmojis = ["🚗", "🚙", "🚕"];
+        s.bgCars.push({ x: dir > 0 ? s.cameraX - 30 : s.cameraX + W + 30, y: GROUND - 8, dx: dir * (0.5 + Math.random()), emoji: carEmojis[Math.floor(Math.random() * carEmojis.length)] });
+      }
       setTick(t=>t+1);
     },20);
     return()=>clearInterval(interval);
@@ -178,7 +198,7 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
     const dm = diffMultsRef.current;
     const level = createLevel(0, dm);
     savedRef.current=false;startRef.current=Date.now();
-    stateRef.current={x:40,y:GROUND-16,vy:0,onGround:true,cameraX:0,facingLeft:false,isMoving:false,frameCount:0,psychedelicLevel:30,...level};
+    stateRef.current={x:40,y:GROUND-16,vy:0,onGround:true,cameraX:0,facingLeft:false,isMoving:false,frameCount:0,psychedelicLevel:30,bgCars:[],...level};
     setCurrentLevel(lvl);
     setPsychedelicLevel(30);
     setScore(0);setGameOver(false);setWon(false);setStarted(true);setDeathPhase(null);setStompActive(false);
@@ -341,6 +361,15 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
                 background: `radial-gradient(circle at ${50 + Math.sin(fc * 0.02) * 30}% ${50 + Math.cos(fc * 0.015) * 20}%, hsl(${(fc * 4) % 360} 80% 50% / 0.08), transparent 60%)`,
               }}
             />
+          )}
+
+          {/* Background scenery — visible only when sober */}
+          {pLvl < 20 && (
+            <div className="absolute inset-0 pointer-events-none" style={{ opacity: Math.max(0, (20 - pLvl) / 20) }}>
+              {s.bgHouses.map((h,i) => <div key={`h${i}`} className={`absolute ${h.size}`} style={{left:h.x-cx,top:h.y}}>{h.emoji}</div>)}
+              {s.bgTrees.map((t,i) => <div key={`t${i}`} className={`absolute ${t.size}`} style={{left:t.x-cx,top:t.y}}>{t.emoji}</div>)}
+              {s.bgCars.map((c,i) => <div key={`c${i}`} className="absolute text-lg" style={{left:c.x-cx,top:c.y,transform:c.dx<0?'scaleX(-1)':'scaleX(1)'}}>{c.emoji}</div>)}
+            </div>
           )}
 
           {s.platforms.map((p,i)=><div key={i} className="absolute bg-neon-green/60 rounded-sm" style={platformStyle(p)} />)}
