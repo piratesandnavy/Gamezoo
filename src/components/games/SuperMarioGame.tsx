@@ -183,8 +183,8 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
       s.bgCars = s.bgCars.filter(c => c.x > s.cameraX - 60 && c.x < s.cameraX + W + 60);
       // Spawn new cars when sober
       if (s.psychedelicLevel < 20 && s.frameCount % 120 === 0) {
-        const dir = Math.random() > 0.5 ? 1 : -1;
-        const carEmojis = ["🚗", "🚙", "🚕"];
+      const dir = Math.random() > 0.5 ? 1 : -1;
+        const carEmojis = ["🚗", "🚙", "🚕", "🚘"];
         s.bgCars.push({ x: dir > 0 ? s.cameraX - 30 : s.cameraX + W + 30, y: GROUND - 8, dx: dir * (0.5 + Math.random()), emoji: carEmojis[Math.floor(Math.random() * carEmojis.length)] });
       }
       setTick(t=>t+1);
