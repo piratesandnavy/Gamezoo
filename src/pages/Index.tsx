@@ -34,7 +34,7 @@ const ICON_LIST = [
   Puzzle, Joystick, Timer, Bomb, Wand2, Swords, CircleDot, Hexagon, Gamepad2,
 ];
 
-type SortOption = "popular" | "rating" | "name-asc" | "name-desc" | "newest" | "genre";
+type SortOption = "popular" | "rating" | "name-asc" | "name-desc" | "newest";
 
 const SORT_LABELS: Record<SortOption, string> = {
   popular: "Most Played",
@@ -42,7 +42,6 @@ const SORT_LABELS: Record<SortOption, string> = {
   "name-asc": "Name A–Z",
   "name-desc": "Name Z–A",
   newest: "Newest First",
-  genre: "Genre",
 };
 
 export default function Index() {
@@ -155,8 +154,6 @@ export default function Index() {
         return list.sort((a, b) => b.title.localeCompare(a.title));
       case "newest":
         return list.reverse();
-      case "genre":
-        return list.sort((a, b) => a.genre.localeCompare(b.genre));
       default:
         return list;
     }
