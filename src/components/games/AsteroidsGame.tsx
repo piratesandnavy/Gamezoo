@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
+import { ChevronLeft, ChevronRight, ChevronUp, Circle } from "lucide-react";
 import type { GameComponentProps } from "@/pages/GamePage";
 import GameOverScreen from "@/components/games/GameOverScreen";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
