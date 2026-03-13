@@ -296,14 +296,22 @@ export default function BugReportForm({ externalOpen, defaultGameName }: {extern
                   
                       </div>
 
-                      <Textarea
-                  placeholder="Describe the bug... What happened? What did you expect?"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  maxLength={2000}
-                  rows={4}
-                  className="bg-muted/50 border-border font-body resize-none" />
-                
+                      <div className="relative">
+                        <Textarea
+                    placeholder="Describe the bug... What happened? What did you expect?"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    maxLength={2000}
+                    rows={4}
+                    className="bg-muted/50 border-border font-body resize-none pr-12" />
+                        <button
+                    type="button"
+                    onClick={toggleDictation}
+                    className={`absolute bottom-2 right-2 p-2 rounded-full transition-colors ${isDictating ? "bg-destructive text-destructive-foreground animate-pulse" : "bg-muted text-muted-foreground hover:text-foreground hover:bg-muted/80"}`}
+                    title={isDictating ? "Stop dictation" : "Start dictation"}>
+                          {isDictating ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                        </button>
+                      </div>
 
                       {/* Screenshot upload */}
                       <div>
