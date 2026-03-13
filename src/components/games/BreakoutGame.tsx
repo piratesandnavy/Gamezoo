@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
@@ -129,6 +130,9 @@ export default function BreakoutGame({ gameId, onGameOver }: GameComponentProps)
           <div className="absolute bg-foreground rounded-full" style={{left:s.ball.x-BALL_R,top:s.ball.y-BALL_R,width:BALL_R*2,height:BALL_R*2}} />
         </div>
       </div>
+      {!gameOver && (
+        <BreakoutPaddleButtons stateRef={stateRef} />
+      )}
       {gameOver && (
         <motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3 flex-shrink-0">
           <p className={`font-display text-xl ${s.bricks.every(b=>!b.alive)?"text-neon-green":"text-destructive"}`}>
@@ -138,6 +142,25 @@ export default function BreakoutGame({ gameId, onGameOver }: GameComponentProps)
           <button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">TRY AGAIN</button>
         </motion.div>
       )}
+    </div>
+  );
+}
+
+function BreakoutPaddleButtons({ stateRef }: { stateRef: React.MutableRefObject<{px:number; ball:{x:number;y:number;dx:number;dy:number}; bricks:any[]}> }) {
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const stop = () => { if (intervalRef.current) { clearInterval(intervalRef.current); intervalRef.current = null; } };
+  const startMove = (dir: number) => { stop(); intervalRef.current = setInterval(() => { stateRef.current.px = Math.max(PADDLE_W/2, Math.min(W - PADDLE_W/2, stateRef.current.px + dir * 8)); }, 16); };
+  useEffect(() => stop, []);
+  return (
+    <div className="flex items-center justify-center gap-8 py-2 flex-shrink-0">
+      <button
+        className="touch-none w-14 h-14 md:w-16 md:h-16 rounded-full bg-muted/60 border border-primary/30 flex items-center justify-center active:bg-primary/30"
+        onPointerDown={() => startMove(-1)} onPointerUp={stop} onPointerLeave={stop}
+      ><ChevronLeft className="w-6 h-6 text-foreground" /></button>
+      <button
+        className="touch-none w-14 h-14 md:w-16 md:h-16 rounded-full bg-muted/60 border border-primary/30 flex items-center justify-center active:bg-primary/30"
+        onPointerDown={() => startMove(1)} onPointerUp={stop} onPointerLeave={stop}
+      ><ChevronRight className="w-6 h-6 text-foreground" /></button>
     </div>
   );
 }
