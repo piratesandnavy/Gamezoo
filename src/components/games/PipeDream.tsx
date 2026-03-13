@@ -170,7 +170,8 @@ export default function PipeDream({ onGameOver, controlsPortalRef }: GameCompone
   const thrustOn = () => { if (started && !gameOver) s.current.thrust = true; };
   const thrustOff = () => { s.current.thrust = false; };
 
-  const controls = started && !gameOver ? (
+  const showControls = (started && !gameOver) || !!countdown;
+  const controls = showControls ? (
     <div className="flex gap-4 justify-center w-full">
       {[0, 1].map((i) => (
         <button
