@@ -57,7 +57,7 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
   const [won,setWon] = useState(false);
   const [currentLevel, setCurrentLevel] = useState(1);
   const [psychedelicLevel, setPsychedelicLevel] = useState(30);
-  const stateRef = useRef({x:40,y:GROUND-16,vy:0,onGround:true,cameraX:0,facingLeft:false,isMoving:false,frameCount:0,psychedelicLevel:30,flagX:1050,...createLevel(0,{speedMult:1,enemyMult:1})});
+  const stateRef = useRef({x:40,y:GROUND-16,vy:0,onGround:true,cameraX:0,facingLeft:false,isMoving:false,frameCount:0,psychedelicLevel:30,flagX:1050,bgCars:[] as BgCar[],...createLevel(0,{speedMult:1,enemyMult:1})});
   const keysRef = useRef(new Set<string>());
   const [,setTick] = useState(0);
   const boardContainerRef = useRef<HTMLDivElement>(null);
