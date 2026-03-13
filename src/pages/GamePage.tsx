@@ -365,7 +365,7 @@ export default function GamePage() {
 
   return (
     <div ref={scrollContainerRef} className="h-[calc(100vh-4rem)] overflow-y-auto scrollbar-none">
-      <div className="container max-w-2xl lg:max-w-4xl flex flex-col py-3 gap-3">
+      <div className="container max-w-lg md:max-w-3xl lg:max-w-5xl flex flex-col py-3 gap-3">
         {/* Compact header row */}
         <div className="flex items-center gap-3">
           <Link to="/#continue-playing" className="shrink-0 text-muted-foreground hover:text-foreground transition-colors">
