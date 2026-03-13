@@ -315,10 +315,10 @@ export default function Index() {
           <TrendingUp className="h-5 w-5 text-secondary" />
           <h2 className="font-display text-base sm:text-xl font-bold tracking-wide text-foreground whitespace-nowrap">TOP 10 CHARTS</h2>
           <button
-            onClick={() => setPopularSort(popularSort === "rating" ? "plays" : "rating")}
+            onClick={cyclePopularSort}
             className="ml-auto text-xs text-muted-foreground font-display tracking-wider hover:text-primary transition-colors cursor-pointer"
           >
-            {popularSort === "rating" ? "BY RATING" : "BY TOTAL PLAYS"}
+            BY {String(popularSortLabel).toUpperCase()}
           </button>
         </div>
         <AnimatePresence mode="wait">
