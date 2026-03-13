@@ -5,7 +5,7 @@ import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
 import { playScore, playHit, playGameOver } from "@/lib/game-sounds";
 
-const W = 300, H = 450;
+const W = 300, H = 340;
 
 interface Obstacle { x: number; gaps: { y: number; h: number }[]; passed: boolean }
 
