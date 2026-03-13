@@ -433,7 +433,7 @@ export default function PushTheRockGame({ gameId, onGameOver }: GameComponentPro
         </div>
 
         {/* Push button */}
-        <button onClick={handlePush} className={`px-8 py-4 font-display text-sm bg-primary text-primary-foreground rounded-lg border-b-4 border-primary/70 transition-all hover:brightness-110 active:border-b-2 active:translate-y-0.5 ${isPushing ? "border-b-2 translate-y-0.5" : ""}`}>
+        <button onClick={handlePush} className={`px-8 py-4 md:px-12 md:py-6 font-display text-sm md:text-base bg-primary text-primary-foreground rounded-lg border-b-4 border-primary/70 transition-all hover:brightness-110 active:border-b-2 active:translate-y-0.5 ${isPushing ? "border-b-2 translate-y-0.5" : ""}`}>
           🪨 PUSH
         </button>
       </div>
