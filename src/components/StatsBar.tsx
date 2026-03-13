@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/lib/auth-context";
-import { Flame, Zap, Trophy, Star, Gem, Lock, Check, ChevronRight, Sparkles, ShoppingCart } from "lucide-react";
+import { Flame, Zap, Trophy, Star, Gem, Lock, Check, ChevronRight, Sparkles, ShoppingCart, Crown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
