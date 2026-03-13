@@ -363,6 +363,15 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
             />
           )}
 
+          {/* Background scenery — visible only when sober */}
+          {pLvl < 20 && (
+            <div className="absolute inset-0 pointer-events-none" style={{ opacity: Math.max(0, (20 - pLvl) / 20) }}>
+              {s.bgHouses.map((h,i) => <div key={`h${i}`} className={`absolute ${h.size}`} style={{left:h.x-cx,top:h.y}}>{h.emoji}</div>)}
+              {s.bgTrees.map((t,i) => <div key={`t${i}`} className={`absolute ${t.size}`} style={{left:t.x-cx,top:t.y}}>{t.emoji}</div>)}
+              {s.bgCars.map((c,i) => <div key={`c${i}`} className="absolute text-lg" style={{left:c.x-cx,top:c.y,transform:c.dx<0?'scaleX(-1)':'scaleX(1)'}}>{c.emoji}</div>)}
+            </div>
+          )}
+
           {s.platforms.map((p,i)=><div key={i} className="absolute bg-neon-green/60 rounded-sm" style={platformStyle(p)} />)}
           {s.coins.filter(c=>!c.collected).map((c,i)=><div key={i} className="absolute text-sm" style={coinStyle(c)}>🪙</div>)}
           {s.enemies.filter(e=>e.alive).map((e,i)=><div key={i} className="absolute text-lg" style={{left:e.x-cx-8,top:e.y-8}}>🍄</div>)}
