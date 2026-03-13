@@ -10,7 +10,8 @@ import { motion } from "framer-motion";
 import { toast } from "sonner";
 
 export default function Login() {
-  const isReferral = new URLSearchParams(window.location.search).get("ref") === "invite";
+  const [searchParams] = useSearchParams();
+  const isReferral = searchParams.get("ref") === "invite";
   const [isSignup, setIsSignup] = useState(isReferral);
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
