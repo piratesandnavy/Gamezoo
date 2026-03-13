@@ -330,7 +330,7 @@ export default function PushTheRockGame({ gameId, onGameOver }: GameComponentPro
         ))}
       </div>
       {isTsunami && pollutionCount > 0 && <p className="text-xs text-accent">☠️ {pollutionCount} ocean cells polluted</p>}
-      <button onClick={handleDismissReport} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">CONTINUE</button>
+      <button onClick={() => window.location.reload()} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">NEW WORLD</button>
     </div>
   );
 
