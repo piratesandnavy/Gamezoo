@@ -180,45 +180,33 @@ export default function Profile() {
                     <Calendar className="h-3 w-3" /> Joined {new Date(user.joinedAt).toLocaleDateString()}
                   </span>
                 </div>
+                <div className="flex items-center gap-3 mt-3 pt-3 border-t border-border/30">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 shrink-0">
+                    <tier.icon className="h-4 w-4 text-primary" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-display text-xs font-bold tracking-widest text-foreground">{tier.label}</p>
+                    <p className="text-[10px] text-muted-foreground">
+                      {user.subscriptionTier === "free" ? "Free forever" : user.subscriptionTier === "pro" ? "All Pro games + leaderboards" : "All games + VIP Club + early access"}
+                    </p>
+                  </div>
+                  <div className="flex gap-2 shrink-0">
+                    {tier.next && (
+                      <Button asChild size="sm" className="font-display text-[10px] tracking-wider bg-secondary text-secondary-foreground hover:bg-secondary/90 whitespace-nowrap h-7">
+                        <Link to="/subscribe">
+                          <ArrowUpRight className="h-3 w-3 mr-1" /> {tier.nextLabel}
+                        </Link>
+                      </Button>
+                    )}
+                    {user.subscriptionTier !== "free" && (
+                      <Button asChild variant="outline" size="sm" className="font-display text-[10px] tracking-wider whitespace-nowrap h-7">
+                        <Link to="/subscribe">MANAGE PLAN</Link>
+                      </Button>
+                    )}
+                  </div>
+                </div>
               </>
             )}
-          </div>
-        </motion.div>
-
-        {/* Current Plan */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="rounded-2xl gradient-card neon-border p-6 space-y-4"
-        >
-          <h2 className="font-display text-lg font-bold tracking-wide text-foreground">CURRENT PLAN</h2>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 neon-border shrink-0">
-                <tier.icon className="h-6 w-6 text-primary" />
-              </div>
-              <div>
-                <p className="font-display text-base font-bold tracking-widest text-foreground">{tier.label}</p>
-                <p className="text-xs text-muted-foreground">
-                  {user.subscriptionTier === "free" ? "Free forever" : user.subscriptionTier === "pro" ? "All Pro games + leaderboards" : "All games + VIP Club + early access"}
-                </p>
-              </div>
-            </div>
-            <div className="flex gap-2 shrink-0">
-              {tier.next && (
-                <Button asChild size="sm" className="font-display text-[10px] tracking-wider bg-secondary text-secondary-foreground hover:bg-secondary/90 whitespace-nowrap">
-                  <Link to="/subscribe">
-                    <ArrowUpRight className="h-3 w-3 mr-1" /> {tier.nextLabel}
-                  </Link>
-                </Button>
-              )}
-              {user.subscriptionTier !== "free" && (
-                <Button asChild variant="outline" size="sm" className="font-display text-[10px] tracking-wider whitespace-nowrap">
-                  <Link to="/subscribe">MANAGE PLAN</Link>
-                </Button>
-              )}
-            </div>
           </div>
         </motion.div>
 
