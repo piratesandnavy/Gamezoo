@@ -233,7 +233,7 @@ export default function PixelDungeonGame({ gameId, onGameOver }: GameComponentPr
       </div>
 
       {/* Mobile controls */}
-      <div className="shrink-0 grid grid-cols-3 gap-2 max-w-[160px] mx-auto md:hidden">
+      <div className="shrink-0 grid grid-cols-3 gap-2 max-w-[160px] mx-auto">
         <div />
         <button onClick={() => handleMove(0, -1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↑</button>
         <div />
