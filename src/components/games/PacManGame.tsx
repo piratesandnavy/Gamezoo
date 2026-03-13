@@ -91,7 +91,7 @@ function initPowerPellets(grid: string[]) {
 
 const POWER_DURATION = 5000; // 5 seconds
 
-export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
+export default function PacManGame({ gameId, onGameOver, controlsPortalRef }: GameComponentProps) {
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started, setStarted] = useState(false);
