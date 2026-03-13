@@ -31,6 +31,9 @@ export default function StatsBar({ compact = false }: { compact?: boolean }) {
   const [showGemShop, setShowGemShop] = useState(false);
   const [showPointsMilestone, setShowPointsMilestone] = useState(false);
   const [showStreak, setShowStreak] = useState(false);
+  const [showLeaderboard, setShowLeaderboard] = useState(false);
+  const [leaderboard, setLeaderboard] = useState<{ username: string; points: number; level: number; avatar_url: string | null; user_id: string }[]>([]);
+  const [myRank, setMyRank] = useState<number | null>(null);
   const [purchasing, setPurchasing] = useState<string | null>(null);
 
   if (!user) return null;
