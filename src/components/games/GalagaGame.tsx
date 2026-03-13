@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from "react";
-import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
@@ -11,7 +10,7 @@ const COLS=11,ROWS=14;
 interface Alien{x:number;y:number;alive:boolean;swooping:boolean;sy:number;}
 interface Bullet{x:number;y:number;}
 
-export default function GalagaGame({gameId,onGameOver,controlsPortalRef}:GameComponentProps){
+export default function GalagaGame({gameId,onGameOver}:GameComponentProps){
   const startRef=useRef(Date.now());const savedRef=useRef(false);
   const [started,setStarted]=useState(false);const [px,setPx]=useState(5);const [score,setScore]=useState(0);
   const [wave,setWave]=useState(1);const [gameOver,setGameOver]=useState(false);
@@ -94,7 +93,7 @@ export default function GalagaGame({gameId,onGameOver,controlsPortalRef}:GameCom
           <button onClick={()=>setPx(p=>Math.min(COLS-1,p+1))} className="rounded bg-muted px-4 py-2 font-bold">→</button>
         </div>
       );
-      return controlsPortalRef?.current ? createPortal(controls, controlsPortalRef.current) : controls;
+      return controls;
     })()}
     {gameOver&&<motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3"><p className="font-display text-xl text-destructive">SWARM OVERWHELMED</p><p className="text-muted-foreground">Score: <span className="text-neon-yellow font-display">{score}</span></p><button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">TRY AGAIN</button></motion.div>}
   </div>);

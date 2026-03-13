@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { playCoin, playGameOver, playHit, playLevelUp, playScore } from "@/lib/game-sounds";
@@ -63,7 +62,7 @@ function generateLevel(level: number) {
   return { grid, monsters };
 }
 
-export default function PixelDungeonGame({ gameId, onGameOver, controlsPortalRef }: GameComponentProps) {
+export default function PixelDungeonGame({ gameId, onGameOver }: GameComponentProps) {
   const startTimeRef = useRef<number>(Date.now());
   const [started, setStarted] = useState(false);
   const [level, setLevel] = useState(1);
@@ -244,7 +243,7 @@ export default function PixelDungeonGame({ gameId, onGameOver, controlsPortalRef
             <button onClick={() => handleMove(1, 0)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">→</button>
           </div>
         );
-        return controlsPortalRef?.current ? createPortal(controls, controlsPortalRef.current) : controls;
+        return controls;
       })()}
 
       {/* Log */}

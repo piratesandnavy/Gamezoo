@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
@@ -20,7 +19,7 @@ function createWave(wave: number, enemyMult: number): Invader[] {
   return inv;
 }
 
-export default function SpaceInvadersGame({ gameId, onGameOver, controlsPortalRef }: GameComponentProps) {
+export default function SpaceInvadersGame({ gameId, onGameOver }: GameComponentProps) {
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started, setStarted] = useState(false);
@@ -157,7 +156,7 @@ export default function SpaceInvadersGame({ gameId, onGameOver, controlsPortalRe
             <button onClick={() => setPx(p => Math.min(COLS-1, p+1))} className="rounded bg-muted px-4 py-2 font-bold active:bg-primary/20">→</button>
           </div>
         );
-        return controlsPortalRef?.current ? createPortal(controls, controlsPortalRef.current) : controls;
+        return controls;
       })()}
       {gameOver && (
         <motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3">

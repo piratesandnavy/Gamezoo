@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
@@ -31,7 +30,7 @@ function createLanes(speedMult: number) {
   });
 }
 
-export default function FroggerGame({ gameId, onGameOver, controlsPortalRef }: GameComponentProps) {
+export default function FroggerGame({ gameId, onGameOver }: GameComponentProps) {
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started, setStarted] = useState(false);
@@ -159,7 +158,7 @@ export default function FroggerGame({ gameId, onGameOver, controlsPortalRef }: G
             <button onClick={() => move(1,0)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">→</button>
           </div>
         );
-        return controlsPortalRef?.current ? createPortal(controls, controlsPortalRef.current) : controls;
+        return controls;
       })()}
       {gameOver && (
         <motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3">

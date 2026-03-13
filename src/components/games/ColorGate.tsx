@@ -130,7 +130,7 @@ export default function ColorGate({ onGameOver }: GameComponentProps) {
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <canvas ref={canvasRef} width={W} height={H} className="rounded-lg border border-border w-full max-w-[375px]" style={{ aspectRatio: `${W}/${H}` }} />
+      <canvas ref={canvasRef} width={W} height={H} className="rounded-lg border border-border w-full max-h-[70vh]" style={{ aspectRatio: `${W}/${H}` }} />
       {!started && !gameOver && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center space-y-2">
           <p className="text-muted-foreground text-sm">Tap to bounce! Pass through your matching color gate! 🎨</p>

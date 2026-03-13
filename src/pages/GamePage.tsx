@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, type RefObject } from "react";
+import { useState, useCallback, useRef } from "react";
 import { useParams, Navigate, Link } from "react-router-dom";
 import { useAuth } from "@/lib/auth-context";
 import { GAMES } from "@/lib/games-data";
@@ -102,7 +102,6 @@ import { useGameSession } from "@/hooks/use-game-session";
 export interface GameComponentProps {
   gameId: string;
   onGameOver: (score: number, durationSeconds?: number) => void;
-  controlsPortalRef?: RefObject<HTMLDivElement | null>;
 }
 
 const GAME_COMPONENTS: Record<string, React.ComponentType<GameComponentProps>> = {
@@ -205,7 +204,7 @@ export default function GamePage() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const controlsPortalRef = useRef<HTMLDivElement>(null);
+  
   const handleGameOver = useCallback((score: number, durationSeconds?: number) => {
     if (!gameId) return;
     saveSession({ gameId, score, durationSeconds });
@@ -366,7 +365,7 @@ export default function GamePage() {
 
   return (
     <div ref={scrollContainerRef} className="h-[calc(100vh-4rem)] overflow-y-auto scrollbar-none">
-      <div className="container max-w-2xl lg:max-w-4xl flex flex-col py-3 gap-3">
+      <div className="container max-w-lg md:max-w-3xl lg:max-w-5xl flex flex-col py-3 gap-3">
         {/* Compact header row */}
         <div className="flex items-center gap-3">
           <Link to="/#continue-playing" className="shrink-0 text-muted-foreground hover:text-foreground transition-colors">
@@ -472,7 +471,7 @@ export default function GamePage() {
                 className={
                   isFullscreen && !isMobile && canAccess && GameComponent
                     ? "h-[calc(100vh-2rem)] w-auto aspect-square max-w-full rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
-                    : "flex-1 min-h-0 rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative min-h-[calc(100vh-16rem)]"
+                    : "flex-1 min-h-0 rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
                 }
               >
                 {/* Enter Tesla Mode button (only when not fullscreen) */}
@@ -488,7 +487,7 @@ export default function GamePage() {
                 <div className="flex-1 min-h-0 p-3 flex flex-col items-center justify-center">
                   {canAccess ? (
                     GameComponent ? (
-                      <GameComponent gameId={gameId!} onGameOver={handleGameOver} controlsPortalRef={isFullscreen && !isMobile ? controlsPortalRef : undefined} />
+                      <GameComponent gameId={gameId!} onGameOver={handleGameOver} />
                     ) : (
                       <p className="text-muted-foreground text-center py-8">Game loading...</p>
                     )
@@ -546,8 +545,6 @@ export default function GamePage() {
                   )}
                 </div>
               </div>
-              {/* External controls portal target — between info box and bug report */}
-              <div ref={controlsPortalRef} className="w-full flex flex-col items-center" />
               <BugReportForm defaultGameName={game.title} />
               <ShareButton gameTitle={game.title} gameId={game.id} />
             </div>

@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from "react";
-import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { Flame } from "lucide-react";
 import type { GameComponentProps } from "@/pages/GamePage";
@@ -11,7 +10,7 @@ const W = 300, H = 340;
 
 interface Obstacle { x: number; gaps: { y: number; h: number }[]; passed: boolean }
 
-export default function PipeDream({ onGameOver, controlsPortalRef }: GameComponentProps) {
+export default function PipeDream({ onGameOver }: GameComponentProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
@@ -192,7 +191,7 @@ export default function PipeDream({ onGameOver, controlsPortalRef }: GameCompone
   return (
     <div className="flex flex-col items-center gap-3 relative">
       <div className="relative">
-        <canvas ref={canvasRef} width={W} height={H} className="rounded-lg border border-border w-full max-w-[375px]" style={{ aspectRatio: `${W}/${H}` }} />
+        <canvas ref={canvasRef} width={W} height={H} className="rounded-lg border border-border w-full max-h-[70vh]" style={{ aspectRatio: `${W}/${H}` }} />
         {countdown && (
           <motion.div
             key={countdown}
@@ -216,8 +215,7 @@ export default function PipeDream({ onGameOver, controlsPortalRef }: GameCompone
            <button onClick={beginCountdown} className="px-6 py-2 bg-primary text-primary-foreground rounded-lg font-display">START</button>
         </motion.div>
       )}
-      {controls && !(controlsPortalRef?.current) && controls}
-      {controls && controlsPortalRef?.current && createPortal(controls, controlsPortalRef.current)}
+      {controls}
       {gameOver && (
         <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-center space-y-2">
           <p className="font-display text-lg text-foreground">Score: {score}</p>

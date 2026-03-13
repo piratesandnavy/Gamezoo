@@ -99,7 +99,7 @@ export default function ScribbleLeap({ onGameOver }: GameComponentProps) {
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <canvas ref={canvasRef} width={W} height={H} className="rounded-lg border border-border w-full max-w-[375px] aspect-[3/4]" />
+      <canvas ref={canvasRef} width={W} height={H} className="rounded-lg border border-border w-full max-h-[70vh] aspect-[3/4]" />
       {!started && !gameOver && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center space-y-2">
           <p className="text-muted-foreground text-sm">← → or A/D to move. Jump higher!</p>
