@@ -546,6 +546,8 @@ export default function GamePage() {
                   )}
                 </div>
               </div>
+              {/* External controls portal target — between info box and bug report */}
+              <div ref={controlsPortalRef} className="w-full flex flex-col items-center" />
               <BugReportForm defaultGameName={game.title} />
               <ShareButton gameTitle={game.title} gameId={game.id} />
             </div>
