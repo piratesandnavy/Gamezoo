@@ -204,6 +204,10 @@ export default function GamePage() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
   const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    scrollContainerRef.current?.scrollTo({ top: 0 });
+  }, [gameId]);
   
   const handleGameOver = useCallback((score: number, durationSeconds?: number) => {
     if (!gameId) return;
