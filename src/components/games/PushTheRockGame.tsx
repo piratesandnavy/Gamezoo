@@ -375,7 +375,7 @@ export default function PushTheRockGame({ gameId, onGameOver }: GameComponentPro
       {/* Bomb warning */}
       {isBomb && (
         <div className="rounded-lg bg-destructive/20 border border-destructive px-3 py-1.5 text-center animate-pulse">
-          <p className="font-display text-[10px] text-destructive">⚠️ BOMB! PUSH TO DEFUSE! {bombCountdown !== undefined && formatCountdown(bombCountdown)}</p>
+          <p className="font-display text-[10px] md:text-sm text-destructive">⚠️ BOMB! PUSH TO DEFUSE! {bombCountdown !== undefined && formatCountdown(bombCountdown)}</p>
         </div>
       )}
 
