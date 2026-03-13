@@ -323,7 +323,7 @@ export default function Index() {
             onClick={cyclePopularSort}
             className="ml-auto text-xs text-muted-foreground font-display tracking-wider hover:text-primary transition-colors cursor-pointer"
           >
-            BY {String(popularSortLabel).toUpperCase()}
+            {popularSortKey === "plays" || popularSortKey === "rating" ? `BY ${popularSortLabel}` : `IN ${popularSortLabel}`}
           </button>
         </div>
         <AnimatePresence mode="wait">
