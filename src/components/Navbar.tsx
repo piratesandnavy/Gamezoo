@@ -42,8 +42,8 @@ export default function Navbar() {
     <nav className="sticky top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
       <div className="container flex h-16 items-center justify-between">
         <Link to="/" className="flex items-center gap-2 group">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 neon-border group-hover:glow-cyan transition-shadow">
-            <Gamepad2 className="h-5 w-5 text-primary" />
+          <div className="relative flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 neon-border group-hover:glow-cyan transition-shadow overflow-visible">
+            <img src={giraffeLogo} alt="GameZoo" className="absolute -top-2 h-12 w-12 object-contain drop-shadow-[0_0_6px_hsl(185,100%,50%)]" />
           </div>
           <span className="font-display text-lg font-bold tracking-wider text-foreground">
             GAME<span className="text-primary">ZOO</span>
