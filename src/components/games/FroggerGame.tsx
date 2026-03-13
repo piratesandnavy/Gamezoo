@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
@@ -30,7 +31,7 @@ function createLanes(speedMult: number) {
   });
 }
 
-export default function FroggerGame({ gameId, onGameOver }: GameComponentProps) {
+export default function FroggerGame({ gameId, onGameOver, controlsPortalRef }: GameComponentProps) {
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started, setStarted] = useState(false);
@@ -149,12 +150,17 @@ export default function FroggerGame({ gameId, onGameOver }: GameComponentProps) 
           })}
         </div>
       </div>
-      <div className="grid grid-cols-3 gap-2 max-w-[160px] mx-auto flex-shrink-0">
-        <div/><button onClick={() => move(0,1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↑</button><div/>
-        <button onClick={() => move(-1,0)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">←</button>
-        <button onClick={() => move(0,-1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↓</button>
-        <button onClick={() => move(1,0)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">→</button>
-      </div>
+      {(() => {
+        const controls = (
+          <div className="grid grid-cols-3 gap-2 max-w-[160px] mx-auto flex-shrink-0">
+            <div/><button onClick={() => move(0,1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↑</button><div/>
+            <button onClick={() => move(-1,0)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">←</button>
+            <button onClick={() => move(0,-1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↓</button>
+            <button onClick={() => move(1,0)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">→</button>
+          </div>
+        );
+        return controlsPortalRef?.current ? createPortal(controls, controlsPortalRef.current) : controls;
+      })()}
       {gameOver && (
         <motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3">
           <p className="font-display text-xl text-destructive">SPLAT!</p>

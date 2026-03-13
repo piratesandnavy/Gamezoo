@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
@@ -19,7 +20,7 @@ function createWave(wave: number, enemyMult: number): Invader[] {
   return inv;
 }
 
-export default function SpaceInvadersGame({ gameId, onGameOver }: GameComponentProps) {
+export default function SpaceInvadersGame({ gameId, onGameOver, controlsPortalRef }: GameComponentProps) {
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started, setStarted] = useState(false);
@@ -148,11 +149,16 @@ export default function SpaceInvadersGame({ gameId, onGameOver }: GameComponentP
           }))}
         </div>
       </div>
-      <div className="flex gap-2 justify-center flex-shrink-0">
-        <button onClick={() => setPx(p => Math.max(0, p-1))} className="rounded bg-muted px-4 py-2 font-bold active:bg-primary/20">←</button>
-        <button onClick={shoot} className="rounded bg-primary px-4 py-2 font-display text-sm text-primary-foreground active:bg-primary/80">FIRE</button>
-        <button onClick={() => setPx(p => Math.min(COLS-1, p+1))} className="rounded bg-muted px-4 py-2 font-bold active:bg-primary/20">→</button>
-      </div>
+      {(() => {
+        const controls = (
+          <div className="flex gap-2 justify-center flex-shrink-0">
+            <button onClick={() => setPx(p => Math.max(0, p-1))} className="rounded bg-muted px-4 py-2 font-bold active:bg-primary/20">←</button>
+            <button onClick={shoot} className="rounded bg-primary px-4 py-2 font-display text-sm text-primary-foreground active:bg-primary/80">FIRE</button>
+            <button onClick={() => setPx(p => Math.min(COLS-1, p+1))} className="rounded bg-muted px-4 py-2 font-bold active:bg-primary/20">→</button>
+          </div>
+        );
+        return controlsPortalRef?.current ? createPortal(controls, controlsPortalRef.current) : controls;
+      })()}
       {gameOver && (
         <motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3">
           <p className="font-display text-xl text-destructive">INVASION COMPLETE</p>

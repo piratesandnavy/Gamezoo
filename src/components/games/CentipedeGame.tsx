@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
@@ -10,7 +11,7 @@ const COLS=12,ROWS=16;
 interface Seg{x:number;y:number;}
 interface Bullet{x:number;y:number;}
 
-export default function CentipedeGame({gameId,onGameOver}:GameComponentProps){
+export default function CentipedeGame({gameId,onGameOver,controlsPortalRef}:GameComponentProps){
   const startRef=useRef(Date.now());const savedRef=useRef(false);
   const [started,setStarted]=useState(false);const [px,setPx]=useState(6);const [score,setScore]=useState(0);const [gameOver,setGameOver]=useState(false);
   const [centipede,setCentipede]=useState<Seg[]>([]);const [bullets,setBullets]=useState<Bullet[]>([]);const [mushrooms]=useState<Set<string>>(()=>{const s=new Set<string>();for(let i=0;i<15;i++)s.add(`${Math.floor(Math.random()*COLS)},${3+Math.floor(Math.random()*(ROWS-5))}`);return s;});
@@ -63,11 +64,16 @@ export default function CentipedeGame({gameId,onGameOver}:GameComponentProps){
         }))}
       </div>
     </div>
-    <div className="flex gap-2 justify-center flex-shrink-0">
-      <button onClick={()=>setPx(p=>Math.max(0,p-1))} className="rounded bg-muted px-4 py-2 font-bold">←</button>
-      <button onClick={()=>{playShoot();setBullets(b=>b.length<2?[...b,{x:pxRef.current,y:ROWS-2}]:b)}} className="rounded bg-primary px-4 py-2 text-primary-foreground font-display text-sm">FIRE</button>
-      <button onClick={()=>setPx(p=>Math.min(COLS-1,p+1))} className="rounded bg-muted px-4 py-2 font-bold">→</button>
-    </div>
+    {(() => {
+      const controls = (
+        <div className="flex gap-2 justify-center flex-shrink-0">
+          <button onClick={()=>setPx(p=>Math.max(0,p-1))} className="rounded bg-muted px-4 py-2 font-bold">←</button>
+          <button onClick={()=>{playShoot();setBullets(b=>b.length<2?[...b,{x:pxRef.current,y:ROWS-2}]:b)}} className="rounded bg-primary px-4 py-2 text-primary-foreground font-display text-sm">FIRE</button>
+          <button onClick={()=>setPx(p=>Math.min(COLS-1,p+1))} className="rounded bg-muted px-4 py-2 font-bold">→</button>
+        </div>
+      );
+      return controlsPortalRef?.current ? createPortal(controls, controlsPortalRef.current) : controls;
+    })()}
     {gameOver&&<motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3"><p className="font-display text-xl text-destructive">OVERRUN!</p><button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">TRY AGAIN</button></motion.div>}
   </div>);
 }

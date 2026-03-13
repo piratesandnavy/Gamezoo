@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
@@ -9,7 +10,7 @@ import { playBumper, playFlipper, playBounce, playLoseLife, playGameOver } from 
 const W=250,H=400,BALL_R=6;
 const BUMPERS=[{x:80,y:120,r:15},{x:170,y:120,r:15},{x:125,y:200,r:15},{x:60,y:280,r:12},{x:190,y:280,r:12}];
 
-export default function PinballGame({gameId,onGameOver}:GameComponentProps){
+export default function PinballGame({gameId,onGameOver,controlsPortalRef}:GameComponentProps){
   const startRef=useRef(Date.now());const savedRef=useRef(false);
   const [started,setStarted]=useState(false);const [score,setScore]=useState(0);const [balls,setBalls]=useState(3);const [gameOver,setGameOver]=useState(false);
   const stateRef=useRef({bx:125,by:50,bdx:2,bdy:3,leftFlip:false,rightFlip:false});
@@ -82,10 +83,15 @@ export default function PinballGame({gameId,onGameOver}:GameComponentProps){
         <div className="absolute bg-neon-yellow rounded-full glow-cyan" style={{left:s.bx-BALL_R,top:s.by-BALL_R,width:BALL_R*2,height:BALL_R*2}}/>
       </div>
     </div>
-    <div className="flex gap-2 justify-center flex-shrink-0">
-      <button onTouchStart={()=>stateRef.current.leftFlip=true} onTouchEnd={()=>stateRef.current.leftFlip=false} className="flex-1 rounded bg-primary py-4 font-display text-sm text-primary-foreground active:bg-primary/80">LEFT</button>
-      <button onTouchStart={()=>stateRef.current.rightFlip=true} onTouchEnd={()=>stateRef.current.rightFlip=false} className="flex-1 rounded bg-primary py-4 font-display text-sm text-primary-foreground active:bg-primary/80">RIGHT</button>
-    </div>
+    {(() => {
+      const controls = (
+        <div className="flex gap-2 justify-center flex-shrink-0">
+          <button onTouchStart={()=>stateRef.current.leftFlip=true} onTouchEnd={()=>stateRef.current.leftFlip=false} className="flex-1 rounded bg-primary py-4 font-display text-sm text-primary-foreground active:bg-primary/80">LEFT</button>
+          <button onTouchStart={()=>stateRef.current.rightFlip=true} onTouchEnd={()=>stateRef.current.rightFlip=false} className="flex-1 rounded bg-primary py-4 font-display text-sm text-primary-foreground active:bg-primary/80">RIGHT</button>
+        </div>
+      );
+      return controlsPortalRef?.current ? createPortal(controls, controlsPortalRef.current) : controls;
+    })()}
     {gameOver&&<motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3 flex-shrink-0"><p className="font-display text-xl text-destructive">DRAINED!</p><p className="text-muted-foreground">Score: <span className="text-neon-yellow font-display">{score}</span></p><button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">TRY AGAIN</button></motion.div>}
   </div>);
 }

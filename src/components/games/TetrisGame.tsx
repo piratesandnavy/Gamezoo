@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import GameOverScreen from "@/components/games/GameOverScreen";
@@ -40,7 +41,7 @@ function canPlace(board: Board, shape: number[][], px: number, py: number) {
   return true;
 }
 
-export default function TetrisGame({ gameId, onGameOver }: GameComponentProps) {
+export default function TetrisGame({ gameId, onGameOver, controlsPortalRef }: GameComponentProps) {
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started, setStarted] = useState(false);
@@ -201,13 +202,18 @@ export default function TetrisGame({ gameId, onGameOver }: GameComponentProps) {
             <div key={`${x}-${y}`} className={`aspect-square ${cell || "bg-muted/10"} border border-border/5`} />
           )))}
         </div>
-        <div className="grid grid-cols-4 gap-2 max-w-[200px] mx-auto flex-shrink-0 mt-2">
-          <button onClick={() => move(-1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">←</button>
-          <button onClick={rotatePiece} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↻</button>
-          <button onClick={() => move(1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">→</button>
-          <button onClick={hardDrop} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">⬇</button>
-          <button onClick={moveDown} className="col-span-4 rounded bg-muted p-2 text-center font-bold active:bg-primary/20 text-xs">SOFT DROP</button>
-        </div>
+        {(() => {
+          const controls = (
+            <div className="grid grid-cols-4 gap-2 max-w-[200px] mx-auto flex-shrink-0 mt-2">
+              <button onClick={() => move(-1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">←</button>
+              <button onClick={rotatePiece} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↻</button>
+              <button onClick={() => move(1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">→</button>
+              <button onClick={hardDrop} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">⬇</button>
+              <button onClick={moveDown} className="col-span-4 rounded bg-muted p-2 text-center font-bold active:bg-primary/20 text-xs">SOFT DROP</button>
+            </div>
+          );
+          return controlsPortalRef?.current ? createPortal(controls, controlsPortalRef.current) : controls;
+        })()}
         {gameOver && (
           <GameOverScreen gameId="tetris" score={score} statLine={`Lines: ${lines}`} onRestart={restart} />
         )}
