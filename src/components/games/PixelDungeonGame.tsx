@@ -243,7 +243,7 @@ export default function PixelDungeonGame({ gameId, onGameOver }: GameComponentPr
             <button onClick={() => handleMove(1, 0)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">→</button>
           </div>
         );
-        return controlsPortalRef?.current ? createPortal(controls.current) : controls;
+        return controls;
       })()}
 
       {/* Log */}

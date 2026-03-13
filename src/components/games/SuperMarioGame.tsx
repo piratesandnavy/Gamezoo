@@ -272,7 +272,7 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
             <button onTouchStart={()=>keysRef.current.add("ArrowRight")} onTouchEnd={()=>keysRef.current.delete("ArrowRight")} onMouseDown={()=>keysRef.current.add("ArrowRight")} onMouseUp={()=>keysRef.current.delete("ArrowRight")} className="rounded-lg bg-muted px-6 py-4 text-xl font-bold active:bg-primary/20 select-none">→</button>
           </div>
         );
-        return controlsPortalRef?.current ? createPortal(controls.current) : controls;
+        return controls;
       })()}
       {(gameOver || deathPhase === "done") && (
         <motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3 flex-shrink-0">

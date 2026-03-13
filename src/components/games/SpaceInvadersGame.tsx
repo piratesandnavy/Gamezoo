@@ -156,7 +156,7 @@ export default function SpaceInvadersGame({ gameId, onGameOver }: GameComponentP
             <button onClick={() => setPx(p => Math.min(COLS-1, p+1))} className="rounded bg-muted px-4 py-2 font-bold active:bg-primary/20">→</button>
           </div>
         );
-        return controlsPortalRef?.current ? createPortal(controls.current) : controls;
+        return controls;
       })()}
       {gameOver && (
         <motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3">

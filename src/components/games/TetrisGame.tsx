@@ -211,7 +211,7 @@ export default function TetrisGame({ gameId, onGameOver }: GameComponentProps) {
               <button onClick={moveDown} className="col-span-4 rounded bg-muted p-2 text-center font-bold active:bg-primary/20 text-xs">SOFT DROP</button>
             </div>
           );
-          return controlsPortalRef?.current ? createPortal(controls.current) : controls;
+          return controls;
         })()}
         {gameOver && (
           <GameOverScreen gameId="tetris" score={score} statLine={`Lines: ${lines}`} onRestart={restart} />

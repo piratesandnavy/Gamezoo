@@ -216,7 +216,6 @@ export default function PipeDream({ onGameOver }: GameComponentProps) {
         </motion.div>
       )}
       {controls}
-      {controls && controlsPortalRef?.current && createPortal(controls.current)}
       {gameOver && (
         <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-center space-y-2">
           <p className="font-display text-lg text-foreground">Score: {score}</p>

@@ -158,7 +158,7 @@ export default function FroggerGame({ gameId, onGameOver }: GameComponentProps) 
             <button onClick={() => move(1,0)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">→</button>
           </div>
         );
-        return controlsPortalRef?.current ? createPortal(controls.current) : controls;
+        return controls;
       })()}
       {gameOver && (
         <motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3">

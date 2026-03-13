@@ -89,7 +89,7 @@ export default function PinballGame({gameId,onGameOver}:GameComponentProps){
           <button onTouchStart={()=>stateRef.current.rightFlip=true} onTouchEnd={()=>stateRef.current.rightFlip=false} className="flex-1 rounded bg-primary py-4 font-display text-sm text-primary-foreground active:bg-primary/80">RIGHT</button>
         </div>
       );
-      return controlsPortalRef?.current ? createPortal(controls.current) : controls;
+      return controls;
     })()}
     {gameOver&&<motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3 flex-shrink-0"><p className="font-display text-xl text-destructive">DRAINED!</p><p className="text-muted-foreground">Score: <span className="text-neon-yellow font-display">{score}</span></p><button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">TRY AGAIN</button></motion.div>}
   </div>);
