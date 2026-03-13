@@ -420,15 +420,15 @@ export default function PushTheRockGame({ gameId, onGameOver }: GameComponentPro
       {/* Controls */}
       <div className="flex items-center justify-center gap-4">
         {/* Direction picker */}
-        <div className="grid grid-cols-3 grid-rows-3 w-20 h-20 gap-0.5">
+        <div className="grid grid-cols-3 grid-rows-3 w-20 h-20 md:w-28 md:h-28 gap-0.5">
           <div />
-          <button onClick={() => setDirection("up")} className={`flex items-center justify-center rounded-sm border-2 transition-all ${direction === "up" ? "bg-primary text-primary-foreground border-primary" : "bg-muted text-muted-foreground border-border hover:bg-accent"}`}><ArrowUp className="w-3.5 h-3.5" /></button>
+          <button onClick={() => setDirection("up")} className={`flex items-center justify-center rounded-sm border-2 transition-all ${direction === "up" ? "bg-primary text-primary-foreground border-primary" : "bg-muted text-muted-foreground border-border hover:bg-accent"}`}><ArrowUp className="w-3.5 h-3.5 md:w-5 md:h-5" /></button>
           <div />
-          <button onClick={() => setDirection("left")} className={`flex items-center justify-center rounded-sm border-2 transition-all ${direction === "left" ? "bg-primary text-primary-foreground border-primary" : "bg-muted text-muted-foreground border-border hover:bg-accent"}`}><ArrowLeft className="w-3.5 h-3.5" /></button>
-          <div className="flex items-center justify-center"><span className="text-xs">🪨</span></div>
-          <button onClick={() => setDirection("right")} className={`flex items-center justify-center rounded-sm border-2 transition-all ${direction === "right" ? "bg-primary text-primary-foreground border-primary" : "bg-muted text-muted-foreground border-border hover:bg-accent"}`}><ArrowRight className="w-3.5 h-3.5" /></button>
+          <button onClick={() => setDirection("left")} className={`flex items-center justify-center rounded-sm border-2 transition-all ${direction === "left" ? "bg-primary text-primary-foreground border-primary" : "bg-muted text-muted-foreground border-border hover:bg-accent"}`}><ArrowLeft className="w-3.5 h-3.5 md:w-5 md:h-5" /></button>
+          <div className="flex items-center justify-center"><span className="text-xs md:text-base">🪨</span></div>
+          <button onClick={() => setDirection("right")} className={`flex items-center justify-center rounded-sm border-2 transition-all ${direction === "right" ? "bg-primary text-primary-foreground border-primary" : "bg-muted text-muted-foreground border-border hover:bg-accent"}`}><ArrowRight className="w-3.5 h-3.5 md:w-5 md:h-5" /></button>
           <div />
-          <button onClick={() => setDirection("down")} className={`flex items-center justify-center rounded-sm border-2 transition-all ${direction === "down" ? "bg-primary text-primary-foreground border-primary" : "bg-muted text-muted-foreground border-border hover:bg-accent"}`}><ArrowDown className="w-3.5 h-3.5" /></button>
+          <button onClick={() => setDirection("down")} className={`flex items-center justify-center rounded-sm border-2 transition-all ${direction === "down" ? "bg-primary text-primary-foreground border-primary" : "bg-muted text-muted-foreground border-border hover:bg-accent"}`}><ArrowDown className="w-3.5 h-3.5 md:w-5 md:h-5" /></button>
           <div />
         </div>
 
