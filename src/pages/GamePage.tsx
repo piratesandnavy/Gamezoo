@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import { useParams, Navigate, Link } from "react-router-dom";
 import { useAuth } from "@/lib/auth-context";
 import { GAMES } from "@/lib/games-data";
@@ -204,6 +204,10 @@ export default function GamePage() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
   const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    scrollContainerRef.current?.scrollTo({ top: 0 });
+  }, [gameId]);
   
   const handleGameOver = useCallback((score: number, durationSeconds?: number) => {
     if (!gameId) return;
@@ -514,7 +518,7 @@ export default function GamePage() {
               <div className="rounded-xl gradient-card neon-border p-4 pt-8 text-center space-y-3 relative w-full">
                 <span className="text-4xl absolute -top-6 left-1/2 -translate-x-1/2">{game.emoji}</span>
                 <Link
-                  to="/"
+                  to="/#continue-playing"
                   className="absolute top-2 left-2 text-muted-foreground hover:text-foreground transition-colors"
                   title="Back to Games"
                 >
