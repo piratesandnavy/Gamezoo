@@ -366,7 +366,7 @@ export default function GamePage() {
 
   return (
     <div ref={scrollContainerRef} className="h-[calc(100vh-4rem)] overflow-y-auto scrollbar-none">
-      <div className="container max-w-3xl flex flex-col py-3 gap-3">
+      <div className="container max-w-2xl flex flex-col py-3 gap-3">
         {/* Compact header row */}
         <div className="flex items-center gap-3">
           <Link to="/#continue-playing" className="shrink-0 text-muted-foreground hover:text-foreground transition-colors">
@@ -471,7 +471,7 @@ export default function GamePage() {
                 animate={{ opacity: 1, y: 0 }}
                 className={
                   isFullscreen && !isMobile && canAccess && GameComponent
-                    ? "h-[calc(100vh-2rem)] w-full max-w-full rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
+                    ? "h-[calc(100vh-2rem)] w-auto aspect-square max-w-full rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
                     : "flex-1 min-h-0 rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
                 }
               >
