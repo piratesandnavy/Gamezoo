@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { fireConfetti } from "@/lib/confetti";
-import { Bug, Send, Loader2, ChevronDown, ImagePlus, X, CheckCircle, Gem, Mic, MicOff } from "lucide-react";
+import { Bug, Send, Loader2, ChevronDown, ImagePlus, X, CheckCircle, Gem, Mic } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
