@@ -194,9 +194,9 @@ export default function PixelDungeonGame({ gameId, onGameOver }: GameComponentPr
   }
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col h-full w-full gap-2">
       {/* HUD */}
-      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm">
+      <div className="shrink-0 flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm">
         <span className="font-display text-primary">LVL {level}</span>
         <span>❤️ {playerHp}/{playerMaxHp}</span>
         <span>⚔️ ATK {playerAtk}</span>
@@ -204,34 +204,36 @@ export default function PixelDungeonGame({ gameId, onGameOver }: GameComponentPr
       </div>
 
       {/* Grid */}
-      <div className="grid gap-0.5 mx-auto" style={{ gridTemplateColumns: `repeat(${GRID_SIZE}, 1fr)`, maxWidth: 400 }}>
-        {grid.map((row, y) =>
-          row.map((tile, x) => {
-            const isPlayer = playerPos.x === x && playerPos.y === y;
-            const monster = monsters.find(m => m.x === x && m.y === y && m.hp > 0);
+      <div className="flex-1 min-h-0 flex items-center justify-center">
+        <div className="grid gap-0.5" style={{ gridTemplateColumns: `repeat(${GRID_SIZE}, 1fr)`, width: '100%', maxWidth: '100%', aspectRatio: '1/1' }}>
+          {grid.map((row, y) =>
+            row.map((tile, x) => {
+              const isPlayer = playerPos.x === x && playerPos.y === y;
+              const monster = monsters.find(m => m.x === x && m.y === y && m.hp > 0);
 
-            return (
-              <div
-                key={`${x}-${y}`}
-                className={`aspect-square flex items-center justify-center rounded text-lg sm:text-xl transition-colors ${
-                  tile === "wall" ? "bg-muted-foreground/20" :
-                  tile === "exit" ? "bg-neon-green/20 border border-neon-green/40" :
-                  "bg-muted/30"
-                }`}
-              >
-                {isPlayer ? (
-                  <motion.span animate={{ scale: [1, 1.1, 1] }} transition={{ repeat: Infinity, duration: 1 }}>🧙</motion.span>
-                ) : monster ? (
-                  <span title={`${monster.name} HP:${monster.hp}`}>{monster.emoji}</span>
-                ) : tile === "treasure" ? "💎" : tile === "exit" ? "🚪" : tile === "wall" ? "🧱" : ""}
-              </div>
-            );
-          })
-        )}
+              return (
+                <div
+                  key={`${x}-${y}`}
+                  className={`aspect-square flex items-center justify-center rounded text-lg sm:text-xl transition-colors ${
+                    tile === "wall" ? "bg-muted-foreground/20" :
+                    tile === "exit" ? "bg-neon-green/20 border border-neon-green/40" :
+                    "bg-muted/30"
+                  }`}
+                >
+                  {isPlayer ? (
+                    <motion.span animate={{ scale: [1, 1.1, 1] }} transition={{ repeat: Infinity, duration: 1 }}>🧙</motion.span>
+                  ) : monster ? (
+                    <span title={`${monster.name} HP:${monster.hp}`}>{monster.emoji}</span>
+                  ) : tile === "treasure" ? "💎" : tile === "exit" ? "🚪" : tile === "wall" ? "🧱" : ""}
+                </div>
+              );
+            })
+          )}
+        </div>
       </div>
 
       {/* Mobile controls */}
-      <div className="grid grid-cols-3 gap-2 max-w-[160px] mx-auto md:hidden">
+      <div className="shrink-0 grid grid-cols-3 gap-2 max-w-[160px] mx-auto md:hidden">
         <div />
         <button onClick={() => handleMove(0, -1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↑</button>
         <div />
@@ -241,14 +243,14 @@ export default function PixelDungeonGame({ gameId, onGameOver }: GameComponentPr
       </div>
 
       {/* Log */}
-      <div className="rounded-lg bg-muted/30 neon-border p-3 space-y-1 max-h-28 overflow-y-auto">
+      <div className="shrink-0 rounded-lg bg-muted/30 neon-border p-3 space-y-1 max-h-28 overflow-y-auto">
         {log.map((msg, i) => (
           <p key={i} className={`text-xs ${i === 0 ? "text-foreground" : "text-muted-foreground"}`}>{msg}</p>
         ))}
       </div>
 
       {gameOver && (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center space-y-3">
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="shrink-0 text-center space-y-3">
           <p className="font-display text-xl text-destructive">GAME OVER</p>
           <p className="text-muted-foreground">Final Score: <span className="text-neon-yellow font-display">{score}</span></p>
           <button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">
