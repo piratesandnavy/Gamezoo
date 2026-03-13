@@ -3,7 +3,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { getRecentGamesFromStorage } from "@/hooks/use-game-session";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/lib/auth-context";
-import { GAMES } from "@/lib/games-data";
+import { GAMES, getCategory } from "@/lib/games-data";
 import GameCard from "@/components/GameCard";
 import SuggestGameForm from "@/components/SuggestGameForm";
 import BugReportForm from "@/components/BugReportForm";
@@ -115,9 +115,8 @@ export default function Index() {
   const getRating = (g: typeof GAMES[0]) => liveStats?.[g.id]?.avgRating ?? g.rating;
 
   const topChartOptions = useMemo(() => {
-    const genreSet = new Set(GAMES.map(g => g.genre));
-    const genres = [...genreSet].slice(0, 8);
-    return ["plays", "rating", ...genres] as const;
+    const categories = [...new Set(GAMES.map(g => getCategory(g)))].slice(0, 8);
+    return ["plays", "rating", ...categories] as const;
   }, []);
 
   const popularSortKey = topChartOptions[popularSortIndex % topChartOptions.length];
@@ -138,9 +137,9 @@ export default function Index() {
     if (key === "rating") {
       return [...GAMES].sort((a, b) => getRating(b) - getRating(a)).slice(0, 10);
     }
-    // Filter by genre, sort by rating
+    // Filter by broad category, sort by rating
     return [...GAMES]
-      .filter(g => g.genre === key)
+      .filter(g => getCategory(g) === key)
       .sort((a, b) => getRating(b) - getRating(a))
       .slice(0, 10);
   }, [popularSortIndex, topChartOptions, popularGameIds, liveStats]);

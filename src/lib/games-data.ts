@@ -1212,3 +1212,29 @@ export const GAMES: Game[] = [
     keywords: ["canabalt", "glass", "shatter", "minimal", "runner", "platform"],
   },
 ];
+
+export const GENRE_CATEGORY: Record<string, string> = {
+  Arcade: "Arcade",
+  Shooter: "Arcade",
+  Puzzle: "Puzzle",
+  Platformer: "Platformer",
+  Racing: "Racing",
+  Strategy: "Strategy",
+  "Tower Defense": "Strategy",
+  Roguelike: "Adventure",
+  RPG: "Adventure",
+  Action: "Action",
+  Physics: "Action",
+  Challenge: "Action",
+  Casual: "Casual",
+  Idle: "Casual",
+  Sandbox: "Casual",
+  Simulation: "Casual",
+  Card: "Card & Board",
+  Multiplayer: "Card & Board",
+  Trivia: "Trivia",
+  Risk: "Trivia",
+};
+
+export const getCategory = (game: Game): string =>
+  GENRE_CATEGORY[game.genre] || game.genre;
