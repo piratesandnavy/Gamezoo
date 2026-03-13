@@ -369,6 +369,8 @@ export default function PacManGame({ gameId, onGameOver, controlsPortalRef }: Ga
             gridTemplateColumns: `repeat(${COLS},1fr)`,
             gridTemplateRows: `repeat(${ROWS},1fr)`,
             aspectRatio: `${COLS}/${ROWS}`,
+            height: '100%',
+            width: '100%',
             maxHeight: '100%',
             maxWidth: '100%',
           }}
