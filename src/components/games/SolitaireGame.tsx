@@ -324,7 +324,7 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
       </div>
 
       {/* Tableau */}
-      <div className="flex gap-1.5 sm:gap-2">
+      <div className="flex gap-1 sm:gap-2">
         {columns.map((col, ci) => (
           <div key={ci} className="flex-1 min-w-0 relative" style={{ minHeight: "4.75rem" }}>
             {col.length === 0 ? (
