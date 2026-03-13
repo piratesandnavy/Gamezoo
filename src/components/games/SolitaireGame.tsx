@@ -246,7 +246,7 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
   const CardBack = ({ small }: { small?: boolean }) => (
     <div
       className={`
-        ${small ? "w-10 h-14" : "w-12 h-[4.25rem] sm:w-14 sm:h-[4.75rem]"}
+        ${small ? "w-9 h-[3.25rem] sm:w-10 sm:h-14" : "w-[2.5rem] h-[3.5rem] sm:w-14 sm:h-[4.75rem]"}
         rounded-lg border-2 border-primary/30 select-none
         bg-gradient-to-br from-primary/20 via-primary/10 to-secondary/10
         flex items-center justify-center shadow-md
