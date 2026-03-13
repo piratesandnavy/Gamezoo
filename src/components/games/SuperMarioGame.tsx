@@ -182,9 +182,9 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
       s.bgCars.forEach(c => { c.x += c.dx; });
       s.bgCars = s.bgCars.filter(c => c.x > s.cameraX - 60 && c.x < s.cameraX + W + 60);
       // Spawn new cars when sober
-      if (s.psychedelicLevel < 20 && s.frameCount % 120 === 0) {
-        const dir = Math.random() > 0.5 ? 1 : -1;
-        const carEmojis = ["🚗", "🚙", "🚕"];
+      if (s.psychedelicLevel < 50 && s.frameCount % 90 === 0) {
+      const dir = Math.random() > 0.5 ? 1 : -1;
+        const carEmojis = ["🚗", "🚙", "🚕", "🚘"];
         s.bgCars.push({ x: dir > 0 ? s.cameraX - 30 : s.cameraX + W + 30, y: GROUND - 8, dx: dir * (0.5 + Math.random()), emoji: carEmojis[Math.floor(Math.random() * carEmojis.length)] });
       }
       setTick(t=>t+1);
@@ -363,14 +363,50 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
             />
           )}
 
-          {/* Background scenery — visible only when sober */}
-          {pLvl < 20 && (
-            <div className="absolute inset-0 pointer-events-none" style={{ opacity: Math.max(0, (20 - pLvl) / 20) }}>
-              {s.bgHouses.map((h,i) => <div key={`h${i}`} className={`absolute ${h.size}`} style={{left:h.x-cx,top:h.y}}>{h.emoji}</div>)}
-              {s.bgTrees.map((t,i) => <div key={`t${i}`} className={`absolute ${t.size}`} style={{left:t.x-cx,top:t.y}}>{t.emoji}</div>)}
-              {s.bgCars.map((c,i) => <div key={`c${i}`} className="absolute text-lg" style={{left:c.x-cx,top:c.y,transform:c.dx<0?'scaleX(-1)':'scaleX(1)'}}>{c.emoji}</div>)}
-            </div>
-          )}
+          {/* Background scenery — emerges distorted ~50%, becomes real near 0% */}
+          {pLvl < 50 && (() => {
+            const clarity = Math.max(0, (50 - pLvl) / 50); // 0 at 50%, 1 at 0%
+            const distortion = Math.max(0, (pLvl - 10) / 40); // 0 below 10%, 1 at 50%
+            const blurPx = distortion * 4;
+            const waveDeg = distortion * (Math.sin(fc * 0.08) * 3);
+            const scaleWobble = 1 + distortion * (Math.sin(fc * 0.06) * 0.04);
+            return (
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  opacity: Math.max(0.15, clarity),
+                  filter: `blur(${blurPx}px)`,
+                  transform: `skewX(${waveDeg}deg) scale(${scaleWobble})`,
+                  transition: 'opacity 0.5s ease',
+                }}
+              >
+                {s.bgHouses.map((h,i) => <div key={`h${i}`} className={`absolute ${h.size}`} style={{left:h.x-cx,top:h.y}}>{h.emoji}</div>)}
+                {s.bgTrees.map((t,i) => <div key={`t${i}`} className={`absolute ${t.size}`} style={{left:t.x-cx,top:t.y}}>{t.emoji}</div>)}
+                {s.bgCars.map((c,i) => <div key={`c${i}`} className="absolute text-lg" style={{left:c.x-cx,top:c.y,transform:c.dx>0?'scaleX(-1)':'scaleX(1)'}}>{c.emoji}</div>)}
+              </div>
+            );
+          })()}
+
+          {/* Ripple effect when scenery fades away at ~50% threshold */}
+          <AnimatePresence>
+            {pLvl >= 48 && pLvl <= 55 && (
+              <motion.div
+                className="absolute inset-0 pointer-events-none"
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{
+                  opacity: [0, 0.6, 0],
+                  scale: [0.8, 1.3, 1.6],
+                  borderRadius: ['50%', '30%', '0%'],
+                }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.8, ease: "easeOut" }}
+                style={{
+                  background: `radial-gradient(circle, hsl(${(fc * 5) % 360} 80% 60% / 0.3), transparent 70%)`,
+                  border: '2px solid hsl(280 80% 60% / 0.4)',
+                }}
+              />
+            )}
+          </AnimatePresence>
 
           {s.platforms.map((p,i)=><div key={i} className="absolute bg-neon-green/60 rounded-sm" style={platformStyle(p)} />)}
           {s.coins.filter(c=>!c.collected).map((c,i)=><div key={i} className="absolute text-sm" style={coinStyle(c)}>🪙</div>)}
@@ -383,7 +419,7 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
             style={{
               left: s.x-cx-10,
               top: s.y-8 + getPlayerBob(),
-              transform: `${s.facingLeft ? "scaleX(-1)" : "scaleX(1)"} rotate(${!s.onGround && s.vy > 0 ? Math.min((s.vy / 10) * 360, 360) : 0}deg)`,
+              transform: `${s.facingLeft ? "scaleX(1)" : "scaleX(-1)"} rotate(${!s.onGround && s.vy > 0 ? Math.min((s.vy / 10) * 360, 360) : 0}deg)`,
             }}
             animate={isDying ? {
               scale: 0,
