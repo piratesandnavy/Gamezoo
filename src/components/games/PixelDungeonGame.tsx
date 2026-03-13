@@ -233,15 +233,19 @@ export default function PixelDungeonGame({ gameId, onGameOver, controlsPortalRef
         </div>
       </div>
 
-      {/* Mobile controls */}
-      <div className="shrink-0 grid grid-cols-3 gap-2 max-w-[160px] mx-auto">
-        <div />
-        <button onClick={() => handleMove(0, -1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↑</button>
-        <div />
-        <button onClick={() => handleMove(-1, 0)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">←</button>
-        <button onClick={() => handleMove(0, 1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↓</button>
-        <button onClick={() => handleMove(1, 0)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">→</button>
-      </div>
+      {(() => {
+        const controls = (
+          <div className="shrink-0 grid grid-cols-3 gap-2 max-w-[160px] mx-auto">
+            <div />
+            <button onClick={() => handleMove(0, -1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↑</button>
+            <div />
+            <button onClick={() => handleMove(-1, 0)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">←</button>
+            <button onClick={() => handleMove(0, 1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↓</button>
+            <button onClick={() => handleMove(1, 0)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">→</button>
+          </div>
+        );
+        return controlsPortalRef?.current ? createPortal(controls, controlsPortalRef.current) : controls;
+      })()}
 
       {/* Log */}
       <div className="shrink-0 rounded-lg bg-muted/30 neon-border p-3 space-y-1 max-h-28 overflow-y-auto">

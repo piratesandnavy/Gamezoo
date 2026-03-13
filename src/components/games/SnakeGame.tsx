@@ -120,12 +120,17 @@ export default function SnakeGame({ gameId, onGameOver, controlsPortalRef }: Gam
           }))}
         </div>
       </div>
-      <div className="grid grid-cols-3 gap-2 max-w-[160px] mx-auto flex-shrink-0">
-        <div/><button onClick={() => changeDir({x:0,y:-1})} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↑</button><div/>
-        <button onClick={() => changeDir({x:-1,y:0})} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">←</button>
-        <button onClick={() => changeDir({x:0,y:1})} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↓</button>
-        <button onClick={() => changeDir({x:1,y:0})} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">→</button>
-      </div>
+      {(() => {
+        const controls = (
+          <div className="grid grid-cols-3 gap-2 max-w-[160px] mx-auto flex-shrink-0">
+            <div/><button onClick={() => changeDir({x:0,y:-1})} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↑</button><div/>
+            <button onClick={() => changeDir({x:-1,y:0})} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">←</button>
+            <button onClick={() => changeDir({x:0,y:1})} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↓</button>
+            <button onClick={() => changeDir({x:1,y:0})} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">→</button>
+          </div>
+        );
+        return controlsPortalRef?.current ? createPortal(controls, controlsPortalRef.current) : controls;
+      })()}
       {gameOver && (
         <GameOverScreen gameId="snake" score={score} statLine={`Length: ${snake.length}`} onRestart={restart} />
       )}

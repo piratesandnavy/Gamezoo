@@ -86,11 +86,16 @@ export default function GalagaGame({gameId,onGameOver,controlsPortalRef}:GameCom
         }))}
       </div>
     </div>
-    <div className="flex gap-2 justify-center flex-shrink-0">
-      <button onClick={()=>setPx(p=>Math.max(0,p-1))} className="rounded bg-muted px-4 py-2 font-bold">←</button>
-      <button onClick={()=>{playShoot();setBullets(b=>b.length<3?[...b,{x:pxRef.current,y:ROWS-2}]:b)}} className="rounded bg-primary px-4 py-2 text-primary-foreground font-display text-sm">FIRE</button>
-      <button onClick={()=>setPx(p=>Math.min(COLS-1,p+1))} className="rounded bg-muted px-4 py-2 font-bold">→</button>
-    </div>
+    {(() => {
+      const controls = (
+        <div className="flex gap-2 justify-center flex-shrink-0">
+          <button onClick={()=>setPx(p=>Math.max(0,p-1))} className="rounded bg-muted px-4 py-2 font-bold">←</button>
+          <button onClick={()=>{playShoot();setBullets(b=>b.length<3?[...b,{x:pxRef.current,y:ROWS-2}]:b)}} className="rounded bg-primary px-4 py-2 text-primary-foreground font-display text-sm">FIRE</button>
+          <button onClick={()=>setPx(p=>Math.min(COLS-1,p+1))} className="rounded bg-muted px-4 py-2 font-bold">→</button>
+        </div>
+      );
+      return controlsPortalRef?.current ? createPortal(controls, controlsPortalRef.current) : controls;
+    })()}
     {gameOver&&<motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3"><p className="font-display text-xl text-destructive">SWARM OVERWHELMED</p><p className="text-muted-foreground">Score: <span className="text-neon-yellow font-display">{score}</span></p><button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">TRY AGAIN</button></motion.div>}
   </div>);
 }
