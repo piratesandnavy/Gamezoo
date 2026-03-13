@@ -366,7 +366,7 @@ export default function GamePage() {
 
   return (
     <div ref={scrollContainerRef} className="h-[calc(100vh-4rem)] overflow-y-auto scrollbar-none">
-      <div className="container max-w-2xl flex flex-col py-3 gap-3">
+      <div className="container max-w-2xl lg:max-w-4xl flex flex-col py-3 gap-3">
         {/* Compact header row */}
         <div className="flex items-center gap-3">
           <Link to="/#continue-playing" className="shrink-0 text-muted-foreground hover:text-foreground transition-colors">
@@ -455,7 +455,7 @@ export default function GamePage() {
               ? "flex-1 min-w-0 flex items-center justify-center p-4 pointer-events-auto"
               : ""
           }>
-            <div className={isFullscreen && !isMobile && canAccess && GameComponent ? "relative h-full w-full flex items-center justify-center" : "relative"}>
+            <div className={isFullscreen && !isMobile && canAccess && GameComponent ? "relative h-full w-full flex items-center justify-center" : "relative flex-1 min-h-0 flex flex-col"}>
               {/* Exit Tesla Mode button — top-right outside the board */}
               {isFullscreen && !isMobile && canAccess && GameComponent && (
                 <button
@@ -472,7 +472,7 @@ export default function GamePage() {
                 className={
                   isFullscreen && !isMobile && canAccess && GameComponent
                     ? "h-[calc(100vh-2rem)] w-auto aspect-square max-w-full rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
-                    : "flex-1 min-h-0 rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
+                    : "flex-1 min-h-0 rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative min-h-[calc(100vh-16rem)]"
                 }
               >
                 {/* Enter Tesla Mode button (only when not fullscreen) */}
