@@ -357,7 +357,7 @@ export default function PushTheRockGame({ gameId, onGameOver }: GameComponentPro
     <div className="text-center space-y-4 py-8">
       <p className="font-display text-2xl text-destructive animate-pulse">☢️ WORLD DESTROYED ☢️</p>
       <p className="text-sm text-muted-foreground">The rock has obliterated the entire map.</p>
-      <button onClick={() => window.location.reload()} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">START OVER</button>
+      <button onClick={resetWorld} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">START OVER</button>
     </div>
   );
 
