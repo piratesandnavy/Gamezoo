@@ -49,7 +49,7 @@ const SHARD_EXITS = [
 
 type DeathPhase = null | "flash" | "fracture" | "done";
 
-export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProps) {
+export default function SuperMarioGame({ gameId, onGameOver, controlsPortalRef }: GameComponentProps) {
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started,setStarted] = useState(false);
