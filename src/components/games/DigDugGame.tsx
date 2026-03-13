@@ -11,7 +11,7 @@ const SIZE=10;type Cell="dirt"|"tunnel"|"player"|"enemy"|"empty";
 interface Enemy{x:number;y:number;alive:boolean;inflating:number;}
 function initGrid(){const g:Cell[][]=Array.from({length:SIZE},()=>Array(SIZE).fill("dirt"));g[0][0]="tunnel";return g;}
 
-export default function DigDugGame({gameId,onGameOver}:GameComponentProps){
+export default function DigDugGame({gameId,onGameOver,controlsPortalRef}:GameComponentProps){
   const startRef=useRef(Date.now());const savedRef=useRef(false);
   const [started,setStarted]=useState(false);const [grid,setGrid]=useState(initGrid);
   const [px,setPx]=useState(0);const [py,setPy]=useState(0);const [score,setScore]=useState(0);const [gameOver,setGameOver]=useState(false);

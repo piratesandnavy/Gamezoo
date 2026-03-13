@@ -19,7 +19,7 @@ function initGrid():Cell[][]{
 }
 interface Enemy{x:number;y:number;alive:boolean;}
 
-export default function BombermanGame({gameId,onGameOver}:GameComponentProps){
+export default function BombermanGame({gameId,onGameOver,controlsPortalRef}:GameComponentProps){
   const startRef=useRef(Date.now());const savedRef=useRef(false);
   const [started,setStarted]=useState(false);const [grid,setGrid]=useState(initGrid);
   const [px,setPx]=useState(0);const [py,setPy]=useState(0);const [score,setScore]=useState(0);const [gameOver,setGameOver]=useState(false);

@@ -63,7 +63,7 @@ function generateLevel(level: number) {
   return { grid, monsters };
 }
 
-export default function PixelDungeonGame({ gameId, onGameOver }: GameComponentProps) {
+export default function PixelDungeonGame({ gameId, onGameOver, controlsPortalRef }: GameComponentProps) {
   const startTimeRef = useRef<number>(Date.now());
   const [started, setStarted] = useState(false);
   const [level, setLevel] = useState(1);

@@ -11,7 +11,7 @@ const COLS=12,ROWS=16;
 interface Seg{x:number;y:number;}
 interface Bullet{x:number;y:number;}
 
-export default function CentipedeGame({gameId,onGameOver}:GameComponentProps){
+export default function CentipedeGame({gameId,onGameOver,controlsPortalRef}:GameComponentProps){
   const startRef=useRef(Date.now());const savedRef=useRef(false);
   const [started,setStarted]=useState(false);const [px,setPx]=useState(6);const [score,setScore]=useState(0);const [gameOver,setGameOver]=useState(false);
   const [centipede,setCentipede]=useState<Seg[]>([]);const [bullets,setBullets]=useState<Bullet[]>([]);const [mushrooms]=useState<Set<string>>(()=>{const s=new Set<string>();for(let i=0;i<15;i++)s.add(`${Math.floor(Math.random()*COLS)},${3+Math.floor(Math.random()*(ROWS-5))}`);return s;});

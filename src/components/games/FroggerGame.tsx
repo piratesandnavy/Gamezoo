@@ -31,7 +31,7 @@ function createLanes(speedMult: number) {
   });
 }
 
-export default function FroggerGame({ gameId, onGameOver }: GameComponentProps) {
+export default function FroggerGame({ gameId, onGameOver, controlsPortalRef }: GameComponentProps) {
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started, setStarted] = useState(false);

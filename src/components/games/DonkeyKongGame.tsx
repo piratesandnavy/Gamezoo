@@ -10,7 +10,7 @@ import { playJump, playScore, playHit, playVictory, playGameOver } from "@/lib/g
 const COLS=10,ROWS=12;
 interface Barrel{x:number;y:number;id:number;}
 
-export default function DonkeyKongGame({gameId,onGameOver}:GameComponentProps){
+export default function DonkeyKongGame({gameId,onGameOver,controlsPortalRef}:GameComponentProps){
   const startRef=useRef(Date.now());const savedRef=useRef(false);
   const [started,setStarted]=useState(false);const [px,setPx]=useState(1);const [py,setPy]=useState(ROWS-1);
   const [score,setScore]=useState(0);const [gameOver,setGameOver]=useState(false);

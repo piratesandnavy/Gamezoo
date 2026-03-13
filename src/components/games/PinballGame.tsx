@@ -10,7 +10,7 @@ import { playBumper, playFlipper, playBounce, playLoseLife, playGameOver } from 
 const W=250,H=400,BALL_R=6;
 const BUMPERS=[{x:80,y:120,r:15},{x:170,y:120,r:15},{x:125,y:200,r:15},{x:60,y:280,r:12},{x:190,y:280,r:12}];
 
-export default function PinballGame({gameId,onGameOver}:GameComponentProps){
+export default function PinballGame({gameId,onGameOver,controlsPortalRef}:GameComponentProps){
   const startRef=useRef(Date.now());const savedRef=useRef(false);
   const [started,setStarted]=useState(false);const [score,setScore]=useState(0);const [balls,setBalls]=useState(3);const [gameOver,setGameOver]=useState(false);
   const stateRef=useRef({bx:125,by:50,bdx:2,bdy:3,leftFlip:false,rightFlip:false});

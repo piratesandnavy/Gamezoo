@@ -41,7 +41,7 @@ function canPlace(board: Board, shape: number[][], px: number, py: number) {
   return true;
 }
 
-export default function TetrisGame({ gameId, onGameOver }: GameComponentProps) {
+export default function TetrisGame({ gameId, onGameOver, controlsPortalRef }: GameComponentProps) {
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started, setStarted] = useState(false);

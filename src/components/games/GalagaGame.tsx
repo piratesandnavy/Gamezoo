@@ -11,7 +11,7 @@ const COLS=11,ROWS=14;
 interface Alien{x:number;y:number;alive:boolean;swooping:boolean;sy:number;}
 interface Bullet{x:number;y:number;}
 
-export default function GalagaGame({gameId,onGameOver}:GameComponentProps){
+export default function GalagaGame({gameId,onGameOver,controlsPortalRef}:GameComponentProps){
   const startRef=useRef(Date.now());const savedRef=useRef(false);
   const [started,setStarted]=useState(false);const [px,setPx]=useState(5);const [score,setScore]=useState(0);
   const [wave,setWave]=useState(1);const [gameOver,setGameOver]=useState(false);

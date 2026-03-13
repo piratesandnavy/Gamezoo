@@ -20,7 +20,7 @@ function createWave(wave: number, enemyMult: number): Invader[] {
   return inv;
 }
 
-export default function SpaceInvadersGame({ gameId, onGameOver }: GameComponentProps) {
+export default function SpaceInvadersGame({ gameId, onGameOver, controlsPortalRef }: GameComponentProps) {
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started, setStarted] = useState(false);

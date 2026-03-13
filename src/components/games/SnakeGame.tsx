@@ -17,7 +17,7 @@ function randomFood(snake: {x:number;y:number}[]): {x:number;y:number} {
   return pos;
 }
 
-export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
+export default function SnakeGame({ gameId, onGameOver, controlsPortalRef }: GameComponentProps) {
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started, setStarted] = useState(false);
