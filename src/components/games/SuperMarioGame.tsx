@@ -354,7 +354,7 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
             style={{
               left: s.x-cx-10,
               top: s.y-8 + getPlayerBob(),
-              transform: s.facingLeft ? "scaleX(1)" : "scaleX(-1)",
+              transform: s.facingLeft ? "scaleX(-1)" : "scaleX(1)",
             }}
             animate={isDying ? {
               scale: 0,
