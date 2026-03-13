@@ -102,6 +102,7 @@ import { useGameSession } from "@/hooks/use-game-session";
 export interface GameComponentProps {
   gameId: string;
   onGameOver: (score: number, durationSeconds?: number) => void;
+  controlsPortalRef?: RefObject<HTMLDivElement | null>;
 }
 
 const GAME_COMPONENTS: Record<string, React.ComponentType<GameComponentProps>> = {
