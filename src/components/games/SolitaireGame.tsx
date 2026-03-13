@@ -291,7 +291,21 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
 
   return (
     <div className="space-y-3 max-w-2xl mx-auto px-1 sm:px-0">
-      {/* Top bar: stock/waste + stats + foundations */}
+      {/* Stats bar above board */}
+      <div className="flex items-center justify-center gap-2 sm:gap-4 rounded-lg bg-muted/30 px-2 sm:px-4 py-2 whitespace-nowrap text-[10px] sm:text-xs">
+        <span className="font-display tracking-wider text-primary">{moves} MOVES</span>
+        <span className="text-border">•</span>
+        <span className="font-display tracking-wider text-muted-foreground">{formatTime(elapsed)}</span>
+        <span className="text-border">•</span>
+        <button
+          onClick={deal}
+          className="font-display tracking-wider text-muted-foreground hover:text-primary transition-colors"
+        >
+          NEW GAME
+        </button>
+      </div>
+
+      {/* Top bar: stock/waste + foundations */}
       <div className="flex items-start justify-between gap-1 sm:gap-2">
         {/* Stock & Waste */}
         <div className="flex gap-1 sm:gap-2 shrink-0">
@@ -359,20 +373,6 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
             )}
           </div>
         ))}
-      </div>
-
-      {/* Stats bar below board */}
-      <div className="flex items-center justify-center gap-2 sm:gap-4 rounded-lg bg-muted/30 px-2 sm:px-4 py-2 whitespace-nowrap text-[10px] sm:text-xs">
-        <span className="font-display tracking-wider text-primary">{moves} MOVES</span>
-        <span className="text-border">•</span>
-        <span className="font-display tracking-wider text-muted-foreground">{formatTime(elapsed)}</span>
-        <span className="text-border">•</span>
-        <button
-          onClick={deal}
-          className="font-display tracking-wider text-muted-foreground hover:text-primary transition-colors"
-        >
-          NEW GAME
-        </button>
       </div>
 
       {/* Win screen */}
