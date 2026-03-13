@@ -13,5 +13,5 @@ export default function InvitePage() {
   }, [username]);
 
   // Redirect to login/signup page
-  return <Navigate to="/login" replace />;
+  return <Navigate to="/login?ref=invite" replace />;
 }

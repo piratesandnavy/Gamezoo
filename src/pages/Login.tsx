@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, Navigate } from "react-router-dom";
+import { useNavigate, Navigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,7 +10,8 @@ import { motion } from "framer-motion";
 import { toast } from "sonner";
 
 export default function Login() {
-  const [isSignup, setIsSignup] = useState(false);
+  const isReferral = new URLSearchParams(window.location.search).get("ref") === "invite";
+  const [isSignup, setIsSignup] = useState(isReferral);
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
