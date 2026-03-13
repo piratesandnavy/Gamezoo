@@ -12,41 +12,30 @@ interface Platform { x:number; y:number; w:number; }
 interface Coin { x:number; y:number; collected:boolean; }
 interface Enemy { x:number; y:number; dx:number; alive:boolean; }
 
-function createLevel(offset:number) {
+interface DiffMultipliers {
+  speedMult: number;
+  enemyMult: number;
+}
+
+function createLevel(offset: number, diff: DiffMultipliers) {
   const platforms: Platform[] = [{x:-100+offset,y:GROUND,w:2000}];
   const coins: Coin[] = [];
   const enemies: Enemy[] = [];
+  const gapBase = 120 * diff.speedMult; // wider gaps at higher difficulty
+  const enemyThreshold = Math.max(0.15, 0.7 - diff.enemyMult * 0.25); // lower = more enemies
   for (let i=0;i<8;i++) {
-    const px = 150+i*120+offset+Math.random()*40;
+    const px = 150+i*gapBase+offset+Math.random()*40;
     const py = GROUND-40-Math.random()*60;
     platforms.push({x:px,y:py,w:60+Math.random()*40});
     coins.push({x:px+20,y:py-20,collected:false});
-    if (Math.random()>0.5) enemies.push({x:px+30+offset,y:GROUND-16,dx:-1,alive:true});
+    if (Math.random()>enemyThreshold) enemies.push({x:px+30+offset,y:GROUND-16,dx:-1,alive:true});
   }
-  return {platforms,coins,enemies};
+  // Flag distance scales with difficulty
+  const flagX = 1050 + (diff.speedMult - 1) * 200;
+  return {platforms,coins,enemies,flagX};
 }
 
-const SHARD_POLYGONS = [
-  "0% 0%, 50% 50%, 100% 0%",
-  "100% 0%, 50% 50%, 100% 50%",
-  "100% 50%, 50% 50%, 100% 100%",
-  "100% 100%, 50% 50%, 50% 100%",
-  "50% 100%, 50% 50%, 0% 100%",
-  "0% 100%, 50% 50%, 0% 50%",
-  "0% 50%, 50% 50%, 0% 0%",
-];
-
-const SHARD_EXITS = [
-  { x: -40, y: -60, rotate: -25 },
-  { x: 80, y: -50, rotate: 30 },
-  { x: 90, y: 40, rotate: 20 },
-  { x: 60, y: 80, rotate: -15 },
-  { x: -20, y: 90, rotate: 25 },
-  { x: -80, y: 50, rotate: -30 },
-  { x: -70, y: -30, rotate: 20 },
-];
-
-type DeathPhase = null | "flash" | "fracture" | "done";
+type DeathPhase = null | "dying" | "done";
 
 export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProps) {
   const startRef = useRef(Date.now());
@@ -56,7 +45,8 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
   const [score,setScore] = useState(0);
   const [gameOver,setGameOver] = useState(false);
   const [won,setWon] = useState(false);
-  const stateRef = useRef({x:40,y:GROUND-16,vy:0,onGround:true,cameraX:0,facingLeft:false,...createLevel(0)});
+  const [currentLevel, setCurrentLevel] = useState(1);
+  const stateRef = useRef({x:40,y:GROUND-16,vy:0,onGround:true,cameraX:0,facingLeft:false,isMoving:false,frameCount:0,flagX:1050,...createLevel(0,{speedMult:1,enemyMult:1})});
   const keysRef = useRef(new Set<string>());
   const [,setTick] = useState(0);
   const boardContainerRef = useRef<HTMLDivElement>(null);
@@ -101,14 +91,13 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
     return () => clearTimeout(t);
   }, [stompActive]);
 
-  // Death phase sequencer
+  // Death phase sequencer — "dying" for 800ms then done
   useEffect(() => {
-    if (deathPhase === "flash") {
-      const t = setTimeout(() => setDeathPhase("fracture"), 300);
-      return () => clearTimeout(t);
-    }
-    if (deathPhase === "fracture") {
-      const t = setTimeout(() => setDeathPhase("done"), 900);
+    if (deathPhase === "dying") {
+      const t = setTimeout(() => {
+        setDeathPhase("done");
+        setGameOver(true);
+      }, 800);
       return () => clearTimeout(t);
     }
   }, [deathPhase]);
@@ -120,22 +109,28 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
       setGameOver(true);
       playVictory();
     } else {
-      setDeathPhase("flash");
+      setDeathPhase("dying");
       playHit();
-      setTimeout(() => {
-        setGameOver(true);
-      }, 1200);
     }
   }, []);
+
+  const diffMultsRef = useRef<DiffMultipliers>({speedMult:1,enemyMult:1});
+
+  useEffect(()=>{
+    diffMultsRef.current = { speedMult: difficulty.speedMultiplier, enemyMult: difficulty.enemyMultiplier };
+  },[difficulty.speedMultiplier, difficulty.enemyMultiplier]);
 
   useEffect(()=>{
     if(!started||gameOver||deathPhase)return;
     const interval=setInterval(()=>{
       const s=stateRef.current;
       const keys=keysRef.current;
-      let speed=3;
-      if(keys.has("ArrowLeft")||keys.has("a")){s.x-=speed;s.facingLeft=true;}
-      if(keys.has("ArrowRight")||keys.has("d")){s.x+=speed;s.facingLeft=false;}
+      const playerSpeed = 3 * diffMultsRef.current.speedMult;
+      const moving = keys.has("ArrowLeft")||keys.has("a")||keys.has("ArrowRight")||keys.has("d");
+      s.isMoving = moving;
+      s.frameCount++;
+      if(keys.has("ArrowLeft")||keys.has("a")){s.x-=playerSpeed;s.facingLeft=true;}
+      if(keys.has("ArrowRight")||keys.has("d")){s.x+=playerSpeed;s.facingLeft=false;}
       if((keys.has("ArrowUp")||keys.has("w")||keys.has(" "))&&s.onGround){s.vy=-10;s.onGround=false;playJump();}
       s.vy+=GRAVITY;s.y+=s.vy;
       s.onGround=false;
@@ -147,7 +142,7 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
       if(s.y>H+50){playLoseLife();triggerDeath(false);return;}
       s.cameraX=s.x-W/3;
       s.coins.forEach(c=>{if(!c.collected&&Math.hypot(s.x-c.x,s.y-c.y)<20){c.collected=true;playCoin();setScore(sc=>sc+50);}});
-      const enemySpeedMult = difficulty.speedMultiplier;
+      const enemySpeedMult = diffMultsRef.current.speedMult;
       s.enemies.forEach(e=>{
         if(!e.alive)return;
         e.x+=e.dx * enemySpeedMult;
@@ -159,18 +154,47 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
           else{triggerDeath(false);}
         }
       });
-      if(s.x>1050){triggerDeath(true);}
+      if(s.x>s.flagX){triggerDeath(true);}
       setTick(t=>t+1);
     },20);
     return()=>clearInterval(interval);
-  },[started,gameOver,deathPhase,difficulty.speedMultiplier,triggerDeath]);
+  },[started,gameOver,deathPhase,triggerDeath]);
 
   useEffect(()=>{if(gameOver&&!savedRef.current){savedRef.current=true;if(!won)playGameOver();onGameOver(score,Math.round((Date.now()-startRef.current)/1000));}},[gameOver,won,score,onGameOver]);
 
-  const restart=()=>{
+  const startLevel = useCallback((lvl: number) => {
+    const dm = diffMultsRef.current;
+    const level = createLevel(0, dm);
     savedRef.current=false;startRef.current=Date.now();
-    stateRef.current={x:40,y:GROUND-16,vy:0,onGround:true,cameraX:0,facingLeft:false,...createLevel(0)};
+    stateRef.current={x:40,y:GROUND-16,vy:0,onGround:true,cameraX:0,facingLeft:false,isMoving:false,frameCount:0,...level};
+    setCurrentLevel(lvl);
     setScore(0);setGameOver(false);setWon(false);setStarted(true);setDeathPhase(null);setStompActive(false);
+  }, []);
+
+  const restart=()=>{ startLevel(1); };
+
+  const nextLevel=()=>{
+    setCurrentLevel(l => l+1);
+    startLevel(currentLevel+1);
+  };
+
+  // Pick player emoji based on state
+  const getPlayerEmoji = () => {
+    const s = stateRef.current;
+    if (deathPhase === "dying") return "😵";
+    if (!s.onGround) return "🤸";
+    if (s.isMoving) {
+      // Alternate between two emojis every ~200ms (10 frames at 20ms interval)
+      return s.frameCount % 20 < 10 ? "🏃" : "🚶";
+    }
+    return "🧍";
+  };
+
+  // Running bob offset
+  const getPlayerBob = () => {
+    const s = stateRef.current;
+    if (!s.onGround || !s.isMoving || deathPhase) return 0;
+    return Math.sin(s.frameCount * 0.6) * 2;
   };
 
   if(!started){
@@ -195,11 +219,23 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
   const canvasScale = stompActive ? boardScale * 1.03 : boardScale;
   const canvasHue = stompActive ? hueShift + 90 : hueShift;
 
+  // Dying board effects
+  const isDying = deathPhase === "dying";
+  const boardFilter = isDying
+    ? `hue-rotate(${canvasHue}deg) blur(12px) saturate(0)`
+    : `hue-rotate(${canvasHue}deg)`;
+  const boardTransform = isDying
+    ? `scale(${canvasScale * 0.8})`
+    : `scale(${canvasScale})`;
+
   return(
     <div className="flex flex-col h-full w-full gap-2">
       <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm flex-shrink-0">
         <span className="font-display text-secondary">🪙 {s.coins.filter(c=>c.collected).length}/{s.coins.length}</span>
-        <DifficultyBadge difficulty={difficulty} />
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-muted-foreground font-display">LVL {currentLevel}</span>
+          <DifficultyBadge difficulty={difficulty} />
+        </div>
         <span className="font-display text-neon-yellow">🏆 {score}</span>
       </div>
       <div ref={boardContainerRef} className="flex-1 min-h-0 flex items-center justify-center overflow-hidden relative">
@@ -208,61 +244,39 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
           style={{
             width: W,
             height: H,
-            transform: `scale(${canvasScale})`,
+            transform: boardTransform,
             transformOrigin: 'center center',
-            filter: `hue-rotate(${canvasHue}deg)`,
-            transition: stompActive ? 'transform 0.1s ease-out, filter 0.1s ease-out' : 'filter 0.5s ease',
+            filter: boardFilter,
+            transition: isDying
+              ? 'transform 0.8s ease-in, filter 0.8s ease-in'
+              : stompActive
+                ? 'transform 0.1s ease-out, filter 0.1s ease-out'
+                : 'filter 0.5s ease',
           }}
         >
           {s.platforms.map((p,i)=><div key={i} className="absolute bg-neon-green/60 rounded-sm" style={{left:p.x-cx,top:p.y,width:p.w,height:8}} />)}
           {s.coins.filter(c=>!c.collected).map((c,i)=><div key={i} className="absolute text-sm" style={{left:c.x-cx-6,top:c.y-6}}>🪙</div>)}
           {s.enemies.filter(e=>e.alive).map((e,i)=><div key={i} className="absolute text-lg" style={{left:e.x-cx-8,top:e.y-8}}>🍄</div>)}
-          <div className="absolute text-2xl" style={{left:1060-cx,top:GROUND-32}}>🚩</div>
-          <div className="absolute text-xl" style={{left:s.x-cx-10,top:s.y-8,transform:s.facingLeft?"scaleX(1)":"scaleX(-1)"}}>🏃</div>
+          <div className="absolute text-2xl" style={{left:(s.flagX+10)-cx,top:GROUND-32}}>🚩</div>
+
+          {/* Player character with animated emoji */}
+          <motion.div
+            className="absolute text-xl"
+            style={{
+              left: s.x-cx-10,
+              top: s.y-8 + getPlayerBob(),
+              transform: s.facingLeft ? "scaleX(1)" : "scaleX(-1)",
+            }}
+            animate={isDying ? {
+              scale: 0,
+              rotate: 720,
+              opacity: 0,
+            } : {}}
+            transition={isDying ? { duration: 0.8, ease: "easeIn" } : {}}
+          >
+            {getPlayerEmoji()}
+          </motion.div>
         </div>
-
-        {/* Death chromatic flash overlay */}
-        <AnimatePresence>
-          {deathPhase === "flash" && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="absolute inset-0 z-20 rounded-xl"
-              style={{ filter: "invert(1)", backgroundColor: "white", mixBlendMode: "difference" }}
-            />
-          )}
-        </AnimatePresence>
-
-        {/* Reality fracture shards */}
-        <AnimatePresence>
-          {deathPhase === "fracture" && (
-            <>
-              {SHARD_POLYGONS.map((poly, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 1, x: 0, y: 0, rotate: 0 }}
-                  animate={{
-                    opacity: 0,
-                    x: SHARD_EXITS[i].x,
-                    y: SHARD_EXITS[i].y,
-                    rotate: SHARD_EXITS[i].rotate,
-                  }}
-                  transition={{ duration: 0.8, ease: "easeIn" }}
-                  className="absolute z-30 rounded-xl bg-gradient-to-b from-primary/5 to-transparent border border-secondary/30"
-                  style={{
-                    width: W * boardScale,
-                    height: H * boardScale,
-                    left: `calc(50% - ${(W * boardScale) / 2}px)`,
-                    top: `calc(50% - ${(H * boardScale) / 2}px)`,
-                    clipPath: `polygon(${poly})`,
-                    filter: `hue-rotate(${hueShift + i * 40}deg)`,
-                  }}
-                />
-              ))}
-            </>
-          )}
-        </AnimatePresence>
       </div>
       {(() => {
         const controls = (
@@ -276,9 +290,14 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
       })()}
       {(gameOver || deathPhase === "done") && (
         <motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3 flex-shrink-0">
-          <p className={`font-display text-xl ${won?"text-neon-green":"text-destructive"}`}>{won?"LEVEL COMPLETE!":"GAME OVER"}</p>
+          <p className={`font-display text-xl ${won?"text-neon-green":"text-destructive"}`}>{won?`LEVEL ${currentLevel} COMPLETE!`:"GAME OVER"}</p>
           <p className="text-muted-foreground">Score: <span className="text-neon-yellow font-display">{score}</span></p>
-          <button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">PLAY AGAIN</button>
+          <div className="flex gap-3 justify-center">
+            {won && (
+              <button onClick={nextLevel} className="rounded-lg bg-neon-green/80 px-6 py-2 font-display text-sm text-background tracking-wider hover:bg-neon-green">NEXT LEVEL →</button>
+            )}
+            <button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">{won ? "RESTART" : "PLAY AGAIN"}</button>
+          </div>
         </motion.div>
       )}
     </div>
