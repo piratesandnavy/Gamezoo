@@ -487,7 +487,7 @@ export default function GamePage() {
                 <div className="flex-1 min-h-0 p-3 flex flex-col items-center justify-center">
                   {canAccess ? (
                     GameComponent ? (
-                      <GameComponent gameId={gameId!} onGameOver={handleGameOver} controlsPortalRef={isFullscreen && !isMobile ? controlsPortalRef : undefined} />
+                      <GameComponent gameId={gameId!} onGameOver={handleGameOver} />
                     ) : (
                       <p className="text-muted-foreground text-center py-8">Game loading...</p>
                     )
