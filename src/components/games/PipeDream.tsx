@@ -149,6 +149,27 @@ export default function PipeDream({ onGameOver, controlsPortalRef }: GameCompone
     return () => { cancelAnimationFrame(raf); c.removeEventListener("mousedown", onDown); c.removeEventListener("mouseup", onUp); c.removeEventListener("touchstart", onTouchStart); c.removeEventListener("touchend", onTouchEnd); };
   }, [started, gameOver, onGameOver]);
 
+  const thrustOn = () => { if (started && !gameOver) s.current.thrust = true; };
+  const thrustOff = () => { s.current.thrust = false; };
+
+  const controls = started && !gameOver ? (
+    <div className="flex gap-4 justify-center w-full">
+      {[0, 1].map((i) => (
+        <button
+          key={i}
+          onMouseDown={thrustOn}
+          onMouseUp={thrustOff}
+          onMouseLeave={thrustOff}
+          onTouchStart={(e) => { e.preventDefault(); thrustOn(); }}
+          onTouchEnd={thrustOff}
+          className="flex-1 max-w-[140px] aspect-square rounded-xl bg-primary/20 border-2 border-primary/40 flex items-center justify-center active:bg-primary/40 active:border-primary active:scale-95 transition-all touch-none select-none"
+        >
+          <Flame className="h-10 w-10 text-primary drop-shadow-[0_0_8px_hsl(var(--primary)/0.5)]" />
+        </button>
+      ))}
+    </div>
+  ) : null;
+
   return (
     <div className="flex flex-col items-center gap-3">
       <canvas ref={canvasRef} width={W} height={H} className="rounded-lg border border-border w-full max-w-[375px]" style={{ aspectRatio: `${W}/${H}` }} />
@@ -160,6 +181,8 @@ export default function PipeDream({ onGameOver, controlsPortalRef }: GameCompone
            <button onClick={() => setStarted(true)} className="px-6 py-2 bg-primary text-primary-foreground rounded-lg font-display">START</button>
         </motion.div>
       )}
+      {controls && !(controlsPortalRef?.current) && controls}
+      {controls && controlsPortalRef?.current && createPortal(controls, controlsPortalRef.current)}
       {gameOver && (
         <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-center space-y-2">
           <p className="font-display text-lg text-foreground">Score: {score}</p>
