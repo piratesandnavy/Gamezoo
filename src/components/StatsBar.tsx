@@ -397,7 +397,7 @@ export default function StatsBar({ compact = false }: { compact?: boolean }) {
 
           <div className="space-y-1">
             {leaderboard.map((entry, idx) => {
-              const isMe = entry.user_id === user?.userId;
+              const isMe = entry.user_id === user?.id;
               const rankEmoji = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : null;
               return (
                 <motion.div
