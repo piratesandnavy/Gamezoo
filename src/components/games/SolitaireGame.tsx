@@ -262,7 +262,7 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
     <div
       onClick={onClick}
       className={`
-        w-12 h-[4.25rem] sm:w-14 sm:h-[4.75rem] rounded-lg border-2 border-dashed flex items-center justify-center cursor-pointer select-none text-lg
+        w-[2.5rem] h-[3.5rem] sm:w-14 sm:h-[4.75rem] rounded-lg border-2 border-dashed flex items-center justify-center cursor-pointer select-none text-sm sm:text-lg
         ${accent ? "border-primary/40 text-primary/40" : "border-border/30 text-muted-foreground/30"}
         hover:border-primary/50 transition-colors
       `}
