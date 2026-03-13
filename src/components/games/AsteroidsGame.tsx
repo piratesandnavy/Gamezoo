@@ -32,7 +32,7 @@ export default function AsteroidsGame({ gameId, onGameOver }: GameComponentProps
     const el = boardContainerRef.current;
     if (!el) return;
     const cw = el.clientWidth, ch = el.clientHeight;
-    if (cw > 0 && ch > 0) setBoardScale(Math.min(cw / W, ch / H));
+    if (cw > 0 && ch > 0) setBoardScale(Math.min(cw / W, ch / H, 2.5));
   }, []);
   useEffect(() => { updateScale(); window.addEventListener("resize", updateScale); return () => window.removeEventListener("resize", updateScale); }, [updateScale, started]);
 

@@ -74,7 +74,7 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
     if (!el) return;
     const cw = el.clientWidth, ch = el.clientHeight;
     if (cw > 0 && ch > 0) {
-      setBoardScale(Math.min(cw / W, ch / H));
+      setBoardScale(Math.min(cw / W, ch / H, 2.5));
     }
   }, []);
 

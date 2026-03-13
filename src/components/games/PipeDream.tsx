@@ -191,7 +191,7 @@ export default function PipeDream({ onGameOver }: GameComponentProps) {
   return (
     <div className="flex flex-col items-center gap-3 relative">
       <div className="relative">
-        <canvas ref={canvasRef} width={W} height={H} className="rounded-lg border border-border w-full max-w-[375px]" style={{ aspectRatio: `${W}/${H}` }} />
+        <canvas ref={canvasRef} width={W} height={H} className="rounded-lg border border-border w-full max-h-[70vh]" style={{ aspectRatio: `${W}/${H}` }} />
         {countdown && (
           <motion.div
             key={countdown}
