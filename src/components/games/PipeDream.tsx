@@ -16,6 +16,7 @@ export default function PipeDream({ onGameOver, controlsPortalRef }: GameCompone
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started, setStarted] = useState(false);
+  const [countdown, setCountdown] = useState<string | null>(null);
   const [baseDifficulty, setBaseDifficulty] = useState<DifficultyLevel>("normal");
   const [gameOver, setGameOver] = useState(false);
   const [score, setScore] = useState(0);
