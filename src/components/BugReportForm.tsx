@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { fireConfetti } from "@/lib/confetti";
-import { Bug, Send, Loader2, ChevronDown, ImagePlus, X, CheckCircle, Gem } from "lucide-react";
+import { Bug, Send, Loader2, ChevronDown, ImagePlus, X, CheckCircle, Gem, Mic, MicOff } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,6 +38,43 @@ export default function BugReportForm({ externalOpen, defaultGameName }: {extern
   const [gemsClaimed, setGemsClaimed] = useState(false);
   const [claiming, setClaiming] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [isDictating, setIsDictating] = useState(false);
+  const recognitionRef = useRef<any>(null);
+
+  const toggleDictation = () => {
+    if (isDictating) {
+      recognitionRef.current?.stop();
+      setIsDictating(false);
+      return;
+    }
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      toast.error("Speech recognition is not supported in your browser");
+      return;
+    }
+    const recognition = new SpeechRecognition();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = "en-US";
+    let finalTranscript = description;
+    recognition.onresult = (event: any) => {
+      let interim = "";
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const transcript = event.results[i][0].transcript;
+        if (event.results[i].isFinal) {
+          finalTranscript += (finalTranscript ? " " : "") + transcript;
+        } else {
+          interim += transcript;
+        }
+      }
+      setDescription(finalTranscript + (interim ? " " + interim : ""));
+    };
+    recognition.onerror = () => { setIsDictating(false); };
+    recognition.onend = () => { setIsDictating(false); };
+    recognitionRef.current = recognition;
+    recognition.start();
+    setIsDictating(true);
+  };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -259,14 +296,22 @@ export default function BugReportForm({ externalOpen, defaultGameName }: {extern
                   
                       </div>
 
-                      <Textarea
-                  placeholder="Describe the bug... What happened? What did you expect?"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  maxLength={2000}
-                  rows={4}
-                  className="bg-muted/50 border-border font-body resize-none" />
-                
+                      <div className="relative">
+                        <Textarea
+                    placeholder="Describe the bug... What happened? What did you expect?"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    maxLength={2000}
+                    rows={4}
+                    className="bg-muted/50 border-border font-body resize-none pr-12" />
+                        <button
+                    type="button"
+                    onClick={toggleDictation}
+                    className={`absolute bottom-2 right-2 p-2 rounded-full transition-colors ${isDictating ? "bg-destructive text-destructive-foreground animate-pulse" : "bg-muted text-muted-foreground hover:text-foreground hover:bg-muted/80"}`}
+                    title={isDictating ? "Stop dictation" : "Start dictation"}>
+                          {isDictating ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                        </button>
+                      </div>
 
                       {/* Screenshot upload */}
                       <div>
