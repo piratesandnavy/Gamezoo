@@ -455,7 +455,7 @@ export default function GamePage() {
               ? "flex-1 min-w-0 flex items-center justify-center p-4 pointer-events-auto"
               : ""
           }>
-            <div className={isFullscreen && !isMobile && canAccess && GameComponent ? "relative h-full w-full flex items-center justify-center" : "relative"}>
+            <div className={isFullscreen && !isMobile && canAccess && GameComponent ? "relative h-full w-full flex items-center justify-center" : "relative flex-1 min-h-0 flex flex-col"}>
               {/* Exit Tesla Mode button — top-right outside the board */}
               {isFullscreen && !isMobile && canAccess && GameComponent && (
                 <button
