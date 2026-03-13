@@ -36,6 +36,29 @@ export default function StatsBar({ compact = false }: { compact?: boolean }) {
   const [myRank, setMyRank] = useState<number | null>(null);
   const [purchasing, setPurchasing] = useState<string | null>(null);
 
+  const fetchLeaderboard = async () => {
+    const { data } = await supabase
+      .from("profiles")
+      .select("username, points, level, avatar_url, user_id")
+      .order("points", { ascending: false })
+      .limit(10);
+    if (data) setLeaderboard(data);
+
+    // Get current user's rank
+    if (user) {
+      const { count } = await supabase
+        .from("profiles")
+        .select("*", { count: "exact", head: true })
+        .gt("points", user.points);
+      setMyRank((count ?? 0) + 1);
+    }
+  };
+
+  const handleOpenLeaderboard = () => {
+    fetchLeaderboard();
+    setShowLeaderboard(true);
+  };
+
   if (!user) return null;
 
   const handleBuyGems = async (priceId: string) => {
