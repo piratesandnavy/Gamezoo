@@ -11,7 +11,7 @@ const W = 300, H = 340;
 
 interface Obstacle { x: number; gaps: { y: number; h: number }[]; passed: boolean }
 
-export default function PipeDream({ onGameOver }: GameComponentProps) {
+export default function PipeDream({ onGameOver, controlsPortalRef }: GameComponentProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
