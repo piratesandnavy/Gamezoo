@@ -415,6 +415,52 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
               />
             </motion.div>
 
+            {/* Consumable prompts (revive, etc.) */}
+            {!isWin && !reviveUsed && user && availableConsumables.length > 0 && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.55 }}
+                className="space-y-1.5"
+              >
+                {availableConsumables.slice(0, 2).map(key => {
+                  const c = CONSUMABLES[key];
+                  const canAfford = user.gems >= c.cost;
+                  const isRevive = key === "revive";
+                  return (
+                    <button
+                      key={key}
+                      disabled={!canAfford || consumableBuying === key}
+                      onClick={async () => {
+                        setConsumableBuying(key);
+                        const result = await spendGemsOnConsumable(user.id, key, user.gems);
+                        setConsumableBuying(null);
+                        if (result.success) {
+                          await refreshProfile();
+                          if (isRevive && onRevive) {
+                            setReviveUsed(true);
+                            onRevive();
+                          }
+                        }
+                      }}
+                      className={`flex items-center justify-center gap-2 w-full rounded-lg border px-4 py-2 font-display text-xs tracking-wider transition-all ${
+                        canAfford
+                          ? "border-neon-yellow/30 bg-neon-yellow/5 text-neon-yellow hover:bg-neon-yellow/10"
+                          : "border-border bg-muted/20 text-muted-foreground cursor-not-allowed"
+                      }`}
+                    >
+                      <span>{c.icon}</span>
+                      <span>{consumableBuying === key ? "..." : c.name.toUpperCase()}</span>
+                      <span className="flex items-center gap-0.5">
+                        <Diamond className="h-3 w-3" />
+                        {c.cost}
+                      </span>
+                    </button>
+                  );
+                })}
+              </motion.div>
+            )}
+
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}

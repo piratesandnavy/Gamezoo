@@ -143,6 +143,7 @@ export default function Navbar() {
           )}
         </div>
       </div>
+      <GemShop isOpen={shopOpen} onClose={() => setShopOpen(false)} />
     </nav>
   );
 }
