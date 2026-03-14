@@ -1062,18 +1062,44 @@ const VISUALS: Record<string, AnimalVisual> = {
       drawCheeks(ctx, cx, headCy, r * 0.7);
     },
     drawExtras(ctx, cx, cy, r, t) {
+      const idle = activeIdle(t, 3, 7.5, 2, 10.5);
       // Wing flippers at sides
-      const flapAngle = Math.sin(t * 3) * 0.15;
+      let flapAngle = Math.sin(t * 3) * 0.15;
+      // Idle 1: Happy wing flap burst
+      if (idle && idle.index === 1) {
+        flapAngle = Math.sin(idle.progress * Math.PI * 8) * 0.6;
+      }
       for (const side of [-1, 1]) {
         ctx.save();
         ctx.translate(cx + side * r * 0.58, cy - r * 0.15);
         ctx.rotate(side * (0.25 + flapAngle));
         gradientFill(ctx, 0, r * 0.15, r * 0.12, "#3a3a4a", "#1a1a2a");
         ellipse(ctx, 0, r * 0.2, r * 0.11, r * 0.32);
-        // Wing tip
         ctx.fillStyle = "#2a2a3a";
         ellipse(ctx, side * r * 0.02, r * 0.45, r * 0.08, r * 0.06);
         ctx.restore();
+      }
+      // Idle 0: Waddle-walk in place
+      if (idle && idle.index === 0) {
+        const waddle = Math.sin(idle.progress * Math.PI * 6) * r * 0.04;
+        // Extra foot movement
+        ctx.fillStyle = "#f90";
+        ellipse(ctx, cx - r * 0.2 + waddle, cy + r * 0.84, r * 0.17, r * 0.065);
+        ellipse(ctx, cx + r * 0.2 - waddle, cy + r * 0.84, r * 0.17, r * 0.065);
+      }
+      // Idle 2: Belly slide pose
+      if (idle && idle.index === 2) {
+        const p = idle.progress;
+        // Slide lines behind
+        const slideAlpha = Math.sin(p * Math.PI);
+        ctx.strokeStyle = `rgba(200,200,220,${slideAlpha * 0.4})`;
+        ctx.lineWidth = r * 0.02;
+        for (let i = 0; i < 3; i++) {
+          ctx.beginPath();
+          ctx.moveTo(cx + r * 0.5, cy + r * 0.3 + i * r * 0.1);
+          ctx.lineTo(cx + r * 0.9, cy + r * 0.3 + i * r * 0.1);
+          ctx.stroke();
+        }
       }
     }
   },
