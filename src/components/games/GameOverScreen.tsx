@@ -124,6 +124,7 @@ interface GameOverScreenProps {
 
 export default function GameOverScreen({ gameId, score, isWin = false, statLine, onRestart }: GameOverScreenProps) {
   const { user } = useAuth();
+  const gameData = GAMES.find((g) => g.id === gameId);
   const [phase, setPhase] = useState<"freeze" | "reveal">("freeze");
   const [personalBest, setPersonalBest] = useState<number | null>(null);
   const [streak, setStreak] = useState(0);
