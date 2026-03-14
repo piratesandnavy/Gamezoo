@@ -1,12 +1,11 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/lib/auth-context";
-import { User, LogOut, Crown, Volume2, VolumeOff, Joystick, Diamond } from "lucide-react";
+import { User, LogOut, Crown, Volume2, VolumeOff, Joystick } from "lucide-react";
 import giraffeLogo from "@/assets/giraffe-logo.png";
 import { Button } from "@/components/ui/button";
 import { setMuted, isMuted } from "@/lib/game-sounds";
 import { supabase } from "@/integrations/supabase/client";
-import GemShop from "@/components/GemShop";
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
