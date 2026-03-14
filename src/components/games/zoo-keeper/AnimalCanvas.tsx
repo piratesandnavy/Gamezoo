@@ -739,6 +739,25 @@ export default function AnimalCanvas({ animalId, state, danger, accessory, mood 
         drawAccessory(ctx2d, cx, drawCy, r, t, accessory);
       }
 
+      // Mood-based visual effects
+      if (mood === "happy") {
+        // Rosy cheek glow (extra bright)
+        ctx2d.fillStyle = "rgba(255, 130, 160, 0.25)";
+        ellipse(ctx2d, cx - r * 0.38, drawCy + r * 0.1, r * 0.14, r * 0.09);
+        ellipse(ctx2d, cx + r * 0.38, drawCy + r * 0.1, r * 0.14, r * 0.09);
+      } else if (mood === "sad") {
+        // Tear drops
+        const tearY = drawCy - r * 0.02 + Math.abs(Math.sin(t * 2)) * r * 0.15;
+        ctx2d.fillStyle = "rgba(100, 180, 255, 0.7)";
+        for (const dx of [-r * 0.28, r * 0.28]) {
+          ctx2d.beginPath();
+          ctx2d.moveTo(cx + dx, tearY);
+          ctx2d.quadraticCurveTo(cx + dx - r * 0.03, tearY + r * 0.08, cx + dx, tearY + r * 0.1);
+          ctx2d.quadraticCurveTo(cx + dx + r * 0.03, tearY + r * 0.08, cx + dx, tearY);
+          ctx2d.fill();
+        }
+      }
+
       ctx2d.restore();
 
       // Draw particles
