@@ -6,7 +6,7 @@ import { useChallenge } from "@/hooks/use-challenge";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 
-const WAGER_OPTIONS = [10, 25, 50, 100];
+const WAGER_OPTIONS = [10, 25, 50, 100, 1000, 10000, 100000, 1000000];
 
 export default function ChallengeButton({ gameId, gameTitle }: { gameId: string; gameTitle: string }) {
   const { user, isAuthenticated } = useAuth();
