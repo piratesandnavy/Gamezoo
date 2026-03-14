@@ -685,6 +685,30 @@ export default function GamePage() {
             <ShareButton gameTitle={game.title} gameId={game.id} autoOpenChallenge={openChallenge} />
           </div>
         </div>
+
+        {/* Admin Controls */}
+        {isAdmin && (
+          <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <ShieldAlert className="h-4 w-4 text-destructive" />
+              <span className="font-display text-xs tracking-wider text-destructive">ADMIN</span>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => toggleHideMutation.mutate()}
+              disabled={toggleHideMutation.isPending}
+              className={`font-display text-xs tracking-wider gap-1.5 ${
+                isGameHidden
+                  ? "border-primary/40 text-primary hover:bg-primary/10"
+                  : "border-destructive/40 text-destructive hover:bg-destructive/10"
+              }`}
+            >
+              {isGameHidden ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+              {isGameHidden ? "UNHIDE GAME" : "HIDE GAME"}
+            </Button>
+          </div>
+        )}
       </div>
 
       {/* Leaderboard popup */}
