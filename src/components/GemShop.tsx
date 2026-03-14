@@ -37,6 +37,7 @@ export function GemShopContent() {
   const [activeTab, setActiveTab] = useState<StoreCategory | "all">("all");
   const [purchasing, setPurchasing] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [visibleCount, setVisibleCount] = useState(6);
 
   useEffect(() => {
     setLoading(true);
