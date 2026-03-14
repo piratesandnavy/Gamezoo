@@ -108,6 +108,7 @@ import ChallengeBanner from "@/components/ChallengeBanner";
 
 import { useGameSession } from "@/hooks/use-game-session";
 import { getActiveChallengeId, setActiveChallengeId, useChallenge } from "@/hooks/use-challenge";
+import { useScreenShake } from "@/hooks/use-screen-shake";
 
 export interface GameComponentProps {
   gameId: string;
