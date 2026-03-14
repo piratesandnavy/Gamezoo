@@ -77,7 +77,6 @@ import GeoRunner from "@/components/games/GeoRunner";
 import BeatBlock from "@/components/games/BeatBlock";
 import HexSpin from "@/components/games/HexSpin";
 import VortexRun from "@/components/games/VortexRun";
-import { toast } from "sonner";
 import SugarSmash from "@/components/games/SugarSmash";
 import CandyLinks from "@/components/games/CandyLinks";
 import RuinDash from "@/components/games/RuinDash";
