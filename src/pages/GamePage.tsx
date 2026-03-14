@@ -220,6 +220,7 @@ export default function GamePage() {
   const [showRatingStars, setShowRatingStars] = useState(false);
   const [expandDesc, setExpandDesc] = useState(false);
   const { saveSession } = useGameSession();
+  const { submitChallengeScore } = useChallenge();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -228,16 +229,23 @@ export default function GamePage() {
     scrollContainerRef.current?.scrollTo({ top: 0 });
   }, [gameId]);
   
-  const handleGameOver = useCallback((score: number, durationSeconds?: number) => {
+  const handleGameOver = useCallback(async (score: number, durationSeconds?: number) => {
     if (!gameId) return;
     saveSession({ gameId, score, durationSeconds });
+
+    // Check if this is a challenge game
+    const activeChallengeId = getActiveChallengeId();
+    if (activeChallengeId) {
+      await submitChallengeScore(activeChallengeId, score);
+    }
+
     // Refresh leaderboard & stats after session save
     setTimeout(() => {
       queryClient.invalidateQueries({ queryKey: ["game-leaderboard", gameId] });
       queryClient.invalidateQueries({ queryKey: ["game-stats", gameId] });
       scrollContainerRef.current?.scrollTo({ top: scrollContainerRef.current.scrollHeight, behavior: "smooth" });
     }, 500);
-  }, [gameId, saveSession, queryClient]);
+  }, [gameId, saveSession, queryClient, submitChallengeScore]);
 
   if (!game) return <Navigate to="/" />;
 
