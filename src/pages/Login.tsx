@@ -68,7 +68,7 @@ export default function Login() {
              {isSignup ? signupHeadline : loginHeadline}<span className="animate-pulse">|</span>
            </h1>
           <p className="text-sm text-muted-foreground">
-            {isSignup ? "Create your gamer account" : "Sign in to your portal"}
+            {isSignup ? "Create your gamer account" : "Sign in to your portal of madness"}
           </p>
         </div>
 
