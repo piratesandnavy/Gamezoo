@@ -6,7 +6,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Gamepad2 } from "lucide-react";
 import { motion } from "framer-motion";
-import { useTypewriterPhrases } from "@/hooks/use-typewriter";
 
 import { toast } from "sonner";
 
@@ -20,11 +19,6 @@ export default function Login() {
   const [submitting, setSubmitting] = useState(false);
   const { login, signup, loginWithGoogle, isAuthenticated } = useAuth();
   const navigate = useNavigate();
-
-  const LOGIN_PHRASES = ["READY TO PLAY?", "WELCOME BACK", "LET'S GO!", "GAME ON"];
-  const SIGNUP_PHRASES = ["JOIN THE ARENA", "START YOUR JOURNEY", "BECOME A LEGEND"];
-  const loginHeadline = useTypewriterPhrases(LOGIN_PHRASES, 50, 2000);
-  const signupHeadline = useTypewriterPhrases(SIGNUP_PHRASES, 50, 2000);
 
   if (isAuthenticated) return <Navigate to="/" />;
 
@@ -64,11 +58,11 @@ export default function Login() {
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 neon-border">
             <Gamepad2 className="h-6 w-6 text-primary" />
           </div>
-           <h1 className="font-display text-2xl font-bold tracking-wide min-h-[2rem]">
-             {isSignup ? signupHeadline : loginHeadline}<span className="animate-pulse">|</span>
-           </h1>
+          <h1 className="font-display text-2xl font-bold tracking-wide">
+            {isSignup ? "JOIN THE ARENA" : "WELCOME BACK"}
+          </h1>
           <p className="text-sm text-muted-foreground">
-            {isSignup ? "Create your gamer account" : "Sign in to your portal of madness"}
+            {isSignup ? "Create your gamer account" : "Sign in to your portal"}
           </p>
         </div>
 
