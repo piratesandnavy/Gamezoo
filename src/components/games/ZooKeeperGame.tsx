@@ -86,6 +86,8 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
   const [score, setScore] = useState(0);
   const [gameOver, setGameOver] = useState(false);
   const [sleeping, setSleeping] = useState(false);
+  const [deathCause, setDeathCause] = useState<keyof Stats | null>(null);
+  const [survivalTime, setSurvivalTime] = useState(0);
   const [cooldowns, setCooldowns] = useState<Record<string, number>>({});
   const [particles, setParticles] = useState<Particle[]>([]);
   const [dangerStats, setDangerStats] = useState<Set<string>>(new Set());
