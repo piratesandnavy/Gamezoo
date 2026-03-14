@@ -290,6 +290,57 @@ export type Database = {
         }
         Relationships: []
       }
+      gem_store_items: {
+        Row: {
+          available_until: string | null
+          category: string
+          cost: number
+          created_at: string
+          description: string
+          game_id: string | null
+          icon: string
+          id: string
+          is_active: boolean
+          is_limited: boolean
+          metadata: Json
+          name: string
+          rarity: string
+          sub_category: string
+        }
+        Insert: {
+          available_until?: string | null
+          category: string
+          cost: number
+          created_at?: string
+          description?: string
+          game_id?: string | null
+          icon?: string
+          id?: string
+          is_active?: boolean
+          is_limited?: boolean
+          metadata?: Json
+          name: string
+          rarity?: string
+          sub_category?: string
+        }
+        Update: {
+          available_until?: string | null
+          category?: string
+          cost?: number
+          created_at?: string
+          description?: string
+          game_id?: string | null
+          icon?: string
+          id?: string
+          is_active?: boolean
+          is_limited?: boolean
+          metadata?: Json
+          name?: string
+          rarity?: string
+          sub_category?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -415,6 +466,76 @@ export type Database = {
           referrer_id?: string
         }
         Relationships: []
+      }
+      user_active_cosmetics: {
+        Row: {
+          equipped_at: string
+          game_id: string | null
+          id: string
+          item_id: string
+          slot: string
+          user_id: string
+        }
+        Insert: {
+          equipped_at?: string
+          game_id?: string | null
+          id?: string
+          item_id: string
+          slot: string
+          user_id: string
+        }
+        Update: {
+          equipped_at?: string
+          game_id?: string | null
+          id?: string
+          item_id?: string
+          slot?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_active_cosmetics_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "gem_store_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_purchases: {
+        Row: {
+          gems_spent: number
+          id: string
+          item_id: string
+          purchased_at: string
+          session_id: string | null
+          user_id: string
+        }
+        Insert: {
+          gems_spent?: number
+          id?: string
+          item_id: string
+          purchased_at?: string
+          session_id?: string | null
+          user_id: string
+        }
+        Update: {
+          gems_spent?: number
+          id?: string
+          item_id?: string
+          purchased_at?: string
+          session_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_purchases_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "gem_store_items"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
