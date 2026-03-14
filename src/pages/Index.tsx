@@ -180,7 +180,7 @@ export default function Index() {
   return (
     <div className="min-h-screen">
       {/* Hero */}
-      <section className="relative overflow-hidden py-20 md:py-28">
+      <section className="relative overflow-hidden pt-20 pb-10 md:pt-28 md:pb-14">
         {/* Glow blobs */}
         <div className="absolute inset-0 opacity-20">
           <div className="absolute top-1/4 left-1/4 h-64 w-64 rounded-full bg-primary/30 blur-[100px]" />
@@ -311,7 +311,7 @@ export default function Index() {
 
       {/* Popular Games */}
       {!searchQuery && (
-      <section className="container pb-12">
+      <section className="container pt-4 pb-12">
         <div className="mb-6 flex items-center gap-2 flex-nowrap">
           <TrendingUp className="h-5 w-5 text-secondary" />
           <h2 className="font-display text-base sm:text-xl font-bold tracking-wide text-foreground whitespace-nowrap">TOP 10 CHARTS</h2>
