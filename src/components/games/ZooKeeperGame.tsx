@@ -516,6 +516,9 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
         <div className="flex items-center gap-2">
           <span className="text-2xl">{animal?.emoji}</span>
           <span className="font-display text-sm tracking-wider text-foreground">{animal?.name}</span>
+          <span className="text-xs text-neon-yellow tracking-wider" title={STAGE_NAMES[evolutionStage]}>
+            {"★".repeat(evolutionStage + 1)}
+          </span>
         </div>
         <div className="flex items-center gap-3">
           <DifficultyBadge difficulty={difficulty} />
