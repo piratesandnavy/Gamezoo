@@ -235,11 +235,21 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
     else if (action.id === "play") playScore();
     else playCapture();
 
+    // Set canvas animation state
+    const stateMap: Record<string, AnimalState> = { feed: "eating", wash: "washing", play: "playing", sleep: "sleeping" };
+    setAnimalState(stateMap[action.id] || "idle");
+    if (actionTimerRef.current) clearTimeout(actionTimerRef.current);
+
     // Sleep mechanic
     if (action.id === "sleep") {
       setSleeping(true);
       if (sleepTimerRef.current) clearTimeout(sleepTimerRef.current);
-      sleepTimerRef.current = window.setTimeout(() => setSleeping(false), 3000);
+      sleepTimerRef.current = window.setTimeout(() => {
+        setSleeping(false);
+        setAnimalState("idle");
+      }, 3000);
+    } else {
+      actionTimerRef.current = window.setTimeout(() => setAnimalState(prev => prev === "sleeping" ? "sleeping" : "idle"), 1500);
     }
 
     // Particles
