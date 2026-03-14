@@ -272,7 +272,7 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false }:
                   <Button
                     onClick={() => setOpen(false)}
                     variant="outline"
-                    className="w-full font-display text-xs tracking-wider"
+                    className="w-full font-display text-xs tracking-wider animate-pulse"
                   >
                     PLAY NOW
                   </Button>
