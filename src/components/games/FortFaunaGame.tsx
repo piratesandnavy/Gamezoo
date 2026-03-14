@@ -21,7 +21,7 @@ const TOWER_SPOTS = [
   { x: 260, y: 360 }, { x: 380, y: 100 }, { x: 380, y: 260 }, { x: 480, y: 280 },
 ];
 
-export default function FortFaunaGame({ onGameOver }: GameComponentProps) {
+export default function FortFauna({ onGameOver }: GameComponentProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [started, setStarted] = useState(false);
   const [gameOver, setGameOver] = useState(false);

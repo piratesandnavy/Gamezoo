@@ -10,7 +10,7 @@ interface Block { x: number; y: number; w: number; h: number; hp: number; color:
 interface Particle { x: number; y: number; dx: number; dy: number; life: number; color: string; size: number; rot: number; }
 interface GroundPiece { x: number; y: number; w: number; h: number; color: string; }
 
-export default function CannonCrittersGame({ onGameOver }: GameComponentProps) {
+export default function CannonCritters({ onGameOver }: GameComponentProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [started, setStarted] = useState(false);
   const [gameOver, setGameOver] = useState(false);

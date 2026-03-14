@@ -10,7 +10,7 @@ interface Car { x: number; y: number; lane: number; speed: number; color: string
 interface Coin { x: number; y: number; collected: boolean; }
 interface Particle { x: number; y: number; dx: number; dy: number; life: number; color: string; }
 
-export default function StreetDashGame({ onGameOver }: GameComponentProps) {
+export default function StreetDash({ onGameOver }: GameComponentProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [started, setStarted] = useState(false);
   const [gameOver, setGameOver] = useState(false);
