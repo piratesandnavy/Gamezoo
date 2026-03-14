@@ -668,7 +668,19 @@ export default function AnimalCanvas({ animalId, state, danger, accessory, mood 
     return () => clearInterval(interval);
   }, [state]);
 
+  // Continuously spawn hearts when happy + playing
   useEffect(() => {
+    if (mood !== "happy" || state !== "playing") return;
+    const interval = setInterval(() => {
+      particlesRef.current.push({
+        x: 0.5 + (Math.random() - 0.5) * 0.3, y: 0.35,
+        vx: (Math.random() - 0.5) * 0.02, vy: -0.04 - Math.random() * 0.02,
+        life: 1.5, maxLife: 1.5, type: "heart"
+      });
+    }, 400);
+    return () => clearInterval(interval);
+  }, [mood, state]);
+
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx2d = canvas.getContext("2d")!;
