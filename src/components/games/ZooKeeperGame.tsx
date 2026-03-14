@@ -224,6 +224,7 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
     gameOverRef.current = false;
     scoreRef.current = 0;
     lastMilestoneRef.current = 0;
+    prevEvolutionStageRef.current = 0;
     startTimeRef.current = performance.now();
     lastTickRef.current = performance.now();
     setPhase("play");
