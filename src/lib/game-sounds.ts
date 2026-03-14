@@ -174,6 +174,7 @@ export function playDiceRoll() {
 
 /** Match found — sparkle pair */
 export function playMatch() {
+  vibrate([20, 30, 20]);
   if (_muted) return;
   const t = ctx().currentTime;
   osc("sine", 659, 0.12, 0.1, t);
