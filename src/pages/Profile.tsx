@@ -210,6 +210,21 @@ export default function Profile() {
         {/* Stats */}
         <StatsBar />
 
+        {/* Active Challenges */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.15 }}
+          className="space-y-3"
+        >
+          <h2 className="font-display text-lg font-bold tracking-wide text-foreground flex items-center gap-2">
+            <Swords className="h-5 w-5 text-neon-yellow" /> CHALLENGES
+          </h2>
+          <div className="rounded-2xl gradient-card neon-border p-4">
+            <ActiveChallenges />
+          </div>
+        </motion.div>
+
         {/* Collectibles */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
