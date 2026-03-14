@@ -524,6 +524,7 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
           animalId={animal?.id || "dog"}
           state={gameOver ? "dying" : animalState}
           danger={dangerStats.size > 0}
+          accessory={activeAccessory}
           className="w-full h-full"
         />
       </div>
