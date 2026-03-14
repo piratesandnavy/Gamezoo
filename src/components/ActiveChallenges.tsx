@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import GamePickerModal from "@/components/GamePickerModal";
 
 function ChallengeRow({ c, userId, onCancel, onDelete }: { c: Challenge; userId: string; onCancel: (id: string) => void; onDelete: (id: string) => void }) {
   const isChallenger = c.challenger_id === userId;
