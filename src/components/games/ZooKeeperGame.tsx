@@ -227,7 +227,7 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
 
     // Sound
     if (action.id === "feed") playCapture();
-    else if (action.id === "wash") playPowerUp();
+    else if (action.id === "wash") playMatch();
     else if (action.id === "play") playScore();
     else playCapture();
 
