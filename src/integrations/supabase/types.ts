@@ -341,6 +341,27 @@ export type Database = {
         }
         Relationships: []
       }
+      hidden_games: {
+        Row: {
+          game_id: string
+          hidden_at: string
+          hidden_by: string
+          id: string
+        }
+        Insert: {
+          game_id: string
+          hidden_at?: string
+          hidden_by: string
+          id?: string
+        }
+        Update: {
+          game_id?: string
+          hidden_at?: string
+          hidden_by?: string
+          id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
