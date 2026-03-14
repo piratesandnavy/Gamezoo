@@ -766,35 +766,35 @@ const VISUALS: Record<string, AnimalVisual> = {
   lion: {
     bodyColor: "#d4a030", bodyColor2: "#f0d070",
     drawBody(ctx, cx, cy, r, t) {
-      // Mane (layered gradient behind body)
+      // 1. Back legs (behind everything)
+      drawLeg(ctx, cx - r * 0.38, cy + r * 0.45, r * 0.55, r * 0.14, "#c49028", "#a07020", t, Math.PI);
+      drawLeg(ctx, cx + r * 0.38, cy + r * 0.45, r * 0.55, r * 0.14, "#c49028", "#a07020", t, 0);
+      // 2. Body/torso — lowered below mane
+      gradientFill(ctx, cx, cy + r * 0.35, r, "#e0b040", "#c49028");
+      ellipse(ctx, cx, cy + r * 0.35, r * 0.65, r * 0.45);
+      // 3. Belly on lower torso
+      gradientFill(ctx, cx, cy + r * 0.42, r * 0.4, "#f8e080", "#f0d070");
+      ellipse(ctx, cx, cy + r * 0.42, r * 0.4, r * 0.28);
+      // 4. Front legs from torso
+      drawLeg(ctx, cx - r * 0.28, cy + r * 0.5, r * 0.5, r * 0.13, "#d4a030", "#b08020", t, 0);
+      drawLeg(ctx, cx + r * 0.28, cy + r * 0.5, r * 0.5, r * 0.13, "#d4a030", "#b08020", t, Math.PI);
+      // 5. Mane circles (ring around head area)
       const maneColors = ["#8a5018", "#a06020", "#b87028"];
       for (let layer = 0; layer < 3; layer++) {
         ctx.fillStyle = maneColors[layer];
         const spikes = 16 - layer * 2;
-        const maneR = r * (1.25 - layer * 0.12);
+        const maneR = r * (1.05 - layer * 0.1);
         for (let i = 0; i < spikes; i++) {
           const angle = (i / spikes) * Math.PI * 2 + Math.sin(t * 1.5 + layer) * 0.05;
           const sx = cx + Math.cos(angle) * maneR;
-          const sy = cy - r * 0.15 + Math.sin(angle) * maneR * 0.95;
-          circle(ctx, sx, sy, r * (0.22 - layer * 0.03));
+          const sy = cy - r * 0.1 + Math.sin(angle) * maneR * 0.95;
+          circle(ctx, sx, sy, r * (0.2 - layer * 0.025));
         }
       }
-      // Muscular legs
-      drawLeg(ctx, cx - r * 0.38, cy + r * 0.25, r * 0.52, r * 0.14, "#c49028", "#a07020", t, Math.PI);
-      drawLeg(ctx, cx + r * 0.38, cy + r * 0.25, r * 0.52, r * 0.14, "#c49028", "#a07020", t, 0);
-      // Body
-      gradientFill(ctx, cx, cy, r, "#e0b040", "#c49028");
-      ellipse(ctx, cx, cy, r * 0.8, r * 0.72);
-      // Belly
-      gradientFill(ctx, cx, cy + r * 0.15, r * 0.45, "#f8e080", "#f0d070");
-      ellipse(ctx, cx, cy + r * 0.18, r * 0.48, r * 0.38);
-      // Front legs
-      drawLeg(ctx, cx - r * 0.25, cy + r * 0.3, r * 0.48, r * 0.13, "#d4a030", "#b08020", t, 0);
-      drawLeg(ctx, cx + r * 0.25, cy + r * 0.3, r * 0.48, r * 0.13, "#d4a030", "#b08020", t, Math.PI);
-      // Head
-      gradientFill(ctx, cx, cy - r * 0.32, r * 0.48, "#e0b040", "#c49028");
-      ellipse(ctx, cx, cy - r * 0.28, r * 0.48, r * 0.42);
-      highlight(ctx, cx, cy - r * 0.35, r * 0.32);
+      // 6. Head/face circle inside mane
+      gradientFill(ctx, cx, cy - r * 0.15, r * 0.48, "#e0b040", "#c49028");
+      ellipse(ctx, cx, cy - r * 0.12, r * 0.48, r * 0.42);
+      highlight(ctx, cx, cy - r * 0.2, r * 0.32);
     },
     drawFace(ctx, cx, cy, r, t, state) {
       const headCy = cy - r * 0.28;
