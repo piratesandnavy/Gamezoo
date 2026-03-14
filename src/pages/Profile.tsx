@@ -250,7 +250,10 @@ export default function Profile() {
           transition={{ delay: 0.2 }}
           className="space-y-4"
         >
-          <h2 className="font-display text-lg font-bold tracking-wide text-foreground">COLLECTIBLES</h2>
+          <h2 className="font-display text-lg font-bold tracking-wide text-foreground flex items-center gap-2">
+            <ShieldCheck className="h-5 w-5 text-primary" />
+            COLLECTIBLES
+          </h2>
           {user.collectibles.length > 0 ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {user.collectibles.map((c) => (
