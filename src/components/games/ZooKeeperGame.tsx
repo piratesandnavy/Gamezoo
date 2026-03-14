@@ -6,7 +6,7 @@ import { useDifficulty, BASE_MULTIPLIERS } from "@/hooks/use-difficulty";
 import DifficultyPicker from "./DifficultyPicker";
 import DifficultyBadge from "./DifficultyBadge";
 import { useScreenShake } from "@/hooks/use-screen-shake";
-import { playCapture, playScore, playGameOver, playLevelUp, playInvalid, playPowerUp, playDangerPulse } from "@/lib/game-sounds";
+import { playCapture, playScore, playGameOver, playLevelUp, playInvalid, playMatch, playCheck } from "@/lib/game-sounds";
 import { Crown, Lock } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 
