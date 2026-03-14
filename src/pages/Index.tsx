@@ -430,6 +430,7 @@ export default function Index() {
           </div>
         )}
       </section>
+      )}
 
       <section className="container pb-16 space-y-4 max-w-2xl mx-auto">
         <SuggestGameForm />
