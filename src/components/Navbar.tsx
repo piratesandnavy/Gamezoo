@@ -5,9 +5,26 @@ import { User, LogOut, Crown, Volume2, VolumeOff } from "lucide-react";
 import giraffeLogo from "@/assets/giraffe-logo.png";
 import { Button } from "@/components/ui/button";
 import { setMuted, isMuted } from "@/lib/game-sounds";
+import { supabase } from "@/integrations/supabase/client";
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
+  const [hasOpenChallenges, setHasOpenChallenges] = useState(false);
+
+  useEffect(() => {
+    if (!user) { setHasOpenChallenges(false); return; }
+    const check = async () => {
+      const { count } = await supabase
+        .from("challenges")
+        .select("id", { count: "exact", head: true })
+        .or(`challenger_id.eq.${user.id},opponent_id.eq.${user.id}`)
+        .in("status", ["open", "accepted"]);
+      setHasOpenChallenges((count ?? 0) > 0);
+    };
+    check();
+    const interval = setInterval(check, 30000);
+    return () => clearInterval(interval);
+  }, [user]);
   const location = useLocation();
   const [muted, setMutedState] = useState(() => {
     const stored = localStorage.getItem("gamezoo-muted");
