@@ -67,7 +67,15 @@
   }
 
   body {
-    @apply bg-background text-foreground font-body antialiased;
+    @apply bg-background text-foreground font-body antialiased select-none;
+  }
+
+  input, textarea, [contenteditable] {
+    @apply select-text;
+  }
+
+  img {
+    -webkit-user-drag: none;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -129,5 +137,11 @@
   .themed-scrollbar {
     scrollbar-width: thin;
     scrollbar-color: hsl(185 100% 50% / 0.3) hsl(230 25% 10%);
+  }
+
+  .game-canvas {
+    touch-action: manipulation;
+    overscroll-behavior: none;
+    -webkit-touch-callout: none;
   }
 }

@@ -476,11 +476,14 @@ export default function GamePage() {
           <div className="fixed inset-0 z-40 bg-background/95 backdrop-blur-sm" onClick={() => setIsFullscreen(false)} />
         )}
 
-        <div className={
-          isFullscreen && !isMobile && canAccess && GameComponent
-            ? "fixed inset-0 z-50 flex pointer-events-none"
-            : ""
-        }>
+        <div
+          className={`game-canvas ${
+            isFullscreen && !isMobile && canAccess && GameComponent
+              ? "fixed inset-0 z-50 flex pointer-events-none"
+              : ""
+          }`}
+          onContextMenu={e => e.preventDefault()}
+        >
           {/* Game board container */}
           <div className={
             isFullscreen && !isMobile && canAccess && GameComponent
