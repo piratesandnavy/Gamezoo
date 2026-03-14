@@ -126,9 +126,14 @@ export default function ChallengeButton({ gameId, gameTitle }: { gameId: string;
                 </>
               ) : (
                 <div className="space-y-4">
-                  <div className="rounded-lg bg-neon-green/10 border border-neon-green/30 p-3 text-center space-y-2">
+                  <div className="rounded-lg bg-neon-green/10 border border-neon-green/30 p-3 text-center space-y-3">
                     <p className="font-display text-xs tracking-widest text-neon-green">CHALLENGE CREATED!</p>
-                    <p className="text-xs text-muted-foreground">Send this link to your opponent:</p>
+                    <img
+                      src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(challengeLink!)}&bgcolor=0a0a0a&color=4ade80&format=png`}
+                      alt="Challenge QR Code"
+                      className="mx-auto rounded-lg w-[120px] h-[120px]"
+                    />
+                    <p className="text-xs text-muted-foreground">Scan or send this link to your opponent:</p>
                   </div>
 
                   <div className="flex gap-2">
