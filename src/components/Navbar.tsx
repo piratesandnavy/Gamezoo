@@ -83,10 +83,12 @@ export default function Navbar() {
         </div>
 
         <div className="flex items-center gap-0.5 sm:gap-1.5">
-          <Button variant="ghost" size="icon" onClick={toggleMute} className="h-8 w-8 text-muted-foreground hover:text-foreground" title={muted ? "Unmute sounds" : "Mute sounds"}>
-            {muted ? <VolumeOff className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-          </Button>
-          {isAuthenticated && <NotificationToggle />}
+          {location.pathname !== "/profile" && (
+            <Button variant="ghost" size="icon" onClick={toggleMute} className="h-8 w-8 text-muted-foreground hover:text-foreground" title={muted ? "Unmute sounds" : "Mute sounds"}>
+              {muted ? <VolumeOff className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+            </Button>
+          )}
+          {isAuthenticated && location.pathname === "/profile" && <NotificationToggle />}
           {isAuthenticated && user ? (
             <>
               {location.pathname === "/profile" ? (
