@@ -1292,6 +1292,7 @@ const VISUALS: Record<string, AnimalVisual> = {
     },
     drawExtras(ctx, cx, cy, r, t) {
       const headCy = cy - r * 0.3;
+      const idle = activeIdle(t, 3, 8, 2.5, 13.5);
       // Horns
       for (const side of [-1, 1]) {
         gradientFill(ctx, cx + side * r * 0.25, headCy - r * 0.55, r * 0.08, "#887766", "#665544");
@@ -1302,28 +1303,57 @@ const VISUALS: Record<string, AnimalVisual> = {
         ctx.closePath();
         ctx.fill();
       }
-      // Bat-like wings with membrane detail
+      // Idle 0: Smoke puffs from nostrils
+      if (idle && idle.index === 0) {
+        const p = idle.progress;
+        for (let i = 0; i < 4; i++) {
+          const puffT = p - i * 0.15;
+          if (puffT < 0 || puffT > 0.7) continue;
+          const puffP = puffT / 0.7;
+          const puffX = cx + (i % 2 === 0 ? -1 : 1) * r * 0.06 + Math.sin(puffP * Math.PI * 2 + i) * r * 0.05;
+          const puffY = headCy + r * 0.05 - puffP * r * 0.5;
+          const puffR = r * 0.04 + puffP * r * 0.06;
+          const alpha = (1 - puffP) * 0.4;
+          ctx.fillStyle = `rgba(160,160,170,${alpha})`;
+          circle(ctx, puffX, puffY, puffR);
+        }
+      }
+      // Idle 1: Small flame burp (surprise!)
+      if (idle && idle.index === 1) {
+        const p = idle.progress;
+        if (p > 0.3 && p < 0.7) {
+          const fireP = (p - 0.3) / 0.4;
+          const fireSize = Math.sin(fireP * Math.PI) * r * 0.25;
+          const fireGrad = ctx.createRadialGradient(cx, headCy + r * 0.2, 0, cx, headCy + r * 0.2, fireSize);
+          fireGrad.addColorStop(0, `rgba(255, 240, 80, ${0.8 * Math.sin(fireP * Math.PI)})`);
+          fireGrad.addColorStop(0.5, `rgba(255, 120, 20, ${0.6 * Math.sin(fireP * Math.PI)})`);
+          fireGrad.addColorStop(1, `rgba(255, 50, 0, 0)`);
+          ctx.fillStyle = fireGrad;
+          ellipse(ctx, cx, headCy + r * 0.25, fireSize * 0.8, fireSize);
+        }
+      }
+      // Idle 2: Wing stretch + fold
       const wingFlap = Math.sin(t * 2.5) * 0.25;
+      const wingStretch = (idle && idle.index === 2) ? Math.sin(idle.progress * Math.PI) * 0.6 : 0;
+      // Bat-like wings with membrane detail
       for (const side of [-1, 1]) {
         ctx.save();
         ctx.translate(cx + side * r * 0.65, cy - r * 0.2);
-        ctx.rotate(side * (0.5 + wingFlap));
-        // Wing membrane
+        ctx.rotate(side * (0.5 + wingFlap + wingStretch));
         ctx.fillStyle = "rgba(80, 120, 50, 0.5)";
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        ctx.quadraticCurveTo(side * r * 0.2, -r * 0.6, side * r * 0.6, -r * 0.4);
+        ctx.quadraticCurveTo(side * r * 0.2, -r * 0.6, side * r * (0.6 + wingStretch * 0.3), -r * 0.4);
         ctx.lineTo(side * r * 0.5, -r * 0.15);
         ctx.lineTo(side * r * 0.35, -r * 0.3);
         ctx.lineTo(side * r * 0.2, -r * 0.05);
         ctx.closePath();
         ctx.fill();
-        // Wing bones
         ctx.strokeStyle = "#486830";
         ctx.lineWidth = r * 0.025;
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        ctx.lineTo(side * r * 0.6, -r * 0.4);
+        ctx.lineTo(side * r * (0.6 + wingStretch * 0.3), -r * 0.4);
         ctx.stroke();
         ctx.beginPath();
         ctx.moveTo(0, 0);
