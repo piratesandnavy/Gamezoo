@@ -767,17 +767,17 @@ const VISUALS: Record<string, AnimalVisual> = {
     bodyColor: "#d4a030", bodyColor2: "#f0d070",
     drawBody(ctx, cx, cy, r, t) {
       // 1. Back legs (behind everything)
-      drawLeg(ctx, cx - r * 0.38, cy + r * 0.45, r * 0.55, r * 0.14, "#c49028", "#a07020", t, Math.PI);
-      drawLeg(ctx, cx + r * 0.38, cy + r * 0.45, r * 0.55, r * 0.14, "#c49028", "#a07020", t, 0);
-      // 2. Body/torso — lowered below mane
+      drawLeg(ctx, cx - r * 0.45, cy + r * 0.45, r * 0.6, r * 0.16, "#c49028", "#a07020", t, Math.PI);
+      drawLeg(ctx, cx + r * 0.45, cy + r * 0.45, r * 0.6, r * 0.16, "#c49028", "#a07020", t, 0);
+      // 2. Body/torso — big and mighty, lowered below mane
       gradientFill(ctx, cx, cy + r * 0.35, r, "#e0b040", "#c49028");
-      ellipse(ctx, cx, cy + r * 0.35, r * 0.65, r * 0.45);
+      ellipse(ctx, cx, cy + r * 0.35, r * 0.8, r * 0.55);
       // 3. Belly on lower torso
-      gradientFill(ctx, cx, cy + r * 0.42, r * 0.4, "#f8e080", "#f0d070");
-      ellipse(ctx, cx, cy + r * 0.42, r * 0.4, r * 0.28);
+      gradientFill(ctx, cx, cy + r * 0.42, r * 0.5, "#f8e080", "#f0d070");
+      ellipse(ctx, cx, cy + r * 0.42, r * 0.5, r * 0.35);
       // 4. Front legs from torso
-      drawLeg(ctx, cx - r * 0.28, cy + r * 0.5, r * 0.5, r * 0.13, "#d4a030", "#b08020", t, 0);
-      drawLeg(ctx, cx + r * 0.28, cy + r * 0.5, r * 0.5, r * 0.13, "#d4a030", "#b08020", t, Math.PI);
+      drawLeg(ctx, cx - r * 0.35, cy + r * 0.5, r * 0.55, r * 0.15, "#d4a030", "#b08020", t, 0);
+      drawLeg(ctx, cx + r * 0.35, cy + r * 0.5, r * 0.55, r * 0.15, "#d4a030", "#b08020", t, Math.PI);
       // 5. Mane circles (ring around head area)
       const maneColors = ["#8a5018", "#a06020", "#b87028"];
       for (let layer = 0; layer < 3; layer++) {
@@ -791,26 +791,26 @@ const VISUALS: Record<string, AnimalVisual> = {
           circle(ctx, sx, sy, r * (0.2 - layer * 0.025));
         }
       }
-      // 6. Head/face circle inside mane
-      gradientFill(ctx, cx, cy - r * 0.15, r * 0.48, "#e0b040", "#c49028");
-      ellipse(ctx, cx, cy - r * 0.12, r * 0.48, r * 0.42);
-      highlight(ctx, cx, cy - r * 0.2, r * 0.32);
+      // 6. Head/face circle — large, fills mane hole
+      gradientFill(ctx, cx, cy - r * 0.12, r * 0.62, "#e0b040", "#c49028");
+      ellipse(ctx, cx, cy - r * 0.12, r * 0.62, r * 0.55);
+      highlight(ctx, cx, cy - r * 0.2, r * 0.42);
     },
     drawFace(ctx, cx, cy, r, t, state) {
       const headCy = cy - r * 0.12;
-      drawEyes(ctx, cx, headCy - r * 0.05, r * 0.8, t, state);
+      drawEyes(ctx, cx, headCy - r * 0.06, r * 0.95, t, state);
       // Snout/muzzle
       ctx.fillStyle = "#f0d070";
-      ellipse(ctx, cx, headCy + r * 0.1, r * 0.22, r * 0.15);
+      ellipse(ctx, cx, headCy + r * 0.12, r * 0.28, r * 0.19);
       // Nose triangle
       ctx.fillStyle = "#333";
       ctx.beginPath();
-      ctx.moveTo(cx - r * 0.06, headCy + r * 0.06);
-      ctx.lineTo(cx + r * 0.06, headCy + r * 0.06);
-      ctx.lineTo(cx, headCy + r * 0.13);
+      ctx.moveTo(cx - r * 0.08, headCy + r * 0.07);
+      ctx.lineTo(cx + r * 0.08, headCy + r * 0.07);
+      ctx.lineTo(cx, headCy + r * 0.16);
       ctx.closePath();
       ctx.fill();
-      drawMouth(ctx, cx, headCy + r * 0.05, r * 0.7, state, t);
+      drawMouth(ctx, cx, headCy + r * 0.06, r * 0.85, state, t);
     },
     drawExtras(ctx, cx, cy, r, t) {
       const idle = activeIdle(t, 3, 9, 2.5, 7.5);
