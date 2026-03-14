@@ -22,7 +22,7 @@ const CATEGORY_TABS: { key: StoreCategory | "all"; label: string; icon: string }
   { key: "content_unlock", label: "UNLOCKS", icon: "🔓" },
 ];
 
-const RARITY_COLORS: Record<string, { border: string; text: string; bg: string }> = {
+export const RARITY_COLORS: Record<string, { border: string; text: string; bg: string }> = {
   common: { border: "border-border", text: "text-muted-foreground", bg: "bg-muted/20" },
   rare: { border: "border-primary/40", text: "text-primary", bg: "bg-primary/10" },
   epic: { border: "border-secondary/40", text: "text-secondary", bg: "bg-secondary/10" },
