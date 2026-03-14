@@ -942,16 +942,66 @@ const VISUALS: Record<string, AnimalVisual> = {
       ellipse(ctx, cx, headCy + r * 0.08, r * 0.06, r * 0.04);
       drawMouth(ctx, cx, headCy + r * 0.05, r * 0.65, state, t);
     },
-    drawExtras(ctx, cx, cy, r) {
+    drawExtras(ctx, cx, cy, r, t) {
       const headCy = cy - r * 0.35;
+      const idle = activeIdle(t, 3, 8.5, 2.2, 9.0);
       // Round dark ears
       ctx.fillStyle = "#1a1a1a";
       circle(ctx, cx - r * 0.42, headCy - r * 0.32, r * 0.17);
       circle(ctx, cx + r * 0.42, headCy - r * 0.32, r * 0.17);
-      // Inner ear detail
       ctx.fillStyle = "#333";
       circle(ctx, cx - r * 0.42, headCy - r * 0.32, r * 0.08);
       circle(ctx, cx + r * 0.42, headCy - r * 0.32, r * 0.08);
+      // Idle 0: Holds & chews bamboo stalk
+      if (idle && idle.index === 0) {
+        const chew = Math.sin(idle.progress * Math.PI * 6) * r * 0.02;
+        // Bamboo stalk
+        ctx.strokeStyle = "#5a5";
+        ctx.lineWidth = r * 0.05;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.5, headCy + r * 0.15 + chew);
+        ctx.lineTo(cx - r * 0.2, headCy - r * 0.3);
+        ctx.stroke();
+        // Bamboo nodes
+        ctx.strokeStyle = "#4a4";
+        ctx.lineWidth = r * 0.07;
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.38, headCy - r * 0.05);
+        ctx.lineTo(cx - r * 0.35, headCy - r * 0.05);
+        ctx.stroke();
+        // Leaves
+        ctx.fillStyle = "#6b6";
+        ctx.save();
+        ctx.translate(cx - r * 0.22, headCy - r * 0.28);
+        ctx.rotate(0.4 + Math.sin(t * 3) * 0.1);
+        ellipse(ctx, r * 0.08, 0, r * 0.1, r * 0.03);
+        ctx.restore();
+        // Paw holding bamboo
+        ctx.fillStyle = "#222";
+        ellipse(ctx, cx - r * 0.45, headCy + r * 0.12, r * 0.09, r * 0.07);
+      }
+      // Idle 1: Scratches belly lazily
+      if (idle && idle.index === 1) {
+        const scratchY = cy + r * 0.1 + Math.sin(idle.progress * Math.PI * 5) * r * 0.06;
+        ctx.fillStyle = "#222";
+        ellipse(ctx, cx + r * 0.45, scratchY, r * 0.09, r * 0.07);
+      }
+      // Idle 2: Slow topple-and-sit (comedic)
+      if (idle && idle.index === 2) {
+        const p = idle.progress;
+        // Sway wobble
+        const wobble = Math.sin(p * Math.PI * 2) * r * 0.05;
+        // Draw impact stars at bottom when "sitting"
+        if (p > 0.6) {
+          const alpha = (p - 0.6) / 0.4;
+          ctx.fillStyle = `rgba(255,220,100,${(1 - alpha) * 0.5})`;
+          for (let i = 0; i < 3; i++) {
+            const sx = cx + (i - 1) * r * 0.2 + wobble;
+            circle(ctx, sx, cy + r * 0.75, r * 0.03);
+          }
+        }
+      }
     }
   },
   penguin: {
