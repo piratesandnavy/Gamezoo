@@ -93,21 +93,30 @@ export default function Navbar() {
                   {user.subscriptionTier}
                 </span>
               )}
-              <Link to="/profile">
-                <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground">
-                  <span className="relative">
-                    {user.avatarUrl ? (
-                      <img src={user.avatarUrl} alt={user.username} className="h-8 w-8 rounded-full border border-border object-cover" />
-                    ) : (
-                      <User className="h-8 w-8" />
-                    )}
-                    {hasOpenChallenges && (
-                      <span className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-destructive border-2 border-background animate-pulse" />
-                    )}
-                  </span>
-                  <span className="hidden sm:inline">{user.username}</span>
-                </Button>
-              </Link>
+              {location.pathname === "/profile" ? (
+                <Link to="/">
+                  <Button size="sm" className="gap-2 font-display text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan">
+                    <Joystick className="h-4 w-4" />
+                    PLAY
+                  </Button>
+                </Link>
+              ) : (
+                <Link to="/profile">
+                  <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground">
+                    <span className="relative">
+                      {user.avatarUrl ? (
+                        <img src={user.avatarUrl} alt={user.username} className="h-8 w-8 rounded-full border border-border object-cover" />
+                      ) : (
+                        <User className="h-8 w-8" />
+                      )}
+                      {hasOpenChallenges && (
+                        <span className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-destructive border-2 border-background animate-pulse" />
+                      )}
+                    </span>
+                    <span className="hidden sm:inline">{user.username}</span>
+                  </Button>
+                </Link>
+              )}
               <Button variant="ghost" size="icon" onClick={logout} className="text-muted-foreground hover:text-foreground">
                 <LogOut className="h-4 w-4" />
               </Button>
