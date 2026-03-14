@@ -128,9 +128,9 @@ export default function Profile() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="rounded-2xl gradient-card neon-border p-6 flex items-start gap-6"
+          className="rounded-2xl gradient-card neon-border p-6 flex items-center gap-6"
         >
-          <div className="flex flex-col items-center gap-0 relative group">
+          <div className="relative group">
             <div className="flex h-20 w-20 items-center justify-center rounded-full bg-primary/10 neon-border text-3xl font-display font-bold text-primary overflow-hidden">
               {user.avatarUrl ? (
                 <img src={user.avatarUrl} alt="Avatar" className="h-full w-full object-cover" />
@@ -152,17 +152,6 @@ export default function Profile() {
               onChange={handleAvatarUpload}
             />
           </div>
-          {user.isSubscribed && (
-            user.subscriptionTier === "ultra" ? (
-              <Link to="/vip-club" className="flex items-center justify-center gap-1 rounded-full bg-secondary/10 neon-border-magenta px-3 py-0.5 text-[10px] font-display text-secondary tracking-widest hover:bg-secondary/20 transition-colors mt-2">
-                <Crown className="h-3 w-3" /> {user.subscriptionTier.toUpperCase()}
-              </Link>
-            ) : (
-              <span className="flex items-center justify-center gap-1 rounded-full bg-secondary/10 neon-border-magenta px-3 py-0.5 text-[10px] font-display text-secondary tracking-widest mt-2">
-                <Crown className="h-3 w-3" /> {user.subscriptionTier.toUpperCase()}
-              </span>
-            )
-          )}
           <div className="flex-1 space-y-1">
             {editing ? (
               <div className="space-y-2">
@@ -193,6 +182,19 @@ export default function Profile() {
                 <span className="flex items-center gap-1 text-xs text-muted-foreground">
                   <Calendar className="h-3 w-3" /> Joined {new Date(user.joinedAt).toLocaleDateString()}
                 </span>
+                <div className="flex items-center gap-3 mt-1">
+                  {user.isSubscribed && (
+                    user.subscriptionTier === "ultra" ? (
+                      <Link to="/vip-club" className="flex items-center gap-1 rounded-full bg-secondary/10 neon-border-magenta px-3 py-0.5 text-[10px] font-display text-secondary tracking-widest hover:bg-secondary/20 transition-colors">
+                        <Crown className="h-3 w-3" /> {user.subscriptionTier.toUpperCase()}
+                      </Link>
+                    ) : (
+                      <span className="flex items-center gap-1 rounded-full bg-secondary/10 neon-border-magenta px-3 py-0.5 text-[10px] font-display text-secondary tracking-widest">
+                        <Crown className="h-3 w-3" /> {user.subscriptionTier.toUpperCase()}
+                      </span>
+                    )
+                  )}
+                </div>
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 mt-3 pt-3 border-t border-border/30">
                   <div className="flex-1 min-w-0">
                     <p className="font-display text-xs font-bold tracking-widest text-foreground">{tier.label}</p>
