@@ -751,6 +751,246 @@ export default function AnimalCanvas({ animalId, state, danger, accessory, class
   return <canvas ref={canvasRef} className={className} style={{ width: "100%", height: "100%" }} />;
 }
 
+/* ── Accessory rendering ── */
+function drawAccessory(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, t: number, accessory: AccessoryType) {
+  if (!accessory) return;
+  const headTop = cy - r * 0.75;
+
+  switch (accessory) {
+    case "top_hat": {
+      ctx.fillStyle = "#1a1a2e";
+      // Brim
+      ctx.beginPath();
+      ctx.ellipse(cx, headTop + r * 0.05, r * 0.4, r * 0.08, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Body
+      ctx.fillRect(cx - r * 0.22, headTop - r * 0.45, r * 0.44, r * 0.5);
+      // Top
+      ctx.beginPath();
+      ctx.ellipse(cx, headTop - r * 0.45, r * 0.22, r * 0.06, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Band
+      ctx.fillStyle = "#c44";
+      ctx.fillRect(cx - r * 0.22, headTop - r * 0.05, r * 0.44, r * 0.06);
+      break;
+    }
+    case "party_hat": {
+      ctx.fillStyle = "#f06";
+      ctx.beginPath();
+      ctx.moveTo(cx, headTop - r * 0.5);
+      ctx.lineTo(cx - r * 0.25, headTop + r * 0.05);
+      ctx.lineTo(cx + r * 0.25, headTop + r * 0.05);
+      ctx.closePath();
+      ctx.fill();
+      // Stripes
+      ctx.strokeStyle = "#ff0";
+      ctx.lineWidth = r * 0.03;
+      for (let i = 1; i < 4; i++) {
+        const y = headTop - r * 0.5 + i * r * 0.13;
+        const w = r * 0.05 + i * r * 0.05;
+        ctx.beginPath();
+        ctx.moveTo(cx - w, y);
+        ctx.lineTo(cx + w, y);
+        ctx.stroke();
+      }
+      // Pom-pom
+      ctx.fillStyle = "#ff0";
+      ctx.beginPath();
+      ctx.arc(cx, headTop - r * 0.5, r * 0.06, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    }
+    case "crown": {
+      const cw = r * 0.4, ch = r * 0.25;
+      ctx.fillStyle = "#ffd700";
+      ctx.beginPath();
+      ctx.moveTo(cx - cw, headTop + r * 0.05);
+      ctx.lineTo(cx - cw, headTop - ch);
+      ctx.lineTo(cx - cw * 0.5, headTop - ch * 0.4);
+      ctx.lineTo(cx, headTop - ch - r * 0.05);
+      ctx.lineTo(cx + cw * 0.5, headTop - ch * 0.4);
+      ctx.lineTo(cx + cw, headTop - ch);
+      ctx.lineTo(cx + cw, headTop + r * 0.05);
+      ctx.closePath();
+      ctx.fill();
+      // Gems
+      ctx.fillStyle = "#e00";
+      ctx.beginPath();
+      ctx.arc(cx, headTop - ch * 0.3, r * 0.04, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#00e";
+      ctx.beginPath();
+      ctx.arc(cx - cw * 0.5, headTop - ch * 0.1, r * 0.03, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx + cw * 0.5, headTop - ch * 0.1, r * 0.03, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    }
+    case "bow": {
+      const bx = cx + r * 0.35, by = headTop + r * 0.15;
+      ctx.fillStyle = "#f48";
+      // Left loop
+      ctx.beginPath();
+      ctx.ellipse(bx - r * 0.12, by, r * 0.12, r * 0.08, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+      // Right loop
+      ctx.beginPath();
+      ctx.ellipse(bx + r * 0.12, by, r * 0.12, r * 0.08, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+      // Center knot
+      ctx.fillStyle = "#d36";
+      ctx.beginPath();
+      ctx.arc(bx, by, r * 0.04, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    }
+    case "sunglasses": {
+      const ey = cy - r * 0.1;
+      ctx.fillStyle = "#111";
+      // Bridge
+      ctx.fillRect(cx - r * 0.05, ey - r * 0.02, r * 0.1, r * 0.03);
+      // Lenses
+      for (const side of [-1, 1]) {
+        const lx = cx + side * r * 0.22;
+        ctx.fillStyle = "#222";
+        ctx.beginPath();
+        ctx.roundRect(lx - r * 0.14, ey - r * 0.08, r * 0.28, r * 0.14, r * 0.03);
+        ctx.fill();
+        // Reflection
+        ctx.fillStyle = "rgba(255,255,255,0.15)";
+        ctx.beginPath();
+        ctx.ellipse(lx - r * 0.03, ey - r * 0.02, r * 0.06, r * 0.03, -0.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Arms
+      ctx.strokeStyle = "#111";
+      ctx.lineWidth = r * 0.025;
+      ctx.beginPath();
+      ctx.moveTo(cx - r * 0.36, ey);
+      ctx.lineTo(cx - r * 0.55, ey - r * 0.08);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx + r * 0.36, ey);
+      ctx.lineTo(cx + r * 0.55, ey - r * 0.08);
+      ctx.stroke();
+      break;
+    }
+    case "wizard_hat": {
+      ctx.fillStyle = "#339";
+      ctx.beginPath();
+      ctx.moveTo(cx, headTop - r * 0.7);
+      ctx.lineTo(cx - r * 0.35, headTop + r * 0.08);
+      ctx.lineTo(cx + r * 0.35, headTop + r * 0.08);
+      ctx.closePath();
+      ctx.fill();
+      // Brim
+      ctx.beginPath();
+      ctx.ellipse(cx, headTop + r * 0.08, r * 0.45, r * 0.09, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Stars
+      ctx.fillStyle = "#ff0";
+      const starPositions = [[cx - r * 0.08, headTop - r * 0.2], [cx + r * 0.12, headTop - r * 0.4]];
+      for (const [sx, sy] of starPositions) {
+        drawStar(ctx, sx, sy, r * 0.05);
+      }
+      break;
+    }
+    case "flower_crown": {
+      const colors = ["#f48", "#fa0", "#f0f", "#4af", "#ff0"];
+      for (let i = 0; i < 7; i++) {
+        const angle = Math.PI + (i / 6) * Math.PI;
+        const fx = cx + Math.cos(angle) * r * 0.4;
+        const fy = headTop + Math.sin(angle) * r * 0.12 + r * 0.05;
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.beginPath();
+        ctx.arc(fx, fy, r * 0.06, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ff0";
+        ctx.beginPath();
+        ctx.arc(fx, fy, r * 0.025, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Vine
+      ctx.strokeStyle = "#4a4";
+      ctx.lineWidth = r * 0.02;
+      ctx.beginPath();
+      ctx.arc(cx, headTop + r * 0.05, r * 0.4, Math.PI, Math.PI * 2);
+      ctx.stroke();
+      break;
+    }
+    case "pirate_hat": {
+      ctx.fillStyle = "#1a1a1a";
+      // Base
+      ctx.beginPath();
+      ctx.ellipse(cx, headTop, r * 0.45, r * 0.1, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Tri-corn shape
+      ctx.beginPath();
+      ctx.moveTo(cx - r * 0.45, headTop);
+      ctx.quadraticCurveTo(cx - r * 0.3, headTop - r * 0.35, cx, headTop - r * 0.25);
+      ctx.quadraticCurveTo(cx + r * 0.3, headTop - r * 0.35, cx + r * 0.45, headTop);
+      ctx.fill();
+      // Skull
+      ctx.fillStyle = "#fff";
+      ctx.beginPath();
+      ctx.arc(cx, headTop - r * 0.15, r * 0.07, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#1a1a1a";
+      ctx.beginPath();
+      ctx.arc(cx - r * 0.025, headTop - r * 0.16, r * 0.015, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx + r * 0.025, headTop - r * 0.16, r * 0.015, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    }
+    case "halo": {
+      const haloY = headTop - r * 0.15;
+      const glow = Math.sin(t * 3) * 0.2 + 0.8;
+      ctx.strokeStyle = `rgba(255, 215, 0, ${glow})`;
+      ctx.lineWidth = r * 0.04;
+      ctx.beginPath();
+      ctx.ellipse(cx, haloY, r * 0.3, r * 0.07, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      // Inner glow
+      ctx.strokeStyle = `rgba(255, 255, 200, ${glow * 0.5})`;
+      ctx.lineWidth = r * 0.08;
+      ctx.beginPath();
+      ctx.ellipse(cx, haloY, r * 0.3, r * 0.07, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.lineWidth = r * 0.04;
+      ctx.strokeStyle = `rgba(255, 215, 0, ${glow})`;
+      ctx.beginPath();
+      ctx.ellipse(cx, haloY, r * 0.3, r * 0.07, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      break;
+    }
+    case "monocle": {
+      const mx = cx + r * 0.25, my = cy - r * 0.1;
+      // Lens
+      ctx.strokeStyle = "#c90";
+      ctx.lineWidth = r * 0.03;
+      ctx.beginPath();
+      ctx.arc(mx, my, r * 0.12, 0, Math.PI * 2);
+      ctx.stroke();
+      // Glass reflection
+      ctx.fillStyle = "rgba(200,230,255,0.15)";
+      ctx.beginPath();
+      ctx.arc(mx, my, r * 0.11, 0, Math.PI * 2);
+      ctx.fill();
+      // Chain
+      ctx.strokeStyle = "#c90";
+      ctx.lineWidth = r * 0.015;
+      ctx.beginPath();
+      ctx.moveTo(mx, my + r * 0.12);
+      ctx.quadraticCurveTo(mx + r * 0.1, my + r * 0.4, mx - r * 0.1, my + r * 0.5);
+      ctx.stroke();
+      break;
+    }
+  }
+}
+
 function drawStar(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
   ctx.beginPath();
   for (let i = 0; i < 4; i++) {
