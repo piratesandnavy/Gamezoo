@@ -1,5 +1,3 @@
-
-
 # Enlarge Lion — Bigger Face & Body
 
 ## Changes in `AnimalCanvas.tsx`, lion's `drawBody` method (lines 768-798)
@@ -12,4 +10,3 @@
 6. **Adjust idle animation coordinates** in `drawExtras` to match new head size
 
 Single file edit, ~40 lines touched across `drawBody`, `drawFace`, and `drawExtras`.
-
