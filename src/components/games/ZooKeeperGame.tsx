@@ -381,6 +381,64 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
     return () => clearInterval(interval);
   }, [phase, gameOver]);
 
+  /* ── Death messages ── */
+  const DEATH_MESSAGES: Record<keyof Stats, string> = {
+    hunger: "starved",
+    clean: "got sick",
+    joy: "ran away",
+    energy: "collapsed from exhaustion",
+  };
+
+  /* ── Revive handler ── */
+  const REVIVE_COST = 15;
+  const [hasRevived, setHasRevived] = useState(false);
+
+  const handleRevive = useCallback(async () => {
+    if (!user?.id || hasRevived) return;
+    if ((user.gems || 0) < REVIVE_COST) {
+      toast.error("Not enough gems to revive!");
+      return;
+    }
+    const { error } = await supabase
+      .from("profiles")
+      .update({ gems: (user.gems || 0) - REVIVE_COST })
+      .eq("user_id", user.id);
+    if (error) { toast.error("Revive failed"); return; }
+
+    setStats({ hunger: 50, clean: 50, joy: 50, energy: 50 });
+    setGameOver(false);
+    setDeathCause(null);
+    setHasRevived(true);
+    gameOverRef.current = false;
+    lastTickRef.current = performance.now();
+    playLevelUp();
+    toast.success("Your pet has been revived! 💖");
+  }, [user?.id, user?.gems, hasRevived]);
+
+  /* ── Restart shortcuts ── */
+  const handleTryAgain = useCallback(() => {
+    if (animal) {
+      setHasRevived(false);
+      startGame(animal);
+    }
+  }, [animal, startGame]);
+
+  const handleNewAnimal = useCallback(() => {
+    setHasRevived(false);
+    setPhase("select");
+    setGameOver(false);
+    setDeathCause(null);
+  }, []);
+
+  useSpaceStart(handleTryAgain, gameOver);
+
+  /* ── Format time ── */
+  const formatTime = (seconds: number) => {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return m > 0 ? `${m}m ${s}s` : `${s}s`;
+  };
+
   /* ── Selection screen ── */
   if (phase === "select") {
     return (
@@ -441,7 +499,6 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
                   exit={{ height: 0, opacity: 0 }}
                   className="overflow-hidden mt-2"
                 >
-                  {/* Owned accessories */}
                   {ownedAccessories.length > 0 && (
                     <div className="mb-3">
                       <p className="text-[10px] font-display tracking-widest text-muted-foreground uppercase mb-1.5 text-center">Your Accessories</p>
@@ -466,7 +523,6 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
                     </div>
                   )}
 
-                  {/* Shop items */}
                   <p className="text-[10px] font-display tracking-widest text-muted-foreground uppercase mb-1.5 text-center">Shop</p>
                   <div className="grid grid-cols-2 gap-1.5">
                     {shopItems.map(item => {
@@ -515,66 +571,6 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
       </div>
     );
   }
-
-  /* ── Death messages ── */
-  const DEATH_MESSAGES: Record<keyof Stats, string> = {
-    hunger: "starved",
-    clean: "got sick",
-    joy: "ran away",
-    energy: "collapsed from exhaustion",
-  };
-
-  /* ── Revive handler ── */
-  const REVIVE_COST = 15;
-  const [hasRevived, setHasRevived] = useState(false);
-
-  const handleRevive = useCallback(async () => {
-    if (!user?.id || hasRevived) return;
-    if ((user.gems || 0) < REVIVE_COST) {
-      toast.error("Not enough gems to revive!");
-      return;
-    }
-    // Deduct gems
-    const { error } = await supabase
-      .from("profiles")
-      .update({ gems: (user.gems || 0) - REVIVE_COST })
-      .eq("user_id", user.id);
-    if (error) { toast.error("Revive failed"); return; }
-
-    // Restore stats to 50%
-    setStats({ hunger: 50, clean: 50, joy: 50, energy: 50 });
-    setGameOver(false);
-    setDeathCause(null);
-    setHasRevived(true);
-    gameOverRef.current = false;
-    lastTickRef.current = performance.now();
-    playLevelUp();
-    toast.success("Your pet has been revived! 💖");
-  }, [user?.id, user?.gems, hasRevived]);
-
-  /* ── Restart shortcuts ── */
-  const handleTryAgain = useCallback(() => {
-    if (animal) {
-      setHasRevived(false);
-      startGame(animal);
-    }
-  }, [animal, startGame]);
-
-  const handleNewAnimal = useCallback(() => {
-    setHasRevived(false);
-    setPhase("select");
-    setGameOver(false);
-    setDeathCause(null);
-  }, []);
-
-  useSpaceStart(handleTryAgain, gameOver);
-
-  /* ── Format time ── */
-  const formatTime = (seconds: number) => {
-    const m = Math.floor(seconds / 60);
-    const s = seconds % 60;
-    return m > 0 ? `${m}m ${s}s` : `${s}s`;
-  };
 
   /* ── Play screen ── */
   const now = Date.now();
