@@ -63,6 +63,7 @@ const App = () => {
                 </Routes>
               </main>
               <Footer />
+              <InstallBanner />
             </div>
           </BrowserRouter>
         </AuthProvider>
