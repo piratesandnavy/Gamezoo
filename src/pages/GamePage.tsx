@@ -7,6 +7,7 @@ import { ArrowLeft, Lock, Crown, Play, Star, Trophy, X, Bug, Maximize2, Zap, Min
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 import PixelDungeonGame from "@/components/games/PixelDungeonGame";
 import NeonRacersGame from "@/components/games/NeonRacersGame";
