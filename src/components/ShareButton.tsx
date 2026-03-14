@@ -1,12 +1,16 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Share2, Check, Link as LinkIcon } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import ChallengeButton from "@/components/ChallengeButton";
 
 export default function ShareButton({ gameTitle, gameId, autoOpenChallenge = false }: { gameTitle: string; gameId: string; autoOpenChallenge?: boolean }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(autoOpenChallenge);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (autoOpenChallenge) setOpen(true);
+  }, [autoOpenChallenge]);
 
   const shareUrl = `${window.location.origin}/game/${gameId}`;
   const shareText = `🎮 Check out ${gameTitle} on GameZoo!`;
