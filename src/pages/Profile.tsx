@@ -280,38 +280,47 @@ export default function Profile() {
             </TabsList>
 
             <TabsContent value="collection">
-              {user.collectibles.length > 0 ? (
-                <div className="space-y-3">
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                    {user.collectibles.slice(0, collectibleVisibleCount).map((c) => (
-                      <div
-                        key={c.id}
-                        className={`rounded-xl p-4 text-center space-y-1 ${rarityColors[c.rarity]}`}
+              {(() => {
+                const allItems = [
+                  ...user.collectibles.map(c => ({ id: c.id, icon: c.icon, name: c.name, rarity: c.rarity, source: "game" as const })),
+                  ...gemShopData.ownedItems.map(i => ({ id: i.id, icon: i.icon, name: i.name, rarity: i.rarity, source: "shop" as const })),
+                ];
+                if (allItems.length === 0) {
+                  return <p className="text-sm text-muted-foreground py-6 text-center">Play games and buy items to grow your collection!</p>;
+                }
+                return (
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                      {allItems.slice(0, collectibleVisibleCount).map((c) => {
+                        const colors = c.source === "shop"
+                          ? `${storeRarityColors[c.rarity]?.bg || "bg-muted/20"} border ${storeRarityColors[c.rarity]?.border || "border-border"}`
+                          : rarityColors[c.rarity];
+                        return (
+                          <div key={c.id} className={`rounded-xl p-4 text-center space-y-1 ${colors}`}>
+                            <span className="text-3xl">{c.icon}</span>
+                            <p className="text-sm font-medium">{c.name}</p>
+                            <p className="text-[10px] font-display tracking-widest uppercase opacity-70">{c.rarity}</p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    {allItems.length > collectibleVisibleCount && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setCollectibleVisibleCount(prev => prev + 6)}
+                        className="w-full font-display text-[10px] tracking-widest border-border/40 text-muted-foreground hover:text-foreground"
                       >
-                        <span className="text-3xl">{c.icon}</span>
-                        <p className="text-sm font-medium">{c.name}</p>
-                        <p className="text-[10px] font-display tracking-widest uppercase opacity-70">{c.rarity}</p>
-                      </div>
-                    ))}
+                        Show more items ({allItems.length - collectibleVisibleCount} remaining)
+                      </Button>
+                    )}
                   </div>
-                  {user.collectibles.length > collectibleVisibleCount && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setCollectibleVisibleCount(prev => prev + 6)}
-                      className="w-full font-display text-[10px] tracking-widest border-border/40 text-muted-foreground hover:text-foreground"
-                    >
-                      Show more items ({user.collectibles.length - collectibleVisibleCount} remaining)
-                    </Button>
-                  )}
-                </div>
-              ) : (
-                <p className="text-sm text-muted-foreground py-6 text-center">Play games to earn collectibles!</p>
-              )}
+                );
+              })()}
             </TabsContent>
 
             <TabsContent value="shop">
-              <GemShopContent />
+              <GemShopContent sharedData={gemShopData} />
             </TabsContent>
           </Tabs>
         </motion.div>
