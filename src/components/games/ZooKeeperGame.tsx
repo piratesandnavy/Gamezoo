@@ -1,0 +1,453 @@
+import { useState, useEffect, useRef, useCallback } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import type { GameComponentProps } from "@/pages/GamePage";
+import type { DifficultyLevel } from "@/hooks/use-difficulty";
+import { useDifficulty, BASE_MULTIPLIERS } from "@/hooks/use-difficulty";
+import DifficultyPicker from "./DifficultyPicker";
+import DifficultyBadge from "./DifficultyBadge";
+import { useScreenShake } from "@/hooks/use-screen-shake";
+import { playCapture, playScore, playGameOver, playLevelUp, playInvalid, playPowerUp, playDangerPulse } from "@/lib/game-sounds";
+import { Crown, Lock } from "lucide-react";
+import { useAuth } from "@/lib/auth-context";
+
+/* ── Animal definitions ── */
+interface AnimalDef {
+  id: string;
+  name: string;
+  emoji: string;
+  tier: "free" | "pro";
+  traits: { hungerMod: number; cleanMod: number; joyMod: number; energyMod: number };
+  color: string;
+  desc: string;
+}
+
+const ANIMALS: AnimalDef[] = [
+  { id: "dog",     name: "Dog",     emoji: "🐕", tier: "free", traits: { hungerMod: 1.2, cleanMod: 1.0, joyMod: 0.8, energyMod: 1.0 }, color: "hsl(30 60% 50%)",  desc: "Gets hungry fast, stays happy" },
+  { id: "cat",     name: "Cat",     emoji: "🐱", tier: "free", traits: { hungerMod: 0.9, cleanMod: 1.3, joyMod: 1.1, energyMod: 0.8 }, color: "hsl(45 70% 55%)",  desc: "Fussy about cleanliness" },
+  { id: "hamster", name: "Hamster", emoji: "🐹", tier: "free", traits: { hungerMod: 1.0, cleanMod: 0.9, joyMod: 1.0, energyMod: 1.3 }, color: "hsl(25 55% 60%)",  desc: "Burns energy quickly" },
+  { id: "rabbit",  name: "Rabbit",  emoji: "🐰", tier: "free", traits: { hungerMod: 1.1, cleanMod: 1.0, joyMod: 1.2, energyMod: 0.9 }, color: "hsl(0 0% 80%)",    desc: "Needs lots of play" },
+  { id: "frog",    name: "Frog",    emoji: "🐸", tier: "free", traits: { hungerMod: 0.8, cleanMod: 1.1, joyMod: 0.9, energyMod: 1.0 }, color: "hsl(120 50% 45%)", desc: "Easy-going, balanced" },
+  { id: "lion",    name: "Lion",    emoji: "🦁", tier: "pro",  traits: { hungerMod: 1.5, cleanMod: 0.7, joyMod: 0.6, energyMod: 0.8 }, color: "hsl(40 80% 50%)",  desc: "Very hungry, easy to please" },
+  { id: "panda",   name: "Panda",   emoji: "🐼", tier: "pro",  traits: { hungerMod: 1.3, cleanMod: 0.8, joyMod: 0.7, energyMod: 0.7 }, color: "hsl(0 0% 70%)",    desc: "Lazy, always eating" },
+  { id: "penguin", name: "Penguin", emoji: "🐧", tier: "pro",  traits: { hungerMod: 0.9, cleanMod: 0.6, joyMod: 0.8, energyMod: 0.9 }, color: "hsl(200 60% 50%)", desc: "Clean by nature" },
+  { id: "fox",     name: "Fox",     emoji: "🦊", tier: "pro",  traits: { hungerMod: 1.0, cleanMod: 0.9, joyMod: 0.9, energyMod: 0.7 }, color: "hsl(20 80% 50%)",  desc: "Balanced, high stamina" },
+  { id: "dragon",  name: "Dragon",  emoji: "🐉", tier: "pro",  traits: { hungerMod: 1.8, cleanMod: 0.5, joyMod: 0.5, energyMod: 0.6 }, color: "hsl(0 70% 50%)",   desc: "Ravenous, but majestic" },
+];
+
+/* ── Stats ── */
+interface Stats { hunger: number; clean: number; joy: number; energy: number; }
+
+const STAT_META: { key: keyof Stats; label: string; emoji: string; colors: [string, string, string] }[] = [
+  { key: "hunger", label: "Hunger",      emoji: "🍖", colors: ["hsl(0 70% 50%)", "hsl(45 90% 50%)", "hsl(120 60% 45%)"] },
+  { key: "clean",  label: "Cleanliness", emoji: "🛁", colors: ["hsl(0 70% 50%)", "hsl(45 90% 50%)", "hsl(200 70% 50%)"] },
+  { key: "joy",    label: "Happiness",   emoji: "🎾", colors: ["hsl(0 70% 50%)", "hsl(45 90% 50%)", "hsl(280 60% 55%)"] },
+  { key: "energy", label: "Energy",      emoji: "💤", colors: ["hsl(0 70% 50%)", "hsl(45 90% 50%)", "hsl(50 80% 50%)"] },
+];
+
+/* ── Actions ── */
+interface ActionDef {
+  id: string; label: string; emoji: string; cooldown: number;
+  effect: (s: Stats) => Stats;
+  particle: string;
+}
+
+const ACTIONS: ActionDef[] = [
+  { id: "feed",  label: "Feed",  emoji: "🍖", cooldown: 2500, particle: "🍗",
+    effect: (s) => ({ ...s, hunger: Math.min(100, s.hunger + 25), energy: Math.max(0, s.energy - 5) }) },
+  { id: "wash",  label: "Wash",  emoji: "🛁", cooldown: 3000, particle: "🫧",
+    effect: (s) => ({ ...s, clean: Math.min(100, s.clean + 30), energy: Math.max(0, s.energy - 10) }) },
+  { id: "play",  label: "Play",  emoji: "🎾", cooldown: 2500, particle: "❤️",
+    effect: (s) => ({ ...s, joy: Math.min(100, s.joy + 20), energy: Math.max(0, s.energy - 15) }) },
+  { id: "sleep", label: "Sleep", emoji: "💤", cooldown: 4000, particle: "💤",
+    effect: (s) => ({ ...s, energy: Math.min(100, s.energy + 40) }) },
+];
+
+/* ── Particles ── */
+interface Particle { id: number; emoji: string; x: number; y: number; }
+
+const BASE_DECAY = 2.5; // per second at normal
+
+export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps) {
+  const { profile } = useAuth();
+  const isPro = profile?.is_subscribed || profile?.subscription_tier === "pro" || profile?.subscription_tier === "ultra";
+
+  // Phases
+  const [phase, setPhase] = useState<"select" | "play">("select");
+  const [animal, setAnimal] = useState<AnimalDef | null>(null);
+  const [baseDifficulty, setBaseDifficulty] = useState<DifficultyLevel>("normal");
+
+  // Game state
+  const [stats, setStats] = useState<Stats>({ hunger: 100, clean: 100, joy: 100, energy: 100 });
+  const [score, setScore] = useState(0);
+  const [gameOver, setGameOver] = useState(false);
+  const [sleeping, setSleeping] = useState(false);
+  const [cooldowns, setCooldowns] = useState<Record<string, number>>({});
+  const [particles, setParticles] = useState<Particle[]>([]);
+  const [dangerStats, setDangerStats] = useState<Set<string>>(new Set());
+  const particleIdRef = useRef(0);
+
+  const scoreRef = useRef(0);
+  const statsRef = useRef(stats);
+  statsRef.current = stats;
+  scoreRef.current = score;
+
+  const difficulty = useDifficulty(score, baseDifficulty);
+  const { shakeClass, triggerShake } = useScreenShake();
+
+  const startTimeRef = useRef(0);
+  const lastTickRef = useRef(0);
+  const gameOverRef = useRef(false);
+  const rafRef = useRef(0);
+  const sleepTimerRef = useRef<number | null>(null);
+
+  // Milestone tracking
+  const lastMilestoneRef = useRef(0);
+
+  /* ── Start game ── */
+  const startGame = useCallback((a: AnimalDef) => {
+    setAnimal(a);
+    setStats({ hunger: 100, clean: 100, joy: 100, energy: 100 });
+    setScore(0);
+    setGameOver(false);
+    setSleeping(false);
+    setCooldowns({});
+    setParticles([]);
+    setDangerStats(new Set());
+    gameOverRef.current = false;
+    scoreRef.current = 0;
+    lastMilestoneRef.current = 0;
+    startTimeRef.current = performance.now();
+    lastTickRef.current = performance.now();
+    setPhase("play");
+  }, []);
+
+  /* ── Game loop ── */
+  useEffect(() => {
+    if (phase !== "play" || gameOver || !animal) return;
+
+    const tick = () => {
+      const now = performance.now();
+      const dt = (now - lastTickRef.current) / 1000;
+      lastTickRef.current = now;
+
+      const speedMult = BASE_MULTIPLIERS[baseDifficulty].speed;
+      const traits = animal.traits;
+
+      setStats(prev => {
+        const next: Stats = {
+          hunger: Math.max(0, prev.hunger - BASE_DECAY * speedMult * traits.hungerMod * dt),
+          clean:  Math.max(0, prev.clean  - BASE_DECAY * speedMult * traits.cleanMod  * dt),
+          joy:    Math.max(0, prev.joy    - BASE_DECAY * speedMult * traits.joyMod    * dt),
+          energy: Math.max(0, prev.energy - BASE_DECAY * speedMult * traits.energyMod * dt * 0.6),
+        };
+
+        // Check danger
+        const newDanger = new Set<string>();
+        for (const sm of STAT_META) {
+          if (next[sm.key] < 15) newDanger.add(sm.key);
+        }
+        if (newDanger.size > 0) setDangerStats(newDanger);
+        else setDangerStats(new Set());
+
+        // Check game over
+        if (next.hunger <= 0 || next.clean <= 0 || next.joy <= 0 || next.energy <= 0) {
+          if (!gameOverRef.current) {
+            gameOverRef.current = true;
+            playGameOver();
+            const finalScore = Math.round(scoreRef.current);
+            const dur = Math.round((now - startTimeRef.current) / 1000);
+            setTimeout(() => {
+              setGameOver(true);
+              onGameOver(finalScore, dur);
+            }, 100);
+          }
+        }
+        return next;
+      });
+
+      // Score: +1 per second, with multiplier
+      const allAbove75 = Object.values(statsRef.current).every(v => v > 75);
+      const allAbove50 = Object.values(statsRef.current).every(v => v > 50);
+      const mult = allAbove75 ? 2 : allAbove50 ? 1.5 : 1;
+      setScore(prev => {
+        const next = prev + dt * mult;
+        scoreRef.current = next;
+        // Milestone every 30 points
+        if (Math.floor(next / 30) > lastMilestoneRef.current) {
+          lastMilestoneRef.current = Math.floor(next / 30);
+          playLevelUp();
+        }
+        return next;
+      });
+
+      if (!gameOverRef.current) {
+        rafRef.current = requestAnimationFrame(tick);
+      }
+    };
+
+    rafRef.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafRef.current);
+  }, [phase, gameOver, animal, baseDifficulty, onGameOver]);
+
+  /* ── Danger pulse sound ── */
+  const dangerIntervalRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (dangerStats.size > 0 && !gameOverRef.current) {
+      triggerShake("light");
+      if (!dangerIntervalRef.current) {
+        dangerIntervalRef.current = window.setInterval(() => {
+          if (gameOverRef.current) return;
+          playDangerPulse?.();
+          triggerShake("light");
+        }, 2000);
+      }
+    } else {
+      if (dangerIntervalRef.current) {
+        clearInterval(dangerIntervalRef.current);
+        dangerIntervalRef.current = null;
+      }
+    }
+    return () => {
+      if (dangerIntervalRef.current) clearInterval(dangerIntervalRef.current);
+    };
+  }, [dangerStats.size, triggerShake]);
+
+  /* ── Perform action ── */
+  const doAction = useCallback((action: ActionDef) => {
+    if (gameOverRef.current || sleeping) return;
+    const now = Date.now();
+    if (cooldowns[action.id] && now < cooldowns[action.id]) {
+      playInvalid();
+      return;
+    }
+
+    // Apply effect
+    setStats(prev => action.effect(prev));
+    setCooldowns(prev => ({ ...prev, [action.id]: now + action.cooldown }));
+
+    // Sound
+    if (action.id === "feed") playCapture();
+    else if (action.id === "wash") playPowerUp();
+    else if (action.id === "play") playScore();
+    else playCapture();
+
+    // Sleep mechanic
+    if (action.id === "sleep") {
+      setSleeping(true);
+      if (sleepTimerRef.current) clearTimeout(sleepTimerRef.current);
+      sleepTimerRef.current = window.setTimeout(() => setSleeping(false), 3000);
+    }
+
+    // Particles
+    const id = ++particleIdRef.current;
+    const x = 30 + Math.random() * 40;
+    const y = 20 + Math.random() * 30;
+    setParticles(prev => [...prev, { id, emoji: action.particle, x, y }]);
+    setTimeout(() => setParticles(prev => prev.filter(p => p.id !== id)), 1200);
+  }, [cooldowns, sleeping]);
+
+  /* ── Cooldown ticker ── */
+  useEffect(() => {
+    if (phase !== "play" || gameOver) return;
+    const interval = setInterval(() => setCooldowns(prev => ({ ...prev })), 100);
+    return () => clearInterval(interval);
+  }, [phase, gameOver]);
+
+  /* ── Selection screen ── */
+  if (phase === "select") {
+    return (
+      <div className="flex flex-col items-center gap-6 py-4 px-2 max-w-md mx-auto">
+        <h2 className="font-display text-xl tracking-wider text-foreground">Choose Your Animal</h2>
+
+        <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} />
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 w-full">
+          {ANIMALS.map(a => {
+            const locked = a.tier === "pro" && !isPro;
+            return (
+              <motion.button
+                key={a.id}
+                whileHover={{ scale: locked ? 1 : 1.04 }}
+                whileTap={{ scale: locked ? 1 : 0.96 }}
+                onClick={() => !locked && startGame(a)}
+                className={`
+                  relative flex flex-col items-center gap-1 rounded-xl border p-3 transition-all
+                  ${locked
+                    ? "bg-muted/20 border-border/30 opacity-60 cursor-not-allowed"
+                    : "bg-card/80 border-border/50 hover:border-primary/50 hover:shadow-lg cursor-pointer"
+                  }
+                `}
+              >
+                {a.tier === "pro" && (
+                  <span className="absolute top-1 right-1">
+                    {locked ? <Lock className="w-3.5 h-3.5 text-muted-foreground" /> : <Crown className="w-3.5 h-3.5 text-neon-yellow" />}
+                  </span>
+                )}
+                <span className="text-3xl">{a.emoji}</span>
+                <span className="font-display text-xs tracking-wider text-foreground">{a.name}</span>
+                <span className="text-[9px] text-muted-foreground text-center leading-tight">{a.desc}</span>
+              </motion.button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  /* ── Play screen ── */
+  const now = Date.now();
+
+  return (
+    <div className={`flex flex-col items-center gap-3 py-2 px-2 max-w-md mx-auto ${shakeClass}`}>
+      {/* Header */}
+      <div className="flex items-center justify-between w-full">
+        <div className="flex items-center gap-2">
+          <span className="text-2xl">{animal?.emoji}</span>
+          <span className="font-display text-sm tracking-wider text-foreground">{animal?.name}</span>
+        </div>
+        <div className="flex items-center gap-3">
+          <DifficultyBadge difficulty={difficulty} />
+          <span className="font-display text-lg tracking-wider text-primary">{Math.round(score)}</span>
+        </div>
+      </div>
+
+      {/* Multiplier indicator */}
+      {(() => {
+        const allAbove75 = Object.values(stats).every(v => v > 75);
+        const allAbove50 = Object.values(stats).every(v => v > 50);
+        const mult = allAbove75 ? "2x" : allAbove50 ? "1.5x" : "1x";
+        const cls = allAbove75 ? "text-neon-green" : allAbove50 ? "text-neon-yellow" : "text-muted-foreground";
+        return <span className={`text-[10px] font-display tracking-widest ${cls}`}>SCORE {mult}</span>;
+      })()}
+
+      {/* Animal display */}
+      <div className="relative w-full aspect-square max-h-[200px] rounded-2xl bg-card/60 border border-border/40 flex items-center justify-center overflow-hidden">
+        {/* Background mood */}
+        <div className={`absolute inset-0 transition-colors duration-700 ${
+          dangerStats.size > 0
+            ? "bg-destructive/10"
+            : sleeping
+              ? "bg-primary/5"
+              : "bg-transparent"
+        }`} />
+
+        {/* Animal */}
+        <motion.span
+          className="text-7xl sm:text-8xl select-none relative z-10"
+          animate={
+            sleeping
+              ? { y: [0, 4, 0], rotate: [-2, 2, -2] }
+              : gameOver
+                ? { opacity: 0, scale: 0.3, y: -60 }
+                : { y: [0, -8, 0], scale: [1, 1.02, 1] }
+          }
+          transition={sleeping ? { duration: 2, repeat: Infinity } : gameOver ? { duration: 0.8 } : { duration: 1.5, repeat: Infinity }}
+        >
+          {animal?.emoji}
+        </motion.span>
+
+        {/* Sleep overlay */}
+        {sleeping && (
+          <motion.div
+            className="absolute top-4 right-6 text-3xl z-20"
+            animate={{ y: [-10, -30], opacity: [1, 0] }}
+            transition={{ duration: 1.5, repeat: Infinity }}
+          >
+            💤
+          </motion.div>
+        )}
+
+        {/* Particles */}
+        <AnimatePresence>
+          {particles.map(p => (
+            <motion.span
+              key={p.id}
+              className="absolute text-2xl pointer-events-none z-20"
+              style={{ left: `${p.x}%`, top: `${p.y}%` }}
+              initial={{ scale: 0, opacity: 1 }}
+              animate={{ scale: 1.5, opacity: 0, y: -40 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 1 }}
+            >
+              {p.emoji}
+            </motion.span>
+          ))}
+        </AnimatePresence>
+      </div>
+
+      {/* Stat bars */}
+      <div className="w-full flex flex-col gap-1.5">
+        {STAT_META.map(sm => {
+          const val = stats[sm.key];
+          const pct = Math.max(0, Math.min(100, val));
+          const barColor = pct < 25 ? sm.colors[0] : pct < 50 ? sm.colors[1] : sm.colors[2];
+          const isDanger = dangerStats.has(sm.key);
+          return (
+            <div key={sm.key} className="flex items-center gap-2">
+              <span className="text-sm w-5 text-center">{sm.emoji}</span>
+              <div className="flex-1 h-3 rounded-full bg-muted/40 overflow-hidden relative">
+                <motion.div
+                  className={`h-full rounded-full transition-colors ${isDanger ? "animate-pulse" : ""}`}
+                  style={{ width: `${pct}%`, backgroundColor: barColor }}
+                  layout
+                  transition={{ type: "spring", stiffness: 200, damping: 25 }}
+                />
+              </div>
+              <span className={`text-[10px] font-mono w-8 text-right ${isDanger ? "text-destructive font-bold" : "text-muted-foreground"}`}>
+                {Math.round(pct)}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Action buttons */}
+      <div className="grid grid-cols-2 gap-2 w-full">
+        {ACTIONS.map(action => {
+          const cd = cooldowns[action.id] || 0;
+          const remaining = Math.max(0, cd - now);
+          const onCooldown = remaining > 0;
+          const disabled = onCooldown || gameOver || (sleeping && action.id !== "sleep");
+          const cdPct = onCooldown ? (remaining / action.cooldown) * 100 : 0;
+
+          return (
+            <motion.button
+              key={action.id}
+              whileTap={disabled ? {} : { scale: 0.93 }}
+              onClick={() => doAction(action)}
+              disabled={disabled}
+              className={`
+                relative flex items-center justify-center gap-2 rounded-xl border py-3 px-4 font-display text-sm tracking-wider transition-all overflow-hidden
+                ${disabled
+                  ? "bg-muted/20 border-border/30 text-muted-foreground cursor-not-allowed"
+                  : "bg-card/80 border-border/50 text-foreground hover:border-primary/50 hover:bg-accent/30 active:bg-accent/50"
+                }
+              `}
+            >
+              {/* Cooldown sweep */}
+              {onCooldown && (
+                <div
+                  className="absolute inset-0 bg-muted/30 pointer-events-none"
+                  style={{ width: `${cdPct}%` }}
+                />
+              )}
+              <span className="text-lg relative z-10">{action.emoji}</span>
+              <span className="relative z-10">{action.label}</span>
+            </motion.button>
+          );
+        })}
+      </div>
+
+      {/* Sleeping indicator */}
+      {sleeping && (
+        <motion.p
+          className="text-xs text-muted-foreground font-display tracking-wider"
+          animate={{ opacity: [0.5, 1, 0.5] }}
+          transition={{ duration: 1.5, repeat: Infinity }}
+        >
+          Sleeping... stats still decaying!
+        </motion.p>
+      )}
+    </div>
+  );
+}
