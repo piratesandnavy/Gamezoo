@@ -35,6 +35,7 @@ export default function Profile() {
   const [claimingMilestone, setClaimingMilestone] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [activeChallengeCount, setActiveChallengeCount] = useState(0);
+  const [userAchievements, setUserAchievements] = useState<any[]>([]);
 
   useEffect(() => {
     if (!user) return;
