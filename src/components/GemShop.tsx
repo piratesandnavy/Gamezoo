@@ -62,17 +62,8 @@ export function GemShopContent({ sharedData }: { sharedData?: ReturnType<typeof 
   const [purchasing, setPurchasing] = useState<string | null>(null);
   const [visibleCount, setVisibleCount] = useState(6);
 
-  useEffect(() => {
-    setLoading(true);
-    Promise.all([
-      fetchStoreItems(),
-      user ? fetchUserPurchases(user.id) : Promise.resolve([]),
-    ]).then(([storeItems, purchases]) => {
-      setItems(storeItems);
-      setOwnedIds(new Set(purchases.filter(p => !p.session_id).map(p => p.item_id)));
-      setLoading(false);
-    });
-  }, [user]);
+  // Filter out owned items from shop
+  const unowned = items.filter(i => !ownedIds.has(i.id));
 
   const filtered = activeTab === "all" ? items : items.filter(i => i.category === activeTab);
   const visible = filtered.slice(0, visibleCount);
