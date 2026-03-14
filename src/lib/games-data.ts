@@ -577,7 +577,7 @@ export const GAMES: Game[] = [
   {
     id: "cannon-critters",
     title: "Cannon Critters",
-    description: "Aim your cannon, set the angle, and blast away piggy targets! A different twist on flinging physics.",
+    description: "Launch angry critters from a cannon at fortresses! Physics-based destruction with pixel-art birds, brick cracking, and satisfying demolition! 🐦💥",
     genre: "Physics",
     tier: "free",
     playerCount: "2.8K",
