@@ -157,21 +157,40 @@ export default function ChessGame({ gameId, onGameOver }: GameComponentProps) {
         </span>
         <span className="text-xs text-muted-foreground">♙×{captures.white} ♟×{captures.black}</span>
       </div>
-      <div className="flex-1 min-h-0 flex items-center justify-center overflow-hidden">
-        <div className="grid gap-0 rounded-lg overflow-hidden border border-accent/30" style={{gridTemplateColumns:"repeat(8,1fr)",aspectRatio:'1/1',maxHeight:'100%',maxWidth:'100%',width:'auto',height:'auto'}}>
-          {board.map((row,r)=>row.map((cell,c)=>{
-            const isLight=(r+c)%2===0;
-            const isSel=selected?.[0]===r&&selected?.[1]===c;
-            const isValid=validSet.has(`${r},${c}`);
-            return(
-              <div key={`${r}-${c}`} onClick={()=>handleClick(r,c)}
-                className={`aspect-square flex items-center justify-center text-xl sm:text-2xl cursor-pointer transition-colors ${
-                  isSel?"bg-neon-yellow/30":isValid?"bg-neon-green/20":isLight?"bg-muted/20":"bg-muted/50"
-                }`}>
-                {cell}
-              </div>
-            );
-          }))}
+      <div className="flex-1 min-h-0 flex items-center justify-center overflow-hidden p-2">
+        <div className="grid gap-0 rounded-lg overflow-hidden border-2 border-accent/40" style={{gridTemplateColumns:"auto repeat(8,1fr) auto",maxHeight:'100%',maxWidth:'100%',width:'auto',height:'auto'}}>
+          {/* Top border row */}
+          <div className="bg-muted/30" />
+          {["a","b","c","d","e","f","g","h"].map(l=>(
+            <div key={`top-${l}`} className="bg-muted/30 flex items-center justify-center text-[10px] sm:text-xs text-muted-foreground font-display py-1">{l}</div>
+          ))}
+          <div className="bg-muted/30" />
+          {/* Board rows with side labels */}
+          {board.map((row,r)=>(
+            <>
+              <div key={`left-${r}`} className="bg-muted/30 flex items-center justify-center text-[10px] sm:text-xs text-muted-foreground font-display px-1.5">{8-r}</div>
+              {row.map((cell,c)=>{
+                const isLight=(r+c)%2===0;
+                const isSel=selected?.[0]===r&&selected?.[1]===c;
+                const isValid=validSet.has(`${r},${c}`);
+                return(
+                  <div key={`${r}-${c}`} onClick={()=>handleClick(r,c)}
+                    className={`aspect-square flex items-center justify-center text-xl sm:text-2xl cursor-pointer transition-colors ${
+                      isSel?"bg-neon-yellow/30":isValid?"bg-neon-green/20":isLight?"bg-muted/20":"bg-muted/50"
+                    }`}>
+                    {cell}
+                  </div>
+                );
+              })}
+              <div key={`right-${r}`} className="bg-muted/30 flex items-center justify-center text-[10px] sm:text-xs text-muted-foreground font-display px-1.5">{8-r}</div>
+            </>
+          ))}
+          {/* Bottom border row */}
+          <div className="bg-muted/30" />
+          {["a","b","c","d","e","f","g","h"].map(l=>(
+            <div key={`bot-${l}`} className="bg-muted/30 flex items-center justify-center text-[10px] sm:text-xs text-muted-foreground font-display py-1">{l}</div>
+          ))}
+          <div className="bg-muted/30" />
         </div>
       </div>
       {gameOver&&(
