@@ -695,6 +695,7 @@ export default function AnimalCanvas({ animalId, state, danger, accessory, mood 
       }
 
       const visual = VISUALS[animalId] || VISUALS.dog;
+      currentMood = mood; // Set module-level mood for drawEyes/drawMouth
       const cx = w * 0.5;
       const cy = h * 0.5;
       const r = Math.min(w, h) * 0.28;
