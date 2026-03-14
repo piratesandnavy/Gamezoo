@@ -182,6 +182,26 @@ function highlight(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: num
   ctx.fill();
 }
 
+/* ── Idle animation timing helper ──
+ * Returns 0→1 progress through a time window, or -1 if outside the window.
+ * cycleSec = total cycle length, windowSec = active animation duration,
+ * offset = phase offset so different animals don't sync up.
+ */
+function idlePhase(t: number, cycleSec: number, windowSec: number, offset = 0): number {
+  const cycle = ((t + offset) % cycleSec);
+  return cycle < windowSec ? cycle / windowSec : -1;
+}
+
+/* Which of N idle animations is active? Returns {index, progress} or null */
+function activeIdle(t: number, count: number, cycleSec: number, windowSec: number, offset = 0): { index: number; progress: number } | null {
+  const totalCycle = cycleSec * count;
+  const cycle = ((t + offset) % totalCycle);
+  const index = Math.floor(cycle / cycleSec);
+  const within = cycle - index * cycleSec;
+  if (within < windowSec) return { index, progress: within / windowSec };
+  return null;
+}
+
 /* ── Animal definitions ── */
 const VISUALS: Record<string, AnimalVisual> = {
   dog: {
@@ -224,33 +244,61 @@ const VISUALS: Record<string, AnimalVisual> = {
         ctx.fill();
       }
     },
-    drawExtras(ctx, cx, cy, r, t) {
+    drawExtras(ctx, cx, cy, r, t, state) {
       const headCy = cy - r * 0.3;
       // Floppy ears with gradient
-      const earWag = Math.sin(t * 2) * 0.12;
+      const idle = activeIdle(t, 3, 7, 2, 0);
+      let earWag = Math.sin(t * 2) * 0.12;
+      // Idle 0: Head tilt + ear perk
+      let headTilt = 0;
+      if (idle && idle.index === 0) {
+        headTilt = Math.sin(idle.progress * Math.PI) * 0.2;
+        earWag = -0.3 + Math.sin(idle.progress * Math.PI * 2) * 0.15;
+      }
       for (const side of [-1, 1]) {
         ctx.save();
         ctx.translate(cx + side * r * 0.4, headCy - r * 0.25);
-        ctx.rotate(side * (0.5 + earWag));
+        const earExtra = (idle && idle.index === 0 && side === 1) ? -0.35 * Math.sin(idle.progress * Math.PI) : 0;
+        ctx.rotate(side * (0.5 + earWag) + earExtra);
         gradientFill(ctx, 0, 0, r * 0.3, "#b07838", "#8a5828");
         ellipse(ctx, 0, r * 0.1, r * 0.15, r * 0.32);
-        // Inner ear
         ctx.fillStyle = "#d4a870";
         ellipse(ctx, 0, r * 0.12, r * 0.08, r * 0.2);
         ctx.restore();
+      }
+      // Idle 1: Scratches ear with hind leg
+      if (idle && idle.index === 1) {
+        const p = idle.progress;
+        const scratchX = cx + r * 0.45;
+        const scratchY = headCy + Math.sin(p * Math.PI * 6) * r * 0.06;
+        ctx.fillStyle = "#a06830";
+        ctx.beginPath();
+        ctx.roundRect(scratchX - r * 0.06, scratchY - r * 0.1, r * 0.12, r * 0.35, r * 0.04);
+        ctx.fill();
+        ctx.fillStyle = "#8a5828";
+        ellipse(ctx, scratchX, scratchY - r * 0.1, r * 0.08, r * 0.05);
       }
       // Wagging tail with fur detail
       ctx.strokeStyle = "#b07838";
       ctx.lineWidth = r * 0.1;
       ctx.lineCap = "round";
-      const tailWag = Math.sin(t * 6) * 0.5;
+      // Idle 2: Panting — faster tail wag
+      const wagSpeed = (idle && idle.index === 2) ? 12 : 6;
+      const tailWag = Math.sin(t * wagSpeed) * 0.5;
       ctx.beginPath();
       ctx.moveTo(cx + r * 0.6, cy + r * 0.05);
       ctx.quadraticCurveTo(cx + r * 1.0 + tailWag * r * 0.2, cy - r * 0.3, cx + r * 0.85, cy - r * 0.55);
       ctx.stroke();
-      // Tail tip fur
       ctx.fillStyle = "#e8c88a";
       circle(ctx, cx + r * 0.85, cy - r * 0.55, r * 0.06);
+      // Idle 2: Panting tongue bounce
+      if (idle && idle.index === 2) {
+        const bounce = Math.abs(Math.sin(idle.progress * Math.PI * 8));
+        ctx.fillStyle = "#e55";
+        ctx.beginPath();
+        ctx.ellipse(cx + r * 0.05, headCy + r * 0.28 + bounce * r * 0.06, r * 0.06, r * 0.12 + bounce * r * 0.04, 0.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
   },
   cat: {
@@ -326,6 +374,7 @@ const VISUALS: Record<string, AnimalVisual> = {
     },
     drawExtras(ctx, cx, cy, r, t) {
       const headCy = cy - r * 0.32;
+      const idle = activeIdle(t, 3, 8, 2.2, 1.5);
       // Pointed ears with tufts
       for (const side of [-1, 1]) {
         ctx.fillStyle = "#777";
@@ -335,7 +384,6 @@ const VISUALS: Record<string, AnimalVisual> = {
         ctx.lineTo(cx + side * r * 0.45, headCy - r * 0.2);
         ctx.closePath();
         ctx.fill();
-        // Inner ear
         ctx.fillStyle = "#d8a";
         ctx.beginPath();
         ctx.moveTo(cx + side * r * 0.25, headCy - r * 0.28);
@@ -343,7 +391,6 @@ const VISUALS: Record<string, AnimalVisual> = {
         ctx.lineTo(cx + side * r * 0.4, headCy - r * 0.25);
         ctx.closePath();
         ctx.fill();
-        // Ear tufts
         ctx.strokeStyle = "#999";
         ctx.lineWidth = r * 0.02;
         ctx.beginPath();
@@ -351,18 +398,53 @@ const VISUALS: Record<string, AnimalVisual> = {
         ctx.lineTo(cx + side * r * 0.42, headCy - r * 0.72);
         ctx.stroke();
       }
+      // Idle 0: Licks paw then wipes face
+      if (idle && idle.index === 0) {
+        const p = idle.progress;
+        const pawX = cx - r * 0.35;
+        const pawY = headCy + r * 0.1 - Math.sin(p * Math.PI) * r * 0.35;
+        ctx.fillStyle = "#888";
+        ellipse(ctx, pawX, pawY, r * 0.08, r * 0.06);
+        if (p < 0.4) {
+          // Tongue lick on paw
+          ctx.fillStyle = "#e88";
+          const tongueLen = Math.sin(p / 0.4 * Math.PI) * r * 0.06;
+          ellipse(ctx, pawX, pawY - r * 0.05, r * 0.03, tongueLen);
+        } else {
+          // Wipe face
+          const wipeX = cx - r * 0.15 + Math.sin((p - 0.4) / 0.6 * Math.PI * 2) * r * 0.1;
+          ctx.fillStyle = "#888";
+          ellipse(ctx, wipeX, headCy - r * 0.05, r * 0.08, r * 0.06);
+        }
+      }
+      // Idle 1: Stretch (arches back)
+      // Rendered as a subtle body elongation hint via tail position
+      // Idle 2: Yawn
+      if (idle && idle.index === 2) {
+        const p = idle.progress;
+        const yawnOpen = Math.sin(p * Math.PI) * r * 0.12;
+        ctx.fillStyle = "#c44";
+        ellipse(ctx, cx, headCy + r * 0.08, r * 0.1, yawnOpen);
+        // Tiny fangs
+        if (yawnOpen > r * 0.04) {
+          ctx.fillStyle = "#fff";
+          circle(ctx, cx - r * 0.04, headCy + r * 0.03, r * 0.015);
+          circle(ctx, cx + r * 0.04, headCy + r * 0.03, r * 0.015);
+        }
+      }
       // Curled S-tail
       ctx.strokeStyle = "#777";
       ctx.lineWidth = r * 0.07;
       ctx.lineCap = "round";
       const tw = Math.sin(t * 1.5) * 0.15;
+      // Idle 1: tail curls tighter (stretch)
+      const tailCurl = (idle && idle.index === 1) ? 0.3 * Math.sin(idle.progress * Math.PI) : 0;
       ctx.beginPath();
       ctx.moveTo(cx + r * 0.55, cy + r * 0.15);
-      ctx.bezierCurveTo(cx + r * 1.0, cy - r * 0.1 + tw * r, cx + r * 0.85, cy - r * 0.5, cx + r * 0.6, cy - r * 0.55);
+      ctx.bezierCurveTo(cx + r * 1.0, cy - r * 0.1 + tw * r, cx + r * (0.85 - tailCurl * 0.3), cy - r * (0.5 + tailCurl * 0.2), cx + r * (0.6 - tailCurl * 0.4), cy - r * 0.55);
       ctx.stroke();
-      // Tail tip
       ctx.fillStyle = "#888";
-      circle(ctx, cx + r * 0.6, cy - r * 0.55, r * 0.05);
+      circle(ctx, cx + r * (0.6 - tailCurl * 0.4), cy - r * 0.55, r * 0.05);
     }
   },
   hamster: {
@@ -402,8 +484,9 @@ const VISUALS: Record<string, AnimalVisual> = {
       gradientFill(ctx, cx + r * 0.32, headCy + r * 0.08, r * 0.15, "rgba(255,200,160,0.7)", "rgba(255,170,130,0.5)");
       ellipse(ctx, cx + r * 0.32, headCy + r * 0.08, r * 0.16 * puff, r * 0.13 * puff);
     },
-    drawExtras(ctx, cx, cy, r) {
+    drawExtras(ctx, cx, cy, r, t) {
       const headCy = cy - r * 0.3;
+      const idle = activeIdle(t, 3, 6.5, 1.8, 3.0);
       // Round ears
       for (const side of [-1, 1]) {
         ctx.fillStyle = "#d49840";
@@ -414,6 +497,40 @@ const VISUALS: Record<string, AnimalVisual> = {
       // Nub tail
       ctx.fillStyle = "#d49840";
       circle(ctx, cx + r * 0.7, cy + r * 0.2, r * 0.06);
+      // Idle 0: Stuffs cheeks (puff out)
+      if (idle && idle.index === 0) {
+        const puff = 1.0 + Math.sin(idle.progress * Math.PI) * 0.5;
+        gradientFill(ctx, cx - r * 0.35, headCy + r * 0.08, r * 0.2, "rgba(255,200,160,0.8)", "rgba(255,170,130,0.6)");
+        ellipse(ctx, cx - r * 0.35, headCy + r * 0.08, r * 0.18 * puff, r * 0.15 * puff);
+        gradientFill(ctx, cx + r * 0.35, headCy + r * 0.08, r * 0.2, "rgba(255,200,160,0.8)", "rgba(255,170,130,0.6)");
+        ellipse(ctx, cx + r * 0.35, headCy + r * 0.08, r * 0.18 * puff, r * 0.15 * puff);
+      }
+      // Idle 1: Spin in place (running wheel motion)
+      if (idle && idle.index === 1) {
+        const spin = idle.progress * Math.PI * 4;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(spin);
+        // Motion blur lines
+        ctx.strokeStyle = "rgba(200,160,80,0.3)";
+        ctx.lineWidth = r * 0.03;
+        for (let i = 0; i < 4; i++) {
+          const a = (i / 4) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * r * 0.5, Math.sin(a) * r * 0.5);
+          ctx.lineTo(Math.cos(a) * r * 0.7, Math.sin(a) * r * 0.7);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      // Idle 2: Face wash with both paws
+      if (idle && idle.index === 2) {
+        const p = idle.progress;
+        const washY = headCy - r * 0.05 + Math.sin(p * Math.PI * 4) * r * 0.04;
+        ctx.fillStyle = "#e0a848";
+        ellipse(ctx, cx - r * 0.15, washY, r * 0.07, r * 0.05);
+        ellipse(ctx, cx + r * 0.15, washY, r * 0.07, r * 0.05);
+      }
     }
   },
   rabbit: {
@@ -457,18 +574,50 @@ const VISUALS: Record<string, AnimalVisual> = {
     },
     drawExtras(ctx, cx, cy, r, t) {
       const headCy = cy - r * 0.32;
+      const idle = activeIdle(t, 3, 7, 1.5, 4.5);
       // Long upright ears with pink inner
-      const earTwitch = Math.sin(t * 3) * 0.08;
+      let earTwitch = Math.sin(t * 3) * 0.08;
+      // Idle 0: Rapid nose twitch burst (ears twitch fast too)
+      if (idle && idle.index === 0) {
+        earTwitch = Math.sin(idle.progress * Math.PI * 12) * 0.2;
+      }
+      // Idle 2: Alert ears-up freeze
+      if (idle && idle.index === 2) {
+        earTwitch = -0.15; // ears straight up
+      }
       for (const side of [-1, 1]) {
         ctx.save();
         ctx.translate(cx + side * r * 0.18, headCy - r * 0.3);
         ctx.rotate(side * (0.1 + earTwitch));
         gradientFill(ctx, 0, -r * 0.4, r * 0.12, "#f0e8e0", "#d8d0c8");
         ellipse(ctx, 0, -r * 0.35, r * 0.12, r * 0.42);
-        // Pink inner
         ctx.fillStyle = "#f0b0b0";
         ellipse(ctx, 0, -r * 0.35, r * 0.07, r * 0.32);
         ctx.restore();
+      }
+      // Idle 0: Nose twitch visual
+      if (idle && idle.index === 0) {
+        const noseWiggle = Math.sin(idle.progress * Math.PI * 14) * r * 0.015;
+        ctx.fillStyle = "#e8a";
+        ellipse(ctx, cx + noseWiggle, headCy + r * 0.04, r * 0.06, r * 0.04);
+      }
+      // Idle 1: Thumps hind foot
+      if (idle && idle.index === 1) {
+        const thump = Math.abs(Math.sin(idle.progress * Math.PI * 5));
+        const footY = cy + r * 0.65 - thump * r * 0.08;
+        ctx.fillStyle = "#d8d0c8";
+        ellipse(ctx, cx + r * 0.4, footY, r * 0.2, r * 0.1);
+        // Impact lines
+        if (thump < 0.3) {
+          ctx.strokeStyle = "rgba(150,140,130,0.5)";
+          ctx.lineWidth = r * 0.015;
+          for (let i = -1; i <= 1; i++) {
+            ctx.beginPath();
+            ctx.moveTo(cx + r * 0.4 + i * r * 0.08, cy + r * 0.72);
+            ctx.lineTo(cx + r * 0.4 + i * r * 0.12, cy + r * 0.78);
+            ctx.stroke();
+          }
+        }
       }
       // Cotton ball tail
       ctx.fillStyle = "#fff";
@@ -562,7 +711,57 @@ const VISUALS: Record<string, AnimalVisual> = {
         ctx.stroke();
       }
     },
-    drawExtras() {}
+    drawExtras(ctx, cx, cy, r, t) {
+      const headCy = cy - r * 0.2;
+      const idle = activeIdle(t, 3, 8, 2.5, 6.0);
+      // Idle 0: Tongue shoots out to catch a fly
+      if (idle && idle.index === 0) {
+        const p = idle.progress;
+        // Animated fly (figure-8 path)
+        const flyX = cx + Math.sin(p * Math.PI * 3) * r * 0.6;
+        const flyY = headCy - r * 0.5 + Math.sin(p * Math.PI * 6) * r * 0.15;
+        if (p < 0.7) {
+          // Draw fly
+          ctx.fillStyle = "#111";
+          circle(ctx, flyX, flyY, r * 0.03);
+          // Wings
+          ctx.fillStyle = "rgba(180,180,200,0.6)";
+          ellipse(ctx, flyX - r * 0.03, flyY - r * 0.02, r * 0.03, r * 0.015);
+          ellipse(ctx, flyX + r * 0.03, flyY - r * 0.02, r * 0.03, r * 0.015);
+        }
+        if (p > 0.5 && p < 0.85) {
+          // Tongue snaps out
+          const tongueP = (p - 0.5) / 0.35;
+          const tongueEndX = cx + (flyX - cx) * Math.sin(tongueP * Math.PI);
+          const tongueEndY = headCy + r * 0.08 + (flyY - headCy - r * 0.08) * Math.sin(tongueP * Math.PI);
+          ctx.strokeStyle = "#e55";
+          ctx.lineWidth = r * 0.04;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(cx, headCy + r * 0.08);
+          ctx.quadraticCurveTo((cx + tongueEndX) / 2, (headCy + tongueEndY) / 2 - r * 0.1, tongueEndX, tongueEndY);
+          ctx.stroke();
+          // Tongue tip
+          ctx.fillStyle = "#e55";
+          circle(ctx, tongueEndX, tongueEndY, r * 0.035);
+        }
+      }
+      // Idle 1: Throat pouch inflates (ribbit)
+      if (idle && idle.index === 1) {
+        const inflate = Math.sin(idle.progress * Math.PI * 3) * 0.5 + 0.5;
+        ctx.fillStyle = "rgba(160,220,140,0.6)";
+        ellipse(ctx, cx, headCy + r * 0.22, r * 0.2 * inflate + r * 0.05, r * 0.15 * inflate + r * 0.03);
+      }
+      // Idle 2: Quick hop in place (handled by extra vertical offset effect via body bounce)
+      // We add small dust puffs at the feet
+      if (idle && idle.index === 2) {
+        const p = idle.progress;
+        const dustAlpha = p < 0.3 ? p / 0.3 : Math.max(0, 1 - (p - 0.3) / 0.7);
+        ctx.fillStyle = `rgba(180,170,140,${dustAlpha * 0.4})`;
+        circle(ctx, cx - r * 0.4, cy + r * 0.6, r * 0.08 + p * r * 0.05);
+        circle(ctx, cx + r * 0.4, cy + r * 0.6, r * 0.08 + p * r * 0.05);
+      }
+    }
   },
   lion: {
     bodyColor: "#d4a030", bodyColor2: "#f0d070",
@@ -614,6 +813,50 @@ const VISUALS: Record<string, AnimalVisual> = {
       drawMouth(ctx, cx, headCy + r * 0.05, r * 0.7, state, t);
     },
     drawExtras(ctx, cx, cy, r, t) {
+      const idle = activeIdle(t, 3, 9, 2.5, 7.5);
+      // Idle 0: Yawn showing fangs
+      if (idle && idle.index === 0) {
+        const headCy = cy - r * 0.28;
+        const yawnOpen = Math.sin(idle.progress * Math.PI) * r * 0.18;
+        ctx.fillStyle = "#8a2020";
+        ellipse(ctx, cx, headCy + r * 0.12, r * 0.18, yawnOpen);
+        if (yawnOpen > r * 0.06) {
+          // Fangs
+          ctx.fillStyle = "#fff";
+          ctx.beginPath();
+          ctx.moveTo(cx - r * 0.08, headCy + r * 0.06);
+          ctx.lineTo(cx - r * 0.06, headCy + r * 0.06 + yawnOpen * 0.6);
+          ctx.lineTo(cx - r * 0.04, headCy + r * 0.06);
+          ctx.closePath();
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(cx + r * 0.08, headCy + r * 0.06);
+          ctx.lineTo(cx + r * 0.06, headCy + r * 0.06 + yawnOpen * 0.6);
+          ctx.lineTo(cx + r * 0.04, headCy + r * 0.06);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+      // Idle 1: Mane shake (particles scatter)
+      if (idle && idle.index === 1) {
+        const p = idle.progress;
+        const shakeX = Math.sin(p * Math.PI * 8) * r * 0.04;
+        ctx.save();
+        ctx.translate(shakeX, 0);
+        // Scatter fur particles
+        for (let i = 0; i < 6; i++) {
+          const angle = (i / 6) * Math.PI * 2 + p * 3;
+          const dist = r * (0.9 + p * 0.5);
+          const px = cx + Math.cos(angle) * dist;
+          const py = cy - r * 0.15 + Math.sin(angle) * dist * 0.8;
+          const alpha = Math.max(0, 1 - p * 1.5);
+          ctx.fillStyle = `rgba(160, 100, 30, ${alpha * 0.6})`;
+          circle(ctx, px, py, r * 0.04);
+        }
+        ctx.restore();
+      }
+      // Idle 2: Slow regal head turn (subtle eye shift)
+      // Handled as a slight horizontal offset to eyes in drawFace timing
       // Tail with tuft
       ctx.strokeStyle = "#c49028";
       ctx.lineWidth = r * 0.06;
@@ -623,7 +866,6 @@ const VISUALS: Record<string, AnimalVisual> = {
       ctx.moveTo(cx + r * 0.6, cy + r * 0.1);
       ctx.quadraticCurveTo(cx + r * 1.1, cy - r * 0.1 + tw * r * 0.2, cx + r * 0.95, cy - r * 0.45);
       ctx.stroke();
-      // Tuft
       ctx.fillStyle = "#8a5018";
       circle(ctx, cx + r * 0.95, cy - r * 0.45, r * 0.1);
       ctx.fillStyle = "#a06020";
@@ -700,16 +942,66 @@ const VISUALS: Record<string, AnimalVisual> = {
       ellipse(ctx, cx, headCy + r * 0.08, r * 0.06, r * 0.04);
       drawMouth(ctx, cx, headCy + r * 0.05, r * 0.65, state, t);
     },
-    drawExtras(ctx, cx, cy, r) {
+    drawExtras(ctx, cx, cy, r, t) {
       const headCy = cy - r * 0.35;
+      const idle = activeIdle(t, 3, 8.5, 2.2, 9.0);
       // Round dark ears
       ctx.fillStyle = "#1a1a1a";
       circle(ctx, cx - r * 0.42, headCy - r * 0.32, r * 0.17);
       circle(ctx, cx + r * 0.42, headCy - r * 0.32, r * 0.17);
-      // Inner ear detail
       ctx.fillStyle = "#333";
       circle(ctx, cx - r * 0.42, headCy - r * 0.32, r * 0.08);
       circle(ctx, cx + r * 0.42, headCy - r * 0.32, r * 0.08);
+      // Idle 0: Holds & chews bamboo stalk
+      if (idle && idle.index === 0) {
+        const chew = Math.sin(idle.progress * Math.PI * 6) * r * 0.02;
+        // Bamboo stalk
+        ctx.strokeStyle = "#5a5";
+        ctx.lineWidth = r * 0.05;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.5, headCy + r * 0.15 + chew);
+        ctx.lineTo(cx - r * 0.2, headCy - r * 0.3);
+        ctx.stroke();
+        // Bamboo nodes
+        ctx.strokeStyle = "#4a4";
+        ctx.lineWidth = r * 0.07;
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.38, headCy - r * 0.05);
+        ctx.lineTo(cx - r * 0.35, headCy - r * 0.05);
+        ctx.stroke();
+        // Leaves
+        ctx.fillStyle = "#6b6";
+        ctx.save();
+        ctx.translate(cx - r * 0.22, headCy - r * 0.28);
+        ctx.rotate(0.4 + Math.sin(t * 3) * 0.1);
+        ellipse(ctx, r * 0.08, 0, r * 0.1, r * 0.03);
+        ctx.restore();
+        // Paw holding bamboo
+        ctx.fillStyle = "#222";
+        ellipse(ctx, cx - r * 0.45, headCy + r * 0.12, r * 0.09, r * 0.07);
+      }
+      // Idle 1: Scratches belly lazily
+      if (idle && idle.index === 1) {
+        const scratchY = cy + r * 0.1 + Math.sin(idle.progress * Math.PI * 5) * r * 0.06;
+        ctx.fillStyle = "#222";
+        ellipse(ctx, cx + r * 0.45, scratchY, r * 0.09, r * 0.07);
+      }
+      // Idle 2: Slow topple-and-sit (comedic)
+      if (idle && idle.index === 2) {
+        const p = idle.progress;
+        // Sway wobble
+        const wobble = Math.sin(p * Math.PI * 2) * r * 0.05;
+        // Draw impact stars at bottom when "sitting"
+        if (p > 0.6) {
+          const alpha = (p - 0.6) / 0.4;
+          ctx.fillStyle = `rgba(255,220,100,${(1 - alpha) * 0.5})`;
+          for (let i = 0; i < 3; i++) {
+            const sx = cx + (i - 1) * r * 0.2 + wobble;
+            circle(ctx, sx, cy + r * 0.75, r * 0.03);
+          }
+        }
+      }
     }
   },
   penguin: {
@@ -770,18 +1062,44 @@ const VISUALS: Record<string, AnimalVisual> = {
       drawCheeks(ctx, cx, headCy, r * 0.7);
     },
     drawExtras(ctx, cx, cy, r, t) {
+      const idle = activeIdle(t, 3, 7.5, 2, 10.5);
       // Wing flippers at sides
-      const flapAngle = Math.sin(t * 3) * 0.15;
+      let flapAngle = Math.sin(t * 3) * 0.15;
+      // Idle 1: Happy wing flap burst
+      if (idle && idle.index === 1) {
+        flapAngle = Math.sin(idle.progress * Math.PI * 8) * 0.6;
+      }
       for (const side of [-1, 1]) {
         ctx.save();
         ctx.translate(cx + side * r * 0.58, cy - r * 0.15);
         ctx.rotate(side * (0.25 + flapAngle));
         gradientFill(ctx, 0, r * 0.15, r * 0.12, "#3a3a4a", "#1a1a2a");
         ellipse(ctx, 0, r * 0.2, r * 0.11, r * 0.32);
-        // Wing tip
         ctx.fillStyle = "#2a2a3a";
         ellipse(ctx, side * r * 0.02, r * 0.45, r * 0.08, r * 0.06);
         ctx.restore();
+      }
+      // Idle 0: Waddle-walk in place
+      if (idle && idle.index === 0) {
+        const waddle = Math.sin(idle.progress * Math.PI * 6) * r * 0.04;
+        // Extra foot movement
+        ctx.fillStyle = "#f90";
+        ellipse(ctx, cx - r * 0.2 + waddle, cy + r * 0.84, r * 0.17, r * 0.065);
+        ellipse(ctx, cx + r * 0.2 - waddle, cy + r * 0.84, r * 0.17, r * 0.065);
+      }
+      // Idle 2: Belly slide pose
+      if (idle && idle.index === 2) {
+        const p = idle.progress;
+        // Slide lines behind
+        const slideAlpha = Math.sin(p * Math.PI);
+        ctx.strokeStyle = `rgba(200,200,220,${slideAlpha * 0.4})`;
+        ctx.lineWidth = r * 0.02;
+        for (let i = 0; i < 3; i++) {
+          ctx.beginPath();
+          ctx.moveTo(cx + r * 0.5, cy + r * 0.3 + i * r * 0.1);
+          ctx.lineTo(cx + r * 0.9, cy + r * 0.3 + i * r * 0.1);
+          ctx.stroke();
+        }
       }
     }
   },
@@ -829,36 +1147,48 @@ const VISUALS: Record<string, AnimalVisual> = {
     },
     drawExtras(ctx, cx, cy, r, t) {
       const headCy = cy - r * 0.32;
+      const idle = activeIdle(t, 3, 7, 2, 12.0);
       // Large triangular ears
       for (const side of [-1, 1]) {
+        // Idle 2: Alert head snap — ears perk forward
+        const earTilt = (idle && idle.index === 2) ? -0.1 * Math.sin(idle.progress * Math.PI) : 0;
         ctx.fillStyle = "#e06020";
         ctx.beginPath();
         ctx.moveTo(cx + side * r * 0.18, headCy - r * 0.25);
-        ctx.lineTo(cx + side * r * 0.4, headCy - r * 0.7);
+        ctx.lineTo(cx + side * r * 0.4, headCy - r * (0.7 + earTilt));
         ctx.lineTo(cx + side * r * 0.48, headCy - r * 0.2);
         ctx.closePath();
         ctx.fill();
-        // Inner ear
         ctx.fillStyle = "#f8e8d0";
         ctx.beginPath();
         ctx.moveTo(cx + side * r * 0.23, headCy - r * 0.28);
-        ctx.lineTo(cx + side * r * 0.38, headCy - r * 0.6);
+        ctx.lineTo(cx + side * r * 0.38, headCy - r * (0.6 + earTilt));
         ctx.lineTo(cx + side * r * 0.43, headCy - r * 0.25);
         ctx.closePath();
         ctx.fill();
       }
+      // Idle 0: Pounce crouch → spring up
+      if (idle && idle.index === 0) {
+        const p = idle.progress;
+        // Crouch dust puffs on spring
+        if (p > 0.4 && p < 0.7) {
+          const dustP = (p - 0.4) / 0.3;
+          ctx.fillStyle = `rgba(180,160,130,${(1 - dustP) * 0.4})`;
+          circle(ctx, cx - r * 0.3, cy + r * 0.75, r * 0.06 + dustP * r * 0.04);
+          circle(ctx, cx + r * 0.3, cy + r * 0.75, r * 0.06 + dustP * r * 0.04);
+        }
+      }
       // Bushy multi-tone tail
       const tw = Math.sin(t * 2) * 0.2;
+      // Idle 1: Tail curls around body (cozy)
+      const tailCurl = (idle && idle.index === 1) ? Math.sin(idle.progress * Math.PI) * 0.8 : 0;
       ctx.save();
       ctx.translate(cx + r * 0.55, cy + r * 0.2);
-      ctx.rotate(tw);
-      // Main tail
+      ctx.rotate(tw - tailCurl);
       gradientFill(ctx, r * 0.15, -r * 0.1, r * 0.3, "#e87030", "#c05018");
       ellipse(ctx, r * 0.15, -r * 0.05, r * 0.2, r * 0.42);
-      // Lighter mid-section
       ctx.fillStyle = "#f0a060";
       ellipse(ctx, r * 0.18, r * 0.05, r * 0.12, r * 0.2);
-      // White tip
       ctx.fillStyle = "#fff";
       ellipse(ctx, r * 0.2, r * 0.25, r * 0.1, r * 0.15);
       ctx.restore();
@@ -962,6 +1292,7 @@ const VISUALS: Record<string, AnimalVisual> = {
     },
     drawExtras(ctx, cx, cy, r, t) {
       const headCy = cy - r * 0.3;
+      const idle = activeIdle(t, 3, 8, 2.5, 13.5);
       // Horns
       for (const side of [-1, 1]) {
         gradientFill(ctx, cx + side * r * 0.25, headCy - r * 0.55, r * 0.08, "#887766", "#665544");
@@ -972,28 +1303,57 @@ const VISUALS: Record<string, AnimalVisual> = {
         ctx.closePath();
         ctx.fill();
       }
-      // Bat-like wings with membrane detail
+      // Idle 0: Smoke puffs from nostrils
+      if (idle && idle.index === 0) {
+        const p = idle.progress;
+        for (let i = 0; i < 4; i++) {
+          const puffT = p - i * 0.15;
+          if (puffT < 0 || puffT > 0.7) continue;
+          const puffP = puffT / 0.7;
+          const puffX = cx + (i % 2 === 0 ? -1 : 1) * r * 0.06 + Math.sin(puffP * Math.PI * 2 + i) * r * 0.05;
+          const puffY = headCy + r * 0.05 - puffP * r * 0.5;
+          const puffR = r * 0.04 + puffP * r * 0.06;
+          const alpha = (1 - puffP) * 0.4;
+          ctx.fillStyle = `rgba(160,160,170,${alpha})`;
+          circle(ctx, puffX, puffY, puffR);
+        }
+      }
+      // Idle 1: Small flame burp (surprise!)
+      if (idle && idle.index === 1) {
+        const p = idle.progress;
+        if (p > 0.3 && p < 0.7) {
+          const fireP = (p - 0.3) / 0.4;
+          const fireSize = Math.sin(fireP * Math.PI) * r * 0.25;
+          const fireGrad = ctx.createRadialGradient(cx, headCy + r * 0.2, 0, cx, headCy + r * 0.2, fireSize);
+          fireGrad.addColorStop(0, `rgba(255, 240, 80, ${0.8 * Math.sin(fireP * Math.PI)})`);
+          fireGrad.addColorStop(0.5, `rgba(255, 120, 20, ${0.6 * Math.sin(fireP * Math.PI)})`);
+          fireGrad.addColorStop(1, `rgba(255, 50, 0, 0)`);
+          ctx.fillStyle = fireGrad;
+          ellipse(ctx, cx, headCy + r * 0.25, fireSize * 0.8, fireSize);
+        }
+      }
+      // Idle 2: Wing stretch + fold
       const wingFlap = Math.sin(t * 2.5) * 0.25;
+      const wingStretch = (idle && idle.index === 2) ? Math.sin(idle.progress * Math.PI) * 0.6 : 0;
+      // Bat-like wings with membrane detail
       for (const side of [-1, 1]) {
         ctx.save();
         ctx.translate(cx + side * r * 0.65, cy - r * 0.2);
-        ctx.rotate(side * (0.5 + wingFlap));
-        // Wing membrane
+        ctx.rotate(side * (0.5 + wingFlap + wingStretch));
         ctx.fillStyle = "rgba(80, 120, 50, 0.5)";
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        ctx.quadraticCurveTo(side * r * 0.2, -r * 0.6, side * r * 0.6, -r * 0.4);
+        ctx.quadraticCurveTo(side * r * 0.2, -r * 0.6, side * r * (0.6 + wingStretch * 0.3), -r * 0.4);
         ctx.lineTo(side * r * 0.5, -r * 0.15);
         ctx.lineTo(side * r * 0.35, -r * 0.3);
         ctx.lineTo(side * r * 0.2, -r * 0.05);
         ctx.closePath();
         ctx.fill();
-        // Wing bones
         ctx.strokeStyle = "#486830";
         ctx.lineWidth = r * 0.025;
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        ctx.lineTo(side * r * 0.6, -r * 0.4);
+        ctx.lineTo(side * r * (0.6 + wingStretch * 0.3), -r * 0.4);
         ctx.stroke();
         ctx.beginPath();
         ctx.moveTo(0, 0);
