@@ -96,6 +96,7 @@ export function playScore() {
 
 /** Wrong move / invalid — gentle low buzz */
 export function playInvalid() {
+  vibrate([30, 20, 30]);
   if (_muted) return;
   const t = ctx().currentTime;
   osc("square", 200, 0.06, 0.12, t, 150, 0.1);
