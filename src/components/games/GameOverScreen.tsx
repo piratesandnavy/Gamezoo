@@ -237,6 +237,7 @@ const GAME_CONSUMABLES: Record<string, ConsumableKey[]> = {
   "crystal-chain": ["revive", "score_shield"],
   "sugar-smash": ["revive", "score_shield"],
   "dragons-keep": ["revive", "slow_time"],
+  "zoo-keeper": ["revive", "slow_time"],
 };
 
 /* ── Component ── */
