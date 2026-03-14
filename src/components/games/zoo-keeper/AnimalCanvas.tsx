@@ -711,7 +711,57 @@ const VISUALS: Record<string, AnimalVisual> = {
         ctx.stroke();
       }
     },
-    drawExtras() {}
+    drawExtras(ctx, cx, cy, r, t) {
+      const headCy = cy - r * 0.2;
+      const idle = activeIdle(t, 3, 8, 2.5, 6.0);
+      // Idle 0: Tongue shoots out to catch a fly
+      if (idle && idle.index === 0) {
+        const p = idle.progress;
+        // Animated fly (figure-8 path)
+        const flyX = cx + Math.sin(p * Math.PI * 3) * r * 0.6;
+        const flyY = headCy - r * 0.5 + Math.sin(p * Math.PI * 6) * r * 0.15;
+        if (p < 0.7) {
+          // Draw fly
+          ctx.fillStyle = "#111";
+          circle(ctx, flyX, flyY, r * 0.03);
+          // Wings
+          ctx.fillStyle = "rgba(180,180,200,0.6)";
+          ellipse(ctx, flyX - r * 0.03, flyY - r * 0.02, r * 0.03, r * 0.015);
+          ellipse(ctx, flyX + r * 0.03, flyY - r * 0.02, r * 0.03, r * 0.015);
+        }
+        if (p > 0.5 && p < 0.85) {
+          // Tongue snaps out
+          const tongueP = (p - 0.5) / 0.35;
+          const tongueEndX = cx + (flyX - cx) * Math.sin(tongueP * Math.PI);
+          const tongueEndY = headCy + r * 0.08 + (flyY - headCy - r * 0.08) * Math.sin(tongueP * Math.PI);
+          ctx.strokeStyle = "#e55";
+          ctx.lineWidth = r * 0.04;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(cx, headCy + r * 0.08);
+          ctx.quadraticCurveTo((cx + tongueEndX) / 2, (headCy + tongueEndY) / 2 - r * 0.1, tongueEndX, tongueEndY);
+          ctx.stroke();
+          // Tongue tip
+          ctx.fillStyle = "#e55";
+          circle(ctx, tongueEndX, tongueEndY, r * 0.035);
+        }
+      }
+      // Idle 1: Throat pouch inflates (ribbit)
+      if (idle && idle.index === 1) {
+        const inflate = Math.sin(idle.progress * Math.PI * 3) * 0.5 + 0.5;
+        ctx.fillStyle = "rgba(160,220,140,0.6)";
+        ellipse(ctx, cx, headCy + r * 0.22, r * 0.2 * inflate + r * 0.05, r * 0.15 * inflate + r * 0.03);
+      }
+      // Idle 2: Quick hop in place (handled by extra vertical offset effect via body bounce)
+      // We add small dust puffs at the feet
+      if (idle && idle.index === 2) {
+        const p = idle.progress;
+        const dustAlpha = p < 0.3 ? p / 0.3 : Math.max(0, 1 - (p - 0.3) / 0.7);
+        ctx.fillStyle = `rgba(180,170,140,${dustAlpha * 0.4})`;
+        circle(ctx, cx - r * 0.4, cy + r * 0.6, r * 0.08 + p * r * 0.05);
+        circle(ctx, cx + r * 0.4, cy + r * 0.6, r * 0.08 + p * r * 0.05);
+      }
+    }
   },
   lion: {
     bodyColor: "#d4a030", bodyColor2: "#f0d070",
