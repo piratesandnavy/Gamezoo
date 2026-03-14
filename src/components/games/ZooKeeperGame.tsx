@@ -13,7 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { purchaseItem, equipCosmetic, type StoreItem, type CosmeticSlot } from "@/lib/gem-store";
 import { toast } from "sonner";
 import AnimalCanvas from "./zoo-keeper/AnimalCanvas";
-import type { AnimalState, AccessoryType } from "./zoo-keeper/AnimalCanvas";
+import type { AnimalState, AccessoryType, AnimalMood } from "./zoo-keeper/AnimalCanvas";
 
 /* ── Animal definitions ── */
 interface AnimalDef {
@@ -525,6 +525,10 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
           state={gameOver ? "dying" : animalState}
           danger={dangerStats.size > 0}
           accessory={activeAccessory}
+          mood={
+            Object.values(stats).every(v => v > 75) ? "happy" :
+            Object.values(stats).some(v => v < 25) ? "sad" : "neutral"
+          }
           className="w-full h-full"
         />
       </div>

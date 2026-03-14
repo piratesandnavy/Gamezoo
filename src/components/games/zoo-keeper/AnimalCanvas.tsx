@@ -4,11 +4,14 @@ export type AnimalState = "idle" | "eating" | "sleeping" | "washing" | "playing"
 
 export type AccessoryType = "top_hat" | "party_hat" | "crown" | "bow" | "sunglasses" | "wizard_hat" | "flower_crown" | "pirate_hat" | "halo" | "monocle" | null;
 
+export type AnimalMood = "happy" | "sad" | "neutral";
+
 interface Props {
   animalId: string;
   state: AnimalState;
   danger: boolean;
   accessory?: AccessoryType;
+  mood?: AnimalMood;
   className?: string;
 }
 
@@ -23,6 +26,9 @@ interface AnimalVisual {
   drawExtras: (ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, t: number, state: AnimalState) => void;
 }
 
+/* ── Module-level mood for drawEyes/drawMouth without changing all VISUALS signatures ── */
+let currentMood: AnimalMood = "neutral";
+
 /* ── Helpers ── */
 function ellipse(ctx: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number) {
   ctx.beginPath();
@@ -36,7 +42,7 @@ function circle(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) 
   ctx.fill();
 }
 
-function drawEyes(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, t: number, state: AnimalState, color = "#222") {
+function drawEyes(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, t: number, state: AnimalState, color = "#222", mood: AnimalMood = currentMood) {
   const eyeSpacing = r * 0.28;
   const eyeY = cy - r * 0.1;
   const eyeR = r * 0.08;
@@ -50,14 +56,44 @@ function drawEyes(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: numb
     ctx.strokeStyle = color;
     for (const dx of [-eyeSpacing, eyeSpacing]) {
       ctx.beginPath();
-      ctx.arc(cx + dx, eyeY, eyeR, 0.2, Math.PI - 0.2);
+      if (mood === "happy") {
+        // Happy closed eyes curve upward (upside-down U)
+        ctx.arc(cx + dx, eyeY + eyeR * 0.3, eyeR, Math.PI + 0.2, -0.2);
+      } else {
+        ctx.arc(cx + dx, eyeY, eyeR, 0.2, Math.PI - 0.2);
+      }
       ctx.stroke();
     }
+  } else if (mood === "sad") {
+    // Sad eyes: slightly droopy with eyebrow lines
+    for (const dx of [-eyeSpacing, eyeSpacing]) {
+      circle(ctx, cx + dx, eyeY + eyeR * 0.2, eyeR * 0.9);
+      ctx.fillStyle = "#fff";
+      circle(ctx, cx + dx + eyeR * 0.2, eyeY, eyeR * 0.3);
+      ctx.fillStyle = color;
+      // Sad eyebrow
+      ctx.strokeStyle = color;
+      ctx.lineWidth = r * 0.03;
+      ctx.beginPath();
+      const browDir = dx < 0 ? 1 : -1;
+      ctx.moveTo(cx + dx - eyeR * 1.2, eyeY - eyeR * 1.2 + browDir * eyeR * 0.4);
+      ctx.lineTo(cx + dx + eyeR * 1.2, eyeY - eyeR * 1.2 - browDir * eyeR * 0.4);
+      ctx.stroke();
+    }
+  } else if (mood === "happy") {
+    // Happy eyes: slightly larger, sparkly
+    for (const dx of [-eyeSpacing, eyeSpacing]) {
+      circle(ctx, cx + dx, eyeY, eyeR * 1.1);
+      ctx.fillStyle = "#fff";
+      circle(ctx, cx + dx + eyeR * 0.3, eyeY - eyeR * 0.3, eyeR * 0.4);
+      // Extra sparkle
+      circle(ctx, cx + dx - eyeR * 0.2, eyeY + eyeR * 0.15, eyeR * 0.15);
+      ctx.fillStyle = color;
+    }
   } else {
-    // Open eyes
+    // Neutral open eyes
     for (const dx of [-eyeSpacing, eyeSpacing]) {
       circle(ctx, cx + dx, eyeY, eyeR);
-      // Highlight
       ctx.fillStyle = "#fff";
       circle(ctx, cx + dx + eyeR * 0.3, eyeY - eyeR * 0.3, eyeR * 0.35);
       ctx.fillStyle = color;
@@ -65,7 +101,7 @@ function drawEyes(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: numb
   }
 }
 
-function drawMouth(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, state: AnimalState, t: number) {
+function drawMouth(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, state: AnimalState, t: number, mood: AnimalMood = currentMood) {
   const mouthY = cy + r * 0.2;
   ctx.strokeStyle = "#333";
   ctx.lineWidth = r * 0.03;
@@ -78,8 +114,23 @@ function drawMouth(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: num
     ctx.beginPath();
     ctx.ellipse(cx, mouthY + open * 0.3, r * 0.1, open + r * 0.02, 0, 0, Math.PI * 2);
     ctx.fill();
+  } else if (mood === "happy") {
+    // Big smile with open mouth
+    ctx.fillStyle = "#c44";
+    ctx.beginPath();
+    ctx.arc(cx, mouthY - r * 0.03, r * 0.12, 0.1, Math.PI - 0.1);
+    ctx.fill();
+    // Smile outline
+    ctx.beginPath();
+    ctx.arc(cx, mouthY - r * 0.03, r * 0.12, 0.1, Math.PI - 0.1);
+    ctx.stroke();
+  } else if (mood === "sad") {
+    // Frown - inverted smile
+    ctx.beginPath();
+    ctx.arc(cx, mouthY + r * 0.1, r * 0.1, Math.PI + 0.3, -0.3);
+    ctx.stroke();
   } else {
-    // Smile
+    // Neutral smile
     ctx.beginPath();
     ctx.arc(cx, mouthY - r * 0.05, r * 0.1, 0.2, Math.PI - 0.2);
     ctx.stroke();
@@ -571,7 +622,7 @@ interface EffectParticle {
   type: "zzz" | "sparkle" | "heart" | "food";
 }
 
-export default function AnimalCanvas({ animalId, state, danger, accessory, className }: Props) {
+export default function AnimalCanvas({ animalId, state, danger, accessory, mood = "neutral", className }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const particlesRef = useRef<EffectParticle[]>([]);
   const lastStateRef = useRef<AnimalState>(state);
@@ -617,6 +668,19 @@ export default function AnimalCanvas({ animalId, state, danger, accessory, class
     return () => clearInterval(interval);
   }, [state]);
 
+  // Continuously spawn hearts when happy + playing
+  useEffect(() => {
+    if (mood !== "happy" || state !== "playing") return;
+    const interval = setInterval(() => {
+      particlesRef.current.push({
+        x: 0.5 + (Math.random() - 0.5) * 0.3, y: 0.35,
+        vx: (Math.random() - 0.5) * 0.02, vy: -0.04 - Math.random() * 0.02,
+        life: 1.5, maxLife: 1.5, type: "heart"
+      });
+    }, 400);
+    return () => clearInterval(interval);
+  }, [mood, state]);
+
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -644,6 +708,7 @@ export default function AnimalCanvas({ animalId, state, danger, accessory, class
       }
 
       const visual = VISUALS[animalId] || VISUALS.dog;
+      currentMood = mood; // Set module-level mood for drawEyes/drawMouth
       const cx = w * 0.5;
       const cy = h * 0.5;
       const r = Math.min(w, h) * 0.28;
@@ -685,6 +750,25 @@ export default function AnimalCanvas({ animalId, state, danger, accessory, class
       // Draw accessory on top
       if (accessory) {
         drawAccessory(ctx2d, cx, drawCy, r, t, accessory);
+      }
+
+      // Mood-based visual effects
+      if (mood === "happy") {
+        // Rosy cheek glow (extra bright)
+        ctx2d.fillStyle = "rgba(255, 130, 160, 0.25)";
+        ellipse(ctx2d, cx - r * 0.38, drawCy + r * 0.1, r * 0.14, r * 0.09);
+        ellipse(ctx2d, cx + r * 0.38, drawCy + r * 0.1, r * 0.14, r * 0.09);
+      } else if (mood === "sad") {
+        // Tear drops
+        const tearY = drawCy - r * 0.02 + Math.abs(Math.sin(t * 2)) * r * 0.15;
+        ctx2d.fillStyle = "rgba(100, 180, 255, 0.7)";
+        for (const dx of [-r * 0.28, r * 0.28]) {
+          ctx2d.beginPath();
+          ctx2d.moveTo(cx + dx, tearY);
+          ctx2d.quadraticCurveTo(cx + dx - r * 0.03, tearY + r * 0.08, cx + dx, tearY + r * 0.1);
+          ctx2d.quadraticCurveTo(cx + dx + r * 0.03, tearY + r * 0.08, cx + dx, tearY);
+          ctx2d.fill();
+        }
       }
 
       ctx2d.restore();
@@ -746,7 +830,7 @@ export default function AnimalCanvas({ animalId, state, danger, accessory, class
       cancelAnimationFrame(rafRef.current);
       ro.disconnect();
     };
-  }, [animalId, state, danger, accessory]);
+  }, [animalId, state, danger, accessory, mood]);
 
   return <canvas ref={canvasRef} className={className} style={{ width: "100%", height: "100%" }} />;
 }
