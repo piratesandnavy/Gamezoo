@@ -146,203 +146,394 @@ function drawCheeks(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: nu
   ellipse(ctx, cx + r * 0.38, cy + r * 0.08, r * 0.1, r * 0.07);
 }
 
+/* ── Helpers for upgraded visuals ── */
+function gradientFill(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, inner: string, outer: string) {
+  const g = ctx.createRadialGradient(cx - r * 0.2, cy - r * 0.2, r * 0.1, cx, cy, r);
+  g.addColorStop(0, inner);
+  g.addColorStop(1, outer);
+  ctx.fillStyle = g;
+}
+
+function drawLeg(ctx: CanvasRenderingContext2D, x: number, y: number, len: number, pawR: number, color: string, pawColor: string, t: number, phase: number) {
+  const sway = Math.sin(t * 2 + phase) * len * 0.06;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.roundRect(x - pawR * 0.8 + sway, y, pawR * 1.6, len, pawR * 0.5);
+  ctx.fill();
+  // Paw
+  ctx.fillStyle = pawColor;
+  ellipse(ctx, x + sway, y + len, pawR, pawR * 0.6);
+}
+
+function drawSnout(ctx: CanvasRenderingContext2D, cx: number, cy: number, w: number, h: number, color: string, noseColor: string) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, w, h, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Nose on top
+  ctx.fillStyle = noseColor;
+  ellipse(ctx, cx, cy - h * 0.3, w * 0.45, h * 0.35);
+}
+
+function highlight(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
+  ctx.fillStyle = "rgba(255,255,255,0.18)";
+  ctx.beginPath();
+  ctx.arc(cx - r * 0.2, cy - r * 0.3, r * 0.45, 0, Math.PI * 2);
+  ctx.fill();
+}
+
 /* ── Animal definitions ── */
 const VISUALS: Record<string, AnimalVisual> = {
   dog: {
     bodyColor: "#c4884d", bodyColor2: "#e8c88a",
-    drawBody(ctx, cx, cy, r) {
-      ctx.fillStyle = this.bodyColor;
-      ellipse(ctx, cx, cy, r, r * 0.92);
-      ctx.fillStyle = this.bodyColor2!;
-      ellipse(ctx, cx, cy + r * 0.25, r * 0.65, r * 0.55);
+    drawBody(ctx, cx, cy, r, t) {
+      // Back legs (behind body)
+      drawLeg(ctx, cx - r * 0.35, cy + r * 0.3, r * 0.5, r * 0.14, "#a06830", "#8a5828", t, Math.PI);
+      drawLeg(ctx, cx + r * 0.35, cy + r * 0.3, r * 0.5, r * 0.14, "#a06830", "#8a5828", t, 0);
+      // Torso
+      gradientFill(ctx, cx, cy, r, "#d4984d", "#a06830");
+      ellipse(ctx, cx, cy, r * 0.85, r * 0.7);
+      // Haunches
+      ctx.fillStyle = "#c4884d";
+      ellipse(ctx, cx - r * 0.45, cy + r * 0.15, r * 0.35, r * 0.4);
+      ellipse(ctx, cx + r * 0.45, cy + r * 0.15, r * 0.35, r * 0.4);
+      // Belly
+      gradientFill(ctx, cx, cy + r * 0.15, r * 0.5, "#f0d8a0", "#e8c88a");
+      ellipse(ctx, cx, cy + r * 0.2, r * 0.5, r * 0.4);
+      // Front legs
+      drawLeg(ctx, cx - r * 0.28, cy + r * 0.35, r * 0.45, r * 0.12, "#c4884d", "#a06830", t, 0);
+      drawLeg(ctx, cx + r * 0.28, cy + r * 0.35, r * 0.45, r * 0.12, "#c4884d", "#a06830", t, Math.PI);
+      // Head
+      gradientFill(ctx, cx, cy - r * 0.35, r * 0.45, "#d4984d", "#b07838");
+      ellipse(ctx, cx, cy - r * 0.3, r * 0.48, r * 0.42);
+      highlight(ctx, cx, cy - r * 0.35, r * 0.35);
     },
     drawFace(ctx, cx, cy, r, t, state) {
-      drawEyes(ctx, cx, cy, r, t, state);
-      drawMouth(ctx, cx, cy, r, state, t);
-      drawCheeks(ctx, cx, cy, r);
-      // Nose
-      ctx.fillStyle = "#333";
-      ellipse(ctx, cx, cy + r * 0.07, r * 0.07, r * 0.05);
+      const headCy = cy - r * 0.3;
+      // Snout
+      drawSnout(ctx, cx, headCy + r * 0.15, r * 0.2, r * 0.15, "#e8c88a", "#333");
+      drawEyes(ctx, cx, headCy, r * 0.8, t, state);
+      drawMouth(ctx, cx, headCy + r * 0.05, r * 0.7, state, t);
+      drawCheeks(ctx, cx, headCy, r * 0.8);
+      // Tongue when happy/eating
+      if (state === "eating" || currentMood === "happy") {
+        const tongueWag = Math.sin(t * 4) * r * 0.02;
+        ctx.fillStyle = "#e55";
+        ctx.beginPath();
+        ctx.ellipse(cx + r * 0.05 + tongueWag, headCy + r * 0.25, r * 0.05, r * 0.1, 0.15, 0, Math.PI * 2);
+        ctx.fill();
+      }
     },
     drawExtras(ctx, cx, cy, r, t) {
-      // Floppy ears
-      ctx.fillStyle = "#a06830";
-      const earWag = Math.sin(t * 2) * 0.1;
-      ctx.save();
-      ctx.translate(cx - r * 0.55, cy - r * 0.35);
-      ctx.rotate(-0.4 + earWag);
-      ellipse(ctx, 0, 0, r * 0.18, r * 0.35);
-      ctx.restore();
-      ctx.save();
-      ctx.translate(cx + r * 0.55, cy - r * 0.35);
-      ctx.rotate(0.4 - earWag);
-      ellipse(ctx, 0, 0, r * 0.18, r * 0.35);
-      ctx.restore();
-      // Tail
-      ctx.strokeStyle = "#a06830";
-      ctx.lineWidth = r * 0.08;
+      const headCy = cy - r * 0.3;
+      // Floppy ears with gradient
+      const earWag = Math.sin(t * 2) * 0.12;
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.translate(cx + side * r * 0.4, headCy - r * 0.25);
+        ctx.rotate(side * (0.5 + earWag));
+        gradientFill(ctx, 0, 0, r * 0.3, "#b07838", "#8a5828");
+        ellipse(ctx, 0, r * 0.1, r * 0.15, r * 0.32);
+        // Inner ear
+        ctx.fillStyle = "#d4a870";
+        ellipse(ctx, 0, r * 0.12, r * 0.08, r * 0.2);
+        ctx.restore();
+      }
+      // Wagging tail with fur detail
+      ctx.strokeStyle = "#b07838";
+      ctx.lineWidth = r * 0.1;
       ctx.lineCap = "round";
-      const tailWag = Math.sin(t * 5) * 0.4;
+      const tailWag = Math.sin(t * 6) * 0.5;
       ctx.beginPath();
-      ctx.moveTo(cx + r * 0.7, cy + r * 0.1);
-      ctx.quadraticCurveTo(cx + r * 1.0, cy - r * 0.3 + tailWag * r * 0.3, cx + r * 0.85, cy - r * 0.5);
+      ctx.moveTo(cx + r * 0.6, cy + r * 0.05);
+      ctx.quadraticCurveTo(cx + r * 1.0 + tailWag * r * 0.2, cy - r * 0.3, cx + r * 0.85, cy - r * 0.55);
       ctx.stroke();
+      // Tail tip fur
+      ctx.fillStyle = "#e8c88a";
+      circle(ctx, cx + r * 0.85, cy - r * 0.55, r * 0.06);
     }
   },
   cat: {
-    bodyColor: "#888", bodyColor2: "#bbb",
-    drawBody(ctx, cx, cy, r) {
-      ctx.fillStyle = this.bodyColor;
-      ellipse(ctx, cx, cy, r * 0.95, r * 0.9);
-      ctx.fillStyle = this.bodyColor2!;
-      ellipse(ctx, cx, cy + r * 0.2, r * 0.6, r * 0.55);
+    bodyColor: "#777", bodyColor2: "#bbb",
+    drawBody(ctx, cx, cy, r, t) {
+      // Back legs
+      drawLeg(ctx, cx - r * 0.32, cy + r * 0.3, r * 0.45, r * 0.1, "#666", "#555", t, Math.PI);
+      drawLeg(ctx, cx + r * 0.32, cy + r * 0.3, r * 0.45, r * 0.1, "#666", "#555", t, 0);
+      // Sleek elongated body
+      gradientFill(ctx, cx, cy, r, "#999", "#666");
+      ellipse(ctx, cx, cy, r * 0.75, r * 0.65);
+      // Belly
+      gradientFill(ctx, cx, cy + r * 0.1, r * 0.4, "#ddd", "#bbb");
+      ellipse(ctx, cx, cy + r * 0.15, r * 0.45, r * 0.35);
+      // Front legs (slender)
+      drawLeg(ctx, cx - r * 0.22, cy + r * 0.3, r * 0.42, r * 0.09, "#888", "#666", t, 0);
+      drawLeg(ctx, cx + r * 0.22, cy + r * 0.3, r * 0.42, r * 0.09, "#888", "#666", t, Math.PI);
+      // Head (slightly smaller, rounder)
+      gradientFill(ctx, cx, cy - r * 0.35, r * 0.4, "#999", "#777");
+      ellipse(ctx, cx, cy - r * 0.32, r * 0.42, r * 0.38);
+      highlight(ctx, cx, cy - r * 0.38, r * 0.28);
     },
     drawFace(ctx, cx, cy, r, t, state) {
-      // Cat eyes (vertical slits)
+      const headCy = cy - r * 0.32;
+      // Cat eyes (vertical slits) - almond shaped
       const blinkCycle = Math.sin(t * 0.8);
       const blink = state === "sleeping" || blinkCycle > 0.95;
-      const eyeSpacing = r * 0.25;
-      const eyeY = cy - r * 0.08;
+      const eyeSpacing = r * 0.2;
+      const eyeY = headCy - r * 0.05;
       if (blink) {
         ctx.strokeStyle = "#2a2";
-        ctx.lineWidth = r * 0.04;
+        ctx.lineWidth = r * 0.035;
         for (const dx of [-eyeSpacing, eyeSpacing]) {
           ctx.beginPath();
-          ctx.arc(cx + dx, eyeY, r * 0.08, 0.2, Math.PI - 0.2);
+          ctx.arc(cx + dx, eyeY, r * 0.07, 0.2, Math.PI - 0.2);
           ctx.stroke();
         }
       } else {
         for (const dx of [-eyeSpacing, eyeSpacing]) {
+          // Almond eye shape
           ctx.fillStyle = "#4a4";
-          ellipse(ctx, cx + dx, eyeY, r * 0.09, r * 0.1);
+          ctx.beginPath();
+          ctx.ellipse(cx + dx, eyeY, r * 0.09, r * 0.08, 0, 0, Math.PI * 2);
+          ctx.fill();
           ctx.fillStyle = "#111";
-          ellipse(ctx, cx + dx, eyeY, r * 0.03, r * 0.08);
+          ctx.beginPath();
+          ctx.ellipse(cx + dx, eyeY, r * 0.025, r * 0.07, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // Shine
+          ctx.fillStyle = "#fff";
+          circle(ctx, cx + dx + r * 0.03, eyeY - r * 0.03, r * 0.02);
         }
       }
-      drawMouth(ctx, cx, cy, r, state, t);
+      // Small pink nose
+      ctx.fillStyle = "#d8a";
+      ellipse(ctx, cx, headCy + r * 0.05, r * 0.04, r * 0.03);
+      drawMouth(ctx, cx, headCy + r * 0.02, r * 0.65, state, t);
+      // Whisker pads
+      ctx.fillStyle = "rgba(200,200,200,0.4)";
+      ellipse(ctx, cx - r * 0.1, headCy + r * 0.08, r * 0.08, r * 0.05);
+      ellipse(ctx, cx + r * 0.1, headCy + r * 0.08, r * 0.08, r * 0.05);
       // Whiskers
-      ctx.strokeStyle = "#555";
-      ctx.lineWidth = r * 0.015;
+      ctx.strokeStyle = "#aaa";
+      ctx.lineWidth = r * 0.012;
       for (const side of [-1, 1]) {
-        for (const angle of [-0.15, 0, 0.15]) {
+        for (const angle of [-0.12, 0, 0.12]) {
           ctx.beginPath();
-          ctx.moveTo(cx + side * r * 0.15, cy + r * 0.12);
-          ctx.lineTo(cx + side * r * 0.55, cy + r * 0.12 + angle * r);
+          ctx.moveTo(cx + side * r * 0.12, headCy + r * 0.08);
+          ctx.lineTo(cx + side * r * 0.48, headCy + r * 0.08 + angle * r);
           ctx.stroke();
         }
       }
     },
-    drawExtras(ctx, cx, cy, r) {
-      // Pointed ears
-      ctx.fillStyle = "#888";
+    drawExtras(ctx, cx, cy, r, t) {
+      const headCy = cy - r * 0.32;
+      // Pointed ears with tufts
       for (const side of [-1, 1]) {
+        ctx.fillStyle = "#777";
         ctx.beginPath();
-        ctx.moveTo(cx + side * r * 0.25, cy - r * 0.7);
-        ctx.lineTo(cx + side * r * 0.5, cy - r * 1.05);
-        ctx.lineTo(cx + side * r * 0.55, cy - r * 0.6);
+        ctx.moveTo(cx + side * r * 0.2, headCy - r * 0.25);
+        ctx.lineTo(cx + side * r * 0.38, headCy - r * 0.65);
+        ctx.lineTo(cx + side * r * 0.45, headCy - r * 0.2);
         ctx.closePath();
         ctx.fill();
         // Inner ear
         ctx.fillStyle = "#d8a";
         ctx.beginPath();
-        ctx.moveTo(cx + side * r * 0.3, cy - r * 0.72);
-        ctx.lineTo(cx + side * r * 0.46, cy - r * 0.95);
-        ctx.lineTo(cx + side * r * 0.5, cy - r * 0.65);
+        ctx.moveTo(cx + side * r * 0.25, headCy - r * 0.28);
+        ctx.lineTo(cx + side * r * 0.36, headCy - r * 0.55);
+        ctx.lineTo(cx + side * r * 0.4, headCy - r * 0.25);
         ctx.closePath();
         ctx.fill();
-        ctx.fillStyle = "#888";
+        // Ear tufts
+        ctx.strokeStyle = "#999";
+        ctx.lineWidth = r * 0.02;
+        ctx.beginPath();
+        ctx.moveTo(cx + side * r * 0.38, headCy - r * 0.65);
+        ctx.lineTo(cx + side * r * 0.42, headCy - r * 0.72);
+        ctx.stroke();
       }
-      // Tail
-      ctx.strokeStyle = "#888";
-      ctx.lineWidth = r * 0.08;
+      // Curled S-tail
+      ctx.strokeStyle = "#777";
+      ctx.lineWidth = r * 0.07;
       ctx.lineCap = "round";
+      const tw = Math.sin(t * 1.5) * 0.15;
       ctx.beginPath();
-      ctx.moveTo(cx + r * 0.7, cy + r * 0.2);
-      ctx.bezierCurveTo(cx + r * 1.1, cy, cx + r * 1.0, cy - r * 0.6, cx + r * 0.8, cy - r * 0.5);
+      ctx.moveTo(cx + r * 0.55, cy + r * 0.15);
+      ctx.bezierCurveTo(cx + r * 1.0, cy - r * 0.1 + tw * r, cx + r * 0.85, cy - r * 0.5, cx + r * 0.6, cy - r * 0.55);
       ctx.stroke();
+      // Tail tip
+      ctx.fillStyle = "#888";
+      circle(ctx, cx + r * 0.6, cy - r * 0.55, r * 0.05);
     }
   },
   hamster: {
     bodyColor: "#e8b060", bodyColor2: "#f5deb3",
-    drawBody(ctx, cx, cy, r) {
-      ctx.fillStyle = this.bodyColor;
-      ellipse(ctx, cx, cy, r, r * 0.95);
-      ctx.fillStyle = this.bodyColor2!;
-      ellipse(ctx, cx, cy + r * 0.15, r * 0.7, r * 0.65);
+    drawBody(ctx, cx, cy, r, t) {
+      // Stubby body - wider than tall
+      gradientFill(ctx, cx, cy, r * 1.1, "#f0c878", "#d49840");
+      ellipse(ctx, cx, cy + r * 0.05, r * 1.0, r * 0.78);
+      // Belly
+      gradientFill(ctx, cx, cy + r * 0.15, r * 0.6, "#fff5e0", "#f5deb3");
+      ellipse(ctx, cx, cy + r * 0.18, r * 0.6, r * 0.5);
+      // Tiny paws at sides
+      ctx.fillStyle = "#e0a848";
+      ellipse(ctx, cx - r * 0.65, cy + r * 0.45, r * 0.12, r * 0.1);
+      ellipse(ctx, cx + r * 0.65, cy + r * 0.45, r * 0.12, r * 0.1);
+      // Tiny feet
+      const footSway = Math.sin(t * 2) * r * 0.02;
+      ctx.fillStyle = "#d49840";
+      ellipse(ctx, cx - r * 0.3 + footSway, cy + r * 0.75, r * 0.12, r * 0.06);
+      ellipse(ctx, cx + r * 0.3 - footSway, cy + r * 0.75, r * 0.12, r * 0.06);
+      // Head (sits on top of round body)
+      gradientFill(ctx, cx, cy - r * 0.35, r * 0.5, "#f0c878", "#d49840");
+      ellipse(ctx, cx, cy - r * 0.3, r * 0.5, r * 0.42);
+      highlight(ctx, cx, cy - r * 0.38, r * 0.3);
     },
     drawFace(ctx, cx, cy, r, t, state) {
-      drawEyes(ctx, cx, cy, r, t, state);
-      drawMouth(ctx, cx, cy, r, state, t);
-      // Big cheeks
-      ctx.fillStyle = "rgba(255, 180, 140, 0.5)";
-      ellipse(ctx, cx - r * 0.35, cy + r * 0.1, r * 0.18, r * 0.15);
-      ellipse(ctx, cx + r * 0.35, cy + r * 0.1, r * 0.18, r * 0.15);
-      if (state === "eating") {
-        // Puffed cheeks
-        ctx.fillStyle = "rgba(255, 180, 140, 0.6)";
-        ellipse(ctx, cx - r * 0.38, cy + r * 0.12, r * 0.22, r * 0.18);
-        ellipse(ctx, cx + r * 0.38, cy + r * 0.12, r * 0.22, r * 0.18);
-      }
+      const headCy = cy - r * 0.3;
+      drawEyes(ctx, cx, headCy, r * 0.75, t, state);
+      // Tiny pink nose
+      ctx.fillStyle = "#e8a";
+      ellipse(ctx, cx, headCy + r * 0.05, r * 0.04, r * 0.03);
+      drawMouth(ctx, cx, headCy + r * 0.02, r * 0.6, state, t);
+      // Puffy cheeks with gradient
+      const puff = state === "eating" ? 1.3 : 1.0;
+      gradientFill(ctx, cx - r * 0.32, headCy + r * 0.08, r * 0.15, "rgba(255,200,160,0.7)", "rgba(255,170,130,0.5)");
+      ellipse(ctx, cx - r * 0.32, headCy + r * 0.08, r * 0.16 * puff, r * 0.13 * puff);
+      gradientFill(ctx, cx + r * 0.32, headCy + r * 0.08, r * 0.15, "rgba(255,200,160,0.7)", "rgba(255,170,130,0.5)");
+      ellipse(ctx, cx + r * 0.32, headCy + r * 0.08, r * 0.16 * puff, r * 0.13 * puff);
     },
     drawExtras(ctx, cx, cy, r) {
+      const headCy = cy - r * 0.3;
       // Round ears
-      ctx.fillStyle = "#d49040";
-      circle(ctx, cx - r * 0.55, cy - r * 0.6, r * 0.2);
-      circle(ctx, cx + r * 0.55, cy - r * 0.6, r * 0.2);
-      ctx.fillStyle = "#f0c0a0";
-      circle(ctx, cx - r * 0.55, cy - r * 0.6, r * 0.12);
-      circle(ctx, cx + r * 0.55, cy - r * 0.6, r * 0.12);
+      for (const side of [-1, 1]) {
+        ctx.fillStyle = "#d49840";
+        circle(ctx, cx + side * r * 0.42, headCy - r * 0.32, r * 0.16);
+        ctx.fillStyle = "#f0c0a0";
+        circle(ctx, cx + side * r * 0.42, headCy - r * 0.32, r * 0.09);
+      }
+      // Nub tail
+      ctx.fillStyle = "#d49840";
+      circle(ctx, cx + r * 0.7, cy + r * 0.2, r * 0.06);
     }
   },
   rabbit: {
     bodyColor: "#e8e0d8", bodyColor2: "#fff",
-    drawBody(ctx, cx, cy, r) {
-      ctx.fillStyle = this.bodyColor;
-      ellipse(ctx, cx, cy, r * 0.85, r * 0.9);
-      ctx.fillStyle = this.bodyColor2!;
-      ellipse(ctx, cx, cy + r * 0.2, r * 0.55, r * 0.55);
+    drawBody(ctx, cx, cy, r, t) {
+      // Big hind legs
+      gradientFill(ctx, cx - r * 0.35, cy + r * 0.15, r * 0.35, "#e0d8d0", "#c8c0b8");
+      ellipse(ctx, cx - r * 0.35, cy + r * 0.2, r * 0.3, r * 0.4);
+      gradientFill(ctx, cx + r * 0.35, cy + r * 0.15, r * 0.35, "#e0d8d0", "#c8c0b8");
+      ellipse(ctx, cx + r * 0.35, cy + r * 0.2, r * 0.3, r * 0.4);
+      // Hind feet
+      const footBounce = Math.sin(t * 2.5) * r * 0.02;
+      ctx.fillStyle = "#d8d0c8";
+      ellipse(ctx, cx - r * 0.4, cy + r * 0.65 + footBounce, r * 0.18, r * 0.08);
+      ellipse(ctx, cx + r * 0.4, cy + r * 0.65 - footBounce, r * 0.18, r * 0.08);
+      // Body
+      gradientFill(ctx, cx, cy, r, "#f0e8e0", "#d8d0c8");
+      ellipse(ctx, cx, cy, r * 0.65, r * 0.6);
+      // White belly
+      ctx.fillStyle = "#fff";
+      ellipse(ctx, cx, cy + r * 0.12, r * 0.4, r * 0.38);
+      // Front paws
+      drawLeg(ctx, cx - r * 0.18, cy + r * 0.25, r * 0.3, r * 0.08, "#e0d8d0", "#d0c8c0", t, 0);
+      drawLeg(ctx, cx + r * 0.18, cy + r * 0.25, r * 0.3, r * 0.08, "#e0d8d0", "#d0c8c0", t, Math.PI);
+      // Head
+      gradientFill(ctx, cx, cy - r * 0.35, r * 0.42, "#f0e8e0", "#d8d0c8");
+      ellipse(ctx, cx, cy - r * 0.32, r * 0.42, r * 0.38);
+      highlight(ctx, cx, cy - r * 0.38, r * 0.28);
     },
     drawFace(ctx, cx, cy, r, t, state) {
-      drawEyes(ctx, cx, cy, r, t, state, "#633");
-      drawMouth(ctx, cx, cy, r, state, t);
-      drawCheeks(ctx, cx, cy, r);
-      // Y-shaped nose
-      ctx.fillStyle = "#d8a";
-      ellipse(ctx, cx, cy + r * 0.06, r * 0.06, r * 0.04);
+      const headCy = cy - r * 0.32;
+      drawEyes(ctx, cx, headCy, r * 0.7, t, state, "#633");
+      // Y-shaped snout area
+      ctx.fillStyle = "#f5ede5";
+      ellipse(ctx, cx, headCy + r * 0.08, r * 0.15, r * 0.1);
+      // Pink nose
+      ctx.fillStyle = "#e8a";
+      ellipse(ctx, cx, headCy + r * 0.04, r * 0.05, r * 0.035);
+      drawMouth(ctx, cx, headCy + r * 0.03, r * 0.6, state, t);
+      drawCheeks(ctx, cx, headCy, r * 0.7);
     },
     drawExtras(ctx, cx, cy, r, t) {
-      // Long ears
+      const headCy = cy - r * 0.32;
+      // Long upright ears with pink inner
       const earTwitch = Math.sin(t * 3) * 0.08;
-      ctx.fillStyle = "#e0d8d0";
       for (const side of [-1, 1]) {
         ctx.save();
-        ctx.translate(cx + side * r * 0.2, cy - r * 0.75);
-        ctx.rotate(side * (0.15 + earTwitch));
-        ellipse(ctx, 0, -r * 0.4, r * 0.14, r * 0.45);
+        ctx.translate(cx + side * r * 0.18, headCy - r * 0.3);
+        ctx.rotate(side * (0.1 + earTwitch));
+        gradientFill(ctx, 0, -r * 0.4, r * 0.12, "#f0e8e0", "#d8d0c8");
+        ellipse(ctx, 0, -r * 0.35, r * 0.12, r * 0.42);
+        // Pink inner
         ctx.fillStyle = "#f0b0b0";
-        ellipse(ctx, 0, -r * 0.4, r * 0.08, r * 0.35);
-        ctx.fillStyle = "#e0d8d0";
+        ellipse(ctx, 0, -r * 0.35, r * 0.07, r * 0.32);
         ctx.restore();
       }
+      // Cotton ball tail
+      ctx.fillStyle = "#fff";
+      circle(ctx, cx + r * 0.55, cy + r * 0.25, r * 0.12);
+      ctx.fillStyle = "rgba(255,255,255,0.8)";
+      circle(ctx, cx + r * 0.58, cy + r * 0.22, r * 0.06);
+      circle(ctx, cx + r * 0.52, cy + r * 0.3, r * 0.05);
     }
   },
   frog: {
     bodyColor: "#4a4", bodyColor2: "#8c8",
-    drawBody(ctx, cx, cy, r) {
-      ctx.fillStyle = "#5b5";
-      ellipse(ctx, cx, cy, r * 1.05, r * 0.8);
-      ctx.fillStyle = "#9d9";
-      ellipse(ctx, cx, cy + r * 0.15, r * 0.7, r * 0.5);
+    drawBody(ctx, cx, cy, r, t) {
+      // Wide flat body
+      gradientFill(ctx, cx, cy + r * 0.05, r, "#5ca050", "#3a7030");
+      ellipse(ctx, cx, cy + r * 0.05, r * 1.05, r * 0.6);
+      // Light belly
+      gradientFill(ctx, cx, cy + r * 0.15, r * 0.65, "#c0e8a0", "#a0d080");
+      ellipse(ctx, cx, cy + r * 0.18, r * 0.65, r * 0.38);
+      // Back legs (splayed out)
+      const legBounce = Math.sin(t * 2) * r * 0.03;
+      for (const side of [-1, 1]) {
+        ctx.fillStyle = "#4a8838";
+        // Thigh
+        ctx.save();
+        ctx.translate(cx + side * r * 0.6, cy + r * 0.2);
+        ctx.rotate(side * 0.6);
+        ellipse(ctx, 0, r * 0.1, r * 0.18, r * 0.3);
+        ctx.restore();
+        // Webbed foot
+        ctx.fillStyle = "#5ca050";
+        const footX = cx + side * r * 0.85;
+        const footY = cy + r * 0.55 + legBounce * side;
+        ellipse(ctx, footX, footY, r * 0.18, r * 0.08);
+        // Toe lines
+        ctx.strokeStyle = "#3a7030";
+        ctx.lineWidth = r * 0.015;
+        for (let i = -1; i <= 1; i++) {
+          ctx.beginPath();
+          ctx.moveTo(footX + i * r * 0.06, footY);
+          ctx.lineTo(footX + i * r * 0.1, footY + r * 0.06);
+          ctx.stroke();
+        }
+      }
+      // Front legs
+      for (const side of [-1, 1]) {
+        ctx.fillStyle = "#4a8838";
+        const armX = cx + side * r * 0.55;
+        ellipse(ctx, armX, cy + r * 0.35, r * 0.1, r * 0.2);
+        ctx.fillStyle = "#5ca050";
+        ellipse(ctx, armX + side * r * 0.05, cy + r * 0.52, r * 0.1, r * 0.06);
+      }
+      // Head (wide, flat)
+      gradientFill(ctx, cx, cy - r * 0.25, r * 0.55, "#5ca050", "#3a7030");
+      ellipse(ctx, cx, cy - r * 0.2, r * 0.55, r * 0.35);
     },
     drawFace(ctx, cx, cy, r, t, state) {
-      // Big bulgy eyes on top
-      const blinkCycle = Math.sin(t * 0.8);
-      const blink = state === "sleeping" || blinkCycle > 0.95;
+      const headCy = cy - r * 0.2;
+      // Bulging eye stalks
+      const blink = state === "sleeping" || Math.sin(t * 0.8) > 0.95;
       for (const side of [-1, 1]) {
         const ex = cx + side * r * 0.35;
-        const ey = cy - r * 0.45;
-        ctx.fillStyle = "#5b5";
-        circle(ctx, ex, ey, r * 0.2);
+        const ey = headCy - r * 0.3;
+        // Eye stalk bump
+        gradientFill(ctx, ex, ey, r * 0.18, "#5ca050", "#3a7030");
+        circle(ctx, ex, ey, r * 0.18);
         if (blink) {
           ctx.strokeStyle = "#222";
           ctx.lineWidth = r * 0.03;
@@ -351,20 +542,23 @@ const VISUALS: Record<string, AnimalVisual> = {
           ctx.stroke();
         } else {
           ctx.fillStyle = "#fff";
-          circle(ctx, ex, ey, r * 0.14);
+          circle(ctx, ex, ey, r * 0.13);
           ctx.fillStyle = "#111";
-          circle(ctx, ex, ey, r * 0.07);
+          circle(ctx, ex, ey, r * 0.06);
+          ctx.fillStyle = "#fff";
+          circle(ctx, ex + r * 0.03, ey - r * 0.03, r * 0.025);
         }
       }
-      // Wide mouth
+      // Wide grinning mouth
       if (state === "eating") {
         ctx.fillStyle = "#c44";
-        ellipse(ctx, cx, cy + r * 0.2, r * 0.3, Math.abs(Math.sin(t * 6)) * r * 0.15 + r * 0.02);
+        ellipse(ctx, cx, headCy + r * 0.12, r * 0.3, Math.abs(Math.sin(t * 6)) * r * 0.12 + r * 0.03);
       } else {
-        ctx.strokeStyle = "#333";
+        ctx.strokeStyle = "#2a5020";
         ctx.lineWidth = r * 0.03;
+        ctx.lineCap = "round";
         ctx.beginPath();
-        ctx.arc(cx, cy + r * 0.05, r * 0.3, 0.15, Math.PI - 0.15);
+        ctx.arc(cx, headCy + r * 0.02, r * 0.35, 0.1, Math.PI - 0.1);
         ctx.stroke();
       }
     },
@@ -372,245 +566,451 @@ const VISUALS: Record<string, AnimalVisual> = {
   },
   lion: {
     bodyColor: "#d4a030", bodyColor2: "#f0d070",
-    drawBody(ctx, cx, cy, r) {
-      // Mane first (behind body)
-      ctx.fillStyle = "#b07020";
-      const spikes = 14;
-      for (let i = 0; i < spikes; i++) {
-        const angle = (i / spikes) * Math.PI * 2;
-        const sx = cx + Math.cos(angle) * r * 1.15;
-        const sy = cy - r * 0.1 + Math.sin(angle) * r * 1.1;
-        circle(ctx, sx, sy, r * 0.25);
+    drawBody(ctx, cx, cy, r, t) {
+      // Mane (layered gradient behind body)
+      const maneColors = ["#8a5018", "#a06020", "#b87028"];
+      for (let layer = 0; layer < 3; layer++) {
+        ctx.fillStyle = maneColors[layer];
+        const spikes = 16 - layer * 2;
+        const maneR = r * (1.25 - layer * 0.12);
+        for (let i = 0; i < spikes; i++) {
+          const angle = (i / spikes) * Math.PI * 2 + Math.sin(t * 1.5 + layer) * 0.05;
+          const sx = cx + Math.cos(angle) * maneR;
+          const sy = cy - r * 0.15 + Math.sin(angle) * maneR * 0.95;
+          circle(ctx, sx, sy, r * (0.22 - layer * 0.03));
+        }
       }
-      ctx.fillStyle = "#d4a030";
-      ellipse(ctx, cx, cy, r * 0.9, r * 0.85);
-      ctx.fillStyle = "#f0d070";
-      ellipse(ctx, cx, cy + r * 0.2, r * 0.55, r * 0.5);
+      // Muscular legs
+      drawLeg(ctx, cx - r * 0.38, cy + r * 0.25, r * 0.52, r * 0.14, "#c49028", "#a07020", t, Math.PI);
+      drawLeg(ctx, cx + r * 0.38, cy + r * 0.25, r * 0.52, r * 0.14, "#c49028", "#a07020", t, 0);
+      // Body
+      gradientFill(ctx, cx, cy, r, "#e0b040", "#c49028");
+      ellipse(ctx, cx, cy, r * 0.8, r * 0.72);
+      // Belly
+      gradientFill(ctx, cx, cy + r * 0.15, r * 0.45, "#f8e080", "#f0d070");
+      ellipse(ctx, cx, cy + r * 0.18, r * 0.48, r * 0.38);
+      // Front legs
+      drawLeg(ctx, cx - r * 0.25, cy + r * 0.3, r * 0.48, r * 0.13, "#d4a030", "#b08020", t, 0);
+      drawLeg(ctx, cx + r * 0.25, cy + r * 0.3, r * 0.48, r * 0.13, "#d4a030", "#b08020", t, Math.PI);
+      // Head
+      gradientFill(ctx, cx, cy - r * 0.32, r * 0.48, "#e0b040", "#c49028");
+      ellipse(ctx, cx, cy - r * 0.28, r * 0.48, r * 0.42);
+      highlight(ctx, cx, cy - r * 0.35, r * 0.32);
     },
     drawFace(ctx, cx, cy, r, t, state) {
-      drawEyes(ctx, cx, cy, r, t, state);
-      // Nose
+      const headCy = cy - r * 0.28;
+      drawEyes(ctx, cx, headCy - r * 0.05, r * 0.8, t, state);
+      // Snout/muzzle
+      ctx.fillStyle = "#f0d070";
+      ellipse(ctx, cx, headCy + r * 0.1, r * 0.22, r * 0.15);
+      // Nose triangle
       ctx.fillStyle = "#333";
       ctx.beginPath();
-      ctx.moveTo(cx - r * 0.06, cy + r * 0.05);
-      ctx.lineTo(cx + r * 0.06, cy + r * 0.05);
-      ctx.lineTo(cx, cy + r * 0.12);
+      ctx.moveTo(cx - r * 0.06, headCy + r * 0.06);
+      ctx.lineTo(cx + r * 0.06, headCy + r * 0.06);
+      ctx.lineTo(cx, headCy + r * 0.13);
       ctx.closePath();
       ctx.fill();
-      drawMouth(ctx, cx, cy, r, state, t);
+      drawMouth(ctx, cx, headCy + r * 0.05, r * 0.7, state, t);
     },
     drawExtras(ctx, cx, cy, r, t) {
       // Tail with tuft
-      ctx.strokeStyle = "#d4a030";
+      ctx.strokeStyle = "#c49028";
       ctx.lineWidth = r * 0.06;
       ctx.lineCap = "round";
       const tw = Math.sin(t * 3) * 0.3;
       ctx.beginPath();
-      ctx.moveTo(cx + r * 0.7, cy + r * 0.15);
-      ctx.quadraticCurveTo(cx + r * 1.1, cy - r * 0.1 + tw * r * 0.2, cx + r * 0.95, cy - r * 0.4);
+      ctx.moveTo(cx + r * 0.6, cy + r * 0.1);
+      ctx.quadraticCurveTo(cx + r * 1.1, cy - r * 0.1 + tw * r * 0.2, cx + r * 0.95, cy - r * 0.45);
       ctx.stroke();
-      ctx.fillStyle = "#b07020";
-      circle(ctx, cx + r * 0.95, cy - r * 0.4, r * 0.1);
+      // Tuft
+      ctx.fillStyle = "#8a5018";
+      circle(ctx, cx + r * 0.95, cy - r * 0.45, r * 0.1);
+      ctx.fillStyle = "#a06020";
+      circle(ctx, cx + r * 0.93, cy - r * 0.48, r * 0.07);
     }
   },
   panda: {
     bodyColor: "#f5f5f5", bodyColor2: "#fff",
-    drawBody(ctx, cx, cy, r) {
-      ctx.fillStyle = "#f5f5f5";
-      ellipse(ctx, cx, cy, r, r * 0.95);
+    drawBody(ctx, cx, cy, r, t) {
+      // Black arm patches / legs behind
+      ctx.fillStyle = "#222";
+      ellipse(ctx, cx - r * 0.55, cy + r * 0.1, r * 0.25, r * 0.45);
+      ellipse(ctx, cx + r * 0.55, cy + r * 0.1, r * 0.25, r * 0.45);
+      // Stubby black legs
+      const legSway = Math.sin(t * 2) * r * 0.02;
+      ctx.fillStyle = "#1a1a1a";
+      ellipse(ctx, cx - r * 0.3 + legSway, cy + r * 0.7, r * 0.16, r * 0.1);
+      ellipse(ctx, cx + r * 0.3 - legSway, cy + r * 0.7, r * 0.16, r * 0.1);
+      // Round white body
+      gradientFill(ctx, cx, cy, r, "#fff", "#e8e8e8");
+      ellipse(ctx, cx, cy, r * 0.75, r * 0.72);
+      // Belly
       ctx.fillStyle = "#fff";
-      ellipse(ctx, cx, cy + r * 0.15, r * 0.65, r * 0.6);
+      ellipse(ctx, cx, cy + r * 0.1, r * 0.5, r * 0.45);
+      // Black arm patches visible at sides
+      ctx.fillStyle = "#222";
+      ellipse(ctx, cx - r * 0.6, cy - r * 0.05, r * 0.2, r * 0.35);
+      ellipse(ctx, cx + r * 0.6, cy - r * 0.05, r * 0.2, r * 0.35);
+      // Paw tips
+      ctx.fillStyle = "#333";
+      circle(ctx, cx - r * 0.65, cy + r * 0.25, r * 0.08);
+      circle(ctx, cx + r * 0.65, cy + r * 0.25, r * 0.08);
+      // Head
+      gradientFill(ctx, cx, cy - r * 0.38, r * 0.48, "#fff", "#e8e8e8");
+      ellipse(ctx, cx, cy - r * 0.35, r * 0.48, r * 0.42);
+      highlight(ctx, cx, cy - r * 0.42, r * 0.3);
     },
     drawFace(ctx, cx, cy, r, t, state) {
+      const headCy = cy - r * 0.35;
       // Dark eye patches
-      ctx.fillStyle = "#222";
-      ellipse(ctx, cx - r * 0.25, cy - r * 0.1, r * 0.17, r * 0.15);
-      ellipse(ctx, cx + r * 0.25, cy - r * 0.1, r * 0.17, r * 0.15);
+      ctx.fillStyle = "#1a1a1a";
+      ctx.save();
+      ctx.translate(cx - r * 0.2, headCy - r * 0.05);
+      ctx.rotate(-0.15);
+      ellipse(ctx, 0, 0, r * 0.16, r * 0.13);
+      ctx.restore();
+      ctx.save();
+      ctx.translate(cx + r * 0.2, headCy - r * 0.05);
+      ctx.rotate(0.15);
+      ellipse(ctx, 0, 0, r * 0.16, r * 0.13);
+      ctx.restore();
       // Eyes inside patches
       const blink = state === "sleeping" || Math.sin(t * 0.8) > 0.95;
       if (blink) {
         ctx.strokeStyle = "#fff";
-        ctx.lineWidth = r * 0.03;
-        for (const dx of [-r * 0.25, r * 0.25]) {
+        ctx.lineWidth = r * 0.025;
+        for (const dx of [-r * 0.2, r * 0.2]) {
           ctx.beginPath();
-          ctx.arc(cx + dx, cy - r * 0.1, r * 0.06, 0.2, Math.PI - 0.2);
+          ctx.arc(cx + dx, headCy - r * 0.05, r * 0.055, 0.2, Math.PI - 0.2);
           ctx.stroke();
         }
       } else {
-        ctx.fillStyle = "#fff";
-        circle(ctx, cx - r * 0.25, cy - r * 0.1, r * 0.08);
-        circle(ctx, cx + r * 0.25, cy - r * 0.1, r * 0.08);
-        ctx.fillStyle = "#111";
-        circle(ctx, cx - r * 0.25, cy - r * 0.1, r * 0.04);
-        circle(ctx, cx + r * 0.25, cy - r * 0.1, r * 0.04);
+        for (const dx of [-r * 0.2, r * 0.2]) {
+          ctx.fillStyle = "#fff";
+          circle(ctx, cx + dx, headCy - r * 0.05, r * 0.07);
+          ctx.fillStyle = "#111";
+          circle(ctx, cx + dx, headCy - r * 0.05, r * 0.035);
+          ctx.fillStyle = "#fff";
+          circle(ctx, cx + dx + r * 0.02, headCy - r * 0.07, r * 0.015);
+        }
       }
+      // Nose
       ctx.fillStyle = "#222";
-      ellipse(ctx, cx, cy + r * 0.08, r * 0.07, r * 0.05);
-      drawMouth(ctx, cx, cy, r, state, t);
+      ellipse(ctx, cx, headCy + r * 0.08, r * 0.06, r * 0.04);
+      drawMouth(ctx, cx, headCy + r * 0.05, r * 0.65, state, t);
     },
     drawExtras(ctx, cx, cy, r) {
+      const headCy = cy - r * 0.35;
       // Round dark ears
-      ctx.fillStyle = "#222";
-      circle(ctx, cx - r * 0.6, cy - r * 0.6, r * 0.2);
-      circle(ctx, cx + r * 0.6, cy - r * 0.6, r * 0.2);
+      ctx.fillStyle = "#1a1a1a";
+      circle(ctx, cx - r * 0.42, headCy - r * 0.32, r * 0.17);
+      circle(ctx, cx + r * 0.42, headCy - r * 0.32, r * 0.17);
+      // Inner ear detail
+      ctx.fillStyle = "#333";
+      circle(ctx, cx - r * 0.42, headCy - r * 0.32, r * 0.08);
+      circle(ctx, cx + r * 0.42, headCy - r * 0.32, r * 0.08);
     }
   },
   penguin: {
     bodyColor: "#2a2a3a", bodyColor2: "#f5f5f5",
-    drawBody(ctx, cx, cy, r) {
-      ctx.fillStyle = "#2a2a3a";
-      ellipse(ctx, cx, cy, r * 0.8, r);
-      ctx.fillStyle = "#f5f5f5";
-      ellipse(ctx, cx, cy + r * 0.15, r * 0.55, r * 0.7);
+    drawBody(ctx, cx, cy, r, t) {
+      // Orange feet
+      const footWaddle = Math.sin(t * 3) * r * 0.03;
+      ctx.fillStyle = "#f90";
+      ellipse(ctx, cx - r * 0.2 + footWaddle, cy + r * 0.82, r * 0.16, r * 0.06);
+      ellipse(ctx, cx + r * 0.2 - footWaddle, cy + r * 0.82, r * 0.16, r * 0.06);
+      // Toe lines
+      ctx.strokeStyle = "#d80";
+      ctx.lineWidth = r * 0.015;
+      for (const side of [-1, 1]) {
+        const fx = cx + side * r * 0.2 + (side === -1 ? footWaddle : -footWaddle);
+        for (let i = -1; i <= 1; i++) {
+          ctx.beginPath();
+          ctx.moveTo(fx + i * r * 0.05, cy + r * 0.82);
+          ctx.lineTo(fx + i * r * 0.07, cy + r * 0.87);
+          ctx.stroke();
+        }
+      }
+      // Oval upright body
+      gradientFill(ctx, cx, cy, r, "#3a3a4a", "#1a1a2a");
+      ellipse(ctx, cx, cy, r * 0.7, r * 0.85);
+      // White belly patch with clean boundary
+      ctx.fillStyle = "#f8f8ff";
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + r * 0.12, r * 0.48, r * 0.65, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Belly gradient overlay
+      gradientFill(ctx, cx, cy + r * 0.1, r * 0.4, "#fff", "#e8e8f0");
+      ellipse(ctx, cx, cy + r * 0.15, r * 0.4, r * 0.55);
+      // Head
+      gradientFill(ctx, cx, cy - r * 0.45, r * 0.38, "#3a3a4a", "#1a1a2a");
+      ellipse(ctx, cx, cy - r * 0.42, r * 0.4, r * 0.35);
+      highlight(ctx, cx, cy - r * 0.48, r * 0.25);
     },
     drawFace(ctx, cx, cy, r, t, state) {
-      drawEyes(ctx, cx, cy, r, t, state);
+      const headCy = cy - r * 0.42;
+      drawEyes(ctx, cx, headCy, r * 0.7, t, state);
       // Orange beak
       ctx.fillStyle = "#f90";
       ctx.beginPath();
-      ctx.moveTo(cx - r * 0.08, cy + r * 0.05);
-      ctx.lineTo(cx + r * 0.08, cy + r * 0.05);
-      ctx.lineTo(cx, cy + r * 0.18);
+      ctx.moveTo(cx - r * 0.08, headCy + r * 0.06);
+      ctx.lineTo(cx + r * 0.08, headCy + r * 0.06);
+      ctx.lineTo(cx, headCy + r * 0.18);
       ctx.closePath();
       ctx.fill();
-      drawCheeks(ctx, cx, cy, r);
+      // Beak highlight
+      ctx.fillStyle = "#fb0";
+      ctx.beginPath();
+      ctx.moveTo(cx - r * 0.04, headCy + r * 0.07);
+      ctx.lineTo(cx + r * 0.04, headCy + r * 0.07);
+      ctx.lineTo(cx, headCy + r * 0.13);
+      ctx.closePath();
+      ctx.fill();
+      drawCheeks(ctx, cx, headCy, r * 0.7);
     },
     drawExtras(ctx, cx, cy, r, t) {
-      // Flippers
+      // Wing flippers at sides
       const flapAngle = Math.sin(t * 3) * 0.15;
-      ctx.fillStyle = "#2a2a3a";
       for (const side of [-1, 1]) {
         ctx.save();
-        ctx.translate(cx + side * r * 0.65, cy - r * 0.1);
-        ctx.rotate(side * (0.3 + flapAngle));
-        ellipse(ctx, 0, r * 0.2, r * 0.12, r * 0.3);
+        ctx.translate(cx + side * r * 0.58, cy - r * 0.15);
+        ctx.rotate(side * (0.25 + flapAngle));
+        gradientFill(ctx, 0, r * 0.15, r * 0.12, "#3a3a4a", "#1a1a2a");
+        ellipse(ctx, 0, r * 0.2, r * 0.11, r * 0.32);
+        // Wing tip
+        ctx.fillStyle = "#2a2a3a";
+        ellipse(ctx, side * r * 0.02, r * 0.45, r * 0.08, r * 0.06);
         ctx.restore();
       }
-      // Feet
-      ctx.fillStyle = "#f90";
-      ellipse(ctx, cx - r * 0.2, cy + r * 0.85, r * 0.15, r * 0.06);
-      ellipse(ctx, cx + r * 0.2, cy + r * 0.85, r * 0.15, r * 0.06);
     }
   },
   fox: {
     bodyColor: "#e06020", bodyColor2: "#f8e8d0",
-    drawBody(ctx, cx, cy, r) {
-      ctx.fillStyle = "#e06020";
-      ellipse(ctx, cx, cy, r * 0.9, r * 0.88);
+    drawBody(ctx, cx, cy, r, t) {
+      // Slender back legs
+      drawLeg(ctx, cx - r * 0.32, cy + r * 0.28, r * 0.48, r * 0.1, "#c05018", "#1a1a1a", t, Math.PI);
+      drawLeg(ctx, cx + r * 0.32, cy + r * 0.28, r * 0.48, r * 0.1, "#c05018", "#1a1a1a", t, 0);
+      // Sleek body
+      gradientFill(ctx, cx, cy, r, "#e87030", "#c05018");
+      ellipse(ctx, cx, cy, r * 0.75, r * 0.65);
+      // White belly/chest
+      gradientFill(ctx, cx, cy + r * 0.1, r * 0.4, "#fff", "#f8e8d0");
+      ellipse(ctx, cx, cy + r * 0.15, r * 0.42, r * 0.38);
+      // White chest bib
       ctx.fillStyle = "#f8e8d0";
-      ellipse(ctx, cx, cy + r * 0.2, r * 0.55, r * 0.5);
+      ellipse(ctx, cx, cy - r * 0.15, r * 0.28, r * 0.22);
+      // Front legs (slender, dark paws)
+      drawLeg(ctx, cx - r * 0.2, cy + r * 0.3, r * 0.42, r * 0.09, "#e06020", "#1a1a1a", t, 0);
+      drawLeg(ctx, cx + r * 0.2, cy + r * 0.3, r * 0.42, r * 0.09, "#e06020", "#1a1a1a", t, Math.PI);
+      // Pointed head
+      gradientFill(ctx, cx, cy - r * 0.35, r * 0.42, "#e87030", "#c05018");
+      ellipse(ctx, cx, cy - r * 0.32, r * 0.42, r * 0.38);
+      // White face markings
+      ctx.fillStyle = "#f8e8d0";
+      ellipse(ctx, cx, cy - r * 0.25, r * 0.2, r * 0.18);
+      highlight(ctx, cx, cy - r * 0.4, r * 0.28);
     },
     drawFace(ctx, cx, cy, r, t, state) {
-      drawEyes(ctx, cx, cy, r, t, state);
+      const headCy = cy - r * 0.32;
+      drawEyes(ctx, cx, headCy - r * 0.02, r * 0.7, t, state);
+      // Pointed snout
+      ctx.fillStyle = "#f8e8d0";
+      ctx.beginPath();
+      ctx.moveTo(cx - r * 0.12, headCy + r * 0.05);
+      ctx.quadraticCurveTo(cx, headCy + r * 0.22, cx + r * 0.12, headCy + r * 0.05);
+      ctx.closePath();
+      ctx.fill();
+      // Black nose
       ctx.fillStyle = "#222";
-      ellipse(ctx, cx, cy + r * 0.07, r * 0.06, r * 0.04);
-      drawMouth(ctx, cx, cy, r, state, t);
-      drawCheeks(ctx, cx, cy, r);
+      ellipse(ctx, cx, headCy + r * 0.08, r * 0.05, r * 0.035);
+      drawMouth(ctx, cx, headCy + r * 0.05, r * 0.6, state, t);
+      drawCheeks(ctx, cx, headCy, r * 0.7);
     },
     drawExtras(ctx, cx, cy, r, t) {
-      // Big pointed ears
-      ctx.fillStyle = "#e06020";
+      const headCy = cy - r * 0.32;
+      // Large triangular ears
       for (const side of [-1, 1]) {
+        ctx.fillStyle = "#e06020";
         ctx.beginPath();
-        ctx.moveTo(cx + side * r * 0.2, cy - r * 0.65);
-        ctx.lineTo(cx + side * r * 0.5, cy - r * 1.1);
-        ctx.lineTo(cx + side * r * 0.6, cy - r * 0.55);
+        ctx.moveTo(cx + side * r * 0.18, headCy - r * 0.25);
+        ctx.lineTo(cx + side * r * 0.4, headCy - r * 0.7);
+        ctx.lineTo(cx + side * r * 0.48, headCy - r * 0.2);
         ctx.closePath();
         ctx.fill();
+        // Inner ear
         ctx.fillStyle = "#f8e8d0";
         ctx.beginPath();
-        ctx.moveTo(cx + side * r * 0.28, cy - r * 0.68);
-        ctx.lineTo(cx + side * r * 0.46, cy - r * 1.0);
-        ctx.lineTo(cx + side * r * 0.54, cy - r * 0.6);
+        ctx.moveTo(cx + side * r * 0.23, headCy - r * 0.28);
+        ctx.lineTo(cx + side * r * 0.38, headCy - r * 0.6);
+        ctx.lineTo(cx + side * r * 0.43, headCy - r * 0.25);
         ctx.closePath();
         ctx.fill();
-        ctx.fillStyle = "#e06020";
       }
-      // Big fluffy tail
-      ctx.fillStyle = "#e06020";
+      // Bushy multi-tone tail
       const tw = Math.sin(t * 2) * 0.2;
       ctx.save();
-      ctx.translate(cx + r * 0.65, cy + r * 0.3);
+      ctx.translate(cx + r * 0.55, cy + r * 0.2);
       ctx.rotate(tw);
-      ellipse(ctx, r * 0.2, -r * 0.1, r * 0.2, r * 0.4);
+      // Main tail
+      gradientFill(ctx, r * 0.15, -r * 0.1, r * 0.3, "#e87030", "#c05018");
+      ellipse(ctx, r * 0.15, -r * 0.05, r * 0.2, r * 0.42);
+      // Lighter mid-section
+      ctx.fillStyle = "#f0a060";
+      ellipse(ctx, r * 0.18, r * 0.05, r * 0.12, r * 0.2);
+      // White tip
       ctx.fillStyle = "#fff";
-      ellipse(ctx, r * 0.22, r * 0.15, r * 0.1, r * 0.15);
+      ellipse(ctx, r * 0.2, r * 0.25, r * 0.1, r * 0.15);
       ctx.restore();
     }
   },
   dragon: {
     bodyColor: "#6a3", bodyColor2: "#8d5",
-    drawBody(ctx, cx, cy, r) {
-      ctx.fillStyle = "#5a8040";
-      ellipse(ctx, cx, cy, r * 0.9, r * 0.88);
-      ctx.fillStyle = "#a0c060";
-      ellipse(ctx, cx, cy + r * 0.2, r * 0.55, r * 0.55);
-    },
-    drawFace(ctx, cx, cy, r, t, state) {
-      // Fierce eyes (reptilian)
-      const blink = state === "sleeping" || Math.sin(t * 0.8) > 0.95;
-      for (const side of [-1, 1]) {
-        const ex = cx + side * r * 0.25;
-        const ey = cy - r * 0.08;
-        if (blink) {
-          ctx.strokeStyle = "#fa0";
-          ctx.lineWidth = r * 0.04;
-          ctx.beginPath();
-          ctx.arc(ex, ey, r * 0.08, 0.2, Math.PI - 0.2);
-          ctx.stroke();
-        } else {
-          ctx.fillStyle = "#fa0";
-          ellipse(ctx, ex, ey, r * 0.1, r * 0.1);
-          ctx.fillStyle = "#111";
-          ellipse(ctx, ex, ey, r * 0.03, r * 0.08);
-        }
-      }
-      // Nostrils
-      ctx.fillStyle = "#333";
-      circle(ctx, cx - r * 0.06, cy + r * 0.1, r * 0.03);
-      circle(ctx, cx + r * 0.06, cy + r * 0.1, r * 0.03);
-      drawMouth(ctx, cx, cy, r, state, t);
-      // Fire breath when eating
-      if (state === "eating") {
-        const flicker = Math.sin(t * 12) * 0.5 + 0.5;
-        ctx.fillStyle = `rgba(255, ${100 + flicker * 100}, 0, ${0.4 + flicker * 0.3})`;
-        ellipse(ctx, cx, cy + r * 0.45, r * 0.2 + flicker * r * 0.1, r * 0.15);
-      }
-    },
-    drawExtras(ctx, cx, cy, r, t) {
-      // Horns
-      ctx.fillStyle = "#665";
-      for (const side of [-1, 1]) {
+    drawBody(ctx, cx, cy, r, t) {
+      // Muscular build
+      gradientFill(ctx, cx, cy, r, "#6a9848", "#486830");
+      ellipse(ctx, cx, cy, r * 0.82, r * 0.75);
+      // Armored belly scales
+      gradientFill(ctx, cx, cy + r * 0.1, r * 0.45, "#c8d890", "#a0c060");
+      ellipse(ctx, cx, cy + r * 0.15, r * 0.48, r * 0.42);
+      // Scale texture on belly
+      ctx.strokeStyle = "rgba(80,100,40,0.3)";
+      ctx.lineWidth = r * 0.015;
+      for (let i = 0; i < 5; i++) {
+        const sy = cy + r * 0.0 + i * r * 0.1;
+        const sw = r * (0.35 - i * 0.04);
         ctx.beginPath();
-        ctx.moveTo(cx + side * r * 0.2, cy - r * 0.7);
-        ctx.lineTo(cx + side * r * 0.35, cy - r * 1.1);
-        ctx.lineTo(cx + side * r * 0.4, cy - r * 0.65);
+        ctx.arc(cx, sy + r * 0.02, sw, 0.1, Math.PI - 0.1);
+        ctx.stroke();
+      }
+      // Muscular legs
+      drawLeg(ctx, cx - r * 0.35, cy + r * 0.28, r * 0.5, r * 0.14, "#4a7030", "#385828", t, Math.PI);
+      drawLeg(ctx, cx + r * 0.35, cy + r * 0.28, r * 0.5, r * 0.14, "#4a7030", "#385828", t, 0);
+      drawLeg(ctx, cx - r * 0.2, cy + r * 0.32, r * 0.45, r * 0.12, "#5a8040", "#486830", t, 0);
+      drawLeg(ctx, cx + r * 0.2, cy + r * 0.32, r * 0.45, r * 0.12, "#5a8040", "#486830", t, Math.PI);
+      // Thick tail
+      ctx.strokeStyle = "#4a7030";
+      ctx.lineWidth = r * 0.12;
+      ctx.lineCap = "round";
+      const tailSway = Math.sin(t * 1.5) * 0.2;
+      ctx.beginPath();
+      ctx.moveTo(cx + r * 0.6, cy + r * 0.2);
+      ctx.quadraticCurveTo(cx + r * 1.0, cy + r * 0.3 + tailSway * r, cx + r * 1.1, cy + r * 0.1);
+      ctx.stroke();
+      // Tail spikes
+      ctx.fillStyle = "#385828";
+      for (let i = 0; i < 3; i++) {
+        const tx = cx + r * 0.7 + i * r * 0.15;
+        const ty = cy + r * 0.22 + tailSway * r * (i * 0.3);
+        ctx.beginPath();
+        ctx.moveTo(tx - r * 0.03, ty + r * 0.05);
+        ctx.lineTo(tx, ty - r * 0.06);
+        ctx.lineTo(tx + r * 0.03, ty + r * 0.05);
         ctx.closePath();
         ctx.fill();
       }
-      // Wings
-      ctx.fillStyle = "rgba(90, 128, 64, 0.6)";
-      const wingFlap = Math.sin(t * 2.5) * 0.2;
+      // Head
+      gradientFill(ctx, cx, cy - r * 0.35, r * 0.45, "#6a9848", "#486830");
+      ellipse(ctx, cx, cy - r * 0.3, r * 0.45, r * 0.4);
+      highlight(ctx, cx, cy - r * 0.38, r * 0.28);
+    },
+    drawFace(ctx, cx, cy, r, t, state) {
+      const headCy = cy - r * 0.3;
+      // Reptilian eyes
+      const blink = state === "sleeping" || Math.sin(t * 0.8) > 0.95;
+      for (const side of [-1, 1]) {
+        const ex = cx + side * r * 0.2;
+        const ey = headCy - r * 0.06;
+        if (blink) {
+          ctx.strokeStyle = "#fa0";
+          ctx.lineWidth = r * 0.035;
+          ctx.beginPath();
+          ctx.arc(ex, ey, r * 0.07, 0.2, Math.PI - 0.2);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = "#fa0";
+          ctx.beginPath();
+          ctx.ellipse(ex, ey, r * 0.09, r * 0.09, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // Vertical slit pupil
+          ctx.fillStyle = "#111";
+          ctx.beginPath();
+          ctx.ellipse(ex, ey, r * 0.025, r * 0.07, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "rgba(255,200,0,0.3)";
+          circle(ctx, ex + r * 0.03, ey - r * 0.03, r * 0.02);
+        }
+      }
+      // Snout
+      ctx.fillStyle = "#5a8040";
+      ellipse(ctx, cx, headCy + r * 0.12, r * 0.2, r * 0.12);
+      // Nostrils with smoke
+      ctx.fillStyle = "#333";
+      circle(ctx, cx - r * 0.06, headCy + r * 0.1, r * 0.025);
+      circle(ctx, cx + r * 0.06, headCy + r * 0.1, r * 0.025);
+      drawMouth(ctx, cx, headCy + r * 0.08, r * 0.7, state, t);
+      // Fire breath when eating
+      if (state === "eating") {
+        const flicker = Math.sin(t * 12) * 0.5 + 0.5;
+        const fireGrad = ctx.createRadialGradient(cx, headCy + r * 0.35, 0, cx, headCy + r * 0.35, r * 0.3);
+        fireGrad.addColorStop(0, `rgba(255, 220, 50, ${0.6 + flicker * 0.3})`);
+        fireGrad.addColorStop(0.5, `rgba(255, ${80 + flicker * 80}, 0, 0.5)`);
+        fireGrad.addColorStop(1, `rgba(255, 50, 0, 0)`);
+        ctx.fillStyle = fireGrad;
+        ellipse(ctx, cx, headCy + r * 0.4, r * 0.2 + flicker * r * 0.1, r * 0.2);
+      }
+    },
+    drawExtras(ctx, cx, cy, r, t) {
+      const headCy = cy - r * 0.3;
+      // Horns
+      for (const side of [-1, 1]) {
+        gradientFill(ctx, cx + side * r * 0.25, headCy - r * 0.55, r * 0.08, "#887766", "#665544");
+        ctx.beginPath();
+        ctx.moveTo(cx + side * r * 0.15, headCy - r * 0.28);
+        ctx.quadraticCurveTo(cx + side * r * 0.3, headCy - r * 0.6, cx + side * r * 0.35, headCy - r * 0.75);
+        ctx.lineTo(cx + side * r * 0.32, headCy - r * 0.28);
+        ctx.closePath();
+        ctx.fill();
+      }
+      // Bat-like wings with membrane detail
+      const wingFlap = Math.sin(t * 2.5) * 0.25;
       for (const side of [-1, 1]) {
         ctx.save();
-        ctx.translate(cx + side * r * 0.7, cy - r * 0.2);
-        ctx.rotate(side * (0.6 + wingFlap));
+        ctx.translate(cx + side * r * 0.65, cy - r * 0.2);
+        ctx.rotate(side * (0.5 + wingFlap));
+        // Wing membrane
+        ctx.fillStyle = "rgba(80, 120, 50, 0.5)";
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        ctx.quadraticCurveTo(side * r * 0.5, -r * 0.5, side * r * 0.3, -r * 0.1);
-        ctx.quadraticCurveTo(side * r * 0.2, r * 0.1, 0, 0);
+        ctx.quadraticCurveTo(side * r * 0.2, -r * 0.6, side * r * 0.6, -r * 0.4);
+        ctx.lineTo(side * r * 0.5, -r * 0.15);
+        ctx.lineTo(side * r * 0.35, -r * 0.3);
+        ctx.lineTo(side * r * 0.2, -r * 0.05);
+        ctx.closePath();
         ctx.fill();
+        // Wing bones
+        ctx.strokeStyle = "#486830";
+        ctx.lineWidth = r * 0.025;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(side * r * 0.6, -r * 0.4);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(side * r * 0.35, -r * 0.3);
+        ctx.stroke();
         ctx.restore();
       }
-      // Spiky spine
-      ctx.fillStyle = "#4a6530";
-      for (let i = 0; i < 5; i++) {
-        const sx = cx + (i - 2) * r * 0.15;
-        const sy = cy - r * 0.8 + Math.abs(i - 2) * r * 0.08;
+      // Spiky back ridge
+      ctx.fillStyle = "#385828";
+      for (let i = 0; i < 6; i++) {
+        const sx = cx + (i - 2.5) * r * 0.14;
+        const sy = headCy - r * 0.25 + Math.abs(i - 2.5) * r * 0.08;
+        const spikeH = r * 0.12 - Math.abs(i - 2.5) * r * 0.015;
         ctx.beginPath();
-        ctx.moveTo(sx - r * 0.04, sy + r * 0.06);
-        ctx.lineTo(sx, sy - r * 0.1);
-        ctx.lineTo(sx + r * 0.04, sy + r * 0.06);
+        ctx.moveTo(sx - r * 0.04, sy + r * 0.04);
+        ctx.lineTo(sx, sy - spikeH);
+        ctx.lineTo(sx + r * 0.04, sy + r * 0.04);
         ctx.closePath();
         ctx.fill();
       }
