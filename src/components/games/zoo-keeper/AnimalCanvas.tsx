@@ -574,7 +574,7 @@ interface EffectParticle {
   type: "zzz" | "sparkle" | "heart" | "food";
 }
 
-export default function AnimalCanvas({ animalId, state, danger, accessory, className }: Props) {
+export default function AnimalCanvas({ animalId, state, danger, accessory, mood = "neutral", className }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const particlesRef = useRef<EffectParticle[]>([]);
   const lastStateRef = useRef<AnimalState>(state);
