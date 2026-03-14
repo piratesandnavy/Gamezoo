@@ -1,9 +1,11 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Diamond } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import { GAMES } from "@/lib/games-data";
 import { checkAchievements, type AchievementDef } from "@/lib/achievements";
+import { CONSUMABLES, spendGemsOnConsumable, type ConsumableKey } from "@/lib/gem-store";
 import ResultCard from "./ResultCard";
 import AchievementPopup from "./AchievementPopup";
 
@@ -210,6 +212,31 @@ function playWinSound() {
   } catch {}
 }
 
+/* ── Consumable availability by game type ── */
+const GAME_CONSUMABLES: Record<string, ConsumableKey[]> = {
+  // Speed/action games get revive + slow time
+  snake: ["revive", "slow_time"],
+  tetris: ["revive", "slow_time"],
+  asteroids: ["revive", "slow_time"],
+  pacman: ["revive"],
+  "space-invaders": ["revive"],
+  breakout: ["revive"],
+  frogger: ["revive"],
+  galaga: ["revive"],
+  centipede: ["revive"],
+  pong: ["revive"],
+  pinball: ["revive"],
+  // Puzzle games get hints
+  sudoku: ["hint"],
+  crossword: ["hint"],
+  minesweeper: ["hint"],
+  mahjong: ["hint"],
+  // Combo games get score shield
+  "gem-swap": ["revive", "score_shield"],
+  "crystal-chain": ["revive", "score_shield"],
+  "sugar-smash": ["revive", "score_shield"],
+};
+
 /* ── Component ── */
 interface GameOverScreenProps {
   gameId: string;
@@ -217,17 +244,23 @@ interface GameOverScreenProps {
   isWin?: boolean;
   statLine?: string;
   onRestart: () => void;
+  onRevive?: () => void;
   durationSeconds?: number;
 }
 
-export default function GameOverScreen({ gameId, score, isWin = false, statLine, onRestart, durationSeconds }: GameOverScreenProps) {
-  const { user } = useAuth();
+export default function GameOverScreen({ gameId, score, isWin = false, statLine, onRestart, onRevive, durationSeconds }: GameOverScreenProps) {
+  const { user, refreshProfile } = useAuth();
   const gameData = GAMES.find((g) => g.id === gameId);
   const [phase, setPhase] = useState<"freeze" | "reveal">("freeze");
   const [personalBest, setPersonalBest] = useState<number | null>(null);
   const [streak, setStreak] = useState(0);
   const [newAchievements, setNewAchievements] = useState<AchievementDef[]>([]);
+  const [reviveUsed, setReviveUsed] = useState(false);
+  const [consumableBuying, setConsumableBuying] = useState<string | null>(null);
   const hasPlayedSound = useRef(false);
+
+  // Available consumables for this game
+  const availableConsumables = !isWin ? (GAME_CONSUMABLES[gameId] || ["revive"]) : [];
 
   // Freeze frame pause
   useEffect(() => {
@@ -381,6 +414,52 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
                 statLine={statLine}
               />
             </motion.div>
+
+            {/* Consumable prompts (revive, etc.) */}
+            {!isWin && !reviveUsed && user && availableConsumables.length > 0 && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.55 }}
+                className="space-y-1.5"
+              >
+                {availableConsumables.slice(0, 2).map(key => {
+                  const c = CONSUMABLES[key];
+                  const canAfford = user.gems >= c.cost;
+                  const isRevive = key === "revive";
+                  return (
+                    <button
+                      key={key}
+                      disabled={!canAfford || consumableBuying === key}
+                      onClick={async () => {
+                        setConsumableBuying(key);
+                        const result = await spendGemsOnConsumable(user.id, key, user.gems);
+                        setConsumableBuying(null);
+                        if (result.success) {
+                          await refreshProfile();
+                          if (isRevive && onRevive) {
+                            setReviveUsed(true);
+                            onRevive();
+                          }
+                        }
+                      }}
+                      className={`flex items-center justify-center gap-2 w-full rounded-lg border px-4 py-2 font-display text-xs tracking-wider transition-all ${
+                        canAfford
+                          ? "border-neon-yellow/30 bg-neon-yellow/5 text-neon-yellow hover:bg-neon-yellow/10"
+                          : "border-border bg-muted/20 text-muted-foreground cursor-not-allowed"
+                      }`}
+                    >
+                      <span>{c.icon}</span>
+                      <span>{consumableBuying === key ? "..." : c.name.toUpperCase()}</span>
+                      <span className="flex items-center gap-0.5">
+                        <Diamond className="h-3 w-3" />
+                        {c.cost}
+                      </span>
+                    </button>
+                  );
+                })}
+              </motion.div>
+            )}
 
             <motion.div
               initial={{ opacity: 0, y: 10 }}

@@ -1,6 +1,10 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { Sparkles, Lock } from "lucide-react";
+import { Sparkles, Lock, Diamond } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/lib/auth-context";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/hooks/use-toast";
 
 interface RewardItem {
   id: string;
@@ -36,6 +40,32 @@ const typeLabels: Record<string, string> = {
 };
 
 export default function LegendaryRewardsShop() {
+  const { user, refreshProfile } = useAuth();
+  const [buying, setBuying] = useState<string | null>(null);
+
+  const handleRedeem = async (item: RewardItem) => {
+    if (!user) { toast({ title: "Sign in required" }); return; }
+    if (!item.cost) return;
+    if (user.gems < item.cost) {
+      toast({ title: "Not enough gems", description: `You need ${item.cost - user.gems} more gems.`, variant: "destructive" });
+      return;
+    }
+
+    setBuying(item.id);
+    const { error } = await supabase
+      .from("profiles")
+      .update({ gems: user.gems - item.cost })
+      .eq("user_id", user.id);
+
+    if (error) {
+      toast({ title: "Purchase failed", variant: "destructive" });
+    } else {
+      toast({ title: `${item.icon} ${item.name} acquired!`, description: `−${item.cost.toLocaleString()} gems` });
+      await refreshProfile();
+    }
+    setBuying(null);
+  };
+
   return (
     <section className="space-y-6">
       <div className="space-y-1">
@@ -52,6 +82,7 @@ export default function LegendaryRewardsShop() {
         {REWARDS.map((item, i) => {
           const style = rarityStyles[item.rarity];
           const isLocked = item.cost === null;
+          const canAfford = user ? user.gems >= (item.cost || Infinity) : false;
 
           return (
             <motion.div
@@ -95,9 +126,13 @@ export default function LegendaryRewardsShop() {
               ) : (
                 <Button
                   size="sm"
+                  disabled={buying === item.id || !canAfford}
+                  onClick={() => handleRedeem(item)}
                   className={`w-full font-display text-[10px] tracking-widest ${style.bg} ${style.text} border ${style.border} hover:opacity-80 bg-transparent`}
                 >
-                  {item.cost?.toLocaleString()} PTS — REDEEM
+                  {buying === item.id ? "..." : (
+                    <><Diamond className="h-3 w-3 mr-1" />{item.cost?.toLocaleString()} — REDEEM</>
+                  )}
                 </Button>
               )}
             </motion.div>
