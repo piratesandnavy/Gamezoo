@@ -4,6 +4,8 @@ export type AnimalState = "idle" | "eating" | "sleeping" | "washing" | "playing"
 
 export type AccessoryType = "top_hat" | "party_hat" | "crown" | "bow" | "sunglasses" | "wizard_hat" | "flower_crown" | "pirate_hat" | "halo" | "monocle" | null;
 
+export type AnimalMood = "happy" | "sad" | "neutral";
+
 interface Props {
   animalId: string;
   state: AnimalState;
