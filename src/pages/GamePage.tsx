@@ -629,7 +629,7 @@ export default function GamePage() {
             <BugReportForm defaultGameName={game.title} />
           </div>
           <div className="flex-1 min-w-0">
-            <ShareButton gameTitle={game.title} gameId={game.id} />
+            <ShareButton gameTitle={game.title} gameId={game.id} autoOpenChallenge={openChallenge} />
           </div>
         </div>
       </div>
