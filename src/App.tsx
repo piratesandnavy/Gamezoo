@@ -18,6 +18,7 @@ import AdminBugReports from "./pages/AdminBugReports";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import InvitePage from "./pages/InvitePage";
 import ChallengePage from "./pages/ChallengePage";
+import InstallBanner from "@/components/InstallBanner";
 import { useEffect, useState } from "react";
 
 const queryClient = new QueryClient();
@@ -62,6 +63,7 @@ const App = () => {
                 </Routes>
               </main>
               <Footer />
+              <InstallBanner />
             </div>
           </BrowserRouter>
         </AuthProvider>
