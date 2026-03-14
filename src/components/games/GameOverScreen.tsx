@@ -234,7 +234,8 @@ const GAME_CONSUMABLES: Record<string, ConsumableKey[]> = {
   // Combo games get score shield
   "gem-swap": ["revive", "score_shield"],
   "crystal-chain": ["revive", "score_shield"],
-  "sugar-smash": ["revive", "score_shield"]
+  "sugar-smash": ["revive", "score_shield"],
+  "dragons-keep": ["revive", "slow_time"],
 };
 
 /* ── Component ── */
