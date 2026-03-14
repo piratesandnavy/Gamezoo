@@ -10,7 +10,6 @@ import { supabase } from "@/integrations/supabase/client";
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
   const [hasOpenChallenges, setHasOpenChallenges] = useState(false);
-  const [shopOpen, setShopOpen] = useState(false);
 
   useEffect(() => {
     if (!user) { setHasOpenChallenges(false); return; }
