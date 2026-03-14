@@ -60,7 +60,7 @@ export default function Navbar() {
       <div className="container flex h-16 items-center justify-between">
         <Link to="/" className="flex items-center gap-2 group shrink-0">
           <img src={giraffeLogo} alt="GameZoo" className="h-10 w-10 object-contain group-hover:drop-shadow-[0_0_8px_hsl(185,100%,50%)] transition-all" />
-          <span className="font-display text-lg font-bold tracking-wider text-foreground hidden sm:inline">
+          <span className="font-display text-sm sm:text-lg font-bold tracking-wider text-foreground">
             GAME<span className="text-primary">ZOO</span>
           </span>
         </Link>
@@ -95,8 +95,8 @@ export default function Navbar() {
               )}
               {location.pathname === "/profile" ? (
                 <Link to="/">
-                  <Button size="sm" className="gap-1.5 font-display text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan px-3">
-                    <Joystick className="h-4 w-4" />
+                  <Button size="sm" className="gap-1 sm:gap-1.5 font-display text-[10px] sm:text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan px-2 sm:px-3">
+                    <Joystick className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                     PLAY
                   </Button>
                 </Link>

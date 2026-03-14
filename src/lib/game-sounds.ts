@@ -9,6 +9,10 @@ let _ctx: AudioContext | null = null;
 let _masterGain: GainNode | null = null;
 let _muted = false;
 
+function vibrate(pattern: number | number[]) {
+  navigator?.vibrate?.(pattern);
+}
+
 function ctx(): AudioContext {
   if (!_ctx || _ctx.state === "closed") {
     _ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
@@ -75,6 +79,7 @@ export function playSelect() {
 
 /** Satisfying capture / clear — ascending two-note chime */
 export function playCapture() {
+  vibrate(40);
   if (_muted) return;
   const t = ctx().currentTime;
   osc("sine", 523, 0.15, 0.15, t);
@@ -83,6 +88,7 @@ export function playCapture() {
 
 /** Score earned — bright ding */
 export function playScore() {
+  vibrate(30);
   if (_muted) return;
   const t = ctx().currentTime;
   osc("sine", 988, 0.12, 0.12, t, 1319, 0.06);
@@ -90,6 +96,7 @@ export function playScore() {
 
 /** Wrong move / invalid — gentle low buzz */
 export function playInvalid() {
+  vibrate([30, 20, 30]);
   if (_muted) return;
   const t = ctx().currentTime;
   osc("square", 200, 0.06, 0.12, t, 150, 0.1);
@@ -97,6 +104,7 @@ export function playInvalid() {
 
 /** Level up / milestone — triumphant ascending arpeggio */
 export function playLevelUp() {
+  vibrate([30, 30, 30, 30, 60]);
   if (_muted) return;
   const t = ctx().currentTime;
   [523, 659, 784, 1047].forEach((f, i) => {
@@ -106,6 +114,7 @@ export function playLevelUp() {
 
 /** Game over (loss) — descending minor melody */
 export function playGameOver() {
+  vibrate([100, 50, 200]);
   if (_muted) return;
   const t = ctx().currentTime;
   [440, 392, 349, 262].forEach((f, i) => {
@@ -115,6 +124,7 @@ export function playGameOver() {
 
 /** Victory — full major chord bloom with shimmer */
 export function playVictory() {
+  vibrate([50, 50, 50, 50, 100]);
   if (_muted) return;
   const t = ctx().currentTime;
   // Rising arpeggio
@@ -164,6 +174,7 @@ export function playDiceRoll() {
 
 /** Match found — sparkle pair */
 export function playMatch() {
+  vibrate([20, 30, 20]);
   if (_muted) return;
   const t = ctx().currentTime;
   osc("sine", 659, 0.12, 0.1, t);
@@ -265,6 +276,7 @@ export function playJump() {
 
 /** Hit / damage taken — distorted low buzz */
 export function playHit() {
+  vibrate(60);
   if (_muted) return;
   const t = ctx().currentTime;
   osc("sawtooth", 300, 0.14, 0.2, t, 80, 0.18);
@@ -279,6 +291,7 @@ export function playStomp() {
 
 /** Coin / pickup — bright two-tone ding */
 export function playCoin() {
+  vibrate(20);
   if (_muted) return;
   const t = ctx().currentTime;
   osc("sine", 988, 0.14, 0.08, t);
@@ -302,6 +315,7 @@ export function playBreak() {
 
 /** Ball lost / life lost — descending wah */
 export function playLoseLife() {
+  vibrate(80);
   if (_muted) return;
   const t = ctx().currentTime;
   osc("sine", 500, 0.12, 0.35, t, 100, 0.3);
