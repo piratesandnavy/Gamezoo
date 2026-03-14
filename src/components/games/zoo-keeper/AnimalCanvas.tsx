@@ -816,7 +816,7 @@ const VISUALS: Record<string, AnimalVisual> = {
       const idle = activeIdle(t, 3, 9, 2.5, 7.5);
       // Idle 0: Yawn showing fangs
       if (idle && idle.index === 0) {
-        const headCy = cy - r * 0.28;
+        const headCy = cy - r * 0.12;
         const yawnOpen = Math.sin(idle.progress * Math.PI) * r * 0.18;
         ctx.fillStyle = "#8a2020";
         ellipse(ctx, cx, headCy + r * 0.12, r * 0.18, yawnOpen);
