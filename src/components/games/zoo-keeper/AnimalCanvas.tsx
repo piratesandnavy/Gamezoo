@@ -6,12 +6,15 @@ export type AccessoryType = "top_hat" | "party_hat" | "crown" | "bow" | "sunglas
 
 export type AnimalMood = "happy" | "sad" | "neutral";
 
+export type EvolutionStage = 0 | 1 | 2;
+
 interface Props {
   animalId: string;
   state: AnimalState;
   danger: boolean;
   accessory?: AccessoryType;
   mood?: AnimalMood;
+  evolutionStage?: EvolutionStage;
   className?: string;
 }
 
