@@ -58,7 +58,15 @@ export default function GamePickerModal({ open, onOpenChange, mode = "play" }: G
                 <Link
                   key={game.id}
                   to={`/game/${game.id}`}
-                  onClick={() => onOpenChange(false)}
+                  onClick={(e) => {
+                    if (mode === "challenge") {
+                      e.preventDefault();
+                      onOpenChange(false);
+                      navigate(`/game/${game.id}`, { state: { openChallenge: true } });
+                    } else {
+                      onOpenChange(false);
+                    }
+                  }}
                   className="flex flex-col items-center gap-1 rounded-lg p-2 hover:bg-primary/10 transition-colors border border-transparent hover:border-primary/20 group"
                 >
                   <span className="text-2xl group-hover:scale-110 transition-transform">{game.emoji}</span>

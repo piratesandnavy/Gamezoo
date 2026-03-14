@@ -94,7 +94,7 @@ export default function ShareButton({ gameTitle, gameId, autoOpenChallenge = fal
               </div>
 
               {/* Challenge button underneath */}
-              <ChallengeButton gameId={gameId} gameTitle={gameTitle} />
+              <ChallengeButton gameId={gameId} gameTitle={gameTitle} autoOpen={autoOpenChallenge} />
             </div>
           </motion.div>
         )}
