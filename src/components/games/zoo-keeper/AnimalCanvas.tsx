@@ -182,6 +182,26 @@ function highlight(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: num
   ctx.fill();
 }
 
+/* ── Idle animation timing helper ──
+ * Returns 0→1 progress through a time window, or -1 if outside the window.
+ * cycleSec = total cycle length, windowSec = active animation duration,
+ * offset = phase offset so different animals don't sync up.
+ */
+function idlePhase(t: number, cycleSec: number, windowSec: number, offset = 0): number {
+  const cycle = ((t + offset) % cycleSec);
+  return cycle < windowSec ? cycle / windowSec : -1;
+}
+
+/* Which of N idle animations is active? Returns {index, progress} or null */
+function activeIdle(t: number, count: number, cycleSec: number, windowSec: number, offset = 0): { index: number; progress: number } | null {
+  const totalCycle = cycleSec * count;
+  const cycle = ((t + offset) % totalCycle);
+  const index = Math.floor(cycle / cycleSec);
+  const within = cycle - index * cycleSec;
+  if (within < windowSec) return { index, progress: within / windowSec };
+  return null;
+}
+
 /* ── Animal definitions ── */
 const VISUALS: Record<string, AnimalVisual> = {
   dog: {
