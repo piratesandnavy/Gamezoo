@@ -172,7 +172,7 @@ export function GemShopContent() {
                       ) : !canAfford ? (
                         <><Lock className="h-3 w-3 mr-1" />{item.cost} 💎</>
                       ) : (
-                        <>{item.cost} 💎 — GET</>
+                        <>{item.cost} 💎</>
                       )}
                     </Button>
                   )}
