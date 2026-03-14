@@ -120,6 +120,7 @@ export default function ActiveChallenges() {
   const { user } = useAuth();
   const { challenges, loading, refetch } = useMyChallenges();
   const { cancelChallenge, deleteChallenge } = useChallenge();
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   if (!user) return null;
   if (loading) return (
@@ -143,10 +144,13 @@ export default function ActiveChallenges() {
 
   if (active.length === 0 && recent.length === 0) {
     return (
-      <div className="text-center py-4">
-        <Swords className="h-6 w-6 text-muted-foreground mx-auto mb-2" />
-        <p className="text-sm text-muted-foreground">No challenges yet. Start one from any game!</p>
-      </div>
+      <>
+        <div className="text-center py-4 cursor-pointer group" onClick={() => setPickerOpen(true)}>
+          <Swords className="h-6 w-6 text-muted-foreground mx-auto mb-2 group-hover:text-primary transition-colors" />
+          <p className="text-sm text-muted-foreground group-hover:text-foreground transition-colors">No challenges yet. Tap to pick a game!</p>
+        </div>
+        <GamePickerModal open={pickerOpen} onOpenChange={setPickerOpen} />
+      </>
     );
   }
 
