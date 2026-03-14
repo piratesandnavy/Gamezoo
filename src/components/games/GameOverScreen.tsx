@@ -133,6 +133,20 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
     return () => clearTimeout(timer);
   }, []);
 
+  // SPACE key shortcut for restart
+  useEffect(() => {
+    if (phase !== "reveal") return;
+    const handler = (e: KeyboardEvent) => {
+      if (e.code === "Space") {
+        e.preventDefault();
+        if (isWin) resetDeathStreak(gameId);
+        onRestart();
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [phase, isWin, gameId, onRestart]);
+
   // Sound on reveal
   useEffect(() => {
     if (phase === "reveal" && !hasPlayedSound.current) {
