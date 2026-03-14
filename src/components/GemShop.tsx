@@ -88,7 +88,7 @@ export function GemShopContent() {
         {CATEGORY_TABS.map(tab => (
           <button
             key={tab.key}
-            onClick={() => setActiveTab(tab.key)}
+            onClick={() => handleTabChange(tab.key)}
             className={`shrink-0 px-3 py-1.5 rounded-lg font-display text-[10px] tracking-widest transition-colors ${
               activeTab === tab.key
                 ? "bg-primary/20 text-primary border border-primary/30"
