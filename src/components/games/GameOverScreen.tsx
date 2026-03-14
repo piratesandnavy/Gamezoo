@@ -2,6 +2,8 @@ import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
+import { GAMES } from "@/lib/games-data";
+import ResultCard from "./ResultCard";
 
 /* ── Per-game personality ── */
 const GAME_VOICES: Record<string, { lose: string[]; win: string[]; icon: string }> = {
