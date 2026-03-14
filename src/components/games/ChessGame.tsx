@@ -157,8 +157,8 @@ export default function ChessGame({ gameId, onGameOver }: GameComponentProps) {
         </span>
         <span className="text-xs text-muted-foreground">♙×{captures.white} ♟×{captures.black}</span>
       </div>
-      <div className="flex-1 min-h-0 flex items-center justify-center overflow-hidden p-2">
-        <div className="grid gap-0 rounded-lg overflow-hidden border-2 border-accent/40" style={{gridTemplateColumns:"auto repeat(8,1fr) auto",maxHeight:'100%',maxWidth:'100%',width:'auto',height:'auto'}}>
+      <div className="flex-1 min-h-0 flex items-center justify-center overflow-hidden p-3">
+        <div className="grid gap-0 rounded-lg overflow-hidden border-2 border-accent/40" style={{gridTemplateColumns:"auto repeat(8,minmax(0,1fr)) auto",maxHeight:'100%',maxWidth:'100%',width:'100%',height:'auto',aspectRatio:'1/1'}}>
           {/* Top border row */}
           <div className="bg-muted/30" />
           {["a","b","c","d","e","f","g","h"].map(l=>(
