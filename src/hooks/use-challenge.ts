@@ -164,7 +164,33 @@ export function useChallenge() {
     queryClient.invalidateQueries({ queryKey: ["my-challenges"] });
   }, [user, refreshProfile, queryClient]);
 
-  return { createChallenge, acceptChallenge, submitChallengeScore };
+  /** Cancel an open challenge (refunds gems via DB function) */
+  const cancelChallenge = useCallback(async (challengeId: string): Promise<boolean> => {
+    if (!user) return false;
+    const { error } = await supabase.rpc("cancel_challenge", { challenge_id: challengeId });
+    if (error) {
+      toast.error(error.message || "Failed to cancel challenge");
+      return false;
+    }
+    toast.success("Challenge cancelled — gems refunded! 💎");
+    await refreshProfile();
+    queryClient.invalidateQueries({ queryKey: ["my-challenges"] });
+    return true;
+  }, [user, refreshProfile, queryClient]);
+
+  /** Delete a completed challenge from the list */
+  const deleteChallenge = useCallback(async (challengeId: string): Promise<boolean> => {
+    if (!user) return false;
+    const { error } = await supabase.from("challenges").delete().eq("id", challengeId);
+    if (error) {
+      toast.error("Failed to delete challenge");
+      return false;
+    }
+    queryClient.invalidateQueries({ queryKey: ["my-challenges"] });
+    return true;
+  }, [user, queryClient]);
+
+  return { createChallenge, acceptChallenge, submitChallengeScore, cancelChallenge, deleteChallenge };
 }
 
 /** Fetch user's challenges (used in Profile) */
