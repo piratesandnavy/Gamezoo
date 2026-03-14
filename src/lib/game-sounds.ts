@@ -317,6 +317,7 @@ export function playBreak() {
 /** Ball lost / life lost — descending wah */
 export function playLoseLife() {
   vibrate(80);
+  window.dispatchEvent(new CustomEvent("game-shake", { detail: "medium" }));
   if (_muted) return;
   const t = ctx().currentTime;
   osc("sine", 500, 0.12, 0.35, t, 100, 0.3);
