@@ -96,15 +96,20 @@ export default function GameCard({ game, index, showRank = false }: { game: Game
           <Button
             size="sm"
             className="w-full font-display text-[10px] sm:text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 h-7 sm:h-9"
-            onClick={(e) => e.stopPropagation()}
-            asChild
+            onClick={(e) => {
+              e.stopPropagation();
+              if (!isExternal) {
+                navigate(`/game/${game.id}`, { state: { autoStart: true } });
+              }
+            }}
+            asChild={isExternal}
           >
             {isExternal ? (
               <a href={game.externalUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 sm:gap-2">
                 PLAY <ExternalLink className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
               </a>
             ) : (
-              <Link to={`/game/${game.id}`}>PLAY NOW</Link>
+              <>PLAY NOW</>
             )}
           </Button>
         ) : (
