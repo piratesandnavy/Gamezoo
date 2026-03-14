@@ -63,9 +63,27 @@ export default function QuizBlitzGame({ gameId, onGameOver }: GameComponentProps
   }, [gameOver, score, onGameOver]);
 
   // Reset savedRef on new game
-  const startGame = () => {
+  const [loading, setLoading] = useState(false);
+
+  const fetchAIQuestions = async (): Promise<Question[]> => {
+    try {
+      const { data, error } = await supabase.functions.invoke("generate-quiz", {
+        body: { count: 10 },
+      });
+      if (error || !data?.questions) throw new Error("Failed to fetch");
+      return data.questions;
+    } catch {
+      return []; // fallback to static
+    }
+  };
+
+  const startGame = async () => {
     savedRef.current = false;
-    setQuestions(shuffle(QUESTIONS).slice(0, 10));
+    setLoading(true);
+    let q = await fetchAIQuestions();
+    if (q.length === 0) q = shuffle(QUESTIONS).slice(0, 10);
+    setQuestions(q);
+    setLoading(false);
     setCurrent(0);
     playScore(); setScore(0);
     setStreak(0);
