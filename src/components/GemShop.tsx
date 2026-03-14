@@ -129,7 +129,6 @@ export function GemShopContent({ sharedData }: { sharedData?: ReturnType<typeof 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {visible.map((item, i) => {
               const style = RARITY_COLORS[item.rarity] || RARITY_COLORS.common;
-              const owned = ownedIds.has(item.id);
               const isPurchasing = purchasing === item.id;
               const canAfford = (user?.gems ?? 0) >= item.cost;
 
@@ -139,9 +138,7 @@ export function GemShopContent({ sharedData }: { sharedData?: ReturnType<typeof 
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.03 }}
-                  className={`rounded-xl border ${style.border} bg-card p-3 space-y-2 transition-all hover:scale-[1.02] ${
-                    owned ? "opacity-60" : ""
-                  }`}
+                  className={`rounded-xl border ${style.border} bg-card p-3 space-y-2 transition-all hover:scale-[1.02]`}
                 >
                   <div className="flex items-center justify-between">
                     <span className={`text-[9px] font-display tracking-[0.2em] uppercase ${style.text}`}>
@@ -165,31 +162,24 @@ export function GemShopContent({ sharedData }: { sharedData?: ReturnType<typeof 
                     <p className="text-[10px] text-muted-foreground leading-relaxed line-clamp-2">{item.description}</p>
                   </div>
 
-                  {owned ? (
-                    <div className="flex items-center gap-1.5 rounded-lg bg-neon-green/10 border border-neon-green/20 px-2 py-1.5 justify-center">
-                      <Check className="h-3 w-3 text-neon-green" />
-                      <span className="text-[10px] font-display tracking-widest text-neon-green">OWNED</span>
-                    </div>
-                  ) : (
-                    <Button
-                      size="sm"
-                      disabled={!canAfford || isPurchasing}
-                      onClick={() => handlePurchase(item)}
-                      className={`w-full font-display text-[10px] tracking-widest ${
-                        canAfford
-                          ? `${style.bg} ${style.text} border ${style.border} hover:opacity-80 bg-transparent`
-                          : "bg-muted text-muted-foreground border-border"
-                      }`}
-                    >
-                      {isPurchasing ? (
-                        "..."
-                      ) : !canAfford ? (
-                        <><Lock className="h-3 w-3 mr-1" />{item.cost} 💎</>
-                      ) : (
-                        <>{item.cost} 💎</>
-                      )}
-                    </Button>
-                  )}
+                  <Button
+                    size="sm"
+                    disabled={!canAfford || isPurchasing}
+                    onClick={() => handlePurchase(item)}
+                    className={`w-full font-display text-[10px] tracking-widest ${
+                      canAfford
+                        ? `${style.bg} ${style.text} border ${style.border} hover:opacity-80 bg-transparent`
+                        : "bg-muted text-muted-foreground border-border"
+                    }`}
+                  >
+                    {isPurchasing ? (
+                      "..."
+                    ) : !canAfford ? (
+                      <><Lock className="h-3 w-3 mr-1" />{item.cost} 💎</>
+                    ) : (
+                      <>{item.cost} 💎</>
+                    )}
+                  </Button>
                 </motion.div>
               );
             })}
