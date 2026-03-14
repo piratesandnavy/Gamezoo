@@ -1,4 +1,5 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useMemo } from "react";
+import { useTypewriterPhrases } from "@/hooks/use-typewriter";
 import { Lightbulb, Mic, MicOff, Send, Loader2, PartyPopper, Gem } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -10,8 +11,12 @@ import { toast } from "sonner";
 
 const SUGGESTION_GEMS_REWARD = 10;
 
+const SUGGEST_PHRASES = ["SUGGEST A GAME?", "GOT AN IDEA?", "WHAT SHOULD WE BUILD?", "DREAM IT UP!"];
+
 export default function SuggestGameForm() {
   const { user, isAuthenticated, refreshProfile } = useAuth();
+  const phrases = useMemo(() => SUGGEST_PHRASES, []);
+  const headingText = useTypewriterPhrases(phrases, 60, 2500);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [idea, setIdea] = useState("");
@@ -157,7 +162,7 @@ export default function SuggestGameForm() {
         <div className="flex items-center gap-3">
           <Lightbulb className="h-6 w-6 text-neon-yellow" />
           <h2 className="font-display text-xl font-bold tracking-wide text-foreground">
-            SUGGEST A GAME?
+            {headingText}<span className="animate-pulse">|</span>
           </h2>
         </div>
 
