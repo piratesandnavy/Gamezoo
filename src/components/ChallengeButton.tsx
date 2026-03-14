@@ -108,10 +108,93 @@ export default function ChallengeButton({ gameId, gameTitle }: { gameId: string;
                       <Gem className="h-3 w-3" /> You have {user?.gems ?? 0} gems
                       {(user?.gems ?? 0) < wager && (
                         <span className="ml-1">
-                          — <a href="/vip-club" className="text-secondary underline hover:text-secondary/80 transition-colors">Buy more in the Gem Shop</a>
+                          — <button onClick={() => { setShowGemShop(true); setSelectedPack(null); }} className="text-secondary underline hover:text-secondary/80 transition-colors">Buy more in the Gem Shop</button>
                         </span>
                       )}
                     </p>
+
+                    {/* Gem Shop overlay */}
+                    <AnimatePresence>
+                      {showGemShop && (
+                        <motion.div
+                          initial={{ opacity: 0, scale: 0.95 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.95 }}
+                          className="absolute inset-0 z-10 rounded-2xl bg-card/98 backdrop-blur-sm p-6 flex flex-col justify-center space-y-4"
+                        >
+                          <div className="text-center space-y-1">
+                            <p className="font-display text-sm tracking-widest text-neon-yellow flex items-center justify-center gap-2">
+                              <Gem className="h-4 w-4" /> GEM SHOP
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              You need more gems. You have <span className="text-neon-yellow font-bold">{user?.gems ?? 0}</span>.
+                            </p>
+                          </div>
+
+                          <div className="space-y-2">
+                            {GEM_PACKS.map((pack) => (
+                              <button
+                                key={pack.amount}
+                                onClick={() => setSelectedPack(pack)}
+                                className={`w-full flex items-center justify-between rounded-lg px-4 py-3 text-sm font-display tracking-wider transition-all ${
+                                  selectedPack?.amount === pack.amount
+                                    ? "bg-accent/20 border-2 border-accent text-accent ring-1 ring-accent/30"
+                                    : pack.popular
+                                      ? "bg-accent/10 border border-accent/30 text-accent hover:bg-accent/20"
+                                      : "bg-muted/30 border border-border/40 text-foreground hover:bg-muted/50"
+                                }`}
+                              >
+                                <span className="flex items-center gap-2">
+                                  <Gem className="h-4 w-4 text-neon-yellow" />
+                                  {pack.amount} gems
+                                  {pack.popular && (
+                                    <span className="text-[9px] rounded-full bg-accent/20 border border-accent/40 px-1.5 py-0.5 tracking-widest text-accent">
+                                      POPULAR
+                                    </span>
+                                  )}
+                                </span>
+                                <span className="text-xs text-muted-foreground">{pack.price}</span>
+                              </button>
+                            ))}
+                          </div>
+
+                          <div className="flex gap-2">
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => setShowGemShop(false)}
+                              className="flex-1 font-display text-[10px] tracking-widest text-muted-foreground"
+                            >
+                              <ArrowLeft className="h-3 w-3 mr-1" /> BACK
+                            </Button>
+                            <Button
+                              size="sm"
+                              disabled={!selectedPack}
+                              onClick={async () => {
+                                if (!selectedPack) return;
+                                try {
+                                  toast.loading("Opening checkout...");
+                                  const { data, error } = await supabase.functions.invoke("create-gem-payment", {
+                                    body: { priceId: selectedPack.priceId },
+                                  });
+                                  toast.dismiss();
+                                  if (error) throw error;
+                                  if (data?.url) {
+                                    window.open(data.url, "_blank");
+                                  }
+                                } catch (err: any) {
+                                  toast.dismiss();
+                                  toast.error("Failed to start checkout", { description: err.message });
+                                }
+                              }}
+                              className="flex-1 font-display text-[10px] tracking-widest bg-accent text-accent-foreground hover:bg-accent/90 disabled:opacity-40"
+                            >
+                              <ShoppingCart className="h-3 w-3 mr-1" /> PURCHASE
+                            </Button>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </div>
 
                   <div className="rounded-lg bg-muted/30 p-3 space-y-1">
