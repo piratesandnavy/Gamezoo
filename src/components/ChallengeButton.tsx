@@ -1,0 +1,147 @@
+import { useState } from "react";
+import { Swords, Copy, Gem, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/lib/auth-context";
+import { useChallenge } from "@/hooks/use-challenge";
+import { toast } from "sonner";
+import { motion, AnimatePresence } from "framer-motion";
+
+const WAGER_OPTIONS = [10, 25, 50, 100];
+
+export default function ChallengeButton({ gameId, gameTitle }: { gameId: string; gameTitle: string }) {
+  const { user, isAuthenticated } = useAuth();
+  const { createChallenge } = useChallenge();
+  const [open, setOpen] = useState(false);
+  const [wager, setWager] = useState(25);
+  const [creating, setCreating] = useState(false);
+  const [challengeLink, setChallengeLink] = useState<string | null>(null);
+
+  const handleCreate = async () => {
+    setCreating(true);
+    const id = await createChallenge(gameId, wager);
+    if (id) {
+      const link = `${window.location.origin}/challenge/${id}`;
+      setChallengeLink(link);
+    }
+    setCreating(false);
+  };
+
+  const copyLink = () => {
+    if (challengeLink) {
+      navigator.clipboard.writeText(challengeLink);
+      toast.success("Challenge link copied! Send it to a friend ⚔️");
+    }
+  };
+
+  if (!isAuthenticated) return null;
+
+  return (
+    <>
+      <Button
+        onClick={() => { setOpen(true); setChallengeLink(null); }}
+        variant="outline"
+        className="w-full font-display text-xs tracking-wider border-neon-yellow/30 text-neon-yellow hover:bg-neon-yellow/10 hover:text-neon-yellow"
+      >
+        <Swords className="h-4 w-4 mr-2" /> CHALLENGE A FRIEND
+      </Button>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm"
+            onClick={() => setOpen(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              className="w-full max-w-sm rounded-2xl gradient-card neon-border p-6 space-y-5 mx-4"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="text-center space-y-1">
+                <Swords className="h-8 w-8 text-neon-yellow mx-auto" />
+                <h2 className="font-display text-lg font-bold tracking-wider text-foreground">1v1 CHALLENGE</h2>
+                <p className="text-xs text-muted-foreground">{gameTitle}</p>
+              </div>
+
+              {!challengeLink ? (
+                <>
+                  <div className="space-y-2">
+                    <p className="font-display text-[10px] tracking-widest text-muted-foreground">WAGER GEMS</p>
+                    <div className="grid grid-cols-4 gap-2">
+                      {WAGER_OPTIONS.map((w) => (
+                        <button
+                          key={w}
+                          onClick={() => setWager(w)}
+                          className={`rounded-lg py-2 font-display text-sm font-bold transition-all ${
+                            wager === w
+                              ? "bg-neon-yellow/20 text-neon-yellow border border-neon-yellow/40"
+                              : "bg-muted/40 text-muted-foreground border border-border/30 hover:border-neon-yellow/20"
+                          }`}
+                        >
+                          {w}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="text-[10px] text-muted-foreground text-center flex items-center justify-center gap-1">
+                      <Gem className="h-3 w-3" /> You have {user?.gems ?? 0} gems
+                    </p>
+                  </div>
+
+                  <div className="rounded-lg bg-muted/30 p-3 space-y-1">
+                    <p className="text-[10px] font-display tracking-widest text-muted-foreground">HOW IT WORKS</p>
+                    <p className="text-xs text-muted-foreground">
+                      Both players wager <span className="text-neon-yellow font-bold">{wager}</span> gems. 
+                      Play the same game, compare scores. Winner takes <span className="text-neon-yellow font-bold">{wager * 2}</span> gems! 
+                      Tie = gems returned.
+                    </p>
+                  </div>
+
+                  <Button
+                    onClick={handleCreate}
+                    disabled={creating || (user?.gems ?? 0) < wager}
+                    className="w-full font-display text-xs tracking-wider bg-neon-yellow/20 text-neon-yellow border border-neon-yellow/40 hover:bg-neon-yellow/30"
+                  >
+                    {creating ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Swords className="h-4 w-4 mr-2" />}
+                    {creating ? "CREATING..." : `WAGER ${wager} GEMS & CREATE LINK`}
+                  </Button>
+                </>
+              ) : (
+                <div className="space-y-4">
+                  <div className="rounded-lg bg-neon-green/10 border border-neon-green/30 p-3 text-center space-y-2">
+                    <p className="font-display text-xs tracking-widest text-neon-green">CHALLENGE CREATED!</p>
+                    <p className="text-xs text-muted-foreground">Send this link to your opponent:</p>
+                  </div>
+
+                  <div className="flex gap-2">
+                    <div className="flex-1 rounded-lg bg-background/60 border border-border/40 px-3 py-2 text-xs text-muted-foreground font-mono truncate">
+                      {challengeLink}
+                    </div>
+                    <Button onClick={copyLink} size="sm" className="shrink-0 font-display text-xs tracking-wider">
+                      <Copy className="h-3 w-3 mr-1" /> COPY
+                    </Button>
+                  </div>
+
+                  <p className="text-[10px] text-muted-foreground text-center">
+                    Now play the game to set your score! Your opponent has 24h to accept.
+                  </p>
+
+                  <Button
+                    onClick={() => setOpen(false)}
+                    variant="outline"
+                    className="w-full font-display text-xs tracking-wider"
+                  >
+                    PLAY NOW
+                  </Button>
+                </div>
+              )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}
