@@ -157,8 +157,8 @@ export default function ChessGame({ gameId, onGameOver }: GameComponentProps) {
         </span>
         <span className="text-xs text-muted-foreground">♙×{captures.white} ♟×{captures.black}</span>
       </div>
-      <div className="flex-1 min-h-0 flex items-center justify-center">
-        <div className="grid gap-0 rounded-lg overflow-hidden border border-accent/30" style={{gridTemplateColumns:"repeat(8,1fr)",aspectRatio:'1/1',height:'100%',maxWidth:'100%'}}>
+      <div className="flex-1 min-h-0 flex items-center justify-center overflow-hidden">
+        <div className="grid gap-0 rounded-lg overflow-hidden border border-accent/30" style={{gridTemplateColumns:"repeat(8,1fr)",aspectRatio:'1/1',maxHeight:'100%',maxWidth:'100%',width:'auto',height:'auto'}}>
           {board.map((row,r)=>row.map((cell,c)=>{
             const isLight=(r+c)%2===0;
             const isSel=selected?.[0]===r&&selected?.[1]===c;
