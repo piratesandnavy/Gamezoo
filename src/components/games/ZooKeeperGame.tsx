@@ -221,6 +221,8 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
     setScore(0);
     setGameOver(false);
     setSleeping(false);
+    setDeathCause(null);
+    setSurvivalTime(0);
     setCooldowns({});
     setParticles([]);
     setDangerStats(new Set());
