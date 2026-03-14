@@ -258,13 +258,20 @@ export default function GamePage() {
       await submitChallengeScore(activeChallengeId, score);
     }
 
+    // Check daily challenge completion
+    if (isDaily && dailyInfo && score >= dailyInfo.target) {
+      markDailyComplete(dailyInfo.storageKey);
+      triggerConfetti();
+      toast.success("🎉 Daily Challenge Complete!");
+    }
+
     // Refresh leaderboard & stats after session save
     setTimeout(() => {
       queryClient.invalidateQueries({ queryKey: ["game-leaderboard", gameId] });
       queryClient.invalidateQueries({ queryKey: ["game-stats", gameId] });
       scrollContainerRef.current?.scrollTo({ top: scrollContainerRef.current.scrollHeight, behavior: "smooth" });
     }, 500);
-  }, [gameId, saveSession, queryClient, submitChallengeScore]);
+  }, [gameId, saveSession, queryClient, submitChallengeScore, isDaily, dailyInfo]);
 
   if (!game) return <Navigate to="/" />;
 
