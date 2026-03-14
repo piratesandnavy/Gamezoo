@@ -39,7 +39,7 @@ function circle(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) 
   ctx.fill();
 }
 
-function drawEyes(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, t: number, state: AnimalState, color = "#222") {
+function drawEyes(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, t: number, state: AnimalState, color = "#222", mood: AnimalMood = "neutral") {
   const eyeSpacing = r * 0.28;
   const eyeY = cy - r * 0.1;
   const eyeR = r * 0.08;
@@ -53,14 +53,44 @@ function drawEyes(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: numb
     ctx.strokeStyle = color;
     for (const dx of [-eyeSpacing, eyeSpacing]) {
       ctx.beginPath();
-      ctx.arc(cx + dx, eyeY, eyeR, 0.2, Math.PI - 0.2);
+      if (mood === "happy") {
+        // Happy closed eyes curve upward (upside-down U)
+        ctx.arc(cx + dx, eyeY + eyeR * 0.3, eyeR, Math.PI + 0.2, -0.2);
+      } else {
+        ctx.arc(cx + dx, eyeY, eyeR, 0.2, Math.PI - 0.2);
+      }
       ctx.stroke();
     }
+  } else if (mood === "sad") {
+    // Sad eyes: slightly droopy with eyebrow lines
+    for (const dx of [-eyeSpacing, eyeSpacing]) {
+      circle(ctx, cx + dx, eyeY + eyeR * 0.2, eyeR * 0.9);
+      ctx.fillStyle = "#fff";
+      circle(ctx, cx + dx + eyeR * 0.2, eyeY, eyeR * 0.3);
+      ctx.fillStyle = color;
+      // Sad eyebrow
+      ctx.strokeStyle = color;
+      ctx.lineWidth = r * 0.03;
+      ctx.beginPath();
+      const browDir = dx < 0 ? 1 : -1;
+      ctx.moveTo(cx + dx - eyeR * 1.2, eyeY - eyeR * 1.2 + browDir * eyeR * 0.4);
+      ctx.lineTo(cx + dx + eyeR * 1.2, eyeY - eyeR * 1.2 - browDir * eyeR * 0.4);
+      ctx.stroke();
+    }
+  } else if (mood === "happy") {
+    // Happy eyes: slightly larger, sparkly
+    for (const dx of [-eyeSpacing, eyeSpacing]) {
+      circle(ctx, cx + dx, eyeY, eyeR * 1.1);
+      ctx.fillStyle = "#fff";
+      circle(ctx, cx + dx + eyeR * 0.3, eyeY - eyeR * 0.3, eyeR * 0.4);
+      // Extra sparkle
+      circle(ctx, cx + dx - eyeR * 0.2, eyeY + eyeR * 0.15, eyeR * 0.15);
+      ctx.fillStyle = color;
+    }
   } else {
-    // Open eyes
+    // Neutral open eyes
     for (const dx of [-eyeSpacing, eyeSpacing]) {
       circle(ctx, cx + dx, eyeY, eyeR);
-      // Highlight
       ctx.fillStyle = "#fff";
       circle(ctx, cx + dx + eyeR * 0.3, eyeY - eyeR * 0.3, eyeR * 0.35);
       ctx.fillStyle = color;
