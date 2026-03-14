@@ -581,7 +581,6 @@ export default function GamePage() {
               </div>
               <BugReportForm defaultGameName={game.title} />
               <ShareButton gameTitle={game.title} gameId={game.id} />
-              <ChallengeButton gameId={game.id} gameTitle={game.title} />
             </div>
           )}
         </div>
