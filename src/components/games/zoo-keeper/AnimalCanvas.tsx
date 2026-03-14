@@ -42,7 +42,7 @@ function circle(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) 
   ctx.fill();
 }
 
-function drawEyes(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, t: number, state: AnimalState, color = "#222", mood: AnimalMood = "neutral") {
+function drawEyes(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, t: number, state: AnimalState, color = "#222", mood: AnimalMood = currentMood) {
   const eyeSpacing = r * 0.28;
   const eyeY = cy - r * 0.1;
   const eyeR = r * 0.08;
