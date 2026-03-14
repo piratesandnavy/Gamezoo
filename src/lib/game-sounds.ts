@@ -124,6 +124,7 @@ export function playGameOver() {
 
 /** Victory — full major chord bloom with shimmer */
 export function playVictory() {
+  vibrate([50, 50, 50, 50, 100]);
   if (_muted) return;
   const t = ctx().currentTime;
   // Rising arpeggio
