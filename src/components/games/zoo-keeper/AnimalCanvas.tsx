@@ -681,6 +681,7 @@ export default function AnimalCanvas({ animalId, state, danger, accessory, mood 
     return () => clearInterval(interval);
   }, [mood, state]);
 
+  useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx2d = canvas.getContext("2d")!;
