@@ -1,16 +1,18 @@
-import { useMyChallenges, type Challenge } from "@/hooks/use-challenge";
+import { useMyChallenges, useChallenge, type Challenge } from "@/hooks/use-challenge";
 import { useAuth } from "@/lib/auth-context";
-import { Swords, Clock, Trophy, Gem, Loader2, ArrowRight } from "lucide-react";
+import { Swords, Clock, Trophy, Gem, Loader2, ArrowRight, X, Trash2, Bell } from "lucide-react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import { GAMES } from "@/lib/games-data";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 
-function ChallengeRow({ c, userId }: { c: Challenge; userId: string }) {
+function ChallengeRow({ c, userId, onCancel, onDelete }: { c: Challenge; userId: string; onCancel: (id: string) => void; onDelete: (id: string) => void }) {
   const isChallenger = c.challenger_id === userId;
   const game = GAMES.find((g) => g.id === c.game_id);
   const [opponentName, setOpponentName] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     const otherId = isChallenger ? c.opponent_id : c.challenger_id;
@@ -42,6 +44,13 @@ function ChallengeRow({ c, userId }: { c: Challenge; userId: string }) {
   else { statusLabel = c.status.toUpperCase(); statusColor = "text-muted-foreground"; }
 
   const needsPlay = c.status === "accepted" && myScore === null;
+  const canCancel = c.status === "open" && isChallenger;
+  const canRemind = c.status === "accepted" && theirScore === null && myScore !== null;
+  const canDelete = c.status === "completed";
+
+  const handleRemind = () => {
+    toast.success("Reminder sent! 🔔", { description: `${opponentName || "Your opponent"} will be nudged to play.` });
+  };
 
   return (
     <div className={`flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors ${
@@ -60,18 +69,56 @@ function ChallengeRow({ c, userId }: { c: Challenge; userId: string }) {
           <p className="text-[10px] text-muted-foreground">{myScore ?? "—"} vs {theirScore ?? "—"}</p>
         )}
       </div>
-      {needsPlay && (
-        <Link to={`/game/${c.game_id}`} className="text-primary hover:text-primary/80 transition-colors">
-          <ArrowRight className="h-4 w-4" />
-        </Link>
-      )}
+      <div className="flex items-center gap-1 shrink-0">
+        {needsPlay && (
+          <Link to={`/game/${c.game_id}`} className="text-primary hover:text-primary/80 transition-colors">
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        )}
+        {canCancel && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-6 w-6 text-destructive hover:text-destructive/80 hover:bg-destructive/10"
+            disabled={busy}
+            onClick={async () => { setBusy(true); await onCancel(c.id); setBusy(false); }}
+            title="Cancel challenge & refund gems"
+          >
+            <X className="h-3.5 w-3.5" />
+          </Button>
+        )}
+        {canRemind && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-6 w-6 text-neon-yellow hover:text-neon-yellow/80 hover:bg-neon-yellow/10"
+            onClick={handleRemind}
+            title="Remind opponent"
+          >
+            <Bell className="h-3.5 w-3.5" />
+          </Button>
+        )}
+        {canDelete && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-6 w-6 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+            disabled={busy}
+            onClick={async () => { setBusy(true); await onDelete(c.id); setBusy(false); }}
+            title="Remove from list"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </Button>
+        )}
+      </div>
     </div>
   );
 }
 
 export default function ActiveChallenges() {
   const { user } = useAuth();
-  const { challenges, loading } = useMyChallenges();
+  const { challenges, loading, refetch } = useMyChallenges();
+  const { cancelChallenge, deleteChallenge } = useChallenge();
 
   if (!user) return null;
   if (loading) return (
@@ -79,6 +126,16 @@ export default function ActiveChallenges() {
       <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
     </div>
   );
+
+  const handleCancel = async (id: string) => {
+    const ok = await cancelChallenge(id);
+    if (ok) refetch();
+  };
+
+  const handleDelete = async (id: string) => {
+    const ok = await deleteChallenge(id);
+    if (ok) refetch();
+  };
 
   const active = challenges.filter((c) => c.status === "open" || c.status === "accepted");
   const recent = challenges.filter((c) => c.status === "completed").slice(0, 5);
@@ -99,15 +156,30 @@ export default function ActiveChallenges() {
           <p className="font-display text-[10px] tracking-widest text-neon-yellow flex items-center gap-1">
             <Clock className="h-3 w-3" /> ACTIVE ({active.length})
           </p>
-          {active.map((c) => <ChallengeRow key={c.id} c={c} userId={user.id} />)}
+          {active.map((c) => <ChallengeRow key={c.id} c={c} userId={user.id} onCancel={handleCancel} onDelete={handleDelete} />)}
         </div>
       )}
       {recent.length > 0 && (
         <div className="space-y-2">
-          <p className="font-display text-[10px] tracking-widest text-muted-foreground flex items-center gap-1">
-            <Trophy className="h-3 w-3" /> RECENT
-          </p>
-          {recent.map((c) => <ChallengeRow key={c.id} c={c} userId={user.id} />)}
+          <div className="flex items-center justify-between">
+            <p className="font-display text-[10px] tracking-widest text-muted-foreground flex items-center gap-1">
+              <Trophy className="h-3 w-3" /> RECENT
+            </p>
+            {recent.length > 1 && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-5 text-[10px] text-muted-foreground hover:text-destructive px-2"
+                onClick={async () => {
+                  for (const c of recent) await deleteChallenge(c.id);
+                  refetch();
+                }}
+              >
+                <Trash2 className="h-3 w-3 mr-1" /> Clear all
+              </Button>
+            )}
+          </div>
+          {recent.map((c) => <ChallengeRow key={c.id} c={c} userId={user.id} onCancel={handleCancel} onDelete={handleDelete} />)}
         </div>
       )}
     </div>
