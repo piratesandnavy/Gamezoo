@@ -1032,6 +1032,10 @@ export default function AnimalCanvas({ animalId, state, danger, accessory, mood 
           ctx2d.fillText("❤️", px, py);
         } else if (p.type === "food") {
           ctx2d.fillText("🍗", px, py);
+        } else if (p.type === "star") {
+          ctx2d.fillStyle = "#ffd700";
+          const starSz = sz * 0.8 * (p.life / p.maxLife);
+          drawStar(ctx2d, px, py, starSz);
         }
         ctx2d.globalAlpha = 1;
       }
