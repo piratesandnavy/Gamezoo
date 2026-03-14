@@ -197,6 +197,14 @@ const GAME_COMPONENTS: Record<string, React.ComponentType<GameComponentProps>> =
   "hill-dive": HillDive,
   "roof-leap": RoofLeap,
   "glass-run": GlassRun,
+  "dungeon-crawl": DungeonCrawlGame,
+  "dragons-keep": DragonsKeepGame,
+  "loot-labyrinth": LootLabyrinthGame,
+  "nitro-sprint": NitroSprintGame,
+  "drift-kings": DriftKingsGame,
+  "wave-surfer": WaveSurferGame,
+  "history-hunt": HistoryHuntGame,
+  "code-cracker": CodeCrackerGame,
 };
 
 export default function GamePage() {
