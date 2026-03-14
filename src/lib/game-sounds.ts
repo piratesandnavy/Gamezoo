@@ -89,6 +89,7 @@ export function playCapture() {
 /** Score earned — bright ding */
 export function playScore() {
   vibrate(30);
+  window.dispatchEvent(new CustomEvent("game-shake", { detail: "light" }));
   if (_muted) return;
   const t = ctx().currentTime;
   osc("sine", 988, 0.12, 0.12, t, 1319, 0.06);
@@ -115,6 +116,7 @@ export function playLevelUp() {
 /** Game over (loss) — descending minor melody */
 export function playGameOver() {
   vibrate([100, 50, 200]);
+  window.dispatchEvent(new CustomEvent("game-shake", { detail: "heavy" }));
   if (_muted) return;
   const t = ctx().currentTime;
   [440, 392, 349, 262].forEach((f, i) => {
@@ -277,6 +279,7 @@ export function playJump() {
 /** Hit / damage taken — distorted low buzz */
 export function playHit() {
   vibrate(60);
+  window.dispatchEvent(new CustomEvent("game-shake", { detail: "medium" }));
   if (_muted) return;
   const t = ctx().currentTime;
   osc("sawtooth", 300, 0.14, 0.2, t, 80, 0.18);
@@ -316,6 +319,7 @@ export function playBreak() {
 /** Ball lost / life lost — descending wah */
 export function playLoseLife() {
   vibrate(80);
+  window.dispatchEvent(new CustomEvent("game-shake", { detail: "medium" }));
   if (_muted) return;
   const t = ctx().currentTime;
   osc("sine", 500, 0.12, 0.35, t, 100, 0.3);
