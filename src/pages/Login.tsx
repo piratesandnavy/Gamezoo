@@ -21,6 +21,11 @@ export default function Login() {
   const { login, signup, loginWithGoogle, isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
+  const LOGIN_PHRASES = ["READY TO PLAY?", "WELCOME BACK", "LET'S GO!", "GAME ON"];
+  const SIGNUP_PHRASES = ["JOIN THE ARENA", "START YOUR JOURNEY", "BECOME A LEGEND"];
+  const loginHeadline = useTypewriterPhrases(LOGIN_PHRASES, 50, 2000);
+  const signupHeadline = useTypewriterPhrases(SIGNUP_PHRASES, 50, 2000);
+
   if (isAuthenticated) return <Navigate to="/" />;
 
   const handleSubmit = async (e: React.FormEvent) => {
