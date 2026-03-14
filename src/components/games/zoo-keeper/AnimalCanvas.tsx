@@ -746,7 +746,7 @@ export default function AnimalCanvas({ animalId, state, danger, accessory, class
       cancelAnimationFrame(rafRef.current);
       ro.disconnect();
     };
-  }, [animalId, state, danger]);
+  }, [animalId, state, danger, accessory]);
 
   return <canvas ref={canvasRef} className={className} style={{ width: "100%", height: "100%" }} />;
 }
