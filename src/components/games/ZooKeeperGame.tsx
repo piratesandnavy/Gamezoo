@@ -196,6 +196,20 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
 
   // Milestone tracking
   const lastMilestoneRef = useRef(0);
+  const prevEvolutionStageRef = useRef<EvolutionStage>(0);
+
+  // Derive evolution stage from score
+  const evolutionStage: EvolutionStage = score < 60 ? 0 : score < 180 ? 1 : 2;
+  const STAGE_NAMES = ["Baby", "Teen", "Adult"];
+
+  // Detect evolution transitions
+  useEffect(() => {
+    if (evolutionStage > prevEvolutionStageRef.current && phase === "play") {
+      playLevelUp();
+      toast.success(`Your ${animal?.name} evolved to ${STAGE_NAMES[evolutionStage]}! ⭐`);
+    }
+    prevEvolutionStageRef.current = evolutionStage;
+  }, [evolutionStage, phase, animal?.name]);
 
   /* ── Start game ── */
   const startGame = useCallback((a: AnimalDef) => {
