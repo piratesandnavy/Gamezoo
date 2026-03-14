@@ -104,7 +104,6 @@ import CodeCrackerGame from "@/components/games/CodeCrackerGame";
 import { useIsMobile } from "@/hooks/use-mobile";
 import BugReportForm from "@/components/BugReportForm";
 import ShareButton from "@/components/ShareButton";
-import ChallengeButton from "@/components/ChallengeButton";
 import ChallengeBanner from "@/components/ChallengeBanner";
 
 import { useGameSession } from "@/hooks/use-game-session";
