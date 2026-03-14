@@ -138,4 +138,10 @@
     scrollbar-width: thin;
     scrollbar-color: hsl(185 100% 50% / 0.3) hsl(230 25% 10%);
   }
+
+  .game-canvas {
+    touch-action: manipulation;
+    overscroll-behavior: none;
+    -webkit-touch-callout: none;
+  }
 }
