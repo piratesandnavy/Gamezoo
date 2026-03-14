@@ -26,6 +26,9 @@ interface AnimalVisual {
   drawExtras: (ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, t: number, state: AnimalState) => void;
 }
 
+/* ── Module-level mood for drawEyes/drawMouth without changing all VISUALS signatures ── */
+let currentMood: AnimalMood = "neutral";
+
 /* ── Helpers ── */
 function ellipse(ctx: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number) {
   ctx.beginPath();
