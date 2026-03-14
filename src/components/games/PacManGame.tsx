@@ -313,6 +313,8 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
 
   const restart = () => startLevel(level);
 
+  useSpaceStart(restart, !started);
+
   if (!started) {
     return (
       <div className="text-center space-y-4 py-8 flex flex-col items-center justify-center h-full">

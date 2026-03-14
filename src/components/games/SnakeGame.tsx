@@ -84,6 +84,8 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
     setSnake(s); setFood(randomFood(s)); setDir({x:1,y:0}); setScore(0); setGameOver(false); setSpeedBonus(0); setStarted(true);
   };
 
+  useSpaceStart(restart, !started);
+
   const changeDir = (d: {x:number;y:number}) => {
     if (d.x !== -dirRef.current.x || d.y !== -dirRef.current.y) { playMove(); setDir(d); }
   };

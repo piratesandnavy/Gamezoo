@@ -170,6 +170,8 @@ export default function TetrisGame({ gameId, onGameOver }: GameComponentProps) {
     pieceRef.current = p;
   };
 
+  useSpaceStart(restart, !started);
+
   if (!started) {
     return (
       <div className="text-center space-y-4 py-8">

@@ -111,6 +111,8 @@ export default function AsteroidsGame({ gameId, onGameOver }: GameComponentProps
     setScore(0);setGameOver(false);setStarted(true);
   };
 
+  useSpaceStart(restart, !started);
+
   if(!started){
     return(
       <div className="text-center space-y-4 py-8">

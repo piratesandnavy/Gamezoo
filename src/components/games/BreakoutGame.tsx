@@ -103,6 +103,8 @@ export default function BreakoutGame({ gameId, onGameOver }: GameComponentProps)
     setScore(0); setLives(3); setGameOver(false); setStarted(true);
   };
 
+  useSpaceStart(restart, !started);
+
   if (!started) {
     return (
       <div className="text-center space-y-4 py-8">
