@@ -101,7 +101,7 @@ function drawEyes(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: numb
   }
 }
 
-function drawMouth(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, state: AnimalState, t: number, mood: AnimalMood = "neutral") {
+function drawMouth(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, state: AnimalState, t: number, mood: AnimalMood = currentMood) {
   const mouthY = cy + r * 0.2;
   ctx.strokeStyle = "#333";
   ctx.lineWidth = r * 0.03;
