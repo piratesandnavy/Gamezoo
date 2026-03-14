@@ -594,6 +594,9 @@ export default function GamePage() {
           <div className="flex-1 min-w-0">
             <ShareButton gameTitle={game.title} gameId={game.id} />
           </div>
+          <div className="flex-1 min-w-0">
+            <ChallengeButton gameId={game.id} gameTitle={game.title} />
+          </div>
         </div>
       </div>
 
