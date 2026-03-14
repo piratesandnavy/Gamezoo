@@ -222,8 +222,6 @@ export default function Profile() {
           </div>
         </motion.div>
 
-        {/* Stats */}
-        <StatsBar />
 
         {/* Active Challenges */}
         <motion.div
