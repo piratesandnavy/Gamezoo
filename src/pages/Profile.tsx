@@ -32,6 +32,20 @@ export default function Profile() {
   const [claimedMilestones, setClaimedMilestones] = useState<Set<number>>(new Set());
   const [claimingMilestone, setClaimingMilestone] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [activeChallengeCount, setActiveChallengeCount] = useState(0);
+
+  useEffect(() => {
+    if (!user) return;
+    const check = async () => {
+      const { count } = await supabase
+        .from("challenges")
+        .select("id", { count: "exact", head: true })
+        .or(`challenger_id.eq.${user.id},opponent_id.eq.${user.id}`)
+        .in("status", ["open", "accepted"]);
+      setActiveChallengeCount(count ?? 0);
+    };
+    check();
+  }, [user]);
 
   const fetchMilestones = useCallback(async () => {
     if (!user) return;
