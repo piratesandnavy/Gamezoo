@@ -67,7 +67,15 @@
   }
 
   body {
-    @apply bg-background text-foreground font-body antialiased;
+    @apply bg-background text-foreground font-body antialiased select-none;
+  }
+
+  input, textarea, [contenteditable] {
+    @apply select-text;
+  }
+
+  img {
+    -webkit-user-drag: none;
   }
 
   h1, h2, h3, h4, h5, h6 {
