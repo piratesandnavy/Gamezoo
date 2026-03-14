@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { motion, AnimatePresence } from "framer-motion";
 import { playCoin, playGameOver, playScore } from "@/lib/game-sounds";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 interface Question {
   question: string;
@@ -61,9 +63,27 @@ export default function QuizBlitzGame({ gameId, onGameOver }: GameComponentProps
   }, [gameOver, score, onGameOver]);
 
   // Reset savedRef on new game
-  const startGame = () => {
+  const [loading, setLoading] = useState(false);
+
+  const fetchAIQuestions = async (): Promise<Question[]> => {
+    try {
+      const { data, error } = await supabase.functions.invoke("generate-quiz", {
+        body: { count: 10 },
+      });
+      if (error || !data?.questions) throw new Error("Failed to fetch");
+      return data.questions;
+    } catch {
+      return []; // fallback to static
+    }
+  };
+
+  const startGame = async () => {
     savedRef.current = false;
-    setQuestions(shuffle(QUESTIONS).slice(0, 10));
+    setLoading(true);
+    let q = await fetchAIQuestions();
+    if (q.length === 0) q = shuffle(QUESTIONS).slice(0, 10);
+    setQuestions(q);
+    setLoading(false);
     setCurrent(0);
     playScore(); setScore(0);
     setStreak(0);
@@ -121,10 +141,10 @@ export default function QuizBlitzGame({ gameId, onGameOver }: GameComponentProps
         <p className="text-[11rem] leading-none animate-float">🧠</p>
         <p className="font-display text-4xl text-foreground">QUIZ BLITZ</p>
         <p className="text-sm text-muted-foreground">10 questions. Answer fast for bonus points. Build streaks for multipliers!</p>
-        <button onClick={startGame} className="rounded-lg bg-neon-yellow px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90">
-          START QUIZ
+        <button onClick={startGame} disabled={loading} className="rounded-lg bg-neon-yellow px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90 disabled:opacity-50">
+          {loading ? "GENERATING..." : "START QUIZ"}
         </button>
-        <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">🏆 Earn points for every correct answer, bonus points for speed, and collectible badges for perfect rounds. Top scorers unlock rare trophies!</p>
+        <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">🧠 AI-generated questions every session — no two rounds are the same!</p>
       </div>
     );
   }
