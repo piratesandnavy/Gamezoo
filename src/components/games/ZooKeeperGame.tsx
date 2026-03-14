@@ -268,8 +268,12 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
             playGameOver();
             const finalScore = Math.round(scoreRef.current);
             const dur = Math.round((now - startTimeRef.current) / 1000);
+            // Determine which stat caused death
+            const cause: keyof Stats = next.hunger <= 0 ? "hunger" : next.clean <= 0 ? "clean" : next.joy <= 0 ? "joy" : "energy";
             setTimeout(() => {
               setGameOver(true);
+              setDeathCause(cause);
+              setSurvivalTime(dur);
               onGameOver(finalScore, dur);
             }, 100);
           }
