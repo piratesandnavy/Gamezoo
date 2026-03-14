@@ -9,6 +9,8 @@ import { useScreenShake } from "@/hooks/use-screen-shake";
 import { playCapture, playScore, playGameOver, playLevelUp, playInvalid, playMatch, playCheck } from "@/lib/game-sounds";
 import { Crown, Lock } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
+import AnimalCanvas from "./zoo-keeper/AnimalCanvas";
+import type { AnimalState } from "./zoo-keeper/AnimalCanvas";
 
 /* ── Animal definitions ── */
 interface AnimalDef {
