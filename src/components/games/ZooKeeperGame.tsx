@@ -13,7 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { purchaseItem, equipCosmetic, type StoreItem, type CosmeticSlot } from "@/lib/gem-store";
 import { toast } from "sonner";
 import AnimalCanvas from "./zoo-keeper/AnimalCanvas";
-import type { AnimalState, AccessoryType } from "./zoo-keeper/AnimalCanvas";
+import type { AnimalState, AccessoryType, AnimalMood } from "./zoo-keeper/AnimalCanvas";
 
 /* ── Animal definitions ── */
 interface AnimalDef {
