@@ -152,6 +152,17 @@ export default function Profile() {
               onChange={handleAvatarUpload}
             />
           </div>
+          {user.isSubscribed && (
+            user.subscriptionTier === "ultra" ? (
+              <Link to="/vip-club" className="flex items-center justify-center gap-1 rounded-full bg-secondary/10 neon-border-magenta px-3 py-0.5 text-[10px] font-display text-secondary tracking-widest hover:bg-secondary/20 transition-colors mt-2">
+                <Crown className="h-3 w-3" /> {user.subscriptionTier.toUpperCase()}
+              </Link>
+            ) : (
+              <span className="flex items-center justify-center gap-1 rounded-full bg-secondary/10 neon-border-magenta px-3 py-0.5 text-[10px] font-display text-secondary tracking-widest mt-2">
+                <Crown className="h-3 w-3" /> {user.subscriptionTier.toUpperCase()}
+              </span>
+            )
+          )}
           <div className="flex-1 space-y-1">
             {editing ? (
               <div className="space-y-2">
@@ -182,19 +193,6 @@ export default function Profile() {
                 <span className="flex items-center gap-1 text-xs text-muted-foreground">
                   <Calendar className="h-3 w-3" /> Joined {new Date(user.joinedAt).toLocaleDateString()}
                 </span>
-                <div className="flex items-center gap-3 mt-1">
-                  {user.isSubscribed && (
-                    user.subscriptionTier === "ultra" ? (
-                      <Link to="/vip-club" className="flex items-center gap-1 rounded-full bg-secondary/10 neon-border-magenta px-3 py-0.5 text-[10px] font-display text-secondary tracking-widest hover:bg-secondary/20 transition-colors">
-                        <Crown className="h-3 w-3" /> {user.subscriptionTier.toUpperCase()}
-                      </Link>
-                    ) : (
-                      <span className="flex items-center gap-1 rounded-full bg-secondary/10 neon-border-magenta px-3 py-0.5 text-[10px] font-display text-secondary tracking-widest">
-                        <Crown className="h-3 w-3" /> {user.subscriptionTier.toUpperCase()}
-                      </span>
-                    )
-                  )}
-                </div>
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 mt-3 pt-3 border-t border-border/30">
                   <div className="flex-1 min-w-0">
                     <p className="font-display text-xs font-bold tracking-widest text-foreground">{tier.label}</p>
