@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Swords, Copy, Gem, Loader2, ShoppingCart, ArrowLeft } from "lucide-react";
+import { Swords, Copy, Gem, Loader2, ShoppingCart, ArrowLeft, Share2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth-context";
