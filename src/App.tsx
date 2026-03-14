@@ -16,6 +16,7 @@ import NotFound from "./pages/NotFound";
 import AdminBugReports from "./pages/AdminBugReports";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import InvitePage from "./pages/InvitePage";
+import ChallengePage from "./pages/ChallengePage";
 
 const queryClient = new QueryClient();
 
