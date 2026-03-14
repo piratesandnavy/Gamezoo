@@ -6,12 +6,15 @@ export type AccessoryType = "top_hat" | "party_hat" | "crown" | "bow" | "sunglas
 
 export type AnimalMood = "happy" | "sad" | "neutral";
 
+export type EvolutionStage = 0 | 1 | 2;
+
 interface Props {
   animalId: string;
   state: AnimalState;
   danger: boolean;
   accessory?: AccessoryType;
   mood?: AnimalMood;
+  evolutionStage?: EvolutionStage;
   className?: string;
 }
 
@@ -615,19 +618,228 @@ const VISUALS: Record<string, AnimalVisual> = {
   },
 };
 
+/* ── Evolution extras per animal ── */
+function drawEvolutionPatterns(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, animalId: string) {
+  ctx.save();
+  ctx.globalAlpha = 0.25;
+  ctx.strokeStyle = "#fff";
+  ctx.lineWidth = r * 0.02;
+  // Spots / stripes depending on animal
+  if (["dog", "hamster", "frog", "fox"].includes(animalId)) {
+    // Spots
+    for (let i = 0; i < 5; i++) {
+      const sx = cx + ((i * 37 + 13) % 7 - 3) * r * 0.12;
+      const sy = cy + ((i * 23 + 7) % 5 - 2) * r * 0.1;
+      ctx.beginPath();
+      ctx.arc(sx, sy, r * 0.05 + (i % 3) * r * 0.02, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  } else {
+    // Stripes
+    for (let i = -2; i <= 2; i++) {
+      ctx.beginPath();
+      ctx.moveTo(cx + i * r * 0.18 - r * 0.05, cy - r * 0.3);
+      ctx.lineTo(cx + i * r * 0.18 + r * 0.05, cy + r * 0.3);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function drawEvolutionExtras(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, t: number, animalId: string) {
+  switch (animalId) {
+    case "dog": {
+      // Bandana
+      ctx.fillStyle = "#e22";
+      ctx.beginPath();
+      ctx.moveTo(cx - r * 0.35, cy + r * 0.35);
+      ctx.lineTo(cx, cy + r * 0.55);
+      ctx.lineTo(cx + r * 0.35, cy + r * 0.35);
+      ctx.quadraticCurveTo(cx, cy + r * 0.3, cx - r * 0.35, cy + r * 0.35);
+      ctx.fill();
+      // Knot dots
+      ctx.fillStyle = "#fff";
+      circle(ctx, cx - r * 0.1, cy + r * 0.4, r * 0.025);
+      circle(ctx, cx + r * 0.1, cy + r * 0.4, r * 0.025);
+      break;
+    }
+    case "cat": {
+      // Tiger stripes on body
+      ctx.strokeStyle = "#555";
+      ctx.lineWidth = r * 0.04;
+      for (let i = -1; i <= 1; i++) {
+        ctx.beginPath();
+        ctx.moveTo(cx + i * r * 0.25 - r * 0.05, cy - r * 0.2);
+        ctx.quadraticCurveTo(cx + i * r * 0.25, cy, cx + i * r * 0.25 + r * 0.05, cy + r * 0.2);
+        ctx.stroke();
+      }
+      break;
+    }
+    case "lion": {
+      // Full majestic mane (extra layer)
+      ctx.fillStyle = "rgba(160, 100, 30, 0.5)";
+      const spikes = 20;
+      for (let i = 0; i < spikes; i++) {
+        const angle = (i / spikes) * Math.PI * 2;
+        const sx = cx + Math.cos(angle) * r * 1.3;
+        const sy = cy - r * 0.1 + Math.sin(angle) * r * 1.25;
+        circle(ctx, sx, sy, r * 0.2);
+      }
+      break;
+    }
+    case "dragon": {
+      // Fire aura
+      const flicker = Math.sin(t * 8) * 0.3 + 0.7;
+      const grad = ctx.createRadialGradient(cx, cy, r * 0.3, cx, cy, r * 1.4);
+      grad.addColorStop(0, `rgba(255, 100, 0, 0)`);
+      grad.addColorStop(0.6, `rgba(255, 80, 0, ${0.08 * flicker})`);
+      grad.addColorStop(1, `rgba(255, 50, 0, ${0.15 * flicker})`);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 1.4, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    }
+    case "panda": {
+      // Bamboo stick
+      ctx.strokeStyle = "#5a5";
+      ctx.lineWidth = r * 0.06;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(cx + r * 0.6, cy - r * 0.5);
+      ctx.lineTo(cx + r * 0.7, cy + r * 0.6);
+      ctx.stroke();
+      // Leaves
+      ctx.fillStyle = "#6b6";
+      for (let i = 0; i < 3; i++) {
+        const ly = cy - r * 0.4 + i * r * 0.3;
+        ctx.save();
+        ctx.translate(cx + r * 0.65, ly);
+        ctx.rotate(0.3 + Math.sin(t * 2 + i) * 0.1);
+        ellipse(ctx, r * 0.1, 0, r * 0.12, r * 0.04);
+        ctx.restore();
+      }
+      break;
+    }
+    case "penguin": {
+      // Bow tie
+      ctx.fillStyle = "#f44";
+      const bx = cx, by = cy + r * 0.05;
+      ctx.beginPath();
+      ctx.ellipse(bx - r * 0.1, by, r * 0.08, r * 0.05, -0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(bx + r * 0.1, by, r * 0.08, r * 0.05, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#c22";
+      circle(ctx, bx, by, r * 0.03);
+      break;
+    }
+    case "fox": {
+      // Scarf
+      ctx.fillStyle = "#48f";
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + r * 0.35, r * 0.5, r * 0.1, 0, 0, Math.PI);
+      ctx.fill();
+      // Dangling end
+      ctx.fillRect(cx + r * 0.3, cy + r * 0.35, r * 0.08, r * 0.25);
+      break;
+    }
+    case "rabbit": {
+      // Flower behind ear
+      ctx.fillStyle = "#f8a";
+      circle(ctx, cx + r * 0.35, cy - r * 0.85, r * 0.1);
+      ctx.fillStyle = "#ff0";
+      circle(ctx, cx + r * 0.35, cy - r * 0.85, r * 0.04);
+      break;
+    }
+    case "hamster": {
+      // Tiny cape
+      ctx.fillStyle = "rgba(150, 50, 200, 0.6)";
+      ctx.beginPath();
+      ctx.moveTo(cx - r * 0.4, cy - r * 0.1);
+      ctx.quadraticCurveTo(cx - r * 0.6, cy + r * 0.6, cx - r * 0.2, cy + r * 0.8);
+      ctx.lineTo(cx + r * 0.2, cy + r * 0.8);
+      ctx.quadraticCurveTo(cx + r * 0.6, cy + r * 0.6, cx + r * 0.4, cy - r * 0.1);
+      ctx.fill();
+      break;
+    }
+    case "frog": {
+      // Crown (frog prince)
+      const cw = r * 0.25, ch = r * 0.15;
+      ctx.fillStyle = "#ffd700";
+      ctx.beginPath();
+      ctx.moveTo(cx - cw, cy - r * 0.65);
+      ctx.lineTo(cx - cw, cy - r * 0.65 - ch);
+      ctx.lineTo(cx - cw * 0.3, cy - r * 0.65 - ch * 0.5);
+      ctx.lineTo(cx, cy - r * 0.65 - ch - r * 0.03);
+      ctx.lineTo(cx + cw * 0.3, cy - r * 0.65 - ch * 0.5);
+      ctx.lineTo(cx + cw, cy - r * 0.65 - ch);
+      ctx.lineTo(cx + cw, cy - r * 0.65);
+      ctx.closePath();
+      ctx.fill();
+      break;
+    }
+  }
+}
+
+function drawGlowOutline(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, t: number, stage: EvolutionStage) {
+  if (stage === 0) return;
+  ctx.save();
+  const alpha = 0.15 + Math.sin(t * 3) * 0.08;
+  if (stage === 1) {
+    ctx.strokeStyle = `rgba(150, 200, 255, ${alpha})`;
+    ctx.lineWidth = r * 0.06;
+  } else {
+    ctx.strokeStyle = `rgba(255, 215, 0, ${alpha + 0.1})`;
+    ctx.lineWidth = r * 0.08;
+  }
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 1.05, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
 /* ── Effect particles drawn on canvas ── */
 interface EffectParticle {
   x: number; y: number; vx: number; vy: number;
   life: number; maxLife: number;
-  type: "zzz" | "sparkle" | "heart" | "food";
+  type: "zzz" | "sparkle" | "heart" | "food" | "star";
 }
 
-export default function AnimalCanvas({ animalId, state, danger, accessory, mood = "neutral", className }: Props) {
+export default function AnimalCanvas({ animalId, state, danger, accessory, mood = "neutral", evolutionStage = 0, className }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const particlesRef = useRef<EffectParticle[]>([]);
   const lastStateRef = useRef<AnimalState>(state);
+  const prevStageRef = useRef<EvolutionStage>(evolutionStage);
   const timeRef = useRef(0);
   const rafRef = useRef(0);
+  const evolveScaleRef = useRef(1);
+
+  // Evolution burst on stage change
+  useEffect(() => {
+    if (evolutionStage > prevStageRef.current) {
+      const ps = particlesRef.current;
+      for (let i = 0; i < 12; i++) {
+        const angle = (i / 12) * Math.PI * 2;
+        ps.push({
+          x: 0.5, y: 0.45,
+          vx: Math.cos(angle) * 0.06,
+          vy: Math.sin(angle) * 0.06,
+          life: 1.5, maxLife: 1.5, type: "star"
+        });
+      }
+      // Scale pop
+      evolveScaleRef.current = 1.3;
+      const decay = () => {
+        evolveScaleRef.current = 1 + (evolveScaleRef.current - 1) * 0.9;
+        if (evolveScaleRef.current > 1.01) requestAnimationFrame(decay);
+        else evolveScaleRef.current = 1;
+      };
+      requestAnimationFrame(decay);
+    }
+    prevStageRef.current = evolutionStage;
+  }, [evolutionStage]);
 
   // Spawn particles on state change
   useEffect(() => {
@@ -711,7 +923,9 @@ export default function AnimalCanvas({ animalId, state, danger, accessory, mood 
       currentMood = mood; // Set module-level mood for drawEyes/drawMouth
       const cx = w * 0.5;
       const cy = h * 0.5;
-      const r = Math.min(w, h) * 0.28;
+      const baseR = Math.min(w, h) * 0.28;
+      const stageScale = [0.8, 0.9, 1.0][evolutionStage] * evolveScaleRef.current;
+      const r = baseR * stageScale;
 
       // Idle bounce
       let offsetY = 0;
@@ -732,6 +946,9 @@ export default function AnimalCanvas({ animalId, state, danger, accessory, mood 
       ctx2d.fillStyle = "rgba(0,0,0,0.08)";
       ellipse(ctx2d, cx, cy + r * 0.85, r * 0.6, r * 0.08);
 
+      // Evolution glow outline
+      drawGlowOutline(ctx2d, cx, drawCy, r, t, evolutionStage);
+
       // Draw animal
       ctx2d.save();
       if (state === "playing") {
@@ -745,7 +962,18 @@ export default function AnimalCanvas({ animalId, state, danger, accessory, mood 
 
       visual.drawExtras(ctx2d, cx, drawCy, r, t, state);
       visual.drawBody(ctx2d, cx, drawCy, r, t);
+
+      // Stage 1+: pattern overlay
+      if (evolutionStage >= 1) {
+        drawEvolutionPatterns(ctx2d, cx, drawCy, r, animalId);
+      }
+
       visual.drawFace(ctx2d, cx, drawCy, r, t, state);
+
+      // Stage 2: unique per-animal extras
+      if (evolutionStage >= 2) {
+        drawEvolutionExtras(ctx2d, cx, drawCy, r, t, animalId);
+      }
 
       // Draw accessory on top
       if (accessory) {
@@ -804,6 +1032,10 @@ export default function AnimalCanvas({ animalId, state, danger, accessory, mood 
           ctx2d.fillText("❤️", px, py);
         } else if (p.type === "food") {
           ctx2d.fillText("🍗", px, py);
+        } else if (p.type === "star") {
+          ctx2d.fillStyle = "#ffd700";
+          const starSz = sz * 0.8 * (p.life / p.maxLife);
+          drawStar(ctx2d, px, py, starSz);
         }
         ctx2d.globalAlpha = 1;
       }
@@ -830,7 +1062,7 @@ export default function AnimalCanvas({ animalId, state, danger, accessory, mood 
       cancelAnimationFrame(rafRef.current);
       ro.disconnect();
     };
-  }, [animalId, state, danger, accessory, mood]);
+  }, [animalId, state, danger, accessory, mood, evolutionStage]);
 
   return <canvas ref={canvasRef} className={className} style={{ width: "100%", height: "100%" }} />;
 }

@@ -13,7 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { purchaseItem, equipCosmetic, type StoreItem, type CosmeticSlot } from "@/lib/gem-store";
 import { toast } from "sonner";
 import AnimalCanvas from "./zoo-keeper/AnimalCanvas";
-import type { AnimalState, AccessoryType, AnimalMood } from "./zoo-keeper/AnimalCanvas";
+import type { AnimalState, AccessoryType, AnimalMood, EvolutionStage } from "./zoo-keeper/AnimalCanvas";
 
 /* ── Animal definitions ── */
 interface AnimalDef {
@@ -196,6 +196,20 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
 
   // Milestone tracking
   const lastMilestoneRef = useRef(0);
+  const prevEvolutionStageRef = useRef<EvolutionStage>(0);
+
+  // Derive evolution stage from score
+  const evolutionStage: EvolutionStage = score < 60 ? 0 : score < 180 ? 1 : 2;
+  const STAGE_NAMES = ["Baby", "Teen", "Adult"];
+
+  // Detect evolution transitions
+  useEffect(() => {
+    if (evolutionStage > prevEvolutionStageRef.current && phase === "play") {
+      playLevelUp();
+      toast.success(`Your ${animal?.name} evolved to ${STAGE_NAMES[evolutionStage]}! ⭐`);
+    }
+    prevEvolutionStageRef.current = evolutionStage;
+  }, [evolutionStage, phase, animal?.name]);
 
   /* ── Start game ── */
   const startGame = useCallback((a: AnimalDef) => {
@@ -210,6 +224,7 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
     gameOverRef.current = false;
     scoreRef.current = 0;
     lastMilestoneRef.current = 0;
+    prevEvolutionStageRef.current = 0;
     startTimeRef.current = performance.now();
     lastTickRef.current = performance.now();
     setPhase("play");
@@ -502,6 +517,9 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
         <div className="flex items-center gap-2">
           <span className="text-2xl">{animal?.emoji}</span>
           <span className="font-display text-sm tracking-wider text-foreground">{animal?.name}</span>
+          <span className="text-xs text-neon-yellow tracking-wider" title={STAGE_NAMES[evolutionStage]}>
+            {"★".repeat(evolutionStage + 1)}
+          </span>
         </div>
         <div className="flex items-center gap-3">
           <DifficultyBadge difficulty={difficulty} />
@@ -525,6 +543,7 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
           state={gameOver ? "dying" : animalState}
           danger={dangerStats.size > 0}
           accessory={activeAccessory}
+          evolutionStage={evolutionStage}
           mood={
             Object.values(stats).every(v => v > 75) ? "happy" :
             Object.values(stats).some(v => v < 25) ? "sad" : "neutral"
