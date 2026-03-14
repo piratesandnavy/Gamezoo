@@ -220,6 +220,9 @@ export default function Profile() {
         >
           <h2 className="font-display text-lg font-bold tracking-wide text-foreground flex items-center gap-2">
             <Swords className="h-5 w-5 text-neon-yellow" /> CHALLENGES
+            {activeChallengeCount > 0 && (
+              <span className="h-3 w-3 rounded-full bg-destructive animate-pulse" />
+            )}
           </h2>
           <div className="rounded-2xl gradient-card neon-border p-4">
             <ActiveChallenges />
