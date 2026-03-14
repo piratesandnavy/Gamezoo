@@ -38,6 +38,7 @@ export default function Profile() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [activeChallengeCount, setActiveChallengeCount] = useState(0);
   const [userAchievements, setUserAchievements] = useState<any[]>([]);
+  const [collectibleVisibleCount, setCollectibleVisibleCount] = useState(6);
 
   useEffect(() => {
     if (!user) return;
