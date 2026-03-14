@@ -9,6 +9,10 @@ let _ctx: AudioContext | null = null;
 let _masterGain: GainNode | null = null;
 let _muted = false;
 
+function vibrate(pattern: number | number[]) {
+  navigator?.vibrate?.(pattern);
+}
+
 function ctx(): AudioContext {
   if (!_ctx || _ctx.state === "closed") {
     _ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
