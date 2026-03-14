@@ -519,11 +519,11 @@ export default function GamePage() {
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className={
+                className={`${shakeClass} ${
                   isFullscreen && !isMobile && canAccess && GameComponent
                     ? "h-[calc(100vh-2rem)] w-auto aspect-square max-w-full rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
                     : "flex-1 min-h-0 rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
-                }
+                }`}
               >
                 {/* Enter Tesla Mode button (only when not fullscreen) */}
                 {!isMobile && !isFullscreen && canAccess && GameComponent && (
