@@ -112,6 +112,43 @@ export default function Index() {
 
   const { data: liveStats } = useGameLiveStats();
 
+  // Admin check
+  const { data: isAdmin } = useQuery({
+    queryKey: ["is-admin", user?.id],
+    enabled: !!user?.id,
+    staleTime: 5 * 60 * 1000,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user!.id)
+        .eq("role", "admin")
+        .maybeSingle();
+      return !!data;
+    },
+  });
+
+  // Fetch hidden games list
+  const { data: hiddenGameIds } = useQuery({
+    queryKey: ["hidden-games-list"],
+    enabled: isAuthenticated,
+    staleTime: 2 * 60 * 1000,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("hidden_games")
+        .select("game_id");
+      return new Set((data ?? []).map((d) => d.game_id));
+    },
+  });
+
+  const hiddenSet = hiddenGameIds ?? new Set<string>();
+
+  // Filter games based on visibility
+  const visibleGames = useMemo(() => {
+    if (isAdmin) return GAMES; // Admins see all
+    return GAMES.filter((g) => !hiddenSet.has(g.id));
+  }, [isAdmin, hiddenSet]);
+
   const getPlays = (g: typeof GAMES[0]) => liveStats?.[g.id]?.totalPlays ?? g.totalPlays;
   const getRating = (g: typeof GAMES[0]) => liveStats?.[g.id]?.avgRating ?? g.rating;
 
