@@ -574,18 +574,50 @@ const VISUALS: Record<string, AnimalVisual> = {
     },
     drawExtras(ctx, cx, cy, r, t) {
       const headCy = cy - r * 0.32;
+      const idle = activeIdle(t, 3, 7, 1.5, 4.5);
       // Long upright ears with pink inner
-      const earTwitch = Math.sin(t * 3) * 0.08;
+      let earTwitch = Math.sin(t * 3) * 0.08;
+      // Idle 0: Rapid nose twitch burst (ears twitch fast too)
+      if (idle && idle.index === 0) {
+        earTwitch = Math.sin(idle.progress * Math.PI * 12) * 0.2;
+      }
+      // Idle 2: Alert ears-up freeze
+      if (idle && idle.index === 2) {
+        earTwitch = -0.15; // ears straight up
+      }
       for (const side of [-1, 1]) {
         ctx.save();
         ctx.translate(cx + side * r * 0.18, headCy - r * 0.3);
         ctx.rotate(side * (0.1 + earTwitch));
         gradientFill(ctx, 0, -r * 0.4, r * 0.12, "#f0e8e0", "#d8d0c8");
         ellipse(ctx, 0, -r * 0.35, r * 0.12, r * 0.42);
-        // Pink inner
         ctx.fillStyle = "#f0b0b0";
         ellipse(ctx, 0, -r * 0.35, r * 0.07, r * 0.32);
         ctx.restore();
+      }
+      // Idle 0: Nose twitch visual
+      if (idle && idle.index === 0) {
+        const noseWiggle = Math.sin(idle.progress * Math.PI * 14) * r * 0.015;
+        ctx.fillStyle = "#e8a";
+        ellipse(ctx, cx + noseWiggle, headCy + r * 0.04, r * 0.06, r * 0.04);
+      }
+      // Idle 1: Thumps hind foot
+      if (idle && idle.index === 1) {
+        const thump = Math.abs(Math.sin(idle.progress * Math.PI * 5));
+        const footY = cy + r * 0.65 - thump * r * 0.08;
+        ctx.fillStyle = "#d8d0c8";
+        ellipse(ctx, cx + r * 0.4, footY, r * 0.2, r * 0.1);
+        // Impact lines
+        if (thump < 0.3) {
+          ctx.strokeStyle = "rgba(150,140,130,0.5)";
+          ctx.lineWidth = r * 0.015;
+          for (let i = -1; i <= 1; i++) {
+            ctx.beginPath();
+            ctx.moveTo(cx + r * 0.4 + i * r * 0.08, cy + r * 0.72);
+            ctx.lineTo(cx + r * 0.4 + i * r * 0.12, cy + r * 0.78);
+            ctx.stroke();
+          }
+        }
       }
       // Cotton ball tail
       ctx.fillStyle = "#fff";
