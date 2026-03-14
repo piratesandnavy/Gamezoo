@@ -9,6 +9,8 @@ import { useScreenShake } from "@/hooks/use-screen-shake";
 import { playCapture, playScore, playGameOver, playLevelUp, playInvalid, playMatch, playCheck } from "@/lib/game-sounds";
 import { Crown, Lock } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
+import AnimalCanvas from "./zoo-keeper/AnimalCanvas";
+import type { AnimalState } from "./zoo-keeper/AnimalCanvas";
 
 /* ── Animal definitions ── */
 interface AnimalDef {
@@ -84,7 +86,9 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
   const [cooldowns, setCooldowns] = useState<Record<string, number>>({});
   const [particles, setParticles] = useState<Particle[]>([]);
   const [dangerStats, setDangerStats] = useState<Set<string>>(new Set());
+  const [animalState, setAnimalState] = useState<AnimalState>("idle");
   const particleIdRef = useRef(0);
+  const actionTimerRef = useRef<number | null>(null);
 
   const scoreRef = useRef(0);
   const statsRef = useRef(stats);
@@ -231,11 +235,21 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
     else if (action.id === "play") playScore();
     else playCapture();
 
+    // Set canvas animation state
+    const stateMap: Record<string, AnimalState> = { feed: "eating", wash: "washing", play: "playing", sleep: "sleeping" };
+    setAnimalState(stateMap[action.id] || "idle");
+    if (actionTimerRef.current) clearTimeout(actionTimerRef.current);
+
     // Sleep mechanic
     if (action.id === "sleep") {
       setSleeping(true);
       if (sleepTimerRef.current) clearTimeout(sleepTimerRef.current);
-      sleepTimerRef.current = window.setTimeout(() => setSleeping(false), 3000);
+      sleepTimerRef.current = window.setTimeout(() => {
+        setSleeping(false);
+        setAnimalState("idle");
+      }, 3000);
+    } else {
+      actionTimerRef.current = window.setTimeout(() => setAnimalState(prev => prev === "sleeping" ? "sleeping" : "idle"), 1500);
     }
 
     // Particles
@@ -283,7 +297,9 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
                     {locked ? <Lock className="w-3.5 h-3.5 text-muted-foreground" /> : <Crown className="w-3.5 h-3.5 text-neon-yellow" />}
                   </span>
                 )}
-                <span className="text-3xl">{a.emoji}</span>
+                <div className="w-16 h-16 rounded-lg overflow-hidden">
+                  <AnimalCanvas animalId={a.id} state="idle" danger={false} className="w-full h-full" />
+                </div>
                 <span className="font-display text-xs tracking-wider text-foreground">{a.name}</span>
                 <span className="text-[9px] text-muted-foreground text-center leading-tight">{a.desc}</span>
               </motion.button>
@@ -321,58 +337,13 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
       })()}
 
       {/* Animal display */}
-      <div className="relative w-full aspect-square max-h-[200px] rounded-2xl bg-card/60 border border-border/40 flex items-center justify-center overflow-hidden">
-        {/* Background mood */}
-        <div className={`absolute inset-0 transition-colors duration-700 ${
-          dangerStats.size > 0
-            ? "bg-destructive/10"
-            : sleeping
-              ? "bg-primary/5"
-              : "bg-transparent"
-        }`} />
-
-        {/* Animal */}
-        <motion.span
-          className="text-7xl sm:text-8xl select-none relative z-10"
-          animate={
-            sleeping
-              ? { y: [0, 4, 0], rotate: [-2, 2, -2] }
-              : gameOver
-                ? { opacity: 0, scale: 0.3, y: -60 }
-                : { y: [0, -8, 0], scale: [1, 1.02, 1] }
-          }
-          transition={sleeping ? { duration: 2, repeat: Infinity } : gameOver ? { duration: 0.8 } : { duration: 1.5, repeat: Infinity }}
-        >
-          {animal?.emoji}
-        </motion.span>
-
-        {/* Sleep overlay */}
-        {sleeping && (
-          <motion.div
-            className="absolute top-4 right-6 text-3xl z-20"
-            animate={{ y: [-10, -30], opacity: [1, 0] }}
-            transition={{ duration: 1.5, repeat: Infinity }}
-          >
-            💤
-          </motion.div>
-        )}
-
-        {/* Particles */}
-        <AnimatePresence>
-          {particles.map(p => (
-            <motion.span
-              key={p.id}
-              className="absolute text-2xl pointer-events-none z-20"
-              style={{ left: `${p.x}%`, top: `${p.y}%` }}
-              initial={{ scale: 0, opacity: 1 }}
-              animate={{ scale: 1.5, opacity: 0, y: -40 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 1 }}
-            >
-              {p.emoji}
-            </motion.span>
-          ))}
-        </AnimatePresence>
+      <div className="relative w-full aspect-square max-h-[240px] rounded-2xl bg-card/60 border border-border/40 overflow-hidden">
+        <AnimalCanvas
+          animalId={animal?.id || "dog"}
+          state={gameOver ? "dying" : animalState}
+          danger={dangerStats.size > 0}
+          className="w-full h-full"
+        />
       </div>
 
       {/* Stat bars */}
