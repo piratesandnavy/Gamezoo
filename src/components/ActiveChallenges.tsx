@@ -149,7 +149,7 @@ export default function ActiveChallenges() {
           <Swords className="h-6 w-6 text-muted-foreground mx-auto mb-2 group-hover:text-primary transition-colors" />
           <p className="text-sm text-muted-foreground group-hover:text-foreground transition-colors">No challenges yet. Tap to pick a game!</p>
         </div>
-        <GamePickerModal open={pickerOpen} onOpenChange={setPickerOpen} />
+        <GamePickerModal open={pickerOpen} onOpenChange={setPickerOpen} mode="challenge" />
       </>
     );
   }

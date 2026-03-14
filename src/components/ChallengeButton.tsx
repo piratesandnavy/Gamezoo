@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Swords, Copy, Gem, Loader2, ShoppingCart, ArrowLeft } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -15,10 +15,16 @@ const GEM_PACKS = [
   { amount: 1200, price: "$7.99", priceId: "price_1T9wSJJ1lLcvh7oPq2c9Fk3m", popular: false },
 ];
 
-export default function ChallengeButton({ gameId, gameTitle }: { gameId: string; gameTitle: string }) {
+export default function ChallengeButton({ gameId, gameTitle, autoOpen = false }: { gameId: string; gameTitle: string; autoOpen?: boolean }) {
   const { user, isAuthenticated } = useAuth();
   const { createChallenge } = useChallenge();
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (autoOpen && isAuthenticated) {
+      setOpen(true);
+    }
+  }, [autoOpen, isAuthenticated]);
   const [wager, setWager] = useState(25);
   const [creating, setCreating] = useState(false);
   const [challengeLink, setChallengeLink] = useState<string | null>(null);

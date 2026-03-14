@@ -218,6 +218,7 @@ export default function GamePage() {
   const [searchParams] = useSearchParams();
   const isDaily = searchParams.get("daily") === "true";
   const dailyInfo = useMemo(() => isDaily ? getDailyChallengeInfo() : null, [isDaily]);
+  const openChallenge = location.state?.openChallenge === true;
   const { user, isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
   const game = GAMES.find((g) => g.id === gameId);
@@ -617,7 +618,7 @@ export default function GamePage() {
                 </div>
               </div>
               <BugReportForm defaultGameName={game.title} />
-              <ShareButton gameTitle={game.title} gameId={game.id} />
+              <ShareButton gameTitle={game.title} gameId={game.id} autoOpenChallenge={openChallenge} />
             </div>
           )}
         </div>
@@ -628,7 +629,7 @@ export default function GamePage() {
             <BugReportForm defaultGameName={game.title} />
           </div>
           <div className="flex-1 min-w-0">
-            <ShareButton gameTitle={game.title} gameId={game.id} />
+            <ShareButton gameTitle={game.title} gameId={game.id} autoOpenChallenge={openChallenge} />
           </div>
         </div>
       </div>
