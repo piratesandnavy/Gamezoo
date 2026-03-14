@@ -4,7 +4,7 @@ import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
 import { Navigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Calendar, Crown, Pencil, X, Check, Rocket, Zap, ArrowUpRight, Camera, Copy, Gift, Users, Gem, Star, Trophy, Sparkles, QrCode, ShieldCheck, CheckCircle, Swords, Award } from "lucide-react";
+import { Calendar, Crown, Pencil, X, Check, Rocket, Zap, ArrowUpRight, Camera, Copy, Gift, Users, Gem, Star, Trophy, Sparkles, QrCode, ShieldCheck, CheckCircle, Swords, Award, Diamond, ShoppingBag } from "lucide-react";
 import StatsBar from "@/components/StatsBar";
 import ActiveChallenges from "@/components/ActiveChallenges";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,8 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { ACHIEVEMENTS, fetchUserAchievements } from "@/lib/achievements";
 import { GAMES } from "@/lib/games-data";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { GemShopContent } from "@/components/GemShop";
 
 const rarityColors: Record<string, string> = {
   common: "bg-muted text-muted-foreground border-border",
@@ -247,33 +249,57 @@ export default function Profile() {
           </div>
         </motion.div>
 
-        {/* Collectibles */}
+        {/* Collectibles & Shop */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
           className="space-y-4"
         >
-          <h2 className="font-display text-lg font-bold tracking-wide text-foreground flex items-center gap-2">
-            <ShieldCheck className="h-5 w-5 text-primary" />
-            COLLECTIBLES
-          </h2>
-          {user.collectibles.length > 0 ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              {user.collectibles.map((c) => (
-                <div
-                  key={c.id}
-                  className={`rounded-xl p-4 text-center space-y-1 ${rarityColors[c.rarity]}`}
-                >
-                  <span className="text-3xl">{c.icon}</span>
-                  <p className="text-sm font-medium">{c.name}</p>
-                  <p className="text-[10px] font-display tracking-widest uppercase opacity-70">{c.rarity}</p>
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-lg font-bold tracking-wide text-foreground flex items-center gap-2">
+              <ShieldCheck className="h-5 w-5 text-primary" />
+              COLLECTIBLES
+            </h2>
+            <span className="flex items-center gap-1 rounded-full bg-neon-yellow/10 border border-neon-yellow/30 px-3 py-1 text-sm font-display text-neon-yellow">
+              <Diamond className="h-3.5 w-3.5" />
+              {user.gems.toLocaleString()}
+            </span>
+          </div>
+
+          <Tabs defaultValue="collection" className="w-full">
+            <TabsList className="w-full bg-muted/30 border border-border/30">
+              <TabsTrigger value="collection" className="flex-1 font-display text-[10px] tracking-widest data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
+                🎒 MY COLLECTION
+              </TabsTrigger>
+              <TabsTrigger value="shop" className="flex-1 font-display text-[10px] tracking-widest data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
+                <ShoppingBag className="h-3 w-3 mr-1" /> SHOP
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="collection">
+              {user.collectibles.length > 0 ? (
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {user.collectibles.map((c) => (
+                    <div
+                      key={c.id}
+                      className={`rounded-xl p-4 text-center space-y-1 ${rarityColors[c.rarity]}`}
+                    >
+                      <span className="text-3xl">{c.icon}</span>
+                      <p className="text-sm font-medium">{c.name}</p>
+                      <p className="text-[10px] font-display tracking-widest uppercase opacity-70">{c.rarity}</p>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-sm text-muted-foreground">Play games to earn collectibles!</p>
-          )}
+              ) : (
+                <p className="text-sm text-muted-foreground py-6 text-center">Play games to earn collectibles!</p>
+              )}
+            </TabsContent>
+
+            <TabsContent value="shop">
+              <GemShopContent />
+            </TabsContent>
+          </Tabs>
         </motion.div>
 
         {/* Achievements */}

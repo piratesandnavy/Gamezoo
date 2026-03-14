@@ -1,17 +1,15 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/lib/auth-context";
-import { User, LogOut, Crown, Volume2, VolumeOff, Joystick, Diamond } from "lucide-react";
+import { User, LogOut, Crown, Volume2, VolumeOff, Joystick } from "lucide-react";
 import giraffeLogo from "@/assets/giraffe-logo.png";
 import { Button } from "@/components/ui/button";
 import { setMuted, isMuted } from "@/lib/game-sounds";
 import { supabase } from "@/integrations/supabase/client";
-import GemShop from "@/components/GemShop";
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
   const [hasOpenChallenges, setHasOpenChallenges] = useState(false);
-  const [shopOpen, setShopOpen] = useState(false);
 
   useEffect(() => {
     if (!user) { setHasOpenChallenges(false); return; }
@@ -84,17 +82,6 @@ export default function Navbar() {
         </div>
 
         <div className="flex items-center gap-1.5">
-          {/* Gem balance + shop trigger */}
-          {isAuthenticated && user && (
-            <button
-              onClick={() => setShopOpen(true)}
-              className="flex items-center gap-1 rounded-full bg-neon-yellow/10 border border-neon-yellow/30 px-2.5 py-1 text-xs font-display text-neon-yellow hover:bg-neon-yellow/20 transition-colors"
-              title="Open Gem Shop"
-            >
-              <Diamond className="h-3 w-3" />
-              {user.gems.toLocaleString()}
-            </button>
-          )}
           <Button variant="ghost" size="icon" onClick={toggleMute} className="text-muted-foreground hover:text-foreground" title={muted ? "Unmute sounds" : "Mute sounds"}>
             {muted ? <VolumeOff className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
           </Button>
@@ -143,7 +130,6 @@ export default function Navbar() {
           )}
         </div>
       </div>
-      <GemShop isOpen={shopOpen} onClose={() => setShopOpen(false)} />
     </nav>
   );
 }
