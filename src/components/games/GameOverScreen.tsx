@@ -212,6 +212,31 @@ function playWinSound() {
   } catch {}
 }
 
+/* ── Consumable availability by game type ── */
+const GAME_CONSUMABLES: Record<string, ConsumableKey[]> = {
+  // Speed/action games get revive + slow time
+  snake: ["revive", "slow_time"],
+  tetris: ["revive", "slow_time"],
+  asteroids: ["revive", "slow_time"],
+  pacman: ["revive"],
+  "space-invaders": ["revive"],
+  breakout: ["revive"],
+  frogger: ["revive"],
+  galaga: ["revive"],
+  centipede: ["revive"],
+  pong: ["revive"],
+  pinball: ["revive"],
+  // Puzzle games get hints
+  sudoku: ["hint"],
+  crossword: ["hint"],
+  minesweeper: ["hint"],
+  mahjong: ["hint"],
+  // Combo games get score shield
+  "gem-swap": ["revive", "score_shield"],
+  "crystal-chain": ["revive", "score_shield"],
+  "sugar-smash": ["revive", "score_shield"],
+};
+
 /* ── Component ── */
 interface GameOverScreenProps {
   gameId: string;
@@ -219,6 +244,7 @@ interface GameOverScreenProps {
   isWin?: boolean;
   statLine?: string;
   onRestart: () => void;
+  onRevive?: () => void;
   durationSeconds?: number;
 }
 
