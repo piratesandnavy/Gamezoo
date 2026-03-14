@@ -388,7 +388,7 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
                   </span>
                 )}
                 <div className="w-16 h-16 rounded-lg overflow-hidden">
-                  <AnimalCanvas animalId={a.id} state="idle" danger={false} className="w-full h-full" />
+                  <AnimalCanvas animalId={a.id} state="idle" danger={false} accessory={activeAccessory} className="w-full h-full" />
                 </div>
                 <span className="font-display text-xs tracking-wider text-foreground">{a.name}</span>
                 <span className="text-[9px] text-muted-foreground text-center leading-tight">{a.desc}</span>
