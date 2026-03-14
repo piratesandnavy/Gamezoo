@@ -98,7 +98,7 @@ function drawEyes(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: numb
   }
 }
 
-function drawMouth(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, state: AnimalState, t: number) {
+function drawMouth(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, state: AnimalState, t: number, mood: AnimalMood = "neutral") {
   const mouthY = cy + r * 0.2;
   ctx.strokeStyle = "#333";
   ctx.lineWidth = r * 0.03;
@@ -111,8 +111,23 @@ function drawMouth(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: num
     ctx.beginPath();
     ctx.ellipse(cx, mouthY + open * 0.3, r * 0.1, open + r * 0.02, 0, 0, Math.PI * 2);
     ctx.fill();
+  } else if (mood === "happy") {
+    // Big smile with open mouth
+    ctx.fillStyle = "#c44";
+    ctx.beginPath();
+    ctx.arc(cx, mouthY - r * 0.03, r * 0.12, 0.1, Math.PI - 0.1);
+    ctx.fill();
+    // Smile outline
+    ctx.beginPath();
+    ctx.arc(cx, mouthY - r * 0.03, r * 0.12, 0.1, Math.PI - 0.1);
+    ctx.stroke();
+  } else if (mood === "sad") {
+    // Frown - inverted smile
+    ctx.beginPath();
+    ctx.arc(cx, mouthY + r * 0.1, r * 0.1, Math.PI + 0.3, -0.3);
+    ctx.stroke();
   } else {
-    // Smile
+    // Neutral smile
     ctx.beginPath();
     ctx.arc(cx, mouthY - r * 0.05, r * 0.1, 0.2, Math.PI - 0.2);
     ctx.stroke();
