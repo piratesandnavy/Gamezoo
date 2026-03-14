@@ -8,7 +8,7 @@ import GameCard from "@/components/GameCard";
 import SuggestGameForm from "@/components/SuggestGameForm";
 import BugReportForm from "@/components/BugReportForm";
 
-import StatsBar from "@/components/StatsBar";
+
 import {
   Gamepad2, Sparkles, Clock, TrendingUp, Toilet,
   Sword, Shield, Trophy, Target, Zap, Flame, Crown, Dice1,
