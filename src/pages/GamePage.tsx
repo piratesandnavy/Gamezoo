@@ -261,7 +261,7 @@ export default function GamePage() {
     // Check daily challenge completion
     if (isDaily && dailyInfo && score >= dailyInfo.target) {
       markDailyComplete(dailyInfo.storageKey);
-      triggerConfetti();
+      fireConfetti();
       toast.success("🎉 Daily Challenge Complete!");
     }
 
