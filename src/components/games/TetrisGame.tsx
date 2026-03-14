@@ -410,7 +410,7 @@ export default function TetrisGame({ gameId, onGameOver }: GameComponentProps) {
       {/* Board */}
       <div className="flex-1 min-h-0 flex flex-col items-center justify-center relative">
         <div
-          className={`grid gap-0 rounded-lg overflow-hidden border border-border/30 relative ${dangerActive ? "shadow-[inset_0_0_20px_hsl(0_80%_50%/0.15)]" : ""}`}
+          className={`grid gap-0 rounded-lg overflow-hidden border border-border/30 relative bg-muted/20 ${dangerActive ? "shadow-[inset_0_0_20px_hsl(0_80%_50%/0.15)]" : ""}`}
           style={{
             gridTemplateColumns: `repeat(${COLS}, 1fr)`,
             aspectRatio: "10 / 20",
