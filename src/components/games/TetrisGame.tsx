@@ -392,9 +392,9 @@ export default function TetrisGame({ gameId, onGameOver }: GameComponentProps) {
   const dangerActive = board.slice(0, 5).some(row => row.some(c => c !== null));
 
   return (
-    <div className={`flex flex-col h-full w-full gap-2 touch-none ${shakeClass}`}>
+    <div className={`flex flex-col w-full gap-1 touch-none ${shakeClass}`}>
       {/* HUD */}
-      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-3 py-2 text-sm flex-shrink-0">
+      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-3 py-1.5 text-sm flex-shrink-0">
         <PiecePreview shape={holdIdx !== null ? SHAPES[holdIdx] : null} ci={holdIdx ?? 0} label="Hold" />
         <div className="flex flex-col items-center">
           <span className="font-display text-primary text-xs">LVL {level}</span>
@@ -414,8 +414,7 @@ export default function TetrisGame({ gameId, onGameOver }: GameComponentProps) {
           style={{
             gridTemplateColumns: `repeat(${COLS}, 1fr)`,
             aspectRatio: "10 / 20",
-            height: "min(65vh, calc(100% - 10px))",
-            maxHeight: "65vh",
+            height: "60vh",
             width: "auto",
           }}
         >
