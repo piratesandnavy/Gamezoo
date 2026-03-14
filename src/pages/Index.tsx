@@ -214,7 +214,7 @@ export default function Index() {
             transition={{ duration: 0.5 }}
             className="inline-flex items-center gap-2 rounded-full bg-primary/10 neon-border px-4 py-1.5 text-xs font-display tracking-widest text-primary"
           >
-            <Sparkles className="h-3 w-3" /> YOUR GAME UNIVERSE
+            <Sparkles className="h-3 w-3" /> WEB'S WEIRDEST GAME UNIVERSE
           </motion.div>
 
           <motion.h1
