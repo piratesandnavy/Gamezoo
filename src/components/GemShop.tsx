@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Diamond, Sparkles, Lock, Check } from "lucide-react";
+import { Diamond, Sparkles, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth-context";
 import { toast } from "@/hooks/use-toast";
