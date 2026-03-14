@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, ChevronUp, Circle } from "lucide-react";
 import type { GameComponentProps } from "@/pages/GamePage";
 import GameOverScreen from "@/components/games/GameOverScreen";
+import { useSpaceStart } from "@/hooks/use-space-start";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
@@ -109,6 +110,8 @@ export default function AsteroidsGame({ gameId, onGameOver }: GameComponentProps
     stateRef.current={px:W/2,py:H/2,angle:0,dx:0,dy:0,asteroids:[],bullets:[],nextId:0};
     setScore(0);setGameOver(false);setStarted(true);
   };
+
+  useSpaceStart(restart, !started);
 
   if(!started){
     return(

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { useSpaceStart } from "@/hooks/use-space-start";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
@@ -111,6 +112,8 @@ export default function SpaceInvadersGame({ gameId, onGameOver }: GameComponentP
     savedRef.current = false; startRef.current = Date.now();
     setPx(6); setBullets([]); setInvaders(createWave(1, 0.5)); setInvDir(1); setScore(0); setWave(1); setGameOver(false); setStarted(true);
   };
+
+  useSpaceStart(restart, !started);
 
   const shoot = useCallback(() => { playShoot(); setBullets(b => b.length < 3 ? [...b, {x: pxRef.current, y: ROWS - 2}] : b); }, []);
 

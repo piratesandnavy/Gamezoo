@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { useSpaceStart } from "@/hooks/use-space-start";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
@@ -101,6 +102,8 @@ export default function BreakoutGame({ gameId, onGameOver }: GameComponentProps)
     stateRef.current = {px:W/2,ball:{x:W/2,y:H-40,dx:2,dy:-2},bricks:createBricks()};
     setScore(0); setLives(3); setGameOver(false); setStarted(true);
   };
+
+  useSpaceStart(restart, !started);
 
   if (!started) {
     return (

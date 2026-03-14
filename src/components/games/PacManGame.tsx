@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import GameOverScreen from "@/components/games/GameOverScreen";
+import { useSpaceStart } from "@/hooks/use-space-start";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
@@ -311,6 +312,8 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
   };
 
   const restart = () => startLevel(level);
+
+  useSpaceStart(restart, !started);
 
   if (!started) {
     return (

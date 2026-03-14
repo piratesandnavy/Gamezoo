@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import GameOverScreen from "@/components/games/GameOverScreen";
+import { useSpaceStart } from "@/hooks/use-space-start";
 import { playEat, playMove, playHit, playGameOver } from "@/lib/game-sounds";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
@@ -82,6 +83,8 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
     const s = [{x:7,y:7}];
     setSnake(s); setFood(randomFood(s)); setDir({x:1,y:0}); setScore(0); setGameOver(false); setSpeedBonus(0); setStarted(true);
   };
+
+  useSpaceStart(restart, !started);
 
   const changeDir = (d: {x:number;y:number}) => {
     if (d.x !== -dirRef.current.x || d.y !== -dirRef.current.y) { playMove(); setDir(d); }
