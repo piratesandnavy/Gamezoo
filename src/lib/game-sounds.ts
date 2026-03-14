@@ -79,6 +79,7 @@ export function playSelect() {
 
 /** Satisfying capture / clear — ascending two-note chime */
 export function playCapture() {
+  vibrate(40);
   if (_muted) return;
   const t = ctx().currentTime;
   osc("sine", 523, 0.15, 0.15, t);
