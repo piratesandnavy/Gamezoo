@@ -577,7 +577,7 @@ export const GAMES: Game[] = [
   {
     id: "cannon-critters",
     title: "Cannon Critters",
-    description: "Aim your cannon, set the angle, and blast away piggy targets! A different twist on flinging physics.",
+    description: "Launch angry critters from a cannon at fortresses! Physics-based destruction with pixel-art birds, brick cracking, and satisfying demolition! 🐦💥",
     genre: "Physics",
     tier: "free",
     playerCount: "2.8K",
@@ -681,7 +681,7 @@ export const GAMES: Game[] = [
   {
     id: "fort-fauna",
     title: "Fort Fauna",
-    description: "Deploy archers, shields, and mages to defend your medieval fort from goblins and trolls!",
+    description: "Build towers to defend against waves of bunnies, foxes & bears! Hand-drawn art style with upgradeable defenses! 🏰",
     genre: "Tower Defense",
     tier: "free",
     playerCount: "4.2K",
@@ -1097,8 +1097,8 @@ export const GAMES: Game[] = [
   {
     id: "street-dash",
     title: "Street Dash",
-    description: "Skateboard through the city! Double-jump over cars, signs, and hydrants. Collect coins! 🛹",
-    genre: "Arcade",
+    description: "Dash through a sunset cityscape! Lane-switch to dodge traffic, jump obstacles & collect coins. Detailed buildings, animated runner & combo scoring! 🏃",
+    genre: "Racing",
     tier: "free",
     playerCount: "7.2K",
     totalPlays: 94000,
