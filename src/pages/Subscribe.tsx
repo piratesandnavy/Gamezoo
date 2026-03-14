@@ -37,7 +37,7 @@ const plans = [
     color: "accent",
     border: "border border-accent/30",
     glow: "glow-purple",
-    features: ["All games unlocked", "Early access to new games", "Legendary collectibles", "5x points multiplier", "Custom profile themes", "VIP support & Discord role"],
+    features: ["All games unlocked", "Early access to new games", "Legendary collectibles", "5x points multiplier", "Custom profile themes", "VIP Club & Discord role"],
   },
 ];
 
