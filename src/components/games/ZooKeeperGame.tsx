@@ -6,11 +6,14 @@ import { useDifficulty, BASE_MULTIPLIERS } from "@/hooks/use-difficulty";
 import DifficultyPicker from "./DifficultyPicker";
 import DifficultyBadge from "./DifficultyBadge";
 import { useScreenShake } from "@/hooks/use-screen-shake";
-import { playCapture, playScore, playGameOver, playLevelUp, playInvalid, playMatch, playCheck } from "@/lib/game-sounds";
-import { Crown, Lock } from "lucide-react";
+import { playCapture, playScore, playGameOver, playLevelUp, playInvalid, playMatch, playCheck, playUIClick } from "@/lib/game-sounds";
+import { Crown, Lock, Diamond, ShoppingBag } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
+import { supabase } from "@/integrations/supabase/client";
+import { purchaseItem, equipCosmetic, type StoreItem, type CosmeticSlot } from "@/lib/gem-store";
+import { toast } from "sonner";
 import AnimalCanvas from "./zoo-keeper/AnimalCanvas";
-import type { AnimalState } from "./zoo-keeper/AnimalCanvas";
+import type { AnimalState, AccessoryType } from "./zoo-keeper/AnimalCanvas";
 
 /* ── Animal definitions ── */
 interface AnimalDef {
