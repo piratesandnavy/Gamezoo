@@ -1097,8 +1097,8 @@ export const GAMES: Game[] = [
   {
     id: "street-dash",
     title: "Street Dash",
-    description: "Skateboard through the city! Double-jump over cars, signs, and hydrants. Collect coins! 🛹",
-    genre: "Arcade",
+    description: "Dash through a sunset cityscape! Lane-switch to dodge traffic, jump obstacles & collect coins. Detailed buildings, animated runner & combo scoring! 🏃",
+    genre: "Racing",
     tier: "free",
     playerCount: "7.2K",
     totalPlays: 94000,
