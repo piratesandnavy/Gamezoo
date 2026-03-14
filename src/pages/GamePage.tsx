@@ -443,6 +443,14 @@ export default function GamePage() {
         {/* Challenge banner */}
         <ChallengeBanner />
 
+        {/* Daily challenge banner */}
+        {isDaily && dailyInfo && (
+          <div className="flex items-center gap-2 rounded-lg border border-accent/30 bg-accent/10 px-3 py-2">
+            <span className="font-display text-[10px] tracking-[0.2em] text-accent">📅 DAILY CHALLENGE</span>
+            <span className="text-xs text-muted-foreground">Score {dailyInfo.target}+ to complete</span>
+          </div>
+        )}
+
         {/* Inline stats bar */}
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1.5 rounded-lg bg-muted/40 px-3 py-1.5">

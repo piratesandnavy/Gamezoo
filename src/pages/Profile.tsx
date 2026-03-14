@@ -67,6 +67,7 @@ export default function Profile() {
       .eq("referrer_id", user.id)
       .then(({ count }) => setReferralCount(count ?? 0));
     fetchMilestones();
+    fetchUserAchievements(user.id).then(setUserAchievements);
   }, [user, fetchMilestones]);
 
   const handleClaimMilestone = async (milestoneCount: number, reward: string, gemAmount: number) => {
