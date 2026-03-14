@@ -11,6 +11,7 @@ interface Props {
   state: AnimalState;
   danger: boolean;
   accessory?: AccessoryType;
+  mood?: AnimalMood;
   className?: string;
 }
 
