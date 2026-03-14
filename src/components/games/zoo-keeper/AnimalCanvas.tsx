@@ -244,33 +244,61 @@ const VISUALS: Record<string, AnimalVisual> = {
         ctx.fill();
       }
     },
-    drawExtras(ctx, cx, cy, r, t) {
+    drawExtras(ctx, cx, cy, r, t, state) {
       const headCy = cy - r * 0.3;
       // Floppy ears with gradient
-      const earWag = Math.sin(t * 2) * 0.12;
+      const idle = activeIdle(t, 3, 7, 2, 0);
+      let earWag = Math.sin(t * 2) * 0.12;
+      // Idle 0: Head tilt + ear perk
+      let headTilt = 0;
+      if (idle && idle.index === 0) {
+        headTilt = Math.sin(idle.progress * Math.PI) * 0.2;
+        earWag = -0.3 + Math.sin(idle.progress * Math.PI * 2) * 0.15;
+      }
       for (const side of [-1, 1]) {
         ctx.save();
         ctx.translate(cx + side * r * 0.4, headCy - r * 0.25);
-        ctx.rotate(side * (0.5 + earWag));
+        const earExtra = (idle && idle.index === 0 && side === 1) ? -0.35 * Math.sin(idle.progress * Math.PI) : 0;
+        ctx.rotate(side * (0.5 + earWag) + earExtra);
         gradientFill(ctx, 0, 0, r * 0.3, "#b07838", "#8a5828");
         ellipse(ctx, 0, r * 0.1, r * 0.15, r * 0.32);
-        // Inner ear
         ctx.fillStyle = "#d4a870";
         ellipse(ctx, 0, r * 0.12, r * 0.08, r * 0.2);
         ctx.restore();
+      }
+      // Idle 1: Scratches ear with hind leg
+      if (idle && idle.index === 1) {
+        const p = idle.progress;
+        const scratchX = cx + r * 0.45;
+        const scratchY = headCy + Math.sin(p * Math.PI * 6) * r * 0.06;
+        ctx.fillStyle = "#a06830";
+        ctx.beginPath();
+        ctx.roundRect(scratchX - r * 0.06, scratchY - r * 0.1, r * 0.12, r * 0.35, r * 0.04);
+        ctx.fill();
+        ctx.fillStyle = "#8a5828";
+        ellipse(ctx, scratchX, scratchY - r * 0.1, r * 0.08, r * 0.05);
       }
       // Wagging tail with fur detail
       ctx.strokeStyle = "#b07838";
       ctx.lineWidth = r * 0.1;
       ctx.lineCap = "round";
-      const tailWag = Math.sin(t * 6) * 0.5;
+      // Idle 2: Panting — faster tail wag
+      const wagSpeed = (idle && idle.index === 2) ? 12 : 6;
+      const tailWag = Math.sin(t * wagSpeed) * 0.5;
       ctx.beginPath();
       ctx.moveTo(cx + r * 0.6, cy + r * 0.05);
       ctx.quadraticCurveTo(cx + r * 1.0 + tailWag * r * 0.2, cy - r * 0.3, cx + r * 0.85, cy - r * 0.55);
       ctx.stroke();
-      // Tail tip fur
       ctx.fillStyle = "#e8c88a";
       circle(ctx, cx + r * 0.85, cy - r * 0.55, r * 0.06);
+      // Idle 2: Panting tongue bounce
+      if (idle && idle.index === 2) {
+        const bounce = Math.abs(Math.sin(idle.progress * Math.PI * 8));
+        ctx.fillStyle = "#e55";
+        ctx.beginPath();
+        ctx.ellipse(cx + r * 0.05, headCy + r * 0.28 + bounce * r * 0.06, r * 0.06, r * 0.12 + bounce * r * 0.04, 0.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
   },
   cat: {
