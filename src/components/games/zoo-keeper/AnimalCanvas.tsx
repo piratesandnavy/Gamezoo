@@ -797,7 +797,7 @@ const VISUALS: Record<string, AnimalVisual> = {
       highlight(ctx, cx, cy - r * 0.2, r * 0.32);
     },
     drawFace(ctx, cx, cy, r, t, state) {
-      const headCy = cy - r * 0.28;
+      const headCy = cy - r * 0.12;
       drawEyes(ctx, cx, headCy - r * 0.05, r * 0.8, t, state);
       // Snout/muzzle
       ctx.fillStyle = "#f0d070";
