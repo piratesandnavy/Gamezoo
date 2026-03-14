@@ -893,18 +893,22 @@ export default function AnimalCanvas({ animalId, state, danger, accessory, mood 
     return () => clearInterval(interval);
   }, [mood, state]);
 
+  // Store CSS pixel dimensions for draw loop (avoids DPR coordinate mismatch)
+  const cssWRef = useRef(300);
+  const cssHRef = useRef(300);
+
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx2d = canvas.getContext("2d")!;
 
     const draw = () => {
-      const w = canvas.width;
-      const h = canvas.height;
+      const w = cssWRef.current;
+      const h = cssHRef.current;
       const t = timeRef.current;
       timeRef.current += 1 / 60;
 
-      ctx2d.clearRect(0, 0, w, h);
+      ctx2d.clearRect(0, 0, canvas.width, canvas.height);
 
       // ── Day/Night cycle background ──
       // Full cycle = 120s. 0→0.25 = dawn, 0.25→0.5 = day, 0.5→0.75 = sunset, 0.75→1 = night
