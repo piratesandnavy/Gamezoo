@@ -82,8 +82,8 @@ export default function Navbar() {
           ))}
         </div>
 
-        <div className="flex items-center gap-1.5">
-          <Button variant="ghost" size="icon" onClick={toggleMute} className="text-muted-foreground hover:text-foreground" title={muted ? "Unmute sounds" : "Mute sounds"}>
+        <div className="flex items-center gap-0.5 sm:gap-1.5">
+          <Button variant="ghost" size="icon" onClick={toggleMute} className="h-8 w-8 text-muted-foreground hover:text-foreground" title={muted ? "Unmute sounds" : "Mute sounds"}>
             {muted ? <VolumeOff className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
           </Button>
           {isAuthenticated && <NotificationToggle />}
@@ -104,7 +104,7 @@ export default function Navbar() {
                 </Link>
               ) : (
                 <Link to="/profile">
-                  <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground">
+                  <Button variant="ghost" size="sm" className="gap-1 px-1 sm:gap-2 sm:px-2 text-muted-foreground hover:text-foreground">
                     <span className="relative">
                       {user.avatarUrl ? (
                         <img src={user.avatarUrl} alt={user.username} className="h-8 w-8 rounded-full border border-border object-cover" />
@@ -119,7 +119,7 @@ export default function Navbar() {
                   </Button>
                 </Link>
               )}
-              <Button variant="ghost" size="icon" onClick={logout} className="text-muted-foreground hover:text-foreground">
+              <Button variant="ghost" size="icon" onClick={logout} className="h-8 w-8 text-muted-foreground hover:text-foreground">
                 <LogOut className="h-4 w-4" />
               </Button>
             </>
