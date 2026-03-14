@@ -111,73 +111,85 @@ export function GemShopContent() {
           <p className="text-xs mt-1">Check back soon — new items drop regularly!</p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          {filtered.map((item, i) => {
-            const style = RARITY_COLORS[item.rarity] || RARITY_COLORS.common;
-            const owned = ownedIds.has(item.id);
-            const isPurchasing = purchasing === item.id;
-            const canAfford = (user?.gems ?? 0) >= item.cost;
+        <div className="space-y-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {visible.map((item, i) => {
+              const style = RARITY_COLORS[item.rarity] || RARITY_COLORS.common;
+              const owned = ownedIds.has(item.id);
+              const isPurchasing = purchasing === item.id;
+              const canAfford = (user?.gems ?? 0) >= item.cost;
 
-            return (
-              <motion.div
-                key={item.id}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.03 }}
-                className={`rounded-xl border ${style.border} bg-card p-3 space-y-2 transition-all hover:scale-[1.02] ${
-                  owned ? "opacity-60" : ""
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className={`text-[9px] font-display tracking-[0.2em] uppercase ${style.text}`}>
-                    {item.rarity}
-                  </span>
-                  {item.is_limited && (
-                    <span className="text-[8px] font-display tracking-widest text-destructive">⏰ LIMITED</span>
-                  )}
-                </div>
-
-                <div className="flex justify-center py-2">
-                  <span className={`text-3xl select-none ${
-                    item.rarity === "legendary" ? "animate-pulse drop-shadow-[0_0_10px_hsl(50_100%_55%/0.5)]" : ""
-                  }`}>
-                    {item.icon}
-                  </span>
-                </div>
-
-                <div className="space-y-1">
-                  <h3 className="font-display text-xs font-bold tracking-wide text-foreground truncate">{item.name}</h3>
-                  <p className="text-[10px] text-muted-foreground leading-relaxed line-clamp-2">{item.description}</p>
-                </div>
-
-                {owned ? (
-                  <div className="flex items-center gap-1.5 rounded-lg bg-neon-green/10 border border-neon-green/20 px-2 py-1.5 justify-center">
-                    <Check className="h-3 w-3 text-neon-green" />
-                    <span className="text-[10px] font-display tracking-widest text-neon-green">OWNED</span>
-                  </div>
-                ) : (
-                  <Button
-                    size="sm"
-                    disabled={!canAfford || isPurchasing}
-                    onClick={() => handlePurchase(item)}
-                    className={`w-full font-display text-[10px] tracking-widest ${
-                      canAfford
-                        ? `${style.bg} ${style.text} border ${style.border} hover:opacity-80 bg-transparent`
-                        : "bg-muted text-muted-foreground border-border"
-                    }`}
-                  >
-                    {isPurchasing ? (
-                      "..."
-                    ) : !canAfford ? (
-                      <><Lock className="h-3 w-3 mr-1" />{item.cost} 💎</>
-                    ) : (
-                      <>{item.cost} 💎 — GET</>
+              return (
+                <motion.div
+                  key={item.id}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.03 }}
+                  className={`rounded-xl border ${style.border} bg-card p-3 space-y-2 transition-all hover:scale-[1.02] ${
+                    owned ? "opacity-60" : ""
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className={`text-[9px] font-display tracking-[0.2em] uppercase ${style.text}`}>
+                      {item.rarity}
+                    </span>
+                    {item.is_limited && (
+                      <span className="text-[8px] font-display tracking-widest text-destructive">⏰ LIMITED</span>
                     )}
-                  </Button>
-                )}
-              </motion.div>
-            );
-          })}
+                  </div>
+
+                  <div className="flex justify-center py-2">
+                    <span className={`text-3xl select-none ${
+                      item.rarity === "legendary" ? "animate-pulse drop-shadow-[0_0_10px_hsl(50_100%_55%/0.5)]" : ""
+                    }`}>
+                      {item.icon}
+                    </span>
+                  </div>
+
+                  <div className="space-y-1">
+                    <h3 className="font-display text-xs font-bold tracking-wide text-foreground truncate">{item.name}</h3>
+                    <p className="text-[10px] text-muted-foreground leading-relaxed line-clamp-2">{item.description}</p>
+                  </div>
+
+                  {owned ? (
+                    <div className="flex items-center gap-1.5 rounded-lg bg-neon-green/10 border border-neon-green/20 px-2 py-1.5 justify-center">
+                      <Check className="h-3 w-3 text-neon-green" />
+                      <span className="text-[10px] font-display tracking-widest text-neon-green">OWNED</span>
+                    </div>
+                  ) : (
+                    <Button
+                      size="sm"
+                      disabled={!canAfford || isPurchasing}
+                      onClick={() => handlePurchase(item)}
+                      className={`w-full font-display text-[10px] tracking-widest ${
+                        canAfford
+                          ? `${style.bg} ${style.text} border ${style.border} hover:opacity-80 bg-transparent`
+                          : "bg-muted text-muted-foreground border-border"
+                      }`}
+                    >
+                      {isPurchasing ? (
+                        "..."
+                      ) : !canAfford ? (
+                        <><Lock className="h-3 w-3 mr-1" />{item.cost} 💎</>
+                      ) : (
+                        <>{item.cost} 💎 — GET</>
+                      )}
+                    </Button>
+                  )}
+                </motion.div>
+              );
+            })}
+          </div>
+          {hasMore && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setVisibleCount(prev => prev + 6)}
+              className="w-full font-display text-[10px] tracking-widest border-border/40 text-muted-foreground hover:text-foreground"
+            >
+              Show more items ({filtered.length - visibleCount} remaining)
+            </Button>
+          )}
         </div>
       )}
     </div>

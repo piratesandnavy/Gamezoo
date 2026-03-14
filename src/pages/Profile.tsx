@@ -280,17 +280,29 @@ export default function Profile() {
 
             <TabsContent value="collection">
               {user.collectibles.length > 0 ? (
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  {user.collectibles.map((c) => (
-                    <div
-                      key={c.id}
-                      className={`rounded-xl p-4 text-center space-y-1 ${rarityColors[c.rarity]}`}
+                <div className="space-y-3">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    {user.collectibles.slice(0, collectibleVisibleCount).map((c) => (
+                      <div
+                        key={c.id}
+                        className={`rounded-xl p-4 text-center space-y-1 ${rarityColors[c.rarity]}`}
+                      >
+                        <span className="text-3xl">{c.icon}</span>
+                        <p className="text-sm font-medium">{c.name}</p>
+                        <p className="text-[10px] font-display tracking-widest uppercase opacity-70">{c.rarity}</p>
+                      </div>
+                    ))}
+                  </div>
+                  {user.collectibles.length > collectibleVisibleCount && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setCollectibleVisibleCount(prev => prev + 6)}
+                      className="w-full font-display text-[10px] tracking-widest border-border/40 text-muted-foreground hover:text-foreground"
                     >
-                      <span className="text-3xl">{c.icon}</span>
-                      <p className="text-sm font-medium">{c.name}</p>
-                      <p className="text-[10px] font-display tracking-widest uppercase opacity-70">{c.rarity}</p>
-                    </div>
-                  ))}
+                      Show more items ({user.collectibles.length - collectibleVisibleCount} remaining)
+                    </Button>
+                  )}
                 </div>
               ) : (
                 <p className="text-sm text-muted-foreground py-6 text-center">Play games to earn collectibles!</p>
