@@ -104,7 +104,6 @@ import CodeCrackerGame from "@/components/games/CodeCrackerGame";
 import { useIsMobile } from "@/hooks/use-mobile";
 import BugReportForm from "@/components/BugReportForm";
 import ShareButton from "@/components/ShareButton";
-import ChallengeButton from "@/components/ChallengeButton";
 import ChallengeBanner from "@/components/ChallengeBanner";
 
 import { useGameSession } from "@/hooks/use-game-session";
@@ -581,7 +580,6 @@ export default function GamePage() {
               </div>
               <BugReportForm defaultGameName={game.title} />
               <ShareButton gameTitle={game.title} gameId={game.id} />
-              <ChallengeButton gameId={game.id} gameTitle={game.title} />
             </div>
           )}
         </div>
@@ -593,9 +591,6 @@ export default function GamePage() {
           </div>
           <div className="flex-1 min-w-0">
             <ShareButton gameTitle={game.title} gameId={game.id} />
-          </div>
-          <div className="flex-1 min-w-0">
-            <ChallengeButton gameId={game.id} gameTitle={game.title} />
           </div>
         </div>
       </div>
