@@ -813,6 +813,50 @@ const VISUALS: Record<string, AnimalVisual> = {
       drawMouth(ctx, cx, headCy + r * 0.05, r * 0.7, state, t);
     },
     drawExtras(ctx, cx, cy, r, t) {
+      const idle = activeIdle(t, 3, 9, 2.5, 7.5);
+      // Idle 0: Yawn showing fangs
+      if (idle && idle.index === 0) {
+        const headCy = cy - r * 0.28;
+        const yawnOpen = Math.sin(idle.progress * Math.PI) * r * 0.18;
+        ctx.fillStyle = "#8a2020";
+        ellipse(ctx, cx, headCy + r * 0.12, r * 0.18, yawnOpen);
+        if (yawnOpen > r * 0.06) {
+          // Fangs
+          ctx.fillStyle = "#fff";
+          ctx.beginPath();
+          ctx.moveTo(cx - r * 0.08, headCy + r * 0.06);
+          ctx.lineTo(cx - r * 0.06, headCy + r * 0.06 + yawnOpen * 0.6);
+          ctx.lineTo(cx - r * 0.04, headCy + r * 0.06);
+          ctx.closePath();
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(cx + r * 0.08, headCy + r * 0.06);
+          ctx.lineTo(cx + r * 0.06, headCy + r * 0.06 + yawnOpen * 0.6);
+          ctx.lineTo(cx + r * 0.04, headCy + r * 0.06);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+      // Idle 1: Mane shake (particles scatter)
+      if (idle && idle.index === 1) {
+        const p = idle.progress;
+        const shakeX = Math.sin(p * Math.PI * 8) * r * 0.04;
+        ctx.save();
+        ctx.translate(shakeX, 0);
+        // Scatter fur particles
+        for (let i = 0; i < 6; i++) {
+          const angle = (i / 6) * Math.PI * 2 + p * 3;
+          const dist = r * (0.9 + p * 0.5);
+          const px = cx + Math.cos(angle) * dist;
+          const py = cy - r * 0.15 + Math.sin(angle) * dist * 0.8;
+          const alpha = Math.max(0, 1 - p * 1.5);
+          ctx.fillStyle = `rgba(160, 100, 30, ${alpha * 0.6})`;
+          circle(ctx, px, py, r * 0.04);
+        }
+        ctx.restore();
+      }
+      // Idle 2: Slow regal head turn (subtle eye shift)
+      // Handled as a slight horizontal offset to eyes in drawFace timing
       // Tail with tuft
       ctx.strokeStyle = "#c49028";
       ctx.lineWidth = r * 0.06;
@@ -822,7 +866,6 @@ const VISUALS: Record<string, AnimalVisual> = {
       ctx.moveTo(cx + r * 0.6, cy + r * 0.1);
       ctx.quadraticCurveTo(cx + r * 1.1, cy - r * 0.1 + tw * r * 0.2, cx + r * 0.95, cy - r * 0.45);
       ctx.stroke();
-      // Tuft
       ctx.fillStyle = "#8a5018";
       circle(ctx, cx + r * 0.95, cy - r * 0.45, r * 0.1);
       ctx.fillStyle = "#a06020";
