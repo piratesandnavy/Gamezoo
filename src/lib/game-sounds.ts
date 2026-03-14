@@ -89,6 +89,7 @@ export function playCapture() {
 /** Score earned — bright ding */
 export function playScore() {
   vibrate(30);
+  window.dispatchEvent(new CustomEvent("game-shake", { detail: "light" }));
   if (_muted) return;
   const t = ctx().currentTime;
   osc("sine", 988, 0.12, 0.12, t, 1319, 0.06);
