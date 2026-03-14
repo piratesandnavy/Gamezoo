@@ -863,7 +863,7 @@ const VISUALS: Record<string, AnimalVisual> = {
       ctx.lineCap = "round";
       const tw = Math.sin(t * 3) * 0.3;
       ctx.beginPath();
-      ctx.moveTo(cx + r * 0.6, cy + r * 0.1);
+      ctx.moveTo(cx + r * 0.6, cy + r * 0.3);
       ctx.quadraticCurveTo(cx + r * 1.1, cy - r * 0.1 + tw * r * 0.2, cx + r * 0.95, cy - r * 0.45);
       ctx.stroke();
       ctx.fillStyle = "#8a5018";
