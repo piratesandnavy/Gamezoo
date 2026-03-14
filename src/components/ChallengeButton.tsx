@@ -105,7 +105,7 @@ export default function ChallengeButton({ gameId, gameTitle }: { gameId: string;
                       <Gem className="h-3 w-3" /> You have {user?.gems ?? 0} gems
                       {(user?.gems ?? 0) < wager && (
                         <span className="ml-1">
-                          — <a href="/subscribe" className="text-secondary underline hover:text-secondary/80 transition-colors">Buy more in the Gem Shop</a>
+                          — <a href="/vip-club" className="text-secondary underline hover:text-secondary/80 transition-colors">Buy more in the Gem Shop</a>
                         </span>
                       )}
                     </p>
