@@ -95,7 +95,7 @@ export default function Navbar() {
               )}
               {location.pathname === "/profile" ? (
                 <Link to="/">
-                  <Button size="sm" className="gap-2 font-display text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan">
+                  <Button size="sm" className="gap-1.5 font-display text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan px-3">
                     <Joystick className="h-4 w-4" />
                     PLAY
                   </Button>
