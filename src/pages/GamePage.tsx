@@ -211,6 +211,7 @@ const GAME_COMPONENTS: Record<string, React.ComponentType<GameComponentProps>> =
   "wave-surfer": WaveSurferGame,
   "history-hunt": HistoryHuntGame,
   "code-cracker": CodeCrackerGame,
+  "zoo-keeper": ZooKeeperGame,
 };
 
 export default function GamePage() {
