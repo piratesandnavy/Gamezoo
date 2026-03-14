@@ -260,15 +260,20 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
             )}
 
             {/* Restart */}
-            <motion.button
+            <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.6 }}
-              onClick={() => { if (isWin) resetDeathStreak(gameId); onRestart(); }}
-              className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90 mt-2"
+              className="space-y-1"
             >
-              {isWin ? "PLAY AGAIN" : "TRY AGAIN"}
-            </motion.button>
+              <button
+                onClick={() => { if (isWin) resetDeathStreak(gameId); onRestart(); }}
+                className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90 mt-2"
+              >
+                {isWin ? "PLAY AGAIN" : "TRY AGAIN"}
+              </button>
+              <p className="text-[10px] text-muted-foreground/50">or press SPACE</p>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
