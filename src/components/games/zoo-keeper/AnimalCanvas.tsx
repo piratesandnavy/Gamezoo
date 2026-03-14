@@ -1,0 +1,753 @@
+import { useRef, useEffect } from "react";
+
+export type AnimalState = "idle" | "eating" | "sleeping" | "washing" | "playing" | "dying";
+
+interface Props {
+  animalId: string;
+  state: AnimalState;
+  danger: boolean;
+  className?: string;
+}
+
+/* ── Per-animal visual definition ── */
+interface AnimalVisual {
+  bodyColor: string;
+  bodyColor2?: string;    // belly / accent
+  earColor?: string;
+  eyeColor?: string;
+  drawBody: (ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, t: number) => void;
+  drawFace: (ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, t: number, state: AnimalState) => void;
+  drawExtras: (ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, t: number, state: AnimalState) => void;
+}
+
+/* ── Helpers ── */
+function ellipse(ctx: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number) {
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function circle(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawEyes(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, t: number, state: AnimalState, color = "#222") {
+  const eyeSpacing = r * 0.28;
+  const eyeY = cy - r * 0.1;
+  const eyeR = r * 0.08;
+  const blinkCycle = Math.sin(t * 0.8);
+  const blink = state === "sleeping" || blinkCycle > 0.95;
+
+  ctx.fillStyle = color;
+  if (blink) {
+    // Closed eyes - cute arcs
+    ctx.lineWidth = r * 0.04;
+    ctx.strokeStyle = color;
+    for (const dx of [-eyeSpacing, eyeSpacing]) {
+      ctx.beginPath();
+      ctx.arc(cx + dx, eyeY, eyeR, 0.2, Math.PI - 0.2);
+      ctx.stroke();
+    }
+  } else {
+    // Open eyes
+    for (const dx of [-eyeSpacing, eyeSpacing]) {
+      circle(ctx, cx + dx, eyeY, eyeR);
+      // Highlight
+      ctx.fillStyle = "#fff";
+      circle(ctx, cx + dx + eyeR * 0.3, eyeY - eyeR * 0.3, eyeR * 0.35);
+      ctx.fillStyle = color;
+    }
+  }
+}
+
+function drawMouth(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, state: AnimalState, t: number) {
+  const mouthY = cy + r * 0.2;
+  ctx.strokeStyle = "#333";
+  ctx.lineWidth = r * 0.03;
+  ctx.lineCap = "round";
+
+  if (state === "eating") {
+    // Open mouth animation
+    const open = Math.abs(Math.sin(t * 6)) * r * 0.12;
+    ctx.fillStyle = "#c44";
+    ctx.beginPath();
+    ctx.ellipse(cx, mouthY + open * 0.3, r * 0.1, open + r * 0.02, 0, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    // Smile
+    ctx.beginPath();
+    ctx.arc(cx, mouthY - r * 0.05, r * 0.1, 0.2, Math.PI - 0.2);
+    ctx.stroke();
+  }
+}
+
+function drawCheeks(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
+  ctx.fillStyle = "rgba(255, 150, 150, 0.35)";
+  ellipse(ctx, cx - r * 0.38, cy + r * 0.08, r * 0.1, r * 0.07);
+  ellipse(ctx, cx + r * 0.38, cy + r * 0.08, r * 0.1, r * 0.07);
+}
+
+/* ── Animal definitions ── */
+const VISUALS: Record<string, AnimalVisual> = {
+  dog: {
+    bodyColor: "#c4884d", bodyColor2: "#e8c88a",
+    drawBody(ctx, cx, cy, r) {
+      ctx.fillStyle = this.bodyColor;
+      ellipse(ctx, cx, cy, r, r * 0.92);
+      ctx.fillStyle = this.bodyColor2!;
+      ellipse(ctx, cx, cy + r * 0.25, r * 0.65, r * 0.55);
+    },
+    drawFace(ctx, cx, cy, r, t, state) {
+      drawEyes(ctx, cx, cy, r, t, state);
+      drawMouth(ctx, cx, cy, r, state, t);
+      drawCheeks(ctx, cx, cy, r);
+      // Nose
+      ctx.fillStyle = "#333";
+      ellipse(ctx, cx, cy + r * 0.07, r * 0.07, r * 0.05);
+    },
+    drawExtras(ctx, cx, cy, r, t) {
+      // Floppy ears
+      ctx.fillStyle = "#a06830";
+      const earWag = Math.sin(t * 2) * 0.1;
+      ctx.save();
+      ctx.translate(cx - r * 0.55, cy - r * 0.35);
+      ctx.rotate(-0.4 + earWag);
+      ellipse(ctx, 0, 0, r * 0.18, r * 0.35);
+      ctx.restore();
+      ctx.save();
+      ctx.translate(cx + r * 0.55, cy - r * 0.35);
+      ctx.rotate(0.4 - earWag);
+      ellipse(ctx, 0, 0, r * 0.18, r * 0.35);
+      ctx.restore();
+      // Tail
+      ctx.strokeStyle = "#a06830";
+      ctx.lineWidth = r * 0.08;
+      ctx.lineCap = "round";
+      const tailWag = Math.sin(t * 5) * 0.4;
+      ctx.beginPath();
+      ctx.moveTo(cx + r * 0.7, cy + r * 0.1);
+      ctx.quadraticCurveTo(cx + r * 1.0, cy - r * 0.3 + tailWag * r * 0.3, cx + r * 0.85, cy - r * 0.5);
+      ctx.stroke();
+    }
+  },
+  cat: {
+    bodyColor: "#888", bodyColor2: "#bbb",
+    drawBody(ctx, cx, cy, r) {
+      ctx.fillStyle = this.bodyColor;
+      ellipse(ctx, cx, cy, r * 0.95, r * 0.9);
+      ctx.fillStyle = this.bodyColor2!;
+      ellipse(ctx, cx, cy + r * 0.2, r * 0.6, r * 0.55);
+    },
+    drawFace(ctx, cx, cy, r, t, state) {
+      // Cat eyes (vertical slits)
+      const blinkCycle = Math.sin(t * 0.8);
+      const blink = state === "sleeping" || blinkCycle > 0.95;
+      const eyeSpacing = r * 0.25;
+      const eyeY = cy - r * 0.08;
+      if (blink) {
+        ctx.strokeStyle = "#2a2";
+        ctx.lineWidth = r * 0.04;
+        for (const dx of [-eyeSpacing, eyeSpacing]) {
+          ctx.beginPath();
+          ctx.arc(cx + dx, eyeY, r * 0.08, 0.2, Math.PI - 0.2);
+          ctx.stroke();
+        }
+      } else {
+        for (const dx of [-eyeSpacing, eyeSpacing]) {
+          ctx.fillStyle = "#4a4";
+          ellipse(ctx, cx + dx, eyeY, r * 0.09, r * 0.1);
+          ctx.fillStyle = "#111";
+          ellipse(ctx, cx + dx, eyeY, r * 0.03, r * 0.08);
+        }
+      }
+      drawMouth(ctx, cx, cy, r, state, t);
+      // Whiskers
+      ctx.strokeStyle = "#555";
+      ctx.lineWidth = r * 0.015;
+      for (const side of [-1, 1]) {
+        for (const angle of [-0.15, 0, 0.15]) {
+          ctx.beginPath();
+          ctx.moveTo(cx + side * r * 0.15, cy + r * 0.12);
+          ctx.lineTo(cx + side * r * 0.55, cy + r * 0.12 + angle * r);
+          ctx.stroke();
+        }
+      }
+    },
+    drawExtras(ctx, cx, cy, r) {
+      // Pointed ears
+      ctx.fillStyle = "#888";
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(cx + side * r * 0.25, cy - r * 0.7);
+        ctx.lineTo(cx + side * r * 0.5, cy - r * 1.05);
+        ctx.lineTo(cx + side * r * 0.55, cy - r * 0.6);
+        ctx.closePath();
+        ctx.fill();
+        // Inner ear
+        ctx.fillStyle = "#d8a";
+        ctx.beginPath();
+        ctx.moveTo(cx + side * r * 0.3, cy - r * 0.72);
+        ctx.lineTo(cx + side * r * 0.46, cy - r * 0.95);
+        ctx.lineTo(cx + side * r * 0.5, cy - r * 0.65);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#888";
+      }
+      // Tail
+      ctx.strokeStyle = "#888";
+      ctx.lineWidth = r * 0.08;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(cx + r * 0.7, cy + r * 0.2);
+      ctx.bezierCurveTo(cx + r * 1.1, cy, cx + r * 1.0, cy - r * 0.6, cx + r * 0.8, cy - r * 0.5);
+      ctx.stroke();
+    }
+  },
+  hamster: {
+    bodyColor: "#e8b060", bodyColor2: "#f5deb3",
+    drawBody(ctx, cx, cy, r) {
+      ctx.fillStyle = this.bodyColor;
+      ellipse(ctx, cx, cy, r, r * 0.95);
+      ctx.fillStyle = this.bodyColor2!;
+      ellipse(ctx, cx, cy + r * 0.15, r * 0.7, r * 0.65);
+    },
+    drawFace(ctx, cx, cy, r, t, state) {
+      drawEyes(ctx, cx, cy, r, t, state);
+      drawMouth(ctx, cx, cy, r, state, t);
+      // Big cheeks
+      ctx.fillStyle = "rgba(255, 180, 140, 0.5)";
+      ellipse(ctx, cx - r * 0.35, cy + r * 0.1, r * 0.18, r * 0.15);
+      ellipse(ctx, cx + r * 0.35, cy + r * 0.1, r * 0.18, r * 0.15);
+      if (state === "eating") {
+        // Puffed cheeks
+        ctx.fillStyle = "rgba(255, 180, 140, 0.6)";
+        ellipse(ctx, cx - r * 0.38, cy + r * 0.12, r * 0.22, r * 0.18);
+        ellipse(ctx, cx + r * 0.38, cy + r * 0.12, r * 0.22, r * 0.18);
+      }
+    },
+    drawExtras(ctx, cx, cy, r) {
+      // Round ears
+      ctx.fillStyle = "#d49040";
+      circle(ctx, cx - r * 0.55, cy - r * 0.6, r * 0.2);
+      circle(ctx, cx + r * 0.55, cy - r * 0.6, r * 0.2);
+      ctx.fillStyle = "#f0c0a0";
+      circle(ctx, cx - r * 0.55, cy - r * 0.6, r * 0.12);
+      circle(ctx, cx + r * 0.55, cy - r * 0.6, r * 0.12);
+    }
+  },
+  rabbit: {
+    bodyColor: "#e8e0d8", bodyColor2: "#fff",
+    drawBody(ctx, cx, cy, r) {
+      ctx.fillStyle = this.bodyColor;
+      ellipse(ctx, cx, cy, r * 0.85, r * 0.9);
+      ctx.fillStyle = this.bodyColor2!;
+      ellipse(ctx, cx, cy + r * 0.2, r * 0.55, r * 0.55);
+    },
+    drawFace(ctx, cx, cy, r, t, state) {
+      drawEyes(ctx, cx, cy, r, t, state, "#633");
+      drawMouth(ctx, cx, cy, r, state, t);
+      drawCheeks(ctx, cx, cy, r);
+      // Y-shaped nose
+      ctx.fillStyle = "#d8a";
+      ellipse(ctx, cx, cy + r * 0.06, r * 0.06, r * 0.04);
+    },
+    drawExtras(ctx, cx, cy, r, t) {
+      // Long ears
+      const earTwitch = Math.sin(t * 3) * 0.08;
+      ctx.fillStyle = "#e0d8d0";
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.translate(cx + side * r * 0.2, cy - r * 0.75);
+        ctx.rotate(side * (0.15 + earTwitch));
+        ellipse(ctx, 0, -r * 0.4, r * 0.14, r * 0.45);
+        ctx.fillStyle = "#f0b0b0";
+        ellipse(ctx, 0, -r * 0.4, r * 0.08, r * 0.35);
+        ctx.fillStyle = "#e0d8d0";
+        ctx.restore();
+      }
+    }
+  },
+  frog: {
+    bodyColor: "#4a4", bodyColor2: "#8c8",
+    drawBody(ctx, cx, cy, r) {
+      ctx.fillStyle = "#5b5";
+      ellipse(ctx, cx, cy, r * 1.05, r * 0.8);
+      ctx.fillStyle = "#9d9";
+      ellipse(ctx, cx, cy + r * 0.15, r * 0.7, r * 0.5);
+    },
+    drawFace(ctx, cx, cy, r, t, state) {
+      // Big bulgy eyes on top
+      const blinkCycle = Math.sin(t * 0.8);
+      const blink = state === "sleeping" || blinkCycle > 0.95;
+      for (const side of [-1, 1]) {
+        const ex = cx + side * r * 0.35;
+        const ey = cy - r * 0.45;
+        ctx.fillStyle = "#5b5";
+        circle(ctx, ex, ey, r * 0.2);
+        if (blink) {
+          ctx.strokeStyle = "#222";
+          ctx.lineWidth = r * 0.03;
+          ctx.beginPath();
+          ctx.arc(ex, ey, r * 0.1, 0.2, Math.PI - 0.2);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = "#fff";
+          circle(ctx, ex, ey, r * 0.14);
+          ctx.fillStyle = "#111";
+          circle(ctx, ex, ey, r * 0.07);
+        }
+      }
+      // Wide mouth
+      if (state === "eating") {
+        ctx.fillStyle = "#c44";
+        ellipse(ctx, cx, cy + r * 0.2, r * 0.3, Math.abs(Math.sin(t * 6)) * r * 0.15 + r * 0.02);
+      } else {
+        ctx.strokeStyle = "#333";
+        ctx.lineWidth = r * 0.03;
+        ctx.beginPath();
+        ctx.arc(cx, cy + r * 0.05, r * 0.3, 0.15, Math.PI - 0.15);
+        ctx.stroke();
+      }
+    },
+    drawExtras() {}
+  },
+  lion: {
+    bodyColor: "#d4a030", bodyColor2: "#f0d070",
+    drawBody(ctx, cx, cy, r) {
+      // Mane first (behind body)
+      ctx.fillStyle = "#b07020";
+      const spikes = 14;
+      for (let i = 0; i < spikes; i++) {
+        const angle = (i / spikes) * Math.PI * 2;
+        const sx = cx + Math.cos(angle) * r * 1.15;
+        const sy = cy - r * 0.1 + Math.sin(angle) * r * 1.1;
+        circle(ctx, sx, sy, r * 0.25);
+      }
+      ctx.fillStyle = "#d4a030";
+      ellipse(ctx, cx, cy, r * 0.9, r * 0.85);
+      ctx.fillStyle = "#f0d070";
+      ellipse(ctx, cx, cy + r * 0.2, r * 0.55, r * 0.5);
+    },
+    drawFace(ctx, cx, cy, r, t, state) {
+      drawEyes(ctx, cx, cy, r, t, state);
+      // Nose
+      ctx.fillStyle = "#333";
+      ctx.beginPath();
+      ctx.moveTo(cx - r * 0.06, cy + r * 0.05);
+      ctx.lineTo(cx + r * 0.06, cy + r * 0.05);
+      ctx.lineTo(cx, cy + r * 0.12);
+      ctx.closePath();
+      ctx.fill();
+      drawMouth(ctx, cx, cy, r, state, t);
+    },
+    drawExtras(ctx, cx, cy, r, t) {
+      // Tail with tuft
+      ctx.strokeStyle = "#d4a030";
+      ctx.lineWidth = r * 0.06;
+      ctx.lineCap = "round";
+      const tw = Math.sin(t * 3) * 0.3;
+      ctx.beginPath();
+      ctx.moveTo(cx + r * 0.7, cy + r * 0.15);
+      ctx.quadraticCurveTo(cx + r * 1.1, cy - r * 0.1 + tw * r * 0.2, cx + r * 0.95, cy - r * 0.4);
+      ctx.stroke();
+      ctx.fillStyle = "#b07020";
+      circle(ctx, cx + r * 0.95, cy - r * 0.4, r * 0.1);
+    }
+  },
+  panda: {
+    bodyColor: "#f5f5f5", bodyColor2: "#fff",
+    drawBody(ctx, cx, cy, r) {
+      ctx.fillStyle = "#f5f5f5";
+      ellipse(ctx, cx, cy, r, r * 0.95);
+      ctx.fillStyle = "#fff";
+      ellipse(ctx, cx, cy + r * 0.15, r * 0.65, r * 0.6);
+    },
+    drawFace(ctx, cx, cy, r, t, state) {
+      // Dark eye patches
+      ctx.fillStyle = "#222";
+      ellipse(ctx, cx - r * 0.25, cy - r * 0.1, r * 0.17, r * 0.15);
+      ellipse(ctx, cx + r * 0.25, cy - r * 0.1, r * 0.17, r * 0.15);
+      // Eyes inside patches
+      const blink = state === "sleeping" || Math.sin(t * 0.8) > 0.95;
+      if (blink) {
+        ctx.strokeStyle = "#fff";
+        ctx.lineWidth = r * 0.03;
+        for (const dx of [-r * 0.25, r * 0.25]) {
+          ctx.beginPath();
+          ctx.arc(cx + dx, cy - r * 0.1, r * 0.06, 0.2, Math.PI - 0.2);
+          ctx.stroke();
+        }
+      } else {
+        ctx.fillStyle = "#fff";
+        circle(ctx, cx - r * 0.25, cy - r * 0.1, r * 0.08);
+        circle(ctx, cx + r * 0.25, cy - r * 0.1, r * 0.08);
+        ctx.fillStyle = "#111";
+        circle(ctx, cx - r * 0.25, cy - r * 0.1, r * 0.04);
+        circle(ctx, cx + r * 0.25, cy - r * 0.1, r * 0.04);
+      }
+      ctx.fillStyle = "#222";
+      ellipse(ctx, cx, cy + r * 0.08, r * 0.07, r * 0.05);
+      drawMouth(ctx, cx, cy, r, state, t);
+    },
+    drawExtras(ctx, cx, cy, r) {
+      // Round dark ears
+      ctx.fillStyle = "#222";
+      circle(ctx, cx - r * 0.6, cy - r * 0.6, r * 0.2);
+      circle(ctx, cx + r * 0.6, cy - r * 0.6, r * 0.2);
+    }
+  },
+  penguin: {
+    bodyColor: "#2a2a3a", bodyColor2: "#f5f5f5",
+    drawBody(ctx, cx, cy, r) {
+      ctx.fillStyle = "#2a2a3a";
+      ellipse(ctx, cx, cy, r * 0.8, r);
+      ctx.fillStyle = "#f5f5f5";
+      ellipse(ctx, cx, cy + r * 0.15, r * 0.55, r * 0.7);
+    },
+    drawFace(ctx, cx, cy, r, t, state) {
+      drawEyes(ctx, cx, cy, r, t, state);
+      // Orange beak
+      ctx.fillStyle = "#f90";
+      ctx.beginPath();
+      ctx.moveTo(cx - r * 0.08, cy + r * 0.05);
+      ctx.lineTo(cx + r * 0.08, cy + r * 0.05);
+      ctx.lineTo(cx, cy + r * 0.18);
+      ctx.closePath();
+      ctx.fill();
+      drawCheeks(ctx, cx, cy, r);
+    },
+    drawExtras(ctx, cx, cy, r, t) {
+      // Flippers
+      const flapAngle = Math.sin(t * 3) * 0.15;
+      ctx.fillStyle = "#2a2a3a";
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.translate(cx + side * r * 0.65, cy - r * 0.1);
+        ctx.rotate(side * (0.3 + flapAngle));
+        ellipse(ctx, 0, r * 0.2, r * 0.12, r * 0.3);
+        ctx.restore();
+      }
+      // Feet
+      ctx.fillStyle = "#f90";
+      ellipse(ctx, cx - r * 0.2, cy + r * 0.85, r * 0.15, r * 0.06);
+      ellipse(ctx, cx + r * 0.2, cy + r * 0.85, r * 0.15, r * 0.06);
+    }
+  },
+  fox: {
+    bodyColor: "#e06020", bodyColor2: "#f8e8d0",
+    drawBody(ctx, cx, cy, r) {
+      ctx.fillStyle = "#e06020";
+      ellipse(ctx, cx, cy, r * 0.9, r * 0.88);
+      ctx.fillStyle = "#f8e8d0";
+      ellipse(ctx, cx, cy + r * 0.2, r * 0.55, r * 0.5);
+    },
+    drawFace(ctx, cx, cy, r, t, state) {
+      drawEyes(ctx, cx, cy, r, t, state);
+      ctx.fillStyle = "#222";
+      ellipse(ctx, cx, cy + r * 0.07, r * 0.06, r * 0.04);
+      drawMouth(ctx, cx, cy, r, state, t);
+      drawCheeks(ctx, cx, cy, r);
+    },
+    drawExtras(ctx, cx, cy, r, t) {
+      // Big pointed ears
+      ctx.fillStyle = "#e06020";
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(cx + side * r * 0.2, cy - r * 0.65);
+        ctx.lineTo(cx + side * r * 0.5, cy - r * 1.1);
+        ctx.lineTo(cx + side * r * 0.6, cy - r * 0.55);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#f8e8d0";
+        ctx.beginPath();
+        ctx.moveTo(cx + side * r * 0.28, cy - r * 0.68);
+        ctx.lineTo(cx + side * r * 0.46, cy - r * 1.0);
+        ctx.lineTo(cx + side * r * 0.54, cy - r * 0.6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#e06020";
+      }
+      // Big fluffy tail
+      ctx.fillStyle = "#e06020";
+      const tw = Math.sin(t * 2) * 0.2;
+      ctx.save();
+      ctx.translate(cx + r * 0.65, cy + r * 0.3);
+      ctx.rotate(tw);
+      ellipse(ctx, r * 0.2, -r * 0.1, r * 0.2, r * 0.4);
+      ctx.fillStyle = "#fff";
+      ellipse(ctx, r * 0.22, r * 0.15, r * 0.1, r * 0.15);
+      ctx.restore();
+    }
+  },
+  dragon: {
+    bodyColor: "#6a3", bodyColor2: "#8d5",
+    drawBody(ctx, cx, cy, r) {
+      ctx.fillStyle = "#5a8040";
+      ellipse(ctx, cx, cy, r * 0.9, r * 0.88);
+      ctx.fillStyle = "#a0c060";
+      ellipse(ctx, cx, cy + r * 0.2, r * 0.55, r * 0.55);
+    },
+    drawFace(ctx, cx, cy, r, t, state) {
+      // Fierce eyes (reptilian)
+      const blink = state === "sleeping" || Math.sin(t * 0.8) > 0.95;
+      for (const side of [-1, 1]) {
+        const ex = cx + side * r * 0.25;
+        const ey = cy - r * 0.08;
+        if (blink) {
+          ctx.strokeStyle = "#fa0";
+          ctx.lineWidth = r * 0.04;
+          ctx.beginPath();
+          ctx.arc(ex, ey, r * 0.08, 0.2, Math.PI - 0.2);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = "#fa0";
+          ellipse(ctx, ex, ey, r * 0.1, r * 0.1);
+          ctx.fillStyle = "#111";
+          ellipse(ctx, ex, ey, r * 0.03, r * 0.08);
+        }
+      }
+      // Nostrils
+      ctx.fillStyle = "#333";
+      circle(ctx, cx - r * 0.06, cy + r * 0.1, r * 0.03);
+      circle(ctx, cx + r * 0.06, cy + r * 0.1, r * 0.03);
+      drawMouth(ctx, cx, cy, r, state, t);
+      // Fire breath when eating
+      if (state === "eating") {
+        const flicker = Math.sin(t * 12) * 0.5 + 0.5;
+        ctx.fillStyle = `rgba(255, ${100 + flicker * 100}, 0, ${0.4 + flicker * 0.3})`;
+        ellipse(ctx, cx, cy + r * 0.45, r * 0.2 + flicker * r * 0.1, r * 0.15);
+      }
+    },
+    drawExtras(ctx, cx, cy, r, t) {
+      // Horns
+      ctx.fillStyle = "#665";
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(cx + side * r * 0.2, cy - r * 0.7);
+        ctx.lineTo(cx + side * r * 0.35, cy - r * 1.1);
+        ctx.lineTo(cx + side * r * 0.4, cy - r * 0.65);
+        ctx.closePath();
+        ctx.fill();
+      }
+      // Wings
+      ctx.fillStyle = "rgba(90, 128, 64, 0.6)";
+      const wingFlap = Math.sin(t * 2.5) * 0.2;
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.translate(cx + side * r * 0.7, cy - r * 0.2);
+        ctx.rotate(side * (0.6 + wingFlap));
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(side * r * 0.5, -r * 0.5, side * r * 0.3, -r * 0.1);
+        ctx.quadraticCurveTo(side * r * 0.2, r * 0.1, 0, 0);
+        ctx.fill();
+        ctx.restore();
+      }
+      // Spiky spine
+      ctx.fillStyle = "#4a6530";
+      for (let i = 0; i < 5; i++) {
+        const sx = cx + (i - 2) * r * 0.15;
+        const sy = cy - r * 0.8 + Math.abs(i - 2) * r * 0.08;
+        ctx.beginPath();
+        ctx.moveTo(sx - r * 0.04, sy + r * 0.06);
+        ctx.lineTo(sx, sy - r * 0.1);
+        ctx.lineTo(sx + r * 0.04, sy + r * 0.06);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+  },
+};
+
+/* ── Effect particles drawn on canvas ── */
+interface EffectParticle {
+  x: number; y: number; vx: number; vy: number;
+  life: number; maxLife: number;
+  type: "zzz" | "sparkle" | "heart" | "food";
+}
+
+export default function AnimalCanvas({ animalId, state, danger, className }: Props) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const particlesRef = useRef<EffectParticle[]>([]);
+  const lastStateRef = useRef<AnimalState>(state);
+  const timeRef = useRef(0);
+  const rafRef = useRef(0);
+
+  // Spawn particles on state change
+  useEffect(() => {
+    if (state === lastStateRef.current) return;
+    lastStateRef.current = state;
+
+    const ps = particlesRef.current;
+    const cx = 0.5, cy = 0.45;
+    if (state === "sleeping") {
+      for (let i = 0; i < 3; i++) {
+        ps.push({ x: cx + 0.2, y: cy - 0.1, vx: 0.02 + Math.random() * 0.01, vy: -0.04 - Math.random() * 0.02, life: 1 + i * 0.5, maxLife: 1 + i * 0.5, type: "zzz" });
+      }
+    } else if (state === "washing") {
+      for (let i = 0; i < 8; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        ps.push({ x: cx, y: cy, vx: Math.cos(angle) * 0.05, vy: Math.sin(angle) * 0.05, life: 1.2, maxLife: 1.2, type: "sparkle" });
+      }
+    } else if (state === "playing") {
+      for (let i = 0; i < 5; i++) {
+        ps.push({ x: cx + (Math.random() - 0.5) * 0.3, y: cy - 0.1, vx: (Math.random() - 0.5) * 0.03, vy: -0.04 - Math.random() * 0.02, life: 1, maxLife: 1, type: "heart" });
+      }
+    } else if (state === "eating") {
+      for (let i = 0; i < 4; i++) {
+        ps.push({ x: cx, y: cy + 0.15, vx: (Math.random() - 0.5) * 0.04, vy: 0.02 + Math.random() * 0.02, life: 0.8, maxLife: 0.8, type: "food" });
+      }
+    }
+  }, [state]);
+
+  // Continuously spawn ZZZs during sleep
+  useEffect(() => {
+    if (state !== "sleeping") return;
+    const interval = setInterval(() => {
+      particlesRef.current.push({
+        x: 0.62, y: 0.3, vx: 0.015, vy: -0.03,
+        life: 2, maxLife: 2, type: "zzz"
+      });
+    }, 700);
+    return () => clearInterval(interval);
+  }, [state]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx2d = canvas.getContext("2d")!;
+
+    const draw = () => {
+      const w = canvas.width;
+      const h = canvas.height;
+      const t = timeRef.current;
+      timeRef.current += 1 / 60;
+
+      ctx2d.clearRect(0, 0, w, h);
+
+      // Danger red overlay
+      if (danger) {
+        const pulse = Math.sin(t * 4) * 0.5 + 0.5;
+        ctx2d.fillStyle = `rgba(255, 60, 60, ${0.05 + pulse * 0.08})`;
+        ctx2d.fillRect(0, 0, w, h);
+      }
+
+      const visual = VISUALS[animalId] || VISUALS.dog;
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+      const r = Math.min(w, h) * 0.28;
+
+      // Idle bounce
+      let offsetY = 0;
+      if (state === "idle" || state === "washing" || state === "playing") {
+        offsetY = Math.sin(t * 2.5) * r * 0.06;
+      } else if (state === "sleeping") {
+        offsetY = Math.sin(t * 1.2) * r * 0.03 + r * 0.05;
+      } else if (state === "eating") {
+        offsetY = Math.sin(t * 6) * r * 0.04;
+      } else if (state === "dying") {
+        offsetY = -t * r * 0.5;
+        ctx2d.globalAlpha = Math.max(0, 1 - t * 0.5);
+      }
+
+      const drawCy = cy + offsetY;
+
+      // Shadow
+      ctx2d.fillStyle = "rgba(0,0,0,0.08)";
+      ellipse(ctx2d, cx, cy + r * 0.85, r * 0.6, r * 0.08);
+
+      // Draw animal
+      ctx2d.save();
+      if (state === "playing") {
+        const playBounce = Math.sin(t * 5) * r * 0.03;
+        ctx2d.translate(playBounce, 0);
+      }
+      if (danger) {
+        const shake = Math.sin(t * 20) * 2;
+        ctx2d.translate(shake, 0);
+      }
+
+      visual.drawExtras(ctx2d, cx, drawCy, r, t, state);
+      visual.drawBody(ctx2d, cx, drawCy, r, t);
+      visual.drawFace(ctx2d, cx, drawCy, r, t, state);
+
+      ctx2d.restore();
+
+      // Draw particles
+      const ps = particlesRef.current;
+      for (let i = ps.length - 1; i >= 0; i--) {
+        const p = ps[i];
+        p.x += p.vx / 60;
+        p.y += p.vy / 60;
+        p.life -= 1 / 60;
+        if (p.life <= 0) { ps.splice(i, 1); continue; }
+
+        const alpha = Math.min(1, p.life / (p.maxLife * 0.3));
+        ctx2d.globalAlpha = alpha;
+        const px = p.x * w;
+        const py = p.y * h;
+        const sz = r * 0.2;
+
+        ctx2d.font = `${sz}px sans-serif`;
+        ctx2d.textAlign = "center";
+        ctx2d.textBaseline = "middle";
+
+        if (p.type === "zzz") {
+          ctx2d.fillStyle = "#88f";
+          ctx2d.font = `bold ${sz * (1.5 - p.life / p.maxLife)}px sans-serif`;
+          ctx2d.fillText("Z", px, py);
+        } else if (p.type === "sparkle") {
+          ctx2d.fillStyle = "#ff0";
+          const starSz = sz * 0.6 * (1 - p.life / p.maxLife * 0.5);
+          drawStar(ctx2d, px, py, starSz);
+        } else if (p.type === "heart") {
+          ctx2d.fillText("❤️", px, py);
+        } else if (p.type === "food") {
+          ctx2d.fillText("🍗", px, py);
+        }
+        ctx2d.globalAlpha = 1;
+      }
+
+      rafRef.current = requestAnimationFrame(draw);
+    };
+
+    // Size canvas
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx2d.scale(dpr, dpr);
+      canvas.style.width = `${rect.width}px`;
+      canvas.style.height = `${rect.height}px`;
+    };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+
+    rafRef.current = requestAnimationFrame(draw);
+    return () => {
+      cancelAnimationFrame(rafRef.current);
+      ro.disconnect();
+    };
+  }, [animalId, state, danger]);
+
+  return <canvas ref={canvasRef} className={className} style={{ width: "100%", height: "100%" }} />;
+}
+
+function drawStar(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
+  ctx.beginPath();
+  for (let i = 0; i < 4; i++) {
+    const angle = (i / 4) * Math.PI * 2 - Math.PI / 2;
+    const ox = Math.cos(angle) * r;
+    const oy = Math.sin(angle) * r;
+    if (i === 0) ctx.moveTo(x + ox, y + oy);
+    else ctx.lineTo(x + ox, y + oy);
+    const midAngle = angle + Math.PI / 4;
+    ctx.lineTo(x + Math.cos(midAngle) * r * 0.35, y + Math.sin(midAngle) * r * 0.35);
+  }
+  ctx.closePath();
+  ctx.fill();
+}
