@@ -369,6 +369,7 @@ export default function Index() {
       )}
 
       {/* All Games Grid */}
+      {!searchQuery && (
       <section className="container pb-20">
         <div className="mb-8 flex items-center justify-between gap-2">
           <h2 className={`font-display text-xl font-bold tracking-wide text-foreground shrink-0 ${searchOpen ? "hidden sm:block" : ""}`}>ALL {sortedGames.length} GAMES</h2>
@@ -429,6 +430,7 @@ export default function Index() {
           </div>
         )}
       </section>
+      )}
 
       <section className="container pb-16 space-y-4 max-w-2xl mx-auto">
         <SuggestGameForm />
