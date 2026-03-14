@@ -923,7 +923,9 @@ export default function AnimalCanvas({ animalId, state, danger, accessory, mood 
       currentMood = mood; // Set module-level mood for drawEyes/drawMouth
       const cx = w * 0.5;
       const cy = h * 0.5;
-      const r = Math.min(w, h) * 0.28;
+      const baseR = Math.min(w, h) * 0.28;
+      const stageScale = [0.8, 0.9, 1.0][evolutionStage] * evolveScaleRef.current;
+      const r = baseR * stageScale;
 
       // Idle bounce
       let offsetY = 0;
@@ -944,6 +946,9 @@ export default function AnimalCanvas({ animalId, state, danger, accessory, mood 
       ctx2d.fillStyle = "rgba(0,0,0,0.08)";
       ellipse(ctx2d, cx, cy + r * 0.85, r * 0.6, r * 0.08);
 
+      // Evolution glow outline
+      drawGlowOutline(ctx2d, cx, drawCy, r, t, evolutionStage);
+
       // Draw animal
       ctx2d.save();
       if (state === "playing") {
@@ -957,7 +962,18 @@ export default function AnimalCanvas({ animalId, state, danger, accessory, mood 
 
       visual.drawExtras(ctx2d, cx, drawCy, r, t, state);
       visual.drawBody(ctx2d, cx, drawCy, r, t);
+
+      // Stage 1+: pattern overlay
+      if (evolutionStage >= 1) {
+        drawEvolutionPatterns(ctx2d, cx, drawCy, r, animalId);
+      }
+
       visual.drawFace(ctx2d, cx, drawCy, r, t, state);
+
+      // Stage 2: unique per-animal extras
+      if (evolutionStage >= 2) {
+        drawEvolutionExtras(ctx2d, cx, drawCy, r, t, animalId);
+      }
 
       // Draw accessory on top
       if (accessory) {
