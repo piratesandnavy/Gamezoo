@@ -374,6 +374,7 @@ const VISUALS: Record<string, AnimalVisual> = {
     },
     drawExtras(ctx, cx, cy, r, t) {
       const headCy = cy - r * 0.32;
+      const idle = activeIdle(t, 3, 8, 2.2, 1.5);
       // Pointed ears with tufts
       for (const side of [-1, 1]) {
         ctx.fillStyle = "#777";
@@ -383,7 +384,6 @@ const VISUALS: Record<string, AnimalVisual> = {
         ctx.lineTo(cx + side * r * 0.45, headCy - r * 0.2);
         ctx.closePath();
         ctx.fill();
-        // Inner ear
         ctx.fillStyle = "#d8a";
         ctx.beginPath();
         ctx.moveTo(cx + side * r * 0.25, headCy - r * 0.28);
@@ -391,7 +391,6 @@ const VISUALS: Record<string, AnimalVisual> = {
         ctx.lineTo(cx + side * r * 0.4, headCy - r * 0.25);
         ctx.closePath();
         ctx.fill();
-        // Ear tufts
         ctx.strokeStyle = "#999";
         ctx.lineWidth = r * 0.02;
         ctx.beginPath();
@@ -399,18 +398,53 @@ const VISUALS: Record<string, AnimalVisual> = {
         ctx.lineTo(cx + side * r * 0.42, headCy - r * 0.72);
         ctx.stroke();
       }
+      // Idle 0: Licks paw then wipes face
+      if (idle && idle.index === 0) {
+        const p = idle.progress;
+        const pawX = cx - r * 0.35;
+        const pawY = headCy + r * 0.1 - Math.sin(p * Math.PI) * r * 0.35;
+        ctx.fillStyle = "#888";
+        ellipse(ctx, pawX, pawY, r * 0.08, r * 0.06);
+        if (p < 0.4) {
+          // Tongue lick on paw
+          ctx.fillStyle = "#e88";
+          const tongueLen = Math.sin(p / 0.4 * Math.PI) * r * 0.06;
+          ellipse(ctx, pawX, pawY - r * 0.05, r * 0.03, tongueLen);
+        } else {
+          // Wipe face
+          const wipeX = cx - r * 0.15 + Math.sin((p - 0.4) / 0.6 * Math.PI * 2) * r * 0.1;
+          ctx.fillStyle = "#888";
+          ellipse(ctx, wipeX, headCy - r * 0.05, r * 0.08, r * 0.06);
+        }
+      }
+      // Idle 1: Stretch (arches back)
+      // Rendered as a subtle body elongation hint via tail position
+      // Idle 2: Yawn
+      if (idle && idle.index === 2) {
+        const p = idle.progress;
+        const yawnOpen = Math.sin(p * Math.PI) * r * 0.12;
+        ctx.fillStyle = "#c44";
+        ellipse(ctx, cx, headCy + r * 0.08, r * 0.1, yawnOpen);
+        // Tiny fangs
+        if (yawnOpen > r * 0.04) {
+          ctx.fillStyle = "#fff";
+          circle(ctx, cx - r * 0.04, headCy + r * 0.03, r * 0.015);
+          circle(ctx, cx + r * 0.04, headCy + r * 0.03, r * 0.015);
+        }
+      }
       // Curled S-tail
       ctx.strokeStyle = "#777";
       ctx.lineWidth = r * 0.07;
       ctx.lineCap = "round";
       const tw = Math.sin(t * 1.5) * 0.15;
+      // Idle 1: tail curls tighter (stretch)
+      const tailCurl = (idle && idle.index === 1) ? 0.3 * Math.sin(idle.progress * Math.PI) : 0;
       ctx.beginPath();
       ctx.moveTo(cx + r * 0.55, cy + r * 0.15);
-      ctx.bezierCurveTo(cx + r * 1.0, cy - r * 0.1 + tw * r, cx + r * 0.85, cy - r * 0.5, cx + r * 0.6, cy - r * 0.55);
+      ctx.bezierCurveTo(cx + r * 1.0, cy - r * 0.1 + tw * r, cx + r * (0.85 - tailCurl * 0.3), cy - r * (0.5 + tailCurl * 0.2), cx + r * (0.6 - tailCurl * 0.4), cy - r * 0.55);
       ctx.stroke();
-      // Tail tip
       ctx.fillStyle = "#888";
-      circle(ctx, cx + r * 0.6, cy - r * 0.55, r * 0.05);
+      circle(ctx, cx + r * (0.6 - tailCurl * 0.4), cy - r * 0.55, r * 0.05);
     }
   },
   hamster: {
