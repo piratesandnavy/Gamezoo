@@ -128,9 +128,9 @@ export default function Profile() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="rounded-2xl gradient-card neon-border p-6 flex items-center gap-6"
+          className="rounded-2xl gradient-card neon-border p-6 flex items-start gap-6"
         >
-          <div className="relative group">
+          <div className="flex flex-col items-center gap-0 relative group">
             <div className="flex h-20 w-20 items-center justify-center rounded-full bg-primary/10 neon-border text-3xl font-display font-bold text-primary overflow-hidden">
               {user.avatarUrl ? (
                 <img src={user.avatarUrl} alt="Avatar" className="h-full w-full object-cover" />
