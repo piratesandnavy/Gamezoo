@@ -30,13 +30,36 @@ export const RARITY_COLORS: Record<string, { border: string; text: string; bg: s
 };
 
 /** Embeddable shop content — used inside Profile collectibles tab */
-export function GemShopContent() {
-  const { user, refreshProfile } = useAuth();
+export function useGemShopData() {
+  const { user } = useAuth();
   const [items, setItems] = useState<StoreItem[]>([]);
   const [ownedIds, setOwnedIds] = useState<Set<string>>(new Set());
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setLoading(true);
+    Promise.all([
+      fetchStoreItems(),
+      user ? fetchUserPurchases(user.id) : Promise.resolve([]),
+    ]).then(([storeItems, purchases]) => {
+      setItems(storeItems);
+      setOwnedIds(new Set(purchases.filter(p => !p.session_id).map(p => p.item_id)));
+      setLoading(false);
+    });
+  }, [user]);
+
+  const ownedItems = items.filter(i => ownedIds.has(i.id));
+
+  return { items, ownedIds, setOwnedIds, loading, ownedItems };
+}
+
+/** Embeddable shop content — used inside Profile collectibles tab */
+export function GemShopContent({ sharedData }: { sharedData?: ReturnType<typeof useGemShopData> }) {
+  const { user, refreshProfile } = useAuth();
+  const localData = useGemShopData();
+  const { items, ownedIds, setOwnedIds, loading } = sharedData || localData;
   const [activeTab, setActiveTab] = useState<StoreCategory | "all">("all");
   const [purchasing, setPurchasing] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
   const [visibleCount, setVisibleCount] = useState(6);
 
   useEffect(() => {
