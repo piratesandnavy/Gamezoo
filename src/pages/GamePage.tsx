@@ -3,7 +3,7 @@ import { useParams, Navigate, Link, useLocation, useSearchParams } from "react-r
 import { useAuth } from "@/lib/auth-context";
 import { GAMES } from "@/lib/games-data";
 import { motion } from "framer-motion";
-import { ArrowLeft, Lock, Crown, Play, Star, Trophy, X, Bug, Maximize2, Zap, Minimize2 } from "lucide-react";
+import { ArrowLeft, Lock, Crown, Play, Star, Trophy, X, Bug, Maximize2, Zap, Minimize2, Eye, EyeOff, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
