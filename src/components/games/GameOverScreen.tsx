@@ -248,14 +248,19 @@ interface GameOverScreenProps {
   durationSeconds?: number;
 }
 
-export default function GameOverScreen({ gameId, score, isWin = false, statLine, onRestart, durationSeconds }: GameOverScreenProps) {
-  const { user } = useAuth();
+export default function GameOverScreen({ gameId, score, isWin = false, statLine, onRestart, onRevive, durationSeconds }: GameOverScreenProps) {
+  const { user, refreshProfile } = useAuth();
   const gameData = GAMES.find((g) => g.id === gameId);
   const [phase, setPhase] = useState<"freeze" | "reveal">("freeze");
   const [personalBest, setPersonalBest] = useState<number | null>(null);
   const [streak, setStreak] = useState(0);
   const [newAchievements, setNewAchievements] = useState<AchievementDef[]>([]);
+  const [reviveUsed, setReviveUsed] = useState(false);
+  const [consumableBuying, setConsumableBuying] = useState<string | null>(null);
   const hasPlayedSound = useRef(false);
+
+  // Available consumables for this game
+  const availableConsumables = !isWin ? (GAME_CONSUMABLES[gameId] || ["revive"]) : [];
 
   // Freeze frame pause
   useEffect(() => {
