@@ -140,7 +140,7 @@ export default function ChessGame({ gameId, onGameOver }: GameComponentProps) {
   if(!started){
     return(
       <div className="text-center space-y-4 py-8">
-        <p className="text-[11rem] leading-none animate-float">♟️</p>
+        <p className="text-[11rem] leading-none animate-float">♔</p>
         <p className="font-display text-4xl text-foreground">CYBER CHESS</p>
         <p className="text-sm text-muted-foreground">Play chess against a basic AI. Click to select and move pieces.</p>
         <button onClick={restart} className="rounded-lg bg-accent px-6 py-2 font-display text-sm text-accent-foreground tracking-wider hover:bg-accent/90">PLAY</button>
