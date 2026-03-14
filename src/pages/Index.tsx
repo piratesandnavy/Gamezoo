@@ -194,7 +194,7 @@ export default function Index() {
 
   // Sorted all-games list
   const sortedGames = useMemo(() => {
-    let list = [...GAMES];
+    let list = [...visibleGames];
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       list = list.filter(g => g.title.toLowerCase().includes(q) || g.genre.toLowerCase().includes(q) || g.description.toLowerCase().includes(q) || (g.keywords?.some(k => k.toLowerCase().includes(q)) ?? false));
@@ -213,7 +213,7 @@ export default function Index() {
       default:
         return list;
     }
-  }, [sortBy, searchQuery, liveStats]);
+  }, [sortBy, searchQuery, liveStats, visibleGames]);
 
   return (
     <div className="min-h-screen">
