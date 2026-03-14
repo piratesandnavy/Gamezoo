@@ -627,7 +627,13 @@ export default function AnimalCanvas({ animalId, state, danger, className }: Pro
 
       ctx2d.clearRect(0, 0, w, h);
 
-      // Danger red overlay
+      // ── Day/Night cycle background ──
+      // Full cycle = 120s. 0→0.25 = dawn, 0.25→0.5 = day, 0.5→0.75 = sunset, 0.75→1 = night
+      const CYCLE = 120;
+      const phase = (t % CYCLE) / CYCLE;
+      drawDayNightBg(ctx2d, w, h, phase, t);
+
+      // Danger red overlay (on top of background)
       if (danger) {
         const pulse = Math.sin(t * 4) * 0.5 + 0.5;
         ctx2d.fillStyle = `rgba(255, 60, 60, ${0.05 + pulse * 0.08})`;
