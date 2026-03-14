@@ -525,6 +525,10 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
           state={gameOver ? "dying" : animalState}
           danger={dangerStats.size > 0}
           accessory={activeAccessory}
+          mood={
+            Object.values(stats).every(v => v > 75) ? "happy" :
+            Object.values(stats).some(v => v < 25) ? "sad" : "neutral"
+          }
           className="w-full h-full"
         />
       </div>
