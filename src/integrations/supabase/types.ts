@@ -53,6 +53,48 @@ export type Database = {
         }
         Relationships: []
       }
+      challenges: {
+        Row: {
+          challenger_id: string
+          challenger_score: number | null
+          created_at: string
+          expires_at: string
+          game_id: string
+          id: string
+          opponent_id: string | null
+          opponent_score: number | null
+          status: string
+          wager_gems: number
+          winner_id: string | null
+        }
+        Insert: {
+          challenger_id: string
+          challenger_score?: number | null
+          created_at?: string
+          expires_at?: string
+          game_id: string
+          id?: string
+          opponent_id?: string | null
+          opponent_score?: number | null
+          status?: string
+          wager_gems?: number
+          winner_id?: string | null
+        }
+        Update: {
+          challenger_id?: string
+          challenger_score?: number | null
+          created_at?: string
+          expires_at?: string
+          game_id?: string
+          id?: string
+          opponent_id?: string | null
+          opponent_score?: number | null
+          status?: string
+          wager_gems?: number
+          winner_id?: string | null
+        }
+        Relationships: []
+      }
       collectibles: {
         Row: {
           earned_at: string
@@ -380,6 +422,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      resolve_challenge: { Args: { challenge_id: string }; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"

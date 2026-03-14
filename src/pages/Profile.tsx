@@ -4,8 +4,9 @@ import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
 import { Navigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Calendar, Crown, Pencil, X, Check, Rocket, Zap, ArrowUpRight, Camera, Copy, Gift, Users, Gem, Star, Trophy, Sparkles, QrCode, ShieldCheck, CheckCircle } from "lucide-react";
+import { Calendar, Crown, Pencil, X, Check, Rocket, Zap, ArrowUpRight, Camera, Copy, Gift, Users, Gem, Star, Trophy, Sparkles, QrCode, ShieldCheck, CheckCircle, Swords } from "lucide-react";
 import StatsBar from "@/components/StatsBar";
+import ActiveChallenges from "@/components/ActiveChallenges";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
@@ -209,6 +210,21 @@ export default function Profile() {
 
         {/* Stats */}
         <StatsBar />
+
+        {/* Active Challenges */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.15 }}
+          className="space-y-3"
+        >
+          <h2 className="font-display text-lg font-bold tracking-wide text-foreground flex items-center gap-2">
+            <Swords className="h-5 w-5 text-neon-yellow" /> CHALLENGES
+          </h2>
+          <div className="rounded-2xl gradient-card neon-border p-4">
+            <ActiveChallenges />
+          </div>
+        </motion.div>
 
         {/* Collectibles */}
         <motion.div

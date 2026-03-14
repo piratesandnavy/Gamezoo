@@ -104,8 +104,11 @@ import CodeCrackerGame from "@/components/games/CodeCrackerGame";
 import { useIsMobile } from "@/hooks/use-mobile";
 import BugReportForm from "@/components/BugReportForm";
 import ShareButton from "@/components/ShareButton";
+import ChallengeButton from "@/components/ChallengeButton";
+import ChallengeBanner from "@/components/ChallengeBanner";
 
 import { useGameSession } from "@/hooks/use-game-session";
+import { getActiveChallengeId, setActiveChallengeId, useChallenge } from "@/hooks/use-challenge";
 
 export interface GameComponentProps {
   gameId: string;
@@ -217,6 +220,7 @@ export default function GamePage() {
   const [showRatingStars, setShowRatingStars] = useState(false);
   const [expandDesc, setExpandDesc] = useState(false);
   const { saveSession } = useGameSession();
+  const { submitChallengeScore } = useChallenge();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -225,16 +229,23 @@ export default function GamePage() {
     scrollContainerRef.current?.scrollTo({ top: 0 });
   }, [gameId]);
   
-  const handleGameOver = useCallback((score: number, durationSeconds?: number) => {
+  const handleGameOver = useCallback(async (score: number, durationSeconds?: number) => {
     if (!gameId) return;
     saveSession({ gameId, score, durationSeconds });
+
+    // Check if this is a challenge game
+    const activeChallengeId = getActiveChallengeId();
+    if (activeChallengeId) {
+      await submitChallengeScore(activeChallengeId, score);
+    }
+
     // Refresh leaderboard & stats after session save
     setTimeout(() => {
       queryClient.invalidateQueries({ queryKey: ["game-leaderboard", gameId] });
       queryClient.invalidateQueries({ queryKey: ["game-stats", gameId] });
       scrollContainerRef.current?.scrollTo({ top: scrollContainerRef.current.scrollHeight, behavior: "smooth" });
     }, 500);
-  }, [gameId, saveSession, queryClient]);
+  }, [gameId, saveSession, queryClient, submitChallengeScore]);
 
   if (!game) return <Navigate to="/" />;
 
@@ -403,6 +414,9 @@ export default function GamePage() {
           </div>
         </div>
 
+        {/* Challenge banner */}
+        <ChallengeBanner />
+
         {/* Inline stats bar */}
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1.5 rounded-lg bg-muted/40 px-3 py-1.5">
@@ -567,6 +581,7 @@ export default function GamePage() {
               </div>
               <BugReportForm defaultGameName={game.title} />
               <ShareButton gameTitle={game.title} gameId={game.id} />
+              <ChallengeButton gameId={game.id} gameTitle={game.title} />
             </div>
           )}
         </div>
@@ -578,6 +593,9 @@ export default function GamePage() {
           </div>
           <div className="flex-1 min-w-0">
             <ShareButton gameTitle={game.title} gameId={game.id} />
+          </div>
+          <div className="flex-1 min-w-0">
+            <ChallengeButton gameId={game.id} gameTitle={game.title} />
           </div>
         </div>
       </div>

@@ -16,6 +16,7 @@ import NotFound from "./pages/NotFound";
 import AdminBugReports from "./pages/AdminBugReports";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import InvitePage from "./pages/InvitePage";
+import ChallengePage from "./pages/ChallengePage";
 
 const queryClient = new QueryClient();
 
@@ -39,6 +40,7 @@ const App = () => (
                 <Route path="/admin/bugs" element={<AdminBugReports />} />
                 <Route path="/payment-success" element={<PaymentSuccess />} />
                 <Route path="/invite/:username" element={<InvitePage />} />
+                <Route path="/challenge/:challengeId" element={<ChallengePage />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </main>
