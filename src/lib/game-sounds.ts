@@ -381,3 +381,57 @@ export function playSplash() {
 
 /** Explosion — reuse the explosion sound pattern */
 export { playExplosionSound as playExplosion } from "./explosionSound";
+
+// ═══════════════════════════════════════════════════════════════
+//  SNAKE-SPECIFIC SOUNDS
+// ═══════════════════════════════════════════════════════════════
+
+/** Pitched eat — pentatonic scale ascending with snake length */
+export function playSnakeEat(length: number) {
+  vibrate(25);
+  window.dispatchEvent(new CustomEvent("game-shake", { detail: "light" }));
+  if (_muted) return;
+  // Pentatonic scale: C4, D4, E4, G4, A4, C5, D5, E5...
+  const scale = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880, 1047];
+  const idx = Math.min(length - 1, scale.length - 1);
+  const freq = scale[idx];
+  const t = ctx().currentTime;
+  osc("sine", freq, 0.14, 0.1, t, freq * 1.5, 0.08);
+  osc("triangle", freq * 2, 0.06, 0.12, t + 0.04);
+}
+
+/** Subtle directional tick on turn */
+export function playSnakeTurn() {
+  if (_muted) return;
+  const t = ctx().currentTime;
+  osc("sine", 700, 0.04, 0.03, t, 500, 0.025);
+}
+
+/** Low danger heartbeat pulse — plays when board is filling up */
+export function playDangerPulse() {
+  vibrate([40, 80, 40]);
+  if (_muted) return;
+  const t = ctx().currentTime;
+  osc("sine", 60, 0.12, 0.15, t, 40, 0.12);
+  osc("sine", 60, 0.08, 0.12, t + 0.25);
+}
+
+/** Power-up collect — bright ascending sparkle */
+export function playPowerUp() {
+  vibrate([15, 15, 30]);
+  if (_muted) return;
+  const t = ctx().currentTime;
+  [880, 1109, 1319, 1760].forEach((f, i) => {
+    osc("sine", f, 0.1, 0.12, t + i * 0.06);
+  });
+}
+
+/** Combo ding — escalating pitch based on combo count */
+export function playCombo(combo: number) {
+  vibrate(15);
+  if (_muted) return;
+  const t = ctx().currentTime;
+  const base = 600 + combo * 80;
+  osc("sine", base, 0.1, 0.08, t);
+  osc("triangle", base * 1.5, 0.06, 0.1, t + 0.03);
+}
