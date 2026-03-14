@@ -34,7 +34,7 @@ const GAME_VOICES: Record<string, { lose: string[]; win: string[]; icon: string 
 
   // ── Card & Board ──
   solitaire:  { lose: ["No moves left.", "The deck wins.", "Shuffled into oblivion."], win: ["All suits stacked!", "Card shark.", "Perfect patience."], icon: "🃏" },
-  chess:      { lose: ["Checkmate.", "Your king fell.", "Outplayed."], win: ["Checkmate delivered!", "Grandmaster.", "Flawless strategy."], icon: "♟️" },
+  chess:      { lose: ["Checkmate.", "Your king fell.", "Outplayed."], win: ["Checkmate delivered!", "Grandmaster.", "Flawless strategy."], icon: "♔" },
   checkers:   { lose: ["Jumped to death.", "No pieces left.", "Kinged and conquered."], win: ["Board cleared!", "Jump king.", "Dominated."], icon: "🔴" },
   backgammon: { lose: ["Bad dice.", "Blots exposed.", "The board betrayed you."], win: ["All pieces home!", "Dice master.", "Backgammon!"], icon: "🎲" },
 

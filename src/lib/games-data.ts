@@ -387,7 +387,7 @@ export const GAMES: Game[] = [
     totalPlays: 290000,
     rating: 4.8,
     color: "purple",
-    emoji: "♟️",
+    emoji: "♔",
     keywords: ["chess"],
   },
   {
