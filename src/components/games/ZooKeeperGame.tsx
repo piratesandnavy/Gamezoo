@@ -343,10 +343,6 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
           className="w-full h-full"
         />
       </div>
-            </motion.span>
-          ))}
-        </AnimatePresence>
-      </div>
 
       {/* Stat bars */}
       <div className="w-full flex flex-col gap-1.5">
