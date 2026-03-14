@@ -215,6 +215,9 @@ const GAME_COMPONENTS: Record<string, React.ComponentType<GameComponentProps>> =
 export default function GamePage() {
   const { gameId } = useParams();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const isDaily = searchParams.get("daily") === "true";
+  const dailyInfo = useMemo(() => isDaily ? getDailyChallengeInfo() : null, [isDaily]);
   const { user, isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
   const game = GAMES.find((g) => g.id === gameId);
