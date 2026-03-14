@@ -93,6 +93,93 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
   const particleIdRef = useRef(0);
   const actionTimerRef = useRef<number | null>(null);
 
+  // Accessory system
+  const [activeAccessory, setActiveAccessory] = useState<AccessoryType>(null);
+  const [ownedAccessories, setOwnedAccessories] = useState<{ itemId: string; accessory: AccessoryType; name: string; icon: string; cost: number; rarity: string }[]>([]);
+  const [shopItems, setShopItems] = useState<StoreItem[]>([]);
+  const [showShop, setShowShop] = useState(false);
+  const [buyingId, setBuyingId] = useState<string | null>(null);
+
+  // Load accessories
+  useEffect(() => {
+    async function loadAccessories() {
+      // Fetch shop items
+      const { data: items } = await supabase
+        .from("gem_store_items")
+        .select("*")
+        .eq("sub_category", "zoo_accessory")
+        .eq("is_active", true)
+        .order("cost", { ascending: true });
+      if (items) setShopItems(items as unknown as StoreItem[]);
+
+      if (!user?.id) return;
+
+      // Fetch owned
+      const { data: purchases } = await supabase
+        .from("user_purchases")
+        .select("item_id")
+        .eq("user_id", user.id);
+      const ownedIds = new Set((purchases || []).map(p => p.item_id));
+
+      if (items) {
+        const owned = (items as unknown as StoreItem[])
+          .filter(i => ownedIds.has(i.id))
+          .map(i => ({
+            itemId: i.id,
+            accessory: (i.metadata as Record<string, string>).accessory as AccessoryType,
+            name: i.name,
+            icon: i.icon,
+            cost: i.cost,
+            rarity: i.rarity,
+          }));
+        setOwnedAccessories(owned);
+      }
+
+      // Fetch equipped
+      const { data: equipped } = await supabase
+        .from("user_active_cosmetics")
+        .select("item_id")
+        .eq("user_id", user.id)
+        .eq("slot", "zoo_accessory");
+      if (equipped && equipped.length > 0 && items) {
+        const equippedItem = (items as unknown as StoreItem[]).find(i => i.id === equipped[0].item_id);
+        if (equippedItem) {
+          setActiveAccessory((equippedItem.metadata as Record<string, string>).accessory as AccessoryType);
+        }
+      }
+    }
+    loadAccessories();
+  }, [user?.id]);
+
+  const handleBuyAccessory = useCallback(async (item: StoreItem) => {
+    if (!user?.id) { toast.error("Log in to buy accessories"); return; }
+    setBuyingId(item.id);
+    const result = await purchaseItem(user.id, item, user.gems);
+    if (result.success) {
+      toast.success(`Bought ${item.name}!`);
+      const acc = (item.metadata as Record<string, string>).accessory as AccessoryType;
+      setOwnedAccessories(prev => [...prev, { itemId: item.id, accessory: acc, name: item.name, icon: item.icon, cost: item.cost, rarity: item.rarity }]);
+      playCapture();
+    } else {
+      toast.error(result.error || "Purchase failed");
+    }
+    setBuyingId(null);
+  }, [user?.id, user?.gems]);
+
+  const handleEquipAccessory = useCallback(async (itemId: string, accessory: AccessoryType) => {
+    if (!user?.id) return;
+    if (activeAccessory === accessory) {
+      // Unequip
+      await supabase.from("user_active_cosmetics").delete().eq("user_id", user.id).eq("slot", "zoo_accessory");
+      setActiveAccessory(null);
+      playUIClick();
+    } else {
+      await equipCosmetic(user.id, itemId, "zoo_accessory" as CosmeticSlot, "zoo-keeper");
+      setActiveAccessory(accessory);
+      playUIClick();
+    }
+  }, [user?.id, activeAccessory]);
+
   const scoreRef = useRef(0);
   const statsRef = useRef(stats);
   statsRef.current = stats;
