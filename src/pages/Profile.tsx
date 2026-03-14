@@ -370,11 +370,15 @@ export default function Profile() {
             </div>
 
             {/* Reward tiers */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 sm:grid-cols-7 gap-1.5">
               {[
-                { count: 1, reward: "50 Gems", gems: 50, icon: Gem, color: "text-neon-yellow", bg: "bg-neon-yellow/10 border-neon-yellow/30" },
-                { count: 3, reward: "Rare Badge", gems: 0, icon: ShieldCheck, color: "text-primary", bg: "bg-primary/10 border-primary/30" },
-                { count: 5, reward: "500 Gems + Epic Loot", gems: 500, icon: Sparkles, color: "text-secondary", bg: "bg-secondary/10 border-secondary/30" },
+                { count: 1, reward: "50 💎", gems: 50, icon: Gem, color: "text-neon-yellow", bg: "bg-neon-yellow/10 border-neon-yellow/30" },
+                { count: 3, reward: "Badge", gems: 0, icon: ShieldCheck, color: "text-primary", bg: "bg-primary/10 border-primary/30" },
+                { count: 5, reward: "500 💎", gems: 500, icon: Sparkles, color: "text-secondary", bg: "bg-secondary/10 border-secondary/30" },
+                { count: 10, reward: "1K 💎", gems: 1000, icon: Gem, color: "text-neon-green", bg: "bg-neon-green/10 border-neon-green/30" },
+                { count: 25, reward: "5K 💎", gems: 5000, icon: Sparkles, color: "text-neon-yellow", bg: "bg-neon-yellow/10 border-neon-yellow/30" },
+                { count: 50, reward: "15K 💎", gems: 15000, icon: Trophy, color: "text-accent", bg: "bg-accent/10 border-accent/30" },
+                { count: 100, reward: "50K 💎", gems: 50000, icon: Crown, color: "text-secondary", bg: "bg-secondary/10 border-secondary/30" },
               ].map((tier, i) => {
                 const isClaimed = claimedMilestones.has(tier.count);
                 const canClaim = referralCount >= tier.count && !isClaimed;
@@ -383,8 +387,8 @@ export default function Profile() {
                     key={tier.count}
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.4 + i * 0.1 }}
-                    className={`rounded-xl border p-3 text-center space-y-1.5 relative overflow-hidden ${
+                    transition={{ delay: 0.4 + i * 0.05 }}
+                    className={`rounded-lg border p-2 text-center space-y-0.5 relative overflow-hidden ${
                       isClaimed
                         ? "bg-neon-green/10 border-neon-green/40"
                         : canClaim
@@ -393,28 +397,23 @@ export default function Profile() {
                     }`}
                   >
                     {isClaimed && (
-                      <div className="absolute top-1 right-1">
-                        <CheckCircle className="h-4 w-4 text-neon-green" />
-                      </div>
+                      <CheckCircle className="h-3 w-3 text-neon-green absolute top-0.5 right-0.5" />
                     )}
-                    <tier.icon className={`h-5 w-5 mx-auto ${isClaimed ? "text-neon-green" : tier.color}`} />
-                    <p className="font-display text-[10px] tracking-widest text-muted-foreground">
-                      {tier.count} FRIEND{tier.count > 1 ? "S" : ""}
+                    <p className="font-display text-[9px] tracking-widest text-muted-foreground">
+                      {tier.count}
                     </p>
-                    <p className={`font-display text-xs tracking-wider font-bold ${isClaimed ? "text-neon-green" : tier.color}`}>
+                    <p className={`font-display text-[10px] tracking-wider font-bold ${isClaimed ? "text-neon-green" : tier.color}`}>
                       {tier.reward}
                     </p>
-                    {isClaimed ? (
-                      <p className="font-display text-[9px] tracking-widest text-neon-green">✓ CLAIMED</p>
-                    ) : canClaim ? (
+                    {canClaim && (
                       <button
                         onClick={() => handleClaimMilestone(tier.count, tier.reward, tier.gems)}
                         disabled={claimingMilestone !== null}
-                        className="w-full rounded-lg bg-neon-green/20 border border-neon-green/40 px-2 py-1 font-display text-[10px] tracking-widest text-neon-green hover:bg-neon-green/30 transition-colors disabled:opacity-50"
+                        className="w-full rounded bg-neon-green/20 border border-neon-green/40 px-1 py-0.5 font-display text-[8px] tracking-widest text-neon-green hover:bg-neon-green/30 transition-colors disabled:opacity-50"
                       >
                         {claimingMilestone === tier.count ? "..." : "CLAIM"}
                       </button>
-                    ) : null}
+                    )}
                   </motion.div>
                 );
               })}
