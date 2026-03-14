@@ -31,7 +31,7 @@ export default function GamePickerModal({ open, onOpenChange, mode = "play" }: G
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-sm p-0 gap-0 overflow-hidden">
+      <DialogContent className={cn("max-w-sm p-0 gap-0 overflow-hidden", isMobile && "top-[10%] translate-y-0")}>
         <DialogHeader className="px-4 pt-4 pb-2">
           <DialogTitle className="font-display text-base tracking-wider">PICK A GAME</DialogTitle>
         </DialogHeader>
