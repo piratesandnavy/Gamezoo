@@ -277,6 +277,7 @@ export function playJump() {
 /** Hit / damage taken — distorted low buzz */
 export function playHit() {
   vibrate(60);
+  window.dispatchEvent(new CustomEvent("game-shake", { detail: "medium" }));
   if (_muted) return;
   const t = ctx().currentTime;
   osc("sawtooth", 300, 0.14, 0.2, t, 80, 0.18);
