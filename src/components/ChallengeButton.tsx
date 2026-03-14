@@ -72,7 +72,7 @@ export default function ChallengeButton({ gameId, gameTitle }: { gameId: string;
                   <div className="space-y-2">
                     <p className="font-display text-[10px] tracking-widest text-muted-foreground">WAGER GEMS</p>
                     <div className="grid grid-cols-4 gap-2">
-                      {WAGER_OPTIONS.map((w) => (
+                      {WAGER_OPTIONS.slice(0, 4).map((w) => (
                         <button
                           key={w}
                           onClick={() => setWager(w)}
@@ -83,6 +83,21 @@ export default function ChallengeButton({ gameId, gameTitle }: { gameId: string;
                           }`}
                         >
                           {w}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="grid grid-cols-4 gap-2">
+                      {WAGER_OPTIONS.slice(4).map((w) => (
+                        <button
+                          key={w}
+                          onClick={() => setWager(w)}
+                          className={`rounded-lg py-2 font-display text-[11px] font-bold transition-all ${
+                            wager === w
+                              ? "bg-neon-yellow/20 text-neon-yellow border border-neon-yellow/40"
+                              : "bg-muted/40 text-muted-foreground border border-border/30 hover:border-neon-yellow/20"
+                          }`}
+                        >
+                          {w >= 1000000 ? `${w / 1000000}M` : w >= 1000 ? `${w / 1000}K` : w}
                         </button>
                       ))}
                     </div>
