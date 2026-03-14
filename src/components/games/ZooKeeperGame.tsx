@@ -68,8 +68,8 @@ interface Particle { id: number; emoji: string; x: number; y: number; }
 const BASE_DECAY = 2.5; // per second at normal
 
 export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps) {
-  const { profile } = useAuth();
-  const isPro = profile?.is_subscribed || profile?.subscription_tier === "pro" || profile?.subscription_tier === "ultra";
+  const { user } = useAuth();
+  const isPro = user?.isSubscribed || user?.subscriptionTier === "pro" || user?.subscriptionTier === "ultra";
 
   // Phases
   const [phase, setPhase] = useState<"select" | "play">("select");
