@@ -893,18 +893,22 @@ export default function AnimalCanvas({ animalId, state, danger, accessory, mood 
     return () => clearInterval(interval);
   }, [mood, state]);
 
+  // Store CSS pixel dimensions for draw loop (avoids DPR coordinate mismatch)
+  const cssWRef = useRef(300);
+  const cssHRef = useRef(300);
+
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx2d = canvas.getContext("2d")!;
 
     const draw = () => {
-      const w = canvas.width;
-      const h = canvas.height;
+      const w = cssWRef.current;
+      const h = cssHRef.current;
       const t = timeRef.current;
       timeRef.current += 1 / 60;
 
-      ctx2d.clearRect(0, 0, w, h);
+      ctx2d.clearRect(0, 0, canvas.width, canvas.height);
 
       // ── Day/Night cycle background ──
       // Full cycle = 120s. 0→0.25 = dawn, 0.25→0.5 = day, 0.5→0.75 = sunset, 0.75→1 = night
@@ -922,7 +926,7 @@ export default function AnimalCanvas({ animalId, state, danger, accessory, mood 
       const visual = VISUALS[animalId] || VISUALS.dog;
       currentMood = mood; // Set module-level mood for drawEyes/drawMouth
       const cx = w * 0.5;
-      const cy = h * 0.5;
+      const cy = h * 0.62;
       const baseR = Math.min(w, h) * 0.28;
       const stageScale = [0.8, 0.9, 1.0][evolutionStage] * evolveScaleRef.current;
       const r = baseR * stageScale;
@@ -1047,11 +1051,11 @@ export default function AnimalCanvas({ animalId, state, danger, accessory, mood 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
+      cssWRef.current = rect.width;
+      cssHRef.current = rect.height;
       canvas.width = rect.width * dpr;
       canvas.height = rect.height * dpr;
-      ctx2d.scale(dpr, dpr);
-      canvas.style.width = `${rect.width}px`;
-      canvas.style.height = `${rect.height}px`;
+      ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize();
     const ro = new ResizeObserver(resize);
