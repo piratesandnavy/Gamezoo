@@ -682,6 +682,11 @@ export default function AnimalCanvas({ animalId, state, danger, accessory, class
       visual.drawBody(ctx2d, cx, drawCy, r, t);
       visual.drawFace(ctx2d, cx, drawCy, r, t, state);
 
+      // Draw accessory on top
+      if (accessory) {
+        drawAccessory(ctx2d, cx, drawCy, r, t, accessory);
+      }
+
       ctx2d.restore();
 
       // Draw particles
