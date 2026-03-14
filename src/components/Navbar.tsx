@@ -89,12 +89,6 @@ export default function Navbar() {
           {isAuthenticated && <NotificationToggle />}
           {isAuthenticated && user ? (
             <>
-              {user.isSubscribed && (
-                <span className="hidden sm:flex items-center gap-1 rounded-full bg-secondary/10 neon-border-magenta px-3 py-1 text-xs font-display text-secondary uppercase tracking-wider">
-                  <Crown className="h-3 w-3" />
-                  {user.subscriptionTier}
-                </span>
-              )}
               {location.pathname === "/profile" ? (
                 <Link to="/">
                   <Button size="sm" className="gap-1 sm:gap-1.5 font-display text-[10px] sm:text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan px-2 sm:px-3">
