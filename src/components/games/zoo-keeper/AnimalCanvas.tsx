@@ -1147,36 +1147,48 @@ const VISUALS: Record<string, AnimalVisual> = {
     },
     drawExtras(ctx, cx, cy, r, t) {
       const headCy = cy - r * 0.32;
+      const idle = activeIdle(t, 3, 7, 2, 12.0);
       // Large triangular ears
       for (const side of [-1, 1]) {
+        // Idle 2: Alert head snap — ears perk forward
+        const earTilt = (idle && idle.index === 2) ? -0.1 * Math.sin(idle.progress * Math.PI) : 0;
         ctx.fillStyle = "#e06020";
         ctx.beginPath();
         ctx.moveTo(cx + side * r * 0.18, headCy - r * 0.25);
-        ctx.lineTo(cx + side * r * 0.4, headCy - r * 0.7);
+        ctx.lineTo(cx + side * r * 0.4, headCy - r * (0.7 + earTilt));
         ctx.lineTo(cx + side * r * 0.48, headCy - r * 0.2);
         ctx.closePath();
         ctx.fill();
-        // Inner ear
         ctx.fillStyle = "#f8e8d0";
         ctx.beginPath();
         ctx.moveTo(cx + side * r * 0.23, headCy - r * 0.28);
-        ctx.lineTo(cx + side * r * 0.38, headCy - r * 0.6);
+        ctx.lineTo(cx + side * r * 0.38, headCy - r * (0.6 + earTilt));
         ctx.lineTo(cx + side * r * 0.43, headCy - r * 0.25);
         ctx.closePath();
         ctx.fill();
       }
+      // Idle 0: Pounce crouch → spring up
+      if (idle && idle.index === 0) {
+        const p = idle.progress;
+        // Crouch dust puffs on spring
+        if (p > 0.4 && p < 0.7) {
+          const dustP = (p - 0.4) / 0.3;
+          ctx.fillStyle = `rgba(180,160,130,${(1 - dustP) * 0.4})`;
+          circle(ctx, cx - r * 0.3, cy + r * 0.75, r * 0.06 + dustP * r * 0.04);
+          circle(ctx, cx + r * 0.3, cy + r * 0.75, r * 0.06 + dustP * r * 0.04);
+        }
+      }
       // Bushy multi-tone tail
       const tw = Math.sin(t * 2) * 0.2;
+      // Idle 1: Tail curls around body (cozy)
+      const tailCurl = (idle && idle.index === 1) ? Math.sin(idle.progress * Math.PI) * 0.8 : 0;
       ctx.save();
       ctx.translate(cx + r * 0.55, cy + r * 0.2);
-      ctx.rotate(tw);
-      // Main tail
+      ctx.rotate(tw - tailCurl);
       gradientFill(ctx, r * 0.15, -r * 0.1, r * 0.3, "#e87030", "#c05018");
       ellipse(ctx, r * 0.15, -r * 0.05, r * 0.2, r * 0.42);
-      // Lighter mid-section
       ctx.fillStyle = "#f0a060";
       ellipse(ctx, r * 0.18, r * 0.05, r * 0.12, r * 0.2);
-      // White tip
       ctx.fillStyle = "#fff";
       ellipse(ctx, r * 0.2, r * 0.25, r * 0.1, r * 0.15);
       ctx.restore();
