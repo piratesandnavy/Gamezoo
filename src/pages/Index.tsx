@@ -7,6 +7,7 @@ import { GAMES, getCategory } from "@/lib/games-data";
 import GameCard from "@/components/GameCard";
 import SuggestGameForm from "@/components/SuggestGameForm";
 import BugReportForm from "@/components/BugReportForm";
+import DailyChallenge from "@/components/DailyChallenge";
 
 
 import {
