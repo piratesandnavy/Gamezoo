@@ -104,6 +104,7 @@ export function playInvalid() {
 
 /** Level up / milestone — triumphant ascending arpeggio */
 export function playLevelUp() {
+  vibrate([30, 30, 30, 30, 60]);
   if (_muted) return;
   const t = ctx().currentTime;
   [523, 659, 784, 1047].forEach((f, i) => {
