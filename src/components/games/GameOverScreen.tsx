@@ -3,30 +3,135 @@ import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import { GAMES } from "@/lib/games-data";
+import { checkAchievements, type AchievementDef } from "@/lib/achievements";
 import ResultCard from "./ResultCard";
+import AchievementPopup from "./AchievementPopup";
 
-/* ── Per-game personality ── */
+/* ── Per-game personality — ALL games ── */
 const GAME_VOICES: Record<string, { lose: string[]; win: string[]; icon: string }> = {
-  snake: {
-    lose: ["You ate yourself. Again.", "The tail always wins.", "Ouroboros'd.", "Your own worst enemy — literally."],
-    win: ["Maximum snek achieved.", "The garden fears you.", "Ssssuperb."],
-    icon: "🐍",
-  },
-  tetris: {
-    lose: ["Buried alive.", "The blocks won.", "Stacked against you.", "Gravity always wins."],
-    win: ["Line clear legend.", "Tetromino master.", "Not a single gap."],
-    icon: "🟦",
-  },
-  asteroids: {
-    lose: ["Space dust.", "Asteroid food.", "Lost in the void.", "The cosmos is unforgiving."],
-    win: ["Clear skies, commander.", "Space is yours.", "Not a scratch."],
-    icon: "☄️",
-  },
-  pacman: {
-    lose: ["The ghosts ate well tonight.", "Chomped by the chomper.", "Blinky sends his regards.", "You had ONE job — eat dots."],
-    win: ["MAZE CLEARED!", "Every dot devoured.", "The ghosts are crying."],
-    icon: "😋",
-  },
+  // ── Classic Arcade ──
+  snake:      { lose: ["You ate yourself. Again.", "The tail always wins.", "Ouroboros'd."], win: ["Maximum snek achieved.", "The garden fears you.", "Ssssuperb."], icon: "🐍" },
+  tetris:     { lose: ["Buried alive.", "The blocks won.", "Gravity always wins."], win: ["Line clear legend.", "Tetromino master.", "Not a single gap."], icon: "🟦" },
+  asteroids:  { lose: ["Space dust.", "Asteroid food.", "The cosmos is unforgiving."], win: ["Clear skies, commander.", "Space is yours.", "Not a scratch."], icon: "☄️" },
+  pacman:     { lose: ["The ghosts ate well tonight.", "Blinky sends his regards.", "You had ONE job — eat dots."], win: ["MAZE CLEARED!", "Every dot devoured.", "The ghosts are crying."], icon: "😋" },
+  "space-invaders": { lose: ["Earth is doomed.", "They descended.", "Lasers weren't enough."], win: ["Earth is saved!", "Alien exterminator.", "Not one got through."], icon: "👾" },
+  "donkey-kong": { lose: ["Barrel'd.", "The ape wins again.", "Gravity and gorillas."], win: ["Rescued!", "The ape concedes.", "Barrel-proof."], icon: "🛢️" },
+  galaga:     { lose: ["Swarmed.", "They took your ship.", "Space bees win."], win: ["Swarm crushed!", "Fleet commander.", "Perfect sortie."], icon: "🚀" },
+  frogger:    { lose: ["Roadkill.", "The river took you.", "Look both ways next time."], win: ["All frogs home!", "Road master.", "Traffic is nothing."], icon: "🐸" },
+  centipede:  { lose: ["The bugs win.", "Overrun.", "Should've brought pesticide."], win: ["Exterminated!", "Bug-free zone.", "Not a segment left."], icon: "🐛" },
+  breakout:   { lose: ["Ball dropped.", "The bricks won.", "Paddle wasn't enough."], win: ["Wall demolished!", "Brick breaker supreme.", "Clean sweep."], icon: "🧱" },
+  pong:       { lose: ["The AI has no mercy.", "Outpaddled.", "Pong'd."], win: ["AI defeated!", "Paddle master.", "Untouchable."], icon: "🏓" },
+  "missile-command": { lose: ["Cities destroyed.", "The missiles won.", "Total annihilation."], win: ["Cities saved!", "Missile master.", "Not one got through."], icon: "🎯" },
+  qbert:      { lose: ["Fell off the pyramid.", "Coily got you.", "@!#?@!"], win: ["Pyramid complete!", "Cube hopper supreme.", "Every tile turned."], icon: "🔶" },
+  "dig-dug":  { lose: ["Buried.", "The ground fought back.", "Dug too deep."], win: ["All clear underground!", "Master excavator.", "Inflated them all."], icon: "⛏️" },
+  "super-mario": { lose: ["Stomped.", "The jump was short.", "Mushroom deficiency."], win: ["Flag reached!", "Princess saved!", "Coin millionaire."], icon: "🌀" },
+  bomberman:  { lose: ["Blown up by your own bomb.", "Trapped.", "Boom."], win: ["Blast master!", "Perfect demolition.", "Untouched."], icon: "💥" },
+  "duck-hunt": { lose: ["The dog is laughing.", "Every duck escaped.", "Aim better."], win: ["Perfect hunt!", "Sharpshooter.", "Not one escaped."], icon: "🦆" },
+  pitfall:    { lose: ["Fell in the pit.", "Scorpion got you.", "Jungle wins."], win: ["Treasure hunter!", "Jungle master.", "Every vine swung."], icon: "🌴" },
+  pinball:    { lose: ["Drain.", "Tilt.", "The flippers failed you."], win: ["Multiball madness!", "High roller.", "Jackpot."], icon: "🔮" },
+
+  // ── Card & Board ──
+  solitaire:  { lose: ["No moves left.", "The deck wins.", "Shuffled into oblivion."], win: ["All suits stacked!", "Card shark.", "Perfect patience."], icon: "🃏" },
+  chess:      { lose: ["Checkmate.", "Your king fell.", "Outplayed."], win: ["Checkmate delivered!", "Grandmaster.", "Flawless strategy."], icon: "♟️" },
+  checkers:   { lose: ["Jumped to death.", "No pieces left.", "Kinged and conquered."], win: ["Board cleared!", "Jump king.", "Dominated."], icon: "🔴" },
+  backgammon: { lose: ["Bad dice.", "Blots exposed.", "The board betrayed you."], win: ["All pieces home!", "Dice master.", "Backgammon!"], icon: "🎲" },
+
+  // ── Puzzle ──
+  sudoku:     { lose: ["Numbers don't lie.", "Logic failed.", "The grid wins."], win: ["Grid complete!", "Number cruncher.", "Pure logic."], icon: "9️⃣" },
+  crossword:  { lose: ["Words escaped you.", "The clues win.", "Alphabet soup."], win: ["All filled!", "Wordsmith.", "Dictionary brain."], icon: "✏️" },
+  minesweeper: { lose: ["BOOM.", "Stepped on a mine.", "The flag was wrong."], win: ["Minefield cleared!", "Bomb defuser.", "Every mine flagged."], icon: "💣" },
+  mahjong:    { lose: ["Stuck.", "No more matches.", "Tiles win."], win: ["Board cleared!", "Tile master.", "Perfect pairs."], icon: "🀄" },
+  "slide-2048": { lose: ["No moves.", "The grid filled up.", "So close to 2048."], win: ["2048 reached!", "Merger supreme.", "Tile god."], icon: "🔢" },
+  "merge-mania": { lose: ["Shapes jammed.", "Grid overflow.", "Almost evolved."], win: ["Star reached!", "Shape shifter.", "Evolution complete."], icon: "🔶" },
+  "gem-swap":  { lose: ["No more moves.", "Gems scattered.", "The grid fights back."], win: ["Cascade master!", "Gem wizard.", "Dazzling."], icon: "💎" },
+  "crystal-chain": { lose: ["Chain broken.", "Time's up.", "Crystals crumbled."], win: ["Mega chain!", "Crystal linker.", "Flawless chains."], icon: "🔮" },
+  "snip-snack": { lose: ["Candy missed.", "Wrong cut.", "The mouth stays hungry."], win: ["All stars!", "Scissor master.", "Perfect snip."], icon: "✂️" },
+  "thread-drop": { lose: ["Ball missed.", "Thread tangled.", "Wrong cut."], win: ["Perfect drop!", "Thread master.", "Bullseye."], icon: "🧵" },
+  "dot-link":  { lose: ["Dots disconnected.", "No paths left.", "Grid locked."], win: ["All linked!", "Dot connector.", "Flawless flow."], icon: "⚫" },
+  "dot-burst": { lose: ["Bubbles remain.", "Pops fizzled.", "Not enough bursts."], win: ["All popped!", "Burst master.", "Pop perfection."], icon: "🫧" },
+  "sugar-smash": { lose: ["Sweet defeat.", "Candies stuck.", "Sugar crash."], win: ["Sugar rush!", "Candy crusher.", "Sweet victory."], icon: "🍬" },
+  "candy-links": { lose: ["Links broken.", "Time expired.", "Sweet failure."], win: ["Linked up!", "Candy chainer.", "Sugar master."], icon: "🍰" },
+  "pipe-dream": { lose: ["Crashed.", "Gap too narrow.", "Fuel ran out."], win: ["Deep space pro!", "Pipe navigator.", "Not a scratch."], icon: "🚀" },
+
+  // ── Platformer ──
+  "scribble-leap": { lose: ["Fell off the page.", "Scribbled out.", "The notebook closes."], win: ["Sky high!", "Pencil parkour.", "Doodle legend."], icon: "📝" },
+  "sky-hopper": { lose: ["Out of fuel.", "Fell from the sky.", "Gravity wins."], win: ["Stratosphere!", "Jetpack king.", "Sky's not the limit."], icon: "🚀" },
+  "bounce-lift": { lose: ["Fell below.", "Platform missed.", "Gravity strikes."], win: ["Sky reached!", "Bounce king.", "Spring legend."], icon: "🐸" },
+  "sketch-hop": { lose: ["Notebook closed.", "Missed the platform.", "Pencil snapped."], win: ["Off the page!", "Sketch star.", "Art in motion."], icon: "✏️" },
+
+  // ── Action / Slicing ──
+  "slice-storm": { lose: ["Hit a bomb.", "Fruits wasted.", "Blade went dull."], win: ["Fruit ninja!", "Perfect storm.", "Every fruit sliced."], icon: "🍉" },
+  "chop-blitz": { lose: ["Too slow.", "Fruits escaped.", "Combo dropped."], win: ["Chop master!", "Lightning hands.", "Combo god."], icon: "🔪" },
+
+  // ── Physics ──
+  "furious-flings": { lose: ["Structures stand.", "Out of ammo.", "The blocks win."], win: ["Total destruction!", "Slingshot ace.", "Rubble everywhere."], icon: "🐦" },
+  "cannon-critters": { lose: ["Fortress holds.", "Ammo depleted.", "The fort wins."], win: ["Fort demolished!", "Cannon master.", "Not a brick left."], icon: "💣" },
+
+  // ── Tower Defense ──
+  "garden-guard": { lose: ["Zombies got through.", "Garden overrun.", "Brains eaten."], win: ["Garden saved!", "Plant general.", "Zero breaches."], icon: "🌻" },
+  "fort-fauna": { lose: ["The animals broke through.", "Tower fell.", "Defense breached."], win: ["Fort held!", "Tower tactician.", "Impenetrable."], icon: "🏰" },
+
+  // ── Arcade Runners ──
+  "hill-glider": { lose: ["Grounded.", "Lost momentum.", "The hill won."], win: ["Soaring!", "Wind rider.", "Never touched ground."], icon: "🐦" },
+  "wave-rider": { lose: ["Wiped out.", "Wave crushed you.", "Lost speed."], win: ["Wave master!", "Surf legend.", "Combo king."], icon: "🏄" },
+  "ruin-dash":  { lose: ["Tripped.", "Wrong lane.", "Temple crumbled."], win: ["Temple cleared!", "Ruin runner.", "Obstacle proof."], icon: "🏃" },
+  "tomb-sprint": { lose: ["Caught.", "Obstacle hit.", "Sprint over."], win: ["Sprint champion!", "City master.", "Untouchable."], icon: "🌆" },
+  "rail-rush":  { lose: ["Hit a train.", "Wrong rail.", "Derailed."], win: ["Rail legend!", "Track master.", "Express pass."], icon: "🏄" },
+  "street-dash": { lose: ["Traffic got you.", "Wrong lane.", "City wipes out."], win: ["Street king!", "Dash champion.", "No obstacle stands."], icon: "🛹" },
+  "geo-runner":  { lose: ["Spiked.", "Block hit.", "Geometry hurts."], win: ["Geo master!", "Neon legend.", "Spike-proof."], icon: "🟩" },
+  "beat-block":  { lose: ["Off beat.", "Rhythm lost.", "Block hit."], win: ["Perfect rhythm!", "Beat master.", "In the zone."], icon: "🎵" },
+  "roof-leap":  { lose: ["Fell off.", "Short jump.", "The gap won."], win: ["Rooftop legend!", "Gap jumper.", "Never fell."], icon: "🏃" },
+  "glass-run":  { lose: ["Glass shattered.", "Fell through.", "Too slow."], win: ["Glass runner!", "Shatter proof.", "Perfect steps."], icon: "💨" },
+  "flap-dash":  { lose: ["Hit a pipe.", "Wings clipped.", "Gravity wins."], win: ["Flap master!", "Pipe dodger.", "Feathers intact."], icon: "🐤" },
+
+  // ── Hyper-casual ──
+  "spiral-drop": { lose: ["Stuck on a ring.", "Crushed.", "Spiral trap."], win: ["Dropped through!", "Spiral king.", "Gap master."], icon: "🌀" },
+  "ring-fall":  { lose: ["Hit red.", "Wrong platform.", "Fell flat."], win: ["Clean descent!", "Ring dodger.", "Green only."], icon: "⬇️" },
+  "stack-snap": { lose: ["Misaligned.", "Stack toppled.", "Off center."], win: ["Perfect stack!", "Alignment god.", "Tower master."], icon: "📦" },
+  "tower-rise": { lose: ["Missed the drop.", "Tower collapsed.", "Crane failed."], win: ["Sky tower!", "Crane master.", "Pixel perfect."], icon: "🏗️" },
+  "blade-spin": { lose: ["Hit another knife.", "Blade bounced.", "Log wins."], win: ["All knives landed!", "Blade master.", "Spin champion."], icon: "🔪" },
+  "star-stick": { lose: ["Hit a star.", "Disc spun too fast.", "Star collision."], win: ["All stars stuck!", "Aim perfection.", "Disc cleared."], icon: "⭐" },
+  "color-gate": { lose: ["Wrong color.", "Gate blocked.", "Color mismatch."], win: ["Color perfect!", "Gate master.", "Hue genius."], icon: "🎨" },
+  "hue-hop":    { lose: ["Wrong hue.", "Platform mismatch.", "Color confusion."], win: ["Hue master!", "Perfect hop.", "Rainbow run."], icon: "🌈" },
+  "hex-spin":   { lose: ["Wall hit.", "Vortex ate you.", "Too slow."], win: ["Hex survivor!", "Vortex master.", "Wall dodger."], icon: "⬡" },
+  "vortex-run": { lose: ["Pulled in.", "Ring blocked.", "Spiral crush."], win: ["Escaped the vortex!", "Spiral dancer.", "Ring master."], icon: "🌀" },
+  "slope-surf": { lose: ["Lost speed.", "Hill grounded you.", "Dive failed."], win: ["Surf legend!", "Hill master.", "Perfect dives."], icon: "🐦" },
+  "hill-dive":  { lose: ["Too slow.", "Hill won.", "Penguin down."], win: ["Penguin pro!", "Hill diver.", "Combo master."], icon: "🐧" },
+
+  // ── Casual / Toss ──
+  "office-toss": { lose: ["Missed the bin.", "Wind got it.", "Paper wasted."], win: ["Nothing but bin!", "Paper ace.", "Perfect toss."], icon: "📄" },
+  "dart-fling": { lose: ["Missed the board.", "Off target.", "Dart bounced."], win: ["Bullseye!", "Dart master.", "Perfect aim."], icon: "🎯" },
+
+  // ── Peggle-likes ──
+  "peg-pop":    { lose: ["Missed the gold.", "Ball wasted.", "Pegs stand."], win: ["All gold hit!", "Peg popper.", "Bucket master."], icon: "🟠" },
+  "bounce-blitz": { lose: ["No combo.", "Ball lost.", "Bumpers dodge you."], win: ["Mega combo!", "Bounce king.", "Bumper chain."], icon: "🔴" },
+
+  // ── Jetpack / Thrust ──
+  "jet-blitz":  { lose: ["Zapped.", "Fuel empty.", "Lab escape failed."], win: ["Jet ace!", "Zap dodger.", "Coin hoarder."], icon: "🚀" },
+  "thrust-run": { lose: ["Laser'd.", "Shield broke.", "Space claimed you."], win: ["Space pilot!", "Laser dodger.", "Gem collector."], icon: "🛩️" },
+
+  // ── Adventure / RPG ──
+  game1:        { lose: ["Dungeon consumed you.", "Loot lost forever.", "The dungeon wins."], win: ["Dungeon cleared!", "Loot hoarder.", "Boss slayer."], icon: "⚔️" },
+  game2:        { lose: ["Crashed out.", "Too slow.", "Neon fades."], win: ["Neon champion!", "Drift king.", "Speed demon."], icon: "🏎️" },
+  game3:        { lose: ["Shot down.", "Fleet destroyed.", "Sky fell."], win: ["Sky commander!", "Fleet admiral.", "Untouchable."], icon: "🛩️" },
+  game4:        { lose: ["Brain freeze.", "Wrong answer.", "Quiz failed."], win: ["Trivia god!", "Big brain.", "Every answer nailed."], icon: "🧠" },
+  game5:        { lose: ["World collapsed.", "Blocks misplaced.", "Sandbox closed."], win: ["Master builder!", "Creative genius.", "World complete."], icon: "🧱" },
+  game6:        { lose: ["Shadow consumed you.", "Quest failed.", "The darkness wins."], win: ["Shadow conquered!", "Dark lord slain.", "Quest complete."], icon: "🗡️" },
+  "dungeon-crawl": { lose: ["The dungeon claims another.", "Fog consumed you.", "Monsters feasted."], win: ["Floor cleared!", "Dungeon master.", "Loot collected."], icon: "🏰" },
+  "dragons-keep": { lose: ["Dragon wins.", "Skeleton got you.", "Quest abandoned."], win: ["Dragon slain!", "Knight victorious.", "XP maxed."], icon: "🐉" },
+  "loot-labyrinth": { lose: ["Lost in the maze.", "Trap sprung.", "Key missed."], win: ["Exit found!", "Maze master.", "Every key found."], icon: "🔑" },
+
+  // ── Racing ──
+  "nitro-sprint": { lose: ["Crashed.", "Out of nitro.", "Traffic won."], win: ["Checkered flag!", "Speed king.", "Nitro legend."], icon: "🏎️" },
+  "drift-kings": { lose: ["Spun out.", "Oil slick.", "Drift failed."], win: ["Drift master!", "Perfect laps.", "Track king."], icon: "🏁" },
+  "wave-surfer": { lose: ["Wiped out.", "Wave crushed you.", "Capsized."], win: ["Jet ski master!", "Wave conquered.", "Trick king."], icon: "🚤" },
+
+  // ── Trivia ──
+  "history-hunt": { lose: ["History repeats… your mistakes.", "Wrong era.", "Timeline scrambled."], win: ["History buff!", "Timeline master.", "Era expert."], icon: "📜" },
+  "code-cracker": { lose: ["Code unbroken.", "Cipher wins.", "Decryption failed."], win: ["Code cracked!", "Cipher master.", "Hacker supreme."], icon: "🔐" },
+
+  // ── Multiplayer / External (fallback to default) ──
+  "push-the-rock": { lose: ["Rock stands.", "Idle too long.", "Bomb went off."], win: ["Rock moved!", "Team player.", "Mountain mover."], icon: "🪨" },
 };
 
 const DEFAULT_VOICE = {
@@ -37,16 +142,10 @@ const DEFAULT_VOICE = {
 
 /* ── Escalating death streak reactions ── */
 const STREAK_REACTIONS = [
-  "", // 0 — unused
-  "", // 1 — first death, just the personality line
-  "Back for more?",
-  "Okay, getting warmer.",
-  "Persistence is a skill too.",
-  "Are you okay?",
-  "This is getting personal.",
-  "Maybe take a breath.",
-  "The game respects your dedication.",
-  "Legend says they're still trying…",
+  "", "", "Back for more?", "Okay, getting warmer.",
+  "Persistence is a skill too.", "Are you okay?",
+  "This is getting personal.", "Maybe take a breath.",
+  "The game respects your dedication.", "Legend says they're still trying…",
   "💀💀💀 UNHINGED MODE 💀💀💀",
 ];
 
@@ -78,7 +177,6 @@ function resetDeathStreak(gameId: string) {
 function playLoseSound() {
   try {
     const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
-    // Descending sad tones
     [400, 300, 200].forEach((freq, i) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -117,17 +215,18 @@ interface GameOverScreenProps {
   gameId: string;
   score: number;
   isWin?: boolean;
-  /** Extra stat line, e.g. "Length: 12" or "Lines: 8" */
   statLine?: string;
   onRestart: () => void;
+  durationSeconds?: number;
 }
 
-export default function GameOverScreen({ gameId, score, isWin = false, statLine, onRestart }: GameOverScreenProps) {
+export default function GameOverScreen({ gameId, score, isWin = false, statLine, onRestart, durationSeconds }: GameOverScreenProps) {
   const { user } = useAuth();
   const gameData = GAMES.find((g) => g.id === gameId);
   const [phase, setPhase] = useState<"freeze" | "reveal">("freeze");
   const [personalBest, setPersonalBest] = useState<number | null>(null);
   const [streak, setStreak] = useState(0);
+  const [newAchievements, setNewAchievements] = useState<AchievementDef[]>([]);
   const hasPlayedSound = useRef(false);
 
   // Freeze frame pause
@@ -174,6 +273,12 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
       });
   }, [user?.id, gameId]);
 
+  // Check achievements on reveal
+  useEffect(() => {
+    if (phase !== "reveal" || !user?.id) return;
+    checkAchievements(user.id, gameId, score, { duration: durationSeconds }).then(setNewAchievements);
+  }, [phase, user?.id, gameId, score, durationSeconds]);
+
   const voice = GAME_VOICES[gameId] || DEFAULT_VOICE;
   const lines = isWin ? voice.win : voice.lose;
   const personalityLine = lines[Math.floor(Math.random() * lines.length)];
@@ -182,6 +287,9 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
 
   return (
     <div className="relative">
+      {/* Achievement popups */}
+      <AchievementPopup achievements={newAchievements} />
+
       {/* Freeze frame overlay */}
       <AnimatePresence>
         {phase === "freeze" && (
@@ -211,7 +319,6 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
             transition={{ duration: 0.4, ease: "easeOut" }}
             className="text-center space-y-2 py-2"
           >
-            {/* Title */}
             <motion.p
               initial={{ scale: 0.8 }}
               animate={{ scale: 1 }}
@@ -221,7 +328,6 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
               {isWin ? "YOU WIN" : "GAME OVER"}
             </motion.p>
 
-            {/* Personality line */}
             <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -231,7 +337,6 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
               "{personalityLine}"
             </motion.p>
 
-            {/* Score */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -249,7 +354,6 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
               )}
             </motion.div>
 
-            {/* Death streak */}
             {streakLine && (
               <motion.p
                 initial={{ opacity: 0, x: -10 }}
@@ -262,7 +366,6 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
               </motion.p>
             )}
 
-            {/* Shareable Result Card */}
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -279,7 +382,6 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
               />
             </motion.div>
 
-            {/* Restart */}
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}

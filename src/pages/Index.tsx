@@ -7,6 +7,7 @@ import { GAMES, getCategory } from "@/lib/games-data";
 import GameCard from "@/components/GameCard";
 import SuggestGameForm from "@/components/SuggestGameForm";
 import BugReportForm from "@/components/BugReportForm";
+import DailyChallenge from "@/components/DailyChallenge";
 
 
 import {
@@ -306,6 +307,13 @@ export default function Index() {
               </div>
             )}
           </div>
+        </section>
+      )}
+
+      {/* Daily Challenge */}
+      {!searchQuery && (
+        <section className="container pt-4 pb-4">
+          <DailyChallenge />
         </section>
       )}
 

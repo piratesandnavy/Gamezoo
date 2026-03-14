@@ -4,12 +4,14 @@ import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
 import { Navigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Calendar, Crown, Pencil, X, Check, Rocket, Zap, ArrowUpRight, Camera, Copy, Gift, Users, Gem, Star, Trophy, Sparkles, QrCode, ShieldCheck, CheckCircle, Swords } from "lucide-react";
+import { Calendar, Crown, Pencil, X, Check, Rocket, Zap, ArrowUpRight, Camera, Copy, Gift, Users, Gem, Star, Trophy, Sparkles, QrCode, ShieldCheck, CheckCircle, Swords, Award } from "lucide-react";
 import StatsBar from "@/components/StatsBar";
 import ActiveChallenges from "@/components/ActiveChallenges";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
+import { ACHIEVEMENTS, fetchUserAchievements } from "@/lib/achievements";
+import { GAMES } from "@/lib/games-data";
 
 const rarityColors: Record<string, string> = {
   common: "bg-muted text-muted-foreground border-border",
@@ -33,6 +35,7 @@ export default function Profile() {
   const [claimingMilestone, setClaimingMilestone] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [activeChallengeCount, setActiveChallengeCount] = useState(0);
+  const [userAchievements, setUserAchievements] = useState<any[]>([]);
 
   useEffect(() => {
     if (!user) return;
@@ -64,6 +67,7 @@ export default function Profile() {
       .eq("referrer_id", user.id)
       .then(({ count }) => setReferralCount(count ?? 0));
     fetchMilestones();
+    fetchUserAchievements(user.id).then(setUserAchievements);
   }, [user, fetchMilestones]);
 
   const handleClaimMilestone = async (milestoneCount: number, reward: string, gemAmount: number) => {
@@ -270,6 +274,52 @@ export default function Profile() {
           ) : (
             <p className="text-sm text-muted-foreground">Play games to earn collectibles!</p>
           )}
+        </motion.div>
+
+        {/* Achievements */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.25 }}
+          className="space-y-4"
+        >
+          <h2 className="font-display text-lg font-bold tracking-wide text-foreground flex items-center gap-2">
+            <Award className="h-5 w-5 text-neon-yellow" />
+            ACHIEVEMENTS
+            {userAchievements.length > 0 && (
+              <span className="text-xs text-muted-foreground font-normal">({userAchievements.length} unlocked)</span>
+            )}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {ACHIEVEMENTS.map((a) => {
+              const unlocked = userAchievements.some((ua: any) => ua.achievement_key === a.key);
+              const gameIds = userAchievements
+                .filter((ua: any) => ua.achievement_key === a.key)
+                .map((ua: any) => ua.game_id);
+              const gameCount = new Set(gameIds).size;
+              return (
+                <div
+                  key={a.key}
+                  className={`rounded-xl p-4 text-center space-y-1 border transition-colors ${
+                    unlocked
+                      ? "bg-neon-yellow/5 border-neon-yellow/30"
+                      : "bg-muted/30 border-border/30 opacity-50"
+                  }`}
+                >
+                  <span className="text-2xl">{a.emoji}</span>
+                  <p className={`text-sm font-display font-bold tracking-wide ${unlocked ? "text-foreground" : "text-muted-foreground"}`}>
+                    {a.label}
+                  </p>
+                  <p className="text-[10px] text-muted-foreground">{a.description}</p>
+                  {unlocked && gameCount > 0 && (
+                    <p className="text-[9px] font-display tracking-widest text-neon-yellow">
+                      {gameCount} GAME{gameCount > 1 ? "S" : ""}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </motion.div>
 
         {/* Invite Friends */}

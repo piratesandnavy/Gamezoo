@@ -1,5 +1,5 @@
-import { useState, useCallback, useRef, useEffect } from "react";
-import { useParams, Navigate, Link, useLocation } from "react-router-dom";
+import { useState, useCallback, useRef, useEffect, useMemo } from "react";
+import { useParams, Navigate, Link, useLocation, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/lib/auth-context";
 import { GAMES } from "@/lib/games-data";
 import { motion } from "framer-motion";
@@ -109,6 +109,8 @@ import ChallengeBanner from "@/components/ChallengeBanner";
 import { useGameSession } from "@/hooks/use-game-session";
 import { getActiveChallengeId, setActiveChallengeId, useChallenge } from "@/hooks/use-challenge";
 import { useScreenShake } from "@/hooks/use-screen-shake";
+import { getDailyChallengeInfo, markDailyComplete } from "@/components/DailyChallenge";
+import { fireConfetti } from "@/lib/confetti";
 
 export interface GameComponentProps {
   gameId: string;
@@ -213,6 +215,9 @@ const GAME_COMPONENTS: Record<string, React.ComponentType<GameComponentProps>> =
 export default function GamePage() {
   const { gameId } = useParams();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const isDaily = searchParams.get("daily") === "true";
+  const dailyInfo = useMemo(() => isDaily ? getDailyChallengeInfo() : null, [isDaily]);
   const { user, isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
   const game = GAMES.find((g) => g.id === gameId);
@@ -253,13 +258,20 @@ export default function GamePage() {
       await submitChallengeScore(activeChallengeId, score);
     }
 
+    // Check daily challenge completion
+    if (isDaily && dailyInfo && score >= dailyInfo.target) {
+      markDailyComplete(dailyInfo.storageKey);
+      fireConfetti();
+      toast.success("🎉 Daily Challenge Complete!");
+    }
+
     // Refresh leaderboard & stats after session save
     setTimeout(() => {
       queryClient.invalidateQueries({ queryKey: ["game-leaderboard", gameId] });
       queryClient.invalidateQueries({ queryKey: ["game-stats", gameId] });
       scrollContainerRef.current?.scrollTo({ top: scrollContainerRef.current.scrollHeight, behavior: "smooth" });
     }, 500);
-  }, [gameId, saveSession, queryClient, submitChallengeScore]);
+  }, [gameId, saveSession, queryClient, submitChallengeScore, isDaily, dailyInfo]);
 
   if (!game) return <Navigate to="/" />;
 
@@ -430,6 +442,14 @@ export default function GamePage() {
 
         {/* Challenge banner */}
         <ChallengeBanner />
+
+        {/* Daily challenge banner */}
+        {isDaily && dailyInfo && (
+          <div className="flex items-center gap-2 rounded-lg border border-accent/30 bg-accent/10 px-3 py-2">
+            <span className="font-display text-[10px] tracking-[0.2em] text-accent">📅 DAILY CHALLENGE</span>
+            <span className="text-xs text-muted-foreground">Score {dailyInfo.target}+ to complete</span>
+          </div>
+        )}
 
         {/* Inline stats bar */}
         <div className="flex items-center gap-2">
