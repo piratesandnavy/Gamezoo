@@ -93,6 +93,14 @@ import SlopeSurf from "@/components/games/SlopeSurf";
 import HillDive from "@/components/games/HillDive";
 import RoofLeap from "@/components/games/RoofLeap";
 import GlassRun from "@/components/games/GlassRun";
+import DungeonCrawlGame from "@/components/games/DungeonCrawlGame";
+import DragonsKeepGame from "@/components/games/DragonsKeepGame";
+import LootLabyrinthGame from "@/components/games/LootLabyrinthGame";
+import NitroSprintGame from "@/components/games/NitroSprintGame";
+import DriftKingsGame from "@/components/games/DriftKingsGame";
+import WaveSurferGame from "@/components/games/WaveSurferGame";
+import HistoryHuntGame from "@/components/games/HistoryHuntGame";
+import CodeCrackerGame from "@/components/games/CodeCrackerGame";
 import { useIsMobile } from "@/hooks/use-mobile";
 import BugReportForm from "@/components/BugReportForm";
 import ShareButton from "@/components/ShareButton";
@@ -189,6 +197,14 @@ const GAME_COMPONENTS: Record<string, React.ComponentType<GameComponentProps>> =
   "hill-dive": HillDive,
   "roof-leap": RoofLeap,
   "glass-run": GlassRun,
+  "dungeon-crawl": DungeonCrawlGame,
+  "dragons-keep": DragonsKeepGame,
+  "loot-labyrinth": LootLabyrinthGame,
+  "nitro-sprint": NitroSprintGame,
+  "drift-kings": DriftKingsGame,
+  "wave-surfer": WaveSurferGame,
+  "history-hunt": HistoryHuntGame,
+  "code-cracker": CodeCrackerGame,
 };
 
 export default function GamePage() {
