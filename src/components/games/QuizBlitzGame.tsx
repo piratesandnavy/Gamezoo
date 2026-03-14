@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { motion, AnimatePresence } from "framer-motion";
 import { playCoin, playGameOver, playScore } from "@/lib/game-sounds";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 interface Question {
   question: string;
