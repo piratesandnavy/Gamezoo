@@ -95,11 +95,16 @@ export default function Navbar() {
               )}
               <Link to="/profile">
                 <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground">
-                  {user.avatarUrl ? (
-                    <img src={user.avatarUrl} alt={user.username} className="h-8 w-8 rounded-full border border-border object-cover" />
-                  ) : (
-                    <User className="h-8 w-8" />
-                  )}
+                  <span className="relative">
+                    {user.avatarUrl ? (
+                      <img src={user.avatarUrl} alt={user.username} className="h-8 w-8 rounded-full border border-border object-cover" />
+                    ) : (
+                      <User className="h-8 w-8" />
+                    )}
+                    {hasOpenChallenges && (
+                      <span className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-destructive border-2 border-background animate-pulse" />
+                    )}
+                  </span>
                   <span className="hidden sm:inline">{user.username}</span>
                 </Button>
               </Link>
