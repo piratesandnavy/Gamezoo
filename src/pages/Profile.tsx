@@ -4,12 +4,14 @@ import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
 import { Navigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Calendar, Crown, Pencil, X, Check, Rocket, Zap, ArrowUpRight, Camera, Copy, Gift, Users, Gem, Star, Trophy, Sparkles, QrCode, ShieldCheck, CheckCircle, Swords } from "lucide-react";
+import { Calendar, Crown, Pencil, X, Check, Rocket, Zap, ArrowUpRight, Camera, Copy, Gift, Users, Gem, Star, Trophy, Sparkles, QrCode, ShieldCheck, CheckCircle, Swords, Award } from "lucide-react";
 import StatsBar from "@/components/StatsBar";
 import ActiveChallenges from "@/components/ActiveChallenges";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
+import { ACHIEVEMENTS, fetchUserAchievements } from "@/lib/achievements";
+import { GAMES } from "@/lib/games-data";
 
 const rarityColors: Record<string, string> = {
   common: "bg-muted text-muted-foreground border-border",
