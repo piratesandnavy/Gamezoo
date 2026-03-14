@@ -463,6 +463,7 @@ export default function GamePage() {
     onError: () => toast.error("Failed to update visibility"),
   });
 
+  const canAccess =
     game.tier === "free" ||
     (isAuthenticated && user?.isSubscribed && (
       game.tier === "pro" || (game.tier === "ultra" && user.subscriptionTier === "ultra")
