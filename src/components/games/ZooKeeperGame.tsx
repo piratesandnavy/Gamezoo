@@ -516,6 +516,66 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
     );
   }
 
+  /* ── Death messages ── */
+  const DEATH_MESSAGES: Record<keyof Stats, string> = {
+    hunger: "starved",
+    clean: "got sick",
+    joy: "ran away",
+    energy: "collapsed from exhaustion",
+  };
+
+  /* ── Revive handler ── */
+  const REVIVE_COST = 15;
+  const [hasRevived, setHasRevived] = useState(false);
+
+  const handleRevive = useCallback(async () => {
+    if (!user?.id || hasRevived) return;
+    if ((user.gems || 0) < REVIVE_COST) {
+      toast.error("Not enough gems to revive!");
+      return;
+    }
+    // Deduct gems
+    const { error } = await supabase
+      .from("profiles")
+      .update({ gems: (user.gems || 0) - REVIVE_COST })
+      .eq("user_id", user.id);
+    if (error) { toast.error("Revive failed"); return; }
+
+    // Restore stats to 50%
+    setStats({ hunger: 50, clean: 50, joy: 50, energy: 50 });
+    setGameOver(false);
+    setDeathCause(null);
+    setHasRevived(true);
+    gameOverRef.current = false;
+    lastTickRef.current = performance.now();
+    playLevelUp();
+    toast.success("Your pet has been revived! 💖");
+  }, [user?.id, user?.gems, hasRevived]);
+
+  /* ── Restart shortcuts ── */
+  const handleTryAgain = useCallback(() => {
+    if (animal) {
+      setHasRevived(false);
+      startGame(animal);
+    }
+  }, [animal, startGame]);
+
+  const handleNewAnimal = useCallback(() => {
+    setHasRevived(false);
+    setPhase("select");
+    setGameOver(false);
+    setDeathCause(null);
+  }, []);
+
+  useSpaceStart(handleTryAgain, gameOver);
+
+  /* ── Format time ── */
+  const formatTime = (seconds: number) => {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return m > 0 ? `${m}m ${s}s` : `${s}s`;
+  };
+
   /* ── Play screen ── */
   const now = Date.now();
 
@@ -537,7 +597,7 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
       </div>
 
       {/* Multiplier indicator */}
-      {(() => {
+      {!gameOver && (() => {
         const allAbove75 = Object.values(stats).every(v => v > 75);
         const allAbove50 = Object.values(stats).every(v => v > 50);
         const mult = allAbove75 ? "2x" : allAbove50 ? "1.5x" : "1x";
@@ -546,7 +606,7 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
       })()}
 
       {/* Animal display */}
-      <div className="relative w-full aspect-square max-h-[240px] rounded-2xl bg-card/60 border border-border/40 overflow-hidden">
+      <div className={`relative w-full aspect-square max-h-[240px] rounded-2xl bg-card/60 border border-border/40 overflow-hidden ${gameOver ? "opacity-50" : ""}`}>
         <AnimalCanvas
           animalId={animal?.id || "dog"}
           state={gameOver ? "dying" : animalState}
@@ -561,71 +621,155 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
         />
       </div>
 
-      {/* Stat bars */}
-      <div className="w-full flex flex-col gap-1.5">
-        {STAT_META.map(sm => {
-          const val = stats[sm.key];
-          const pct = Math.max(0, Math.min(100, val));
-          const barColor = pct < 25 ? sm.colors[0] : pct < 50 ? sm.colors[1] : sm.colors[2];
-          const isDanger = dangerStats.has(sm.key);
-          return (
-            <div key={sm.key} className="flex items-center gap-2">
-              <span className="text-sm w-5 text-center">{sm.emoji}</span>
-              <div className="flex-1 h-3 rounded-full bg-muted/40 overflow-hidden relative">
-                <motion.div
-                  className={`h-full rounded-full transition-colors ${isDanger ? "animate-pulse" : ""}`}
-                  style={{ width: `${pct}%`, backgroundColor: barColor }}
-                  layout
-                  transition={{ type: "spring", stiffness: 200, damping: 25 }}
-                />
-              </div>
-              <span className={`text-[10px] font-mono w-8 text-right ${isDanger ? "text-destructive font-bold" : "text-muted-foreground"}`}>
-                {Math.round(pct)}
-              </span>
+      {/* Game Over Overlay */}
+      <AnimatePresence>
+        {gameOver && deathCause && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            transition={{ duration: 0.4, ease: "easeOut" }}
+            className="w-full flex flex-col items-center gap-4 rounded-2xl border border-destructive/30 bg-card/90 backdrop-blur-sm p-5"
+          >
+            {/* Death headline */}
+            <div className="text-center">
+              <h3 className="font-display text-lg tracking-wider text-destructive">
+                Your {animal?.name} {DEATH_MESSAGES[deathCause]}!
+              </h3>
+              <p className="text-xs text-muted-foreground mt-1">
+                {deathCause === "hunger" && "They needed more food to survive 🍖"}
+                {deathCause === "clean" && "Poor hygiene led to illness 🛁"}
+                {deathCause === "joy" && "Too bored to stick around 🎾"}
+                {deathCause === "energy" && "Completely out of energy 💤"}
+              </p>
             </div>
-          );
-        })}
-      </div>
 
-      {/* Action buttons */}
-      <div className="grid grid-cols-2 gap-2 w-full">
-        {ACTIONS.map(action => {
-          const cd = cooldowns[action.id] || 0;
-          const remaining = Math.max(0, cd - now);
-          const onCooldown = remaining > 0;
-          const disabled = onCooldown || gameOver || (sleeping && action.id !== "sleep");
-          const cdPct = onCooldown ? (remaining / action.cooldown) * 100 : 0;
+            {/* Session summary */}
+            <div className="flex items-center gap-4 text-center">
+              <div className="flex flex-col items-center">
+                <span className="font-display text-2xl tracking-wider text-primary">{Math.round(score)}</span>
+                <span className="text-[9px] text-muted-foreground uppercase tracking-widest">Score</span>
+              </div>
+              <div className="w-px h-8 bg-border/40" />
+              <div className="flex flex-col items-center">
+                <span className="font-display text-lg tracking-wider text-foreground">{formatTime(survivalTime)}</span>
+                <span className="text-[9px] text-muted-foreground uppercase tracking-widest">Survived</span>
+              </div>
+              <div className="w-px h-8 bg-border/40" />
+              <div className="flex flex-col items-center">
+                <span className="font-display text-lg tracking-wider text-neon-yellow">
+                  {"★".repeat(evolutionStage + 1)}
+                </span>
+                <span className="text-[9px] text-muted-foreground uppercase tracking-widest">{STAGE_NAMES[evolutionStage]}</span>
+              </div>
+            </div>
 
-          return (
-            <motion.button
-              key={action.id}
-              whileTap={disabled ? {} : { scale: 0.93 }}
-              onClick={() => doAction(action)}
-              disabled={disabled}
-              className={`
-                relative flex items-center justify-center gap-2 rounded-xl border py-3 px-4 font-display text-sm tracking-wider transition-all overflow-hidden
-                ${disabled
-                  ? "bg-muted/20 border-border/30 text-muted-foreground cursor-not-allowed"
-                  : "bg-card/80 border-border/50 text-foreground hover:border-primary/50 hover:bg-accent/30 active:bg-accent/50"
-                }
-              `}
-            >
-              {/* Cooldown sweep */}
-              {onCooldown && (
-                <div
-                  className="absolute inset-0 bg-muted/30 pointer-events-none"
-                  style={{ width: `${cdPct}%` }}
-                />
-              )}
-              <span className="text-lg relative z-10">{action.emoji}</span>
-              <span className="relative z-10">{action.label}</span>
-            </motion.button>
-          );
-        })}
-      </div>
+            {/* Revive prompt */}
+            {!hasRevived && user && (
+              <motion.button
+                whileTap={{ scale: 0.95 }}
+                onClick={handleRevive}
+                className="flex items-center gap-2 rounded-xl border border-primary/50 bg-primary/10 hover:bg-primary/20 px-5 py-2.5 font-display text-sm tracking-wider text-primary transition-all w-full justify-center"
+              >
+                <Heart className="w-4 h-4" />
+                <span>Revive for {REVIVE_COST}</span>
+                <Diamond className="w-3.5 h-3.5" />
+              </motion.button>
+            )}
+
+            {/* Action buttons */}
+            <div className="grid grid-cols-2 gap-2 w-full">
+              <motion.button
+                whileTap={{ scale: 0.95 }}
+                onClick={handleTryAgain}
+                className="flex items-center justify-center gap-2 rounded-xl border border-border/50 bg-card/80 hover:border-primary/50 hover:bg-accent/30 py-3 px-4 font-display text-sm tracking-wider text-foreground transition-all"
+              >
+                <RotateCcw className="w-4 h-4" />
+                Try Again
+              </motion.button>
+              <motion.button
+                whileTap={{ scale: 0.95 }}
+                onClick={handleNewAnimal}
+                className="flex items-center justify-center gap-2 rounded-xl border border-border/50 bg-card/80 hover:border-primary/50 hover:bg-accent/30 py-3 px-4 font-display text-sm tracking-wider text-foreground transition-all"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                New Animal
+              </motion.button>
+            </div>
+
+            <span className="text-[9px] text-muted-foreground/50 tracking-widest">PRESS SPACE TO RESTART</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Stat bars (hide when game over) */}
+      {!gameOver && (
+        <div className="w-full flex flex-col gap-1.5">
+          {STAT_META.map(sm => {
+            const val = stats[sm.key];
+            const pct = Math.max(0, Math.min(100, val));
+            const barColor = pct < 25 ? sm.colors[0] : pct < 50 ? sm.colors[1] : sm.colors[2];
+            const isDanger = dangerStats.has(sm.key);
+            return (
+              <div key={sm.key} className="flex items-center gap-2">
+                <span className="text-sm w-5 text-center">{sm.emoji}</span>
+                <div className="flex-1 h-3 rounded-full bg-muted/40 overflow-hidden relative">
+                  <motion.div
+                    className={`h-full rounded-full transition-colors ${isDanger ? "animate-pulse" : ""}`}
+                    style={{ width: `${pct}%`, backgroundColor: barColor }}
+                    layout
+                    transition={{ type: "spring", stiffness: 200, damping: 25 }}
+                  />
+                </div>
+                <span className={`text-[10px] font-mono w-8 text-right ${isDanger ? "text-destructive font-bold" : "text-muted-foreground"}`}>
+                  {Math.round(pct)}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Action buttons (hide when game over) */}
+      {!gameOver && (
+        <div className="grid grid-cols-2 gap-2 w-full">
+          {ACTIONS.map(action => {
+            const cd = cooldowns[action.id] || 0;
+            const remaining = Math.max(0, cd - now);
+            const onCooldown = remaining > 0;
+            const disabled = onCooldown || (sleeping && action.id !== "sleep");
+            const cdPct = onCooldown ? (remaining / action.cooldown) * 100 : 0;
+
+            return (
+              <motion.button
+                key={action.id}
+                whileTap={disabled ? {} : { scale: 0.93 }}
+                onClick={() => doAction(action)}
+                disabled={disabled}
+                className={`
+                  relative flex items-center justify-center gap-2 rounded-xl border py-3 px-4 font-display text-sm tracking-wider transition-all overflow-hidden
+                  ${disabled
+                    ? "bg-muted/20 border-border/30 text-muted-foreground cursor-not-allowed"
+                    : "bg-card/80 border-border/50 text-foreground hover:border-primary/50 hover:bg-accent/30 active:bg-accent/50"
+                  }
+                `}
+              >
+                {onCooldown && (
+                  <div
+                    className="absolute inset-0 bg-muted/30 pointer-events-none"
+                    style={{ width: `${cdPct}%` }}
+                  />
+                )}
+                <span className="text-lg relative z-10">{action.emoji}</span>
+                <span className="relative z-10">{action.label}</span>
+              </motion.button>
+            );
+          })}
+        </div>
+      )}
 
       {/* Sleeping indicator */}
-      {sleeping && (
+      {sleeping && !gameOver && (
         <motion.p
           className="text-xs text-muted-foreground font-display tracking-wider"
           animate={{ opacity: [0.5, 1, 0.5] }}
