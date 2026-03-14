@@ -5,9 +5,26 @@ import { User, LogOut, Crown, Volume2, VolumeOff } from "lucide-react";
 import giraffeLogo from "@/assets/giraffe-logo.png";
 import { Button } from "@/components/ui/button";
 import { setMuted, isMuted } from "@/lib/game-sounds";
+import { supabase } from "@/integrations/supabase/client";
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
+  const [hasOpenChallenges, setHasOpenChallenges] = useState(false);
+
+  useEffect(() => {
+    if (!user) { setHasOpenChallenges(false); return; }
+    const check = async () => {
+      const { count } = await supabase
+        .from("challenges")
+        .select("id", { count: "exact", head: true })
+        .or(`challenger_id.eq.${user.id},opponent_id.eq.${user.id}`)
+        .in("status", ["open", "accepted"]);
+      setHasOpenChallenges((count ?? 0) > 0);
+    };
+    check();
+    const interval = setInterval(check, 30000);
+    return () => clearInterval(interval);
+  }, [user]);
   const location = useLocation();
   const [muted, setMutedState] = useState(() => {
     const stored = localStorage.getItem("gamezoo-muted");
@@ -78,11 +95,16 @@ export default function Navbar() {
               )}
               <Link to="/profile">
                 <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground">
-                  {user.avatarUrl ? (
-                    <img src={user.avatarUrl} alt={user.username} className="h-8 w-8 rounded-full border border-border object-cover" />
-                  ) : (
-                    <User className="h-8 w-8" />
-                  )}
+                  <span className="relative">
+                    {user.avatarUrl ? (
+                      <img src={user.avatarUrl} alt={user.username} className="h-8 w-8 rounded-full border border-border object-cover" />
+                    ) : (
+                      <User className="h-8 w-8" />
+                    )}
+                    {hasOpenChallenges && (
+                      <span className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-destructive border-2 border-background animate-pulse" />
+                    )}
+                  </span>
                   <span className="hidden sm:inline">{user.username}</span>
                 </Button>
               </Link>
