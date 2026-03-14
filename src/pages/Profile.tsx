@@ -12,6 +12,8 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { ACHIEVEMENTS, fetchUserAchievements } from "@/lib/achievements";
 import { GAMES } from "@/lib/games-data";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { GemShopContent } from "@/components/GemShop";
 
 const rarityColors: Record<string, string> = {
   common: "bg-muted text-muted-foreground border-border",
