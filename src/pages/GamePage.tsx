@@ -410,7 +410,59 @@ export default function GamePage() {
     onError: () => toast.error("Failed to save rating"),
   });
 
-  const canAccess =
+  // Admin check
+  const { data: isAdmin } = useQuery({
+    queryKey: ["is-admin", user?.id],
+    enabled: !!user?.id,
+    staleTime: 5 * 60 * 1000,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user!.id)
+        .eq("role", "admin")
+        .maybeSingle();
+      return !!data;
+    },
+  });
+
+  // Hidden status for this game
+  const { data: isGameHidden } = useQuery({
+    queryKey: ["hidden-game", gameId],
+    enabled: !!gameId,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("hidden_games")
+        .select("id")
+        .eq("game_id", gameId!)
+        .maybeSingle();
+      return !!data;
+    },
+  });
+
+  const toggleHideMutation = useMutation({
+    mutationFn: async () => {
+      if (isGameHidden) {
+        const { error } = await supabase
+          .from("hidden_games")
+          .delete()
+          .eq("game_id", gameId!);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from("hidden_games")
+          .insert({ game_id: gameId!, hidden_by: user!.id });
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["hidden-game", gameId] });
+      queryClient.invalidateQueries({ queryKey: ["hidden-games-list"] });
+      toast.success(isGameHidden ? "Game is now visible" : "Game is now hidden");
+    },
+    onError: () => toast.error("Failed to update visibility"),
+  });
+
     game.tier === "free" ||
     (isAuthenticated && user?.isSubscribed && (
       game.tier === "pro" || (game.tier === "ultra" && user.subscriptionTier === "ultra")
