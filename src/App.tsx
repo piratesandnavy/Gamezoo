@@ -4,6 +4,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/lib/auth-context";
+import { applySeasonalTheme, getActiveSeason } from "@/lib/seasonal-theme";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Index from "./pages/Index";
@@ -17,6 +18,7 @@ import AdminBugReports from "./pages/AdminBugReports";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import InvitePage from "./pages/InvitePage";
 import ChallengePage from "./pages/ChallengePage";
+import { useEffect, useState } from "react";
 
 const queryClient = new QueryClient();
 
