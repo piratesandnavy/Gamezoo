@@ -281,9 +281,9 @@ export default function Index() {
           </motion.div>
         </div>
       </section>
-        {searchQuery && (
-          <div className="mt-4 space-y-4">
-            {isAuthenticated && <StatsBar compact />}
+      {searchQuery && (
+        <section className="container pt-6 pb-8">
+          <div className="space-y-4">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -306,8 +306,8 @@ export default function Index() {
               </div>
             )}
           </div>
-        )}
-      </section>
+        </section>
+      )}
 
       {/* Popular Games */}
       {!searchQuery && (
