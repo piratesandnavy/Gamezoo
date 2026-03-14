@@ -29,12 +29,12 @@ export default function NotificationToggle() {
       size="icon"
       onClick={handleToggle}
       title={isSubscribed ? "Disable notifications" : "Enable notifications"}
-      className="relative"
+      className="relative h-8 w-8"
     >
       {isSubscribed ? (
-        <Bell className="h-5 w-5 text-primary" />
+        <Bell className="h-4 w-4 text-primary" />
       ) : (
-        <BellOff className="h-5 w-5 text-muted-foreground" />
+        <BellOff className="h-4 w-4 text-muted-foreground" />
       )}
     </Button>
   );

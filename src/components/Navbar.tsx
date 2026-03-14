@@ -119,7 +119,7 @@ export default function Navbar() {
                   </Button>
                 </Link>
               )}
-              <Button variant="ghost" size="icon" onClick={logout} className="text-muted-foreground hover:text-foreground">
+              <Button variant="ghost" size="icon" onClick={logout} className="h-8 w-8 text-muted-foreground hover:text-foreground">
                 <LogOut className="h-4 w-4" />
               </Button>
             </>
