@@ -67,7 +67,7 @@ export default function ChallengeButton({ gameId, gameTitle }: { gameId: string;
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9 }}
-              className="w-full max-w-sm rounded-2xl gradient-card neon-border p-6 space-y-5 mx-4"
+              className="w-full max-w-sm rounded-2xl gradient-card neon-border p-6 space-y-5 mx-4 relative overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="text-center space-y-1">
