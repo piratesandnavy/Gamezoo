@@ -167,20 +167,20 @@ export default function Index() {
     if (key === "plays") {
       if (popularGameIds && popularGameIds.length > 0) {
         return popularGameIds
-          .map((id) => GAMES.find((g) => g.id === id))
+          .map((id) => visibleGames.find((g) => g.id === id))
           .filter(Boolean) as typeof GAMES;
       }
-      return [...GAMES].sort((a, b) => getPlays(b) - getPlays(a)).slice(0, 10);
+      return [...visibleGames].sort((a, b) => getPlays(b) - getPlays(a)).slice(0, 10);
     }
     if (key === "rating") {
-      return [...GAMES].sort((a, b) => getRating(b) - getRating(a)).slice(0, 10);
+      return [...visibleGames].sort((a, b) => getRating(b) - getRating(a)).slice(0, 10);
     }
     // Filter by broad category, sort by rating
-    return [...GAMES]
+    return [...visibleGames]
       .filter(g => getCategory(g) === key)
       .sort((a, b) => getRating(b) - getRating(a))
       .slice(0, 10);
-  }, [popularSortIndex, topChartOptions, popularGameIds, liveStats]);
+  }, [popularSortIndex, topChartOptions, popularGameIds, liveStats, visibleGames]);
 
   const recentGames = useMemo(() => {
     // Prefer localStorage (zero DB calls), fallback to DB query
