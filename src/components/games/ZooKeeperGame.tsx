@@ -197,9 +197,9 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
       if (!dangerIntervalRef.current) {
         dangerIntervalRef.current = window.setInterval(() => {
           if (gameOverRef.current) return;
-          playDangerPulse?.();
-          triggerShake("light");
-        }, 2000);
+        playCheck();
+        triggerShake("light");
+      }, 2000);
       }
     } else {
       if (dangerIntervalRef.current) {
