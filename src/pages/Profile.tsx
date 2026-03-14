@@ -263,7 +263,7 @@ export default function Profile() {
               COLLECTIBLES
             </h2>
             <span className="flex items-center gap-1 rounded-full bg-neon-yellow/10 border border-neon-yellow/30 px-3 py-1 text-sm font-display text-neon-yellow">
-              💎
+              <Gem className="h-3.5 w-3.5" />
               {user.gems.toLocaleString()}
             </span>
           </div>
