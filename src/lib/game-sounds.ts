@@ -114,6 +114,7 @@ export function playLevelUp() {
 
 /** Game over (loss) — descending minor melody */
 export function playGameOver() {
+  vibrate([100, 50, 200]);
   if (_muted) return;
   const t = ctx().currentTime;
   [440, 392, 349, 262].forEach((f, i) => {
