@@ -59,6 +59,13 @@ export default function GameCard({ game, index, showRank = false, isHidden = fal
       onClick={handleCardClick}
       className={`group relative overflow-hidden rounded-xl gradient-card ${colorMap[game.color] || "neon-border"} transition-all duration-300 hover:scale-[1.02] cursor-pointer`}
     >
+      {/* Hidden badge for admins */}
+      {isHidden && (
+        <div className="absolute top-2 left-2 z-10 rounded-full bg-destructive/80 backdrop-blur px-2 py-0.5 text-[9px] font-display tracking-widest text-destructive-foreground flex items-center gap-1">
+          <EyeOff className="h-2.5 w-2.5" /> HIDDEN
+        </div>
+      )}
+
       {/* External badge */}
       {isExternal && (
         <div className="absolute top-2 right-2 z-10 rounded-full bg-muted/80 backdrop-blur px-2 py-0.5 text-[9px] font-display tracking-widest text-muted-foreground flex items-center gap-1">
