@@ -3,6 +3,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { GAMES } from "@/lib/games-data";
+import { cn } from "@/lib/utils";
 import { Search } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 
