@@ -216,7 +216,7 @@ export default function ShadowQuestGame({ gameId, onGameOver }: GameComponentPro
       </div>
 
       {/* Battle Arena */}
-      <div className="grid sm:grid-cols-3 gap-4 items-center min-h-[200px]">
+      <div className="grid grid-cols-3 gap-2 sm:gap-4 items-center min-h-[200px]">
         {/* Player */}
         <motion.div
           animate={animatingHit === "player" ? { x: [0, -5, 5, -5, 0] } : {}}
