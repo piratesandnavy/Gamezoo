@@ -11,8 +11,12 @@ import { toast } from "sonner";
 
 const SUGGESTION_GEMS_REWARD = 10;
 
+const SUGGEST_PHRASES = ["SUGGEST A GAME?", "GOT AN IDEA?", "WHAT SHOULD WE BUILD?", "DREAM IT UP!"];
+
 export default function SuggestGameForm() {
   const { user, isAuthenticated, refreshProfile } = useAuth();
+  const phrases = useMemo(() => SUGGEST_PHRASES, []);
+  const headingText = useTypewriterPhrases(phrases, 60, 2500);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [idea, setIdea] = useState("");
