@@ -848,7 +848,7 @@ const VISUALS: Record<string, AnimalVisual> = {
           const angle = (i / 6) * Math.PI * 2 + p * 3;
           const dist = r * (0.9 + p * 0.5);
           const px = cx + Math.cos(angle) * dist;
-          const py = cy - r * 0.15 + Math.sin(angle) * dist * 0.8;
+          const py = cy - r * 0.1 + Math.sin(angle) * dist * 0.8;
           const alpha = Math.max(0, 1 - p * 1.5);
           ctx.fillStyle = `rgba(160, 100, 30, ${alpha * 0.6})`;
           circle(ctx, px, py, r * 0.04);
