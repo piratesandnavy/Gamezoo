@@ -378,7 +378,7 @@ export default function Index() {
           >
             {popularGames.map((game, i) => (
               <div key={game.id} className="w-[280px] sm:w-[300px] snap-start shrink-0">
-                <GameCard game={game} index={i} showRank />
+                <GameCard game={game} index={i} showRank isHidden={hiddenSet.has(game.id)} />
               </div>
             ))}
           </motion.div>
