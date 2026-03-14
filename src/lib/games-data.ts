@@ -681,7 +681,7 @@ export const GAMES: Game[] = [
   {
     id: "fort-fauna",
     title: "Fort Fauna",
-    description: "Deploy archers, shields, and mages to defend your medieval fort from goblins and trolls!",
+    description: "Build towers to defend against waves of bunnies, foxes & bears! Hand-drawn art style with upgradeable defenses! 🏰",
     genre: "Tower Defense",
     tier: "free",
     playerCount: "4.2K",
