@@ -39,6 +39,7 @@ export default function Profile() {
   const [activeChallengeCount, setActiveChallengeCount] = useState(0);
   const [userAchievements, setUserAchievements] = useState<any[]>([]);
   const [collectibleVisibleCount, setCollectibleVisibleCount] = useState(6);
+  const gemShopData = useGemShopData();
 
   useEffect(() => {
     if (!user) return;
