@@ -32,6 +32,20 @@ export default function Profile() {
   const [claimedMilestones, setClaimedMilestones] = useState<Set<number>>(new Set());
   const [claimingMilestone, setClaimingMilestone] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [activeChallengeCount, setActiveChallengeCount] = useState(0);
+
+  useEffect(() => {
+    if (!user) return;
+    const check = async () => {
+      const { count } = await supabase
+        .from("challenges")
+        .select("id", { count: "exact", head: true })
+        .or(`challenger_id.eq.${user.id},opponent_id.eq.${user.id}`)
+        .in("status", ["open", "accepted"]);
+      setActiveChallengeCount(count ?? 0);
+    };
+    check();
+  }, [user]);
 
   const fetchMilestones = useCallback(async () => {
     if (!user) return;
@@ -220,6 +234,9 @@ export default function Profile() {
         >
           <h2 className="font-display text-lg font-bold tracking-wide text-foreground flex items-center gap-2">
             <Swords className="h-5 w-5 text-neon-yellow" /> CHALLENGES
+            {activeChallengeCount > 0 && (
+              <span className="h-3 w-3 rounded-full bg-destructive animate-pulse" />
+            )}
           </h2>
           <div className="rounded-2xl gradient-card neon-border p-4">
             <ActiveChallenges />
