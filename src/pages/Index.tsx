@@ -260,30 +260,27 @@ export default function Index() {
               </Link>
             </motion.div>
           )}
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: isAuthenticated ? 0.3 : 0.4, duration: 0.5 }}
+            id="search"
+            className="max-w-md mx-auto w-full mt-8"
+          >
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => { setSearchQuery(e.target.value); setVisibleCount(6); }}
+                placeholder="Search games..."
+                className="w-full h-11 rounded-lg border border-border bg-muted/50 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary font-display tracking-wider"
+              />
+            </div>
+          </motion.div>
         </div>
       </section>
-
-      {/* Stats — grouped with hero via proximity */}
-      {isAuthenticated && !searchQuery && (
-        <section className="container -mt-2 pb-4">
-          <StatsBar />
-        </section>
-      )}
-
-      {/* Search Bar — separated from stats group, clear visual break */}
-      <section id="search" className="container pt-12 pb-8">
-        <div className="max-w-md mx-auto">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => { setSearchQuery(e.target.value); setVisibleCount(6); }}
-              placeholder="Search games..."
-              className="w-full h-11 rounded-lg border border-border bg-muted/50 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary font-display tracking-wider"
-            />
-          </div>
-        </div>
         {searchQuery && (
           <div className="mt-4 space-y-4">
             {isAuthenticated && <StatsBar compact />}
