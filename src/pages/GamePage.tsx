@@ -110,7 +110,7 @@ import { useGameSession } from "@/hooks/use-game-session";
 import { getActiveChallengeId, setActiveChallengeId, useChallenge } from "@/hooks/use-challenge";
 import { useScreenShake } from "@/hooks/use-screen-shake";
 import { getDailyChallengeInfo, markDailyComplete } from "@/components/DailyChallenge";
-import { triggerConfetti } from "@/lib/confetti";
+import { fireConfetti } from "@/lib/confetti";
 
 export interface GameComponentProps {
   gameId: string;
