@@ -3,14 +3,16 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Input } from "@/components/ui/input";
 import { GAMES } from "@/lib/games-data";
 import { Search } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 interface GamePickerModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  mode?: "play" | "challenge";
 }
 
-export default function GamePickerModal({ open, onOpenChange }: GamePickerModalProps) {
+export default function GamePickerModal({ open, onOpenChange, mode = "play" }: GamePickerModalProps) {
+  const navigate = useNavigate();
   const [search, setSearch] = useState("");
 
   const filtered = useMemo(() => {
