@@ -814,6 +814,32 @@ export default function AnimalCanvas({ animalId, state, danger, accessory, mood 
   const prevStageRef = useRef<EvolutionStage>(evolutionStage);
   const timeRef = useRef(0);
   const rafRef = useRef(0);
+  const evolveScaleRef = useRef(1);
+
+  // Evolution burst on stage change
+  useEffect(() => {
+    if (evolutionStage > prevStageRef.current) {
+      const ps = particlesRef.current;
+      for (let i = 0; i < 12; i++) {
+        const angle = (i / 12) * Math.PI * 2;
+        ps.push({
+          x: 0.5, y: 0.45,
+          vx: Math.cos(angle) * 0.06,
+          vy: Math.sin(angle) * 0.06,
+          life: 1.5, maxLife: 1.5, type: "star"
+        });
+      }
+      // Scale pop
+      evolveScaleRef.current = 1.3;
+      const decay = () => {
+        evolveScaleRef.current = 1 + (evolveScaleRef.current - 1) * 0.9;
+        if (evolveScaleRef.current > 1.01) requestAnimationFrame(decay);
+        else evolveScaleRef.current = 1;
+      };
+      requestAnimationFrame(decay);
+    }
+    prevStageRef.current = evolutionStage;
+  }, [evolutionStage]);
 
   // Spawn particles on state change
   useEffect(() => {
