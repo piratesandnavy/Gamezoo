@@ -258,7 +258,7 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false }:
                     </Button>
                   </div>
 
-                  <p className="text-[10px] text-muted-foreground text-center">
+                  <p className="text-[20px] text-muted-foreground text-center">
                     Now play the game to set your score! Your opponent has 24h to accept.
                   </p>
 
