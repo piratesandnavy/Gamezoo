@@ -329,7 +329,7 @@ export default function Index() {
               className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3"
             >
               {sortedGames.slice(0, visibleCount).map((game, i) => (
-                <GameCard key={game.id} game={game} index={i} />
+                <GameCard key={game.id} game={game} index={i} isHidden={hiddenSet.has(game.id)} />
               ))}
             </motion.div>
             {visibleCount < sortedGames.length && (
