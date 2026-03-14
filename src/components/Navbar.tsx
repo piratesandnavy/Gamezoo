@@ -86,6 +86,7 @@ export default function Navbar() {
           <Button variant="ghost" size="icon" onClick={toggleMute} className="text-muted-foreground hover:text-foreground" title={muted ? "Unmute sounds" : "Mute sounds"}>
             {muted ? <VolumeOff className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
           </Button>
+          {isAuthenticated && <NotificationToggle />}
           {isAuthenticated && user ? (
             <>
               {user.isSubscribed && (
