@@ -211,6 +211,7 @@ const GAME_COMPONENTS: Record<string, React.ComponentType<GameComponentProps>> =
 
 export default function GamePage() {
   const { gameId } = useParams();
+  const location = useLocation();
   const { user, isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
   const game = GAMES.find((g) => g.id === gameId);
@@ -227,6 +228,18 @@ export default function GamePage() {
   useEffect(() => {
     scrollContainerRef.current?.scrollTo({ top: 0 });
   }, [gameId]);
+
+  // Auto-start: dispatch Space key + click to bypass game start screens
+  useEffect(() => {
+    const autoStart = (location.state as { autoStart?: boolean })?.autoStart;
+    if (!autoStart) return;
+    // Clear the state so refreshing doesn't re-trigger
+    window.history.replaceState({}, "");
+    const timer = setTimeout(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { code: "Space", key: " ", bubbles: true }));
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [gameId, location.state]);
   
   const handleGameOver = useCallback(async (score: number, durationSeconds?: number) => {
     if (!gameId) return;
