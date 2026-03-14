@@ -291,6 +291,7 @@ export function playStomp() {
 
 /** Coin / pickup — bright two-tone ding */
 export function playCoin() {
+  vibrate(20);
   if (_muted) return;
   const t = ctx().currentTime;
   osc("sine", 988, 0.14, 0.08, t);
