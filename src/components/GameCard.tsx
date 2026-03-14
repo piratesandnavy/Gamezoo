@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Lock, Star, Users, Play, ExternalLink } from "lucide-react";
+import { Lock, Star, Users, Play, ExternalLink, EyeOff } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { type Game, getCategory } from "@/lib/games-data";
 import { Button } from "@/components/ui/button";
@@ -20,7 +20,7 @@ const tierBadge: Record<string, { label: string; cls: string }> = {
   ultra: { label: "ULTRA", cls: "bg-accent/20 text-accent" },
 };
 
-export default function GameCard({ game, index, showRank = false }: { game: Game; index: number; showRank?: boolean }) {
+export default function GameCard({ game, index, showRank = false, isHidden = false }: { game: Game; index: number; showRank?: boolean; isHidden?: boolean }) {
   const { user, isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const { data: liveStats } = useGameLiveStats();
@@ -59,6 +59,13 @@ export default function GameCard({ game, index, showRank = false }: { game: Game
       onClick={handleCardClick}
       className={`group relative overflow-hidden rounded-xl gradient-card ${colorMap[game.color] || "neon-border"} transition-all duration-300 hover:scale-[1.02] cursor-pointer`}
     >
+      {/* Hidden badge for admins */}
+      {isHidden && (
+        <div className="absolute top-2 left-2 z-10 rounded-full bg-destructive/80 backdrop-blur px-2 py-0.5 text-[9px] font-display tracking-widest text-destructive-foreground flex items-center gap-1">
+          <EyeOff className="h-2.5 w-2.5" /> HIDDEN
+        </div>
+      )}
+
       {/* External badge */}
       {isExternal && (
         <div className="absolute top-2 right-2 z-10 rounded-full bg-muted/80 backdrop-blur px-2 py-0.5 text-[9px] font-display tracking-widest text-muted-foreground flex items-center gap-1">

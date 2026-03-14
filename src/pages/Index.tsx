@@ -15,7 +15,7 @@ import {
   Sword, Shield, Trophy, Target, Zap, Flame, Crown, Dice1,
   Crosshair, Heart, Star, Rocket, Ghost, Skull, Gem, Bug,
   Puzzle, Joystick, Timer, Bomb, Wand2, Swords, CircleDot, Hexagon,
-  ArrowUpDown, Search, X as XIcon,
+  ArrowUpDown, Search, X as XIcon, EyeOff,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -112,6 +112,43 @@ export default function Index() {
 
   const { data: liveStats } = useGameLiveStats();
 
+  // Admin check
+  const { data: isAdmin } = useQuery({
+    queryKey: ["is-admin", user?.id],
+    enabled: !!user?.id,
+    staleTime: 5 * 60 * 1000,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user!.id)
+        .eq("role", "admin")
+        .maybeSingle();
+      return !!data;
+    },
+  });
+
+  // Fetch hidden games list
+  const { data: hiddenGameIds } = useQuery({
+    queryKey: ["hidden-games-list"],
+    enabled: isAuthenticated,
+    staleTime: 2 * 60 * 1000,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("hidden_games")
+        .select("game_id");
+      return new Set((data ?? []).map((d) => d.game_id));
+    },
+  });
+
+  const hiddenSet = hiddenGameIds ?? new Set<string>();
+
+  // Filter games based on visibility
+  const visibleGames = useMemo(() => {
+    if (isAdmin) return GAMES; // Admins see all
+    return GAMES.filter((g) => !hiddenSet.has(g.id));
+  }, [isAdmin, hiddenSet]);
+
   const getPlays = (g: typeof GAMES[0]) => liveStats?.[g.id]?.totalPlays ?? g.totalPlays;
   const getRating = (g: typeof GAMES[0]) => liveStats?.[g.id]?.avgRating ?? g.rating;
 
@@ -130,20 +167,20 @@ export default function Index() {
     if (key === "plays") {
       if (popularGameIds && popularGameIds.length > 0) {
         return popularGameIds
-          .map((id) => GAMES.find((g) => g.id === id))
+          .map((id) => visibleGames.find((g) => g.id === id))
           .filter(Boolean) as typeof GAMES;
       }
-      return [...GAMES].sort((a, b) => getPlays(b) - getPlays(a)).slice(0, 10);
+      return [...visibleGames].sort((a, b) => getPlays(b) - getPlays(a)).slice(0, 10);
     }
     if (key === "rating") {
-      return [...GAMES].sort((a, b) => getRating(b) - getRating(a)).slice(0, 10);
+      return [...visibleGames].sort((a, b) => getRating(b) - getRating(a)).slice(0, 10);
     }
     // Filter by broad category, sort by rating
-    return [...GAMES]
+    return [...visibleGames]
       .filter(g => getCategory(g) === key)
       .sort((a, b) => getRating(b) - getRating(a))
       .slice(0, 10);
-  }, [popularSortIndex, topChartOptions, popularGameIds, liveStats]);
+  }, [popularSortIndex, topChartOptions, popularGameIds, liveStats, visibleGames]);
 
   const recentGames = useMemo(() => {
     // Prefer localStorage (zero DB calls), fallback to DB query
@@ -157,7 +194,7 @@ export default function Index() {
 
   // Sorted all-games list
   const sortedGames = useMemo(() => {
-    let list = [...GAMES];
+    let list = [...visibleGames];
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       list = list.filter(g => g.title.toLowerCase().includes(q) || g.genre.toLowerCase().includes(q) || g.description.toLowerCase().includes(q) || (g.keywords?.some(k => k.toLowerCase().includes(q)) ?? false));
@@ -176,7 +213,7 @@ export default function Index() {
       default:
         return list;
     }
-  }, [sortBy, searchQuery, liveStats]);
+  }, [sortBy, searchQuery, liveStats, visibleGames]);
 
   return (
     <div className="min-h-screen">
@@ -292,7 +329,7 @@ export default function Index() {
               className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3"
             >
               {sortedGames.slice(0, visibleCount).map((game, i) => (
-                <GameCard key={game.id} game={game} index={i} />
+                <GameCard key={game.id} game={game} index={i} isHidden={hiddenSet.has(game.id)} />
               ))}
             </motion.div>
             {visibleCount < sortedGames.length && (
@@ -341,7 +378,7 @@ export default function Index() {
           >
             {popularGames.map((game, i) => (
               <div key={game.id} className="w-[280px] sm:w-[300px] snap-start shrink-0">
-                <GameCard game={game} index={i} showRank />
+                <GameCard game={game} index={i} showRank isHidden={hiddenSet.has(game.id)} />
               </div>
             ))}
           </motion.div>
@@ -369,7 +406,7 @@ export default function Index() {
           <div className="flex gap-6 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-hide">
             {recentGames.map((game, i) => (
               <div key={game.id} className="w-[280px] sm:w-[300px] snap-start shrink-0">
-                <GameCard game={game} index={i} />
+                <GameCard game={game} index={i} isHidden={hiddenSet.has(game.id)} />
               </div>
             ))}
           </div>
@@ -422,7 +459,7 @@ export default function Index() {
         </div>
         <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
           {sortedGames.slice(0, visibleCount).map((game, i) => (
-            <GameCard key={game.id} game={game} index={i} />
+            <GameCard key={game.id} game={game} index={i} isHidden={hiddenSet.has(game.id)} />
           ))}
         </div>
 

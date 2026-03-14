@@ -3,10 +3,11 @@ import { useParams, Navigate, Link, useLocation, useSearchParams } from "react-r
 import { useAuth } from "@/lib/auth-context";
 import { GAMES } from "@/lib/games-data";
 import { motion } from "framer-motion";
-import { ArrowLeft, Lock, Crown, Play, Star, Trophy, X, Bug, Maximize2, Zap, Minimize2 } from "lucide-react";
+import { ArrowLeft, Lock, Crown, Play, Star, Trophy, X, Bug, Maximize2, Zap, Minimize2, Eye, EyeOff, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 import PixelDungeonGame from "@/components/games/PixelDungeonGame";
 import NeonRacersGame from "@/components/games/NeonRacersGame";
@@ -76,7 +77,6 @@ import GeoRunner from "@/components/games/GeoRunner";
 import BeatBlock from "@/components/games/BeatBlock";
 import HexSpin from "@/components/games/HexSpin";
 import VortexRun from "@/components/games/VortexRun";
-import { toast } from "sonner";
 import SugarSmash from "@/components/games/SugarSmash";
 import CandyLinks from "@/components/games/CandyLinks";
 import RuinDash from "@/components/games/RuinDash";
@@ -410,6 +410,59 @@ export default function GamePage() {
     onError: () => toast.error("Failed to save rating"),
   });
 
+  // Admin check
+  const { data: isAdmin } = useQuery({
+    queryKey: ["is-admin", user?.id],
+    enabled: !!user?.id,
+    staleTime: 5 * 60 * 1000,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user!.id)
+        .eq("role", "admin")
+        .maybeSingle();
+      return !!data;
+    },
+  });
+
+  // Hidden status for this game
+  const { data: isGameHidden } = useQuery({
+    queryKey: ["hidden-game", gameId],
+    enabled: !!gameId,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("hidden_games")
+        .select("id")
+        .eq("game_id", gameId!)
+        .maybeSingle();
+      return !!data;
+    },
+  });
+
+  const toggleHideMutation = useMutation({
+    mutationFn: async () => {
+      if (isGameHidden) {
+        const { error } = await supabase
+          .from("hidden_games")
+          .delete()
+          .eq("game_id", gameId!);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from("hidden_games")
+          .insert({ game_id: gameId!, hidden_by: user!.id });
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["hidden-game", gameId] });
+      queryClient.invalidateQueries({ queryKey: ["hidden-games-list"] });
+      toast.success(isGameHidden ? "Game is now visible" : "Game is now hidden");
+    },
+    onError: () => toast.error("Failed to update visibility"),
+  });
+
   const canAccess =
     game.tier === "free" ||
     (isAuthenticated && user?.isSubscribed && (
@@ -632,6 +685,30 @@ export default function GamePage() {
             <ShareButton gameTitle={game.title} gameId={game.id} autoOpenChallenge={openChallenge} />
           </div>
         </div>
+
+        {/* Admin Controls */}
+        {isAdmin && (
+          <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <ShieldAlert className="h-4 w-4 text-destructive" />
+              <span className="font-display text-xs tracking-wider text-destructive">ADMIN</span>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => toggleHideMutation.mutate()}
+              disabled={toggleHideMutation.isPending}
+              className={`font-display text-xs tracking-wider gap-1.5 ${
+                isGameHidden
+                  ? "border-primary/40 text-primary hover:bg-primary/10"
+                  : "border-destructive/40 text-destructive hover:bg-destructive/10"
+              }`}
+            >
+              {isGameHidden ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+              {isGameHidden ? "UNHIDE GAME" : "HIDE GAME"}
+            </Button>
+          </div>
+        )}
       </div>
 
       {/* Leaderboard popup */}
