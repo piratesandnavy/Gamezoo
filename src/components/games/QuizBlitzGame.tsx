@@ -141,10 +141,10 @@ export default function QuizBlitzGame({ gameId, onGameOver }: GameComponentProps
         <p className="text-[11rem] leading-none animate-float">🧠</p>
         <p className="font-display text-4xl text-foreground">QUIZ BLITZ</p>
         <p className="text-sm text-muted-foreground">10 questions. Answer fast for bonus points. Build streaks for multipliers!</p>
-        <button onClick={startGame} className="rounded-lg bg-neon-yellow px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90">
-          START QUIZ
+        <button onClick={startGame} disabled={loading} className="rounded-lg bg-neon-yellow px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90 disabled:opacity-50">
+          {loading ? "GENERATING..." : "START QUIZ"}
         </button>
-        <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">🏆 Earn points for every correct answer, bonus points for speed, and collectible badges for perfect rounds. Top scorers unlock rare trophies!</p>
+        <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">🧠 AI-generated questions every session — no two rounds are the same!</p>
       </div>
     );
   }

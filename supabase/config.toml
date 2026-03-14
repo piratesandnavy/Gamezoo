@@ -2,3 +2,6 @@ project_id = "fwuwiztsebzejfimeueh"
 
 [functions.stripe-gem-webhook]
 verify_jwt = false
+
+[functions.generate-quiz]
+verify_jwt = false
