@@ -16,6 +16,8 @@ export default function ChallengeButton({ gameId, gameTitle }: { gameId: string;
   const [wager, setWager] = useState(25);
   const [creating, setCreating] = useState(false);
   const [challengeLink, setChallengeLink] = useState<string | null>(null);
+  const [showGemShop, setShowGemShop] = useState(false);
+  const [selectedPack, setSelectedPack] = useState<typeof GEM_PACKS[0] | null>(null);
 
   const handleCreate = async () => {
     setCreating(true);
