@@ -6,11 +6,14 @@ import { useDifficulty, BASE_MULTIPLIERS } from "@/hooks/use-difficulty";
 import DifficultyPicker from "./DifficultyPicker";
 import DifficultyBadge from "./DifficultyBadge";
 import { useScreenShake } from "@/hooks/use-screen-shake";
-import { playCapture, playScore, playGameOver, playLevelUp, playInvalid, playMatch, playCheck } from "@/lib/game-sounds";
-import { Crown, Lock } from "lucide-react";
+import { playCapture, playScore, playGameOver, playLevelUp, playInvalid, playMatch, playCheck, playUIClick } from "@/lib/game-sounds";
+import { Crown, Lock, Diamond, ShoppingBag } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
+import { supabase } from "@/integrations/supabase/client";
+import { purchaseItem, equipCosmetic, type StoreItem, type CosmeticSlot } from "@/lib/gem-store";
+import { toast } from "sonner";
 import AnimalCanvas from "./zoo-keeper/AnimalCanvas";
-import type { AnimalState } from "./zoo-keeper/AnimalCanvas";
+import type { AnimalState, AccessoryType } from "./zoo-keeper/AnimalCanvas";
 
 /* ── Animal definitions ── */
 interface AnimalDef {
@@ -89,6 +92,93 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
   const [animalState, setAnimalState] = useState<AnimalState>("idle");
   const particleIdRef = useRef(0);
   const actionTimerRef = useRef<number | null>(null);
+
+  // Accessory system
+  const [activeAccessory, setActiveAccessory] = useState<AccessoryType>(null);
+  const [ownedAccessories, setOwnedAccessories] = useState<{ itemId: string; accessory: AccessoryType; name: string; icon: string; cost: number; rarity: string }[]>([]);
+  const [shopItems, setShopItems] = useState<StoreItem[]>([]);
+  const [showShop, setShowShop] = useState(false);
+  const [buyingId, setBuyingId] = useState<string | null>(null);
+
+  // Load accessories
+  useEffect(() => {
+    async function loadAccessories() {
+      // Fetch shop items
+      const { data: items } = await supabase
+        .from("gem_store_items")
+        .select("*")
+        .eq("sub_category", "zoo_accessory")
+        .eq("is_active", true)
+        .order("cost", { ascending: true });
+      if (items) setShopItems(items as unknown as StoreItem[]);
+
+      if (!user?.id) return;
+
+      // Fetch owned
+      const { data: purchases } = await supabase
+        .from("user_purchases")
+        .select("item_id")
+        .eq("user_id", user.id);
+      const ownedIds = new Set((purchases || []).map(p => p.item_id));
+
+      if (items) {
+        const owned = (items as unknown as StoreItem[])
+          .filter(i => ownedIds.has(i.id))
+          .map(i => ({
+            itemId: i.id,
+            accessory: (i.metadata as Record<string, string>).accessory as AccessoryType,
+            name: i.name,
+            icon: i.icon,
+            cost: i.cost,
+            rarity: i.rarity,
+          }));
+        setOwnedAccessories(owned);
+      }
+
+      // Fetch equipped
+      const { data: equipped } = await supabase
+        .from("user_active_cosmetics")
+        .select("item_id")
+        .eq("user_id", user.id)
+        .eq("slot", "zoo_accessory");
+      if (equipped && equipped.length > 0 && items) {
+        const equippedItem = (items as unknown as StoreItem[]).find(i => i.id === equipped[0].item_id);
+        if (equippedItem) {
+          setActiveAccessory((equippedItem.metadata as Record<string, string>).accessory as AccessoryType);
+        }
+      }
+    }
+    loadAccessories();
+  }, [user?.id]);
+
+  const handleBuyAccessory = useCallback(async (item: StoreItem) => {
+    if (!user?.id) { toast.error("Log in to buy accessories"); return; }
+    setBuyingId(item.id);
+    const result = await purchaseItem(user.id, item, user.gems);
+    if (result.success) {
+      toast.success(`Bought ${item.name}!`);
+      const acc = (item.metadata as Record<string, string>).accessory as AccessoryType;
+      setOwnedAccessories(prev => [...prev, { itemId: item.id, accessory: acc, name: item.name, icon: item.icon, cost: item.cost, rarity: item.rarity }]);
+      playCapture();
+    } else {
+      toast.error(result.error || "Purchase failed");
+    }
+    setBuyingId(null);
+  }, [user?.id, user?.gems]);
+
+  const handleEquipAccessory = useCallback(async (itemId: string, accessory: AccessoryType) => {
+    if (!user?.id) return;
+    if (activeAccessory === accessory) {
+      // Unequip
+      await supabase.from("user_active_cosmetics").delete().eq("user_id", user.id).eq("slot", "zoo_accessory");
+      setActiveAccessory(null);
+      playUIClick();
+    } else {
+      await equipCosmetic(user.id, itemId, "zoo_accessory" as CosmeticSlot, "zoo-keeper");
+      setActiveAccessory(accessory);
+      playUIClick();
+    }
+  }, [user?.id, activeAccessory]);
 
   const scoreRef = useRef(0);
   const statsRef = useRef(stats);
@@ -298,7 +388,7 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
                   </span>
                 )}
                 <div className="w-16 h-16 rounded-lg overflow-hidden">
-                  <AnimalCanvas animalId={a.id} state="idle" danger={false} className="w-full h-full" />
+                  <AnimalCanvas animalId={a.id} state="idle" danger={false} accessory={activeAccessory} className="w-full h-full" />
                 </div>
                 <span className="font-display text-xs tracking-wider text-foreground">{a.name}</span>
                 <span className="text-[9px] text-muted-foreground text-center leading-tight">{a.desc}</span>
@@ -306,6 +396,98 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
             );
           })}
         </div>
+
+        {/* Accessory Shop */}
+        {user && (
+          <div className="w-full">
+            <button
+              onClick={() => setShowShop(!showShop)}
+              className="flex items-center gap-2 text-sm font-display tracking-wider text-muted-foreground hover:text-foreground transition-colors mx-auto"
+            >
+              <ShoppingBag className="w-4 h-4" />
+              {showShop ? "Hide" : "Accessories"}
+              {activeAccessory && <span className="text-[9px] bg-primary/20 text-primary rounded px-1.5 py-0.5">Equipped</span>}
+            </button>
+
+            <AnimatePresence>
+              {showShop && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  className="overflow-hidden mt-2"
+                >
+                  {/* Owned accessories */}
+                  {ownedAccessories.length > 0 && (
+                    <div className="mb-3">
+                      <p className="text-[10px] font-display tracking-widest text-muted-foreground uppercase mb-1.5 text-center">Your Accessories</p>
+                      <div className="flex flex-wrap gap-1.5 justify-center">
+                        {ownedAccessories.map(acc => (
+                          <motion.button
+                            key={acc.itemId}
+                            whileTap={{ scale: 0.93 }}
+                            onClick={() => handleEquipAccessory(acc.itemId, acc.accessory)}
+                            className={`flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs transition-all ${
+                              activeAccessory === acc.accessory
+                                ? "bg-primary/20 border-primary/50 text-primary shadow-md"
+                                : "bg-card/60 border-border/40 text-muted-foreground hover:border-border/60"
+                            }`}
+                          >
+                            <span>{acc.icon}</span>
+                            <span className="font-display tracking-wider text-[10px]">{acc.name}</span>
+                            {activeAccessory === acc.accessory && <span className="text-[8px]">✓</span>}
+                          </motion.button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Shop items */}
+                  <p className="text-[10px] font-display tracking-widest text-muted-foreground uppercase mb-1.5 text-center">Shop</p>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {shopItems.map(item => {
+                      const owned = ownedAccessories.some(a => a.itemId === item.id);
+                      const canAfford = (user?.gems || 0) >= item.cost;
+                      const rarityColor = item.rarity === "epic" ? "text-secondary" : item.rarity === "rare" ? "text-primary" : "text-muted-foreground";
+                      return (
+                        <motion.button
+                          key={item.id}
+                          whileTap={owned ? {} : { scale: 0.95 }}
+                          onClick={() => !owned && canAfford && handleBuyAccessory(item)}
+                          disabled={owned || !canAfford || buyingId === item.id}
+                          className={`flex items-center gap-2 rounded-lg border p-2 text-left transition-all ${
+                            owned
+                              ? "bg-primary/10 border-primary/30 opacity-70"
+                              : canAfford
+                                ? "bg-card/60 border-border/40 hover:border-primary/40 cursor-pointer"
+                                : "bg-muted/10 border-border/20 opacity-50 cursor-not-allowed"
+                          }`}
+                        >
+                          <span className="text-lg">{item.icon}</span>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-1">
+                              <span className={`font-display text-[10px] tracking-wider ${rarityColor}`}>{item.name}</span>
+                            </div>
+                            <div className="flex items-center gap-1 text-[9px] text-muted-foreground">
+                              {owned ? (
+                                <span className="text-primary">Owned</span>
+                              ) : (
+                                <>
+                                  <Diamond className="w-2.5 h-2.5" />
+                                  <span>{item.cost}</span>
+                                </>
+                              )}
+                            </div>
+                          </div>
+                        </motion.button>
+                      );
+                    })}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        )}
       </div>
     );
   }
@@ -342,6 +524,7 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
           animalId={animal?.id || "dog"}
           state={gameOver ? "dying" : animalState}
           danger={dangerStats.size > 0}
+          accessory={activeAccessory}
           className="w-full h-full"
         />
       </div>
