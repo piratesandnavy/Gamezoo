@@ -1,4 +1,5 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useMemo } from "react";
+import { useTypewriterPhrases } from "@/hooks/use-typewriter";
 import { Lightbulb, Mic, MicOff, Send, Loader2, PartyPopper, Gem } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
