@@ -14,7 +14,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     label: "First Steps",
     emoji: "👣",
     description: "Play any game for the first time",
-    check: () => true, // Always unlocks on first play
+    check: () => true,
   },
   {
     key: "score_100",
@@ -65,12 +65,14 @@ export async function checkAchievements(
 ): Promise<AchievementDef[]> {
   // Fetch existing achievements for this user+game
   const { data: existing } = await supabase
-    .from("game_achievements")
+    .from("game_achievements" as any)
     .select("achievement_key")
     .eq("user_id", userId)
     .eq("game_id", gameId);
 
-  const earnedKeys = new Set(existing?.map((e) => e.achievement_key) ?? []);
+  const earnedKeys = new Set(
+    (existing as any[] | null)?.map((e: any) => e.achievement_key) ?? []
+  );
 
   // Find new unlocks
   const newAchievements = ACHIEVEMENTS.filter(
@@ -79,14 +81,25 @@ export async function checkAchievements(
 
   // Insert new achievements
   if (newAchievements.length > 0) {
-    await supabase.from("game_achievements").insert(
+    await supabase.from("game_achievements" as any).insert(
       newAchievements.map((a) => ({
         user_id: userId,
         game_id: gameId,
         achievement_key: a.key,
-      }))
+      })) as any
     );
   }
 
   return newAchievements;
+}
+
+/** Fetch all achievements for a user across all games */
+export async function fetchUserAchievements(userId: string) {
+  const { data } = await supabase
+    .from("game_achievements" as any)
+    .select("game_id, achievement_key, unlocked_at")
+    .eq("user_id", userId)
+    .order("unlocked_at", { ascending: false });
+
+  return (data as any[] | null) ?? [];
 }

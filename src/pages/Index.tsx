@@ -310,6 +310,13 @@ export default function Index() {
         </section>
       )}
 
+      {/* Daily Challenge */}
+      {!searchQuery && (
+        <section className="container pt-4 pb-4">
+          <DailyChallenge />
+        </section>
+      )}
+
       {/* Popular Games */}
       {!searchQuery && (
       <section className="container pt-4 pb-12">
