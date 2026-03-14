@@ -396,6 +396,98 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
             );
           })}
         </div>
+
+        {/* Accessory Shop */}
+        {user && (
+          <div className="w-full">
+            <button
+              onClick={() => setShowShop(!showShop)}
+              className="flex items-center gap-2 text-sm font-display tracking-wider text-muted-foreground hover:text-foreground transition-colors mx-auto"
+            >
+              <ShoppingBag className="w-4 h-4" />
+              {showShop ? "Hide" : "Accessories"}
+              {activeAccessory && <span className="text-[9px] bg-primary/20 text-primary rounded px-1.5 py-0.5">Equipped</span>}
+            </button>
+
+            <AnimatePresence>
+              {showShop && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  className="overflow-hidden mt-2"
+                >
+                  {/* Owned accessories */}
+                  {ownedAccessories.length > 0 && (
+                    <div className="mb-3">
+                      <p className="text-[10px] font-display tracking-widest text-muted-foreground uppercase mb-1.5 text-center">Your Accessories</p>
+                      <div className="flex flex-wrap gap-1.5 justify-center">
+                        {ownedAccessories.map(acc => (
+                          <motion.button
+                            key={acc.itemId}
+                            whileTap={{ scale: 0.93 }}
+                            onClick={() => handleEquipAccessory(acc.itemId, acc.accessory)}
+                            className={`flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs transition-all ${
+                              activeAccessory === acc.accessory
+                                ? "bg-primary/20 border-primary/50 text-primary shadow-md"
+                                : "bg-card/60 border-border/40 text-muted-foreground hover:border-border/60"
+                            }`}
+                          >
+                            <span>{acc.icon}</span>
+                            <span className="font-display tracking-wider text-[10px]">{acc.name}</span>
+                            {activeAccessory === acc.accessory && <span className="text-[8px]">✓</span>}
+                          </motion.button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Shop items */}
+                  <p className="text-[10px] font-display tracking-widest text-muted-foreground uppercase mb-1.5 text-center">Shop</p>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {shopItems.map(item => {
+                      const owned = ownedAccessories.some(a => a.itemId === item.id);
+                      const canAfford = (user?.gems || 0) >= item.cost;
+                      const rarityColor = item.rarity === "epic" ? "text-secondary" : item.rarity === "rare" ? "text-primary" : "text-muted-foreground";
+                      return (
+                        <motion.button
+                          key={item.id}
+                          whileTap={owned ? {} : { scale: 0.95 }}
+                          onClick={() => !owned && canAfford && handleBuyAccessory(item)}
+                          disabled={owned || !canAfford || buyingId === item.id}
+                          className={`flex items-center gap-2 rounded-lg border p-2 text-left transition-all ${
+                            owned
+                              ? "bg-primary/10 border-primary/30 opacity-70"
+                              : canAfford
+                                ? "bg-card/60 border-border/40 hover:border-primary/40 cursor-pointer"
+                                : "bg-muted/10 border-border/20 opacity-50 cursor-not-allowed"
+                          }`}
+                        >
+                          <span className="text-lg">{item.icon}</span>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-1">
+                              <span className={`font-display text-[10px] tracking-wider ${rarityColor}`}>{item.name}</span>
+                            </div>
+                            <div className="flex items-center gap-1 text-[9px] text-muted-foreground">
+                              {owned ? (
+                                <span className="text-primary">Owned</span>
+                              ) : (
+                                <>
+                                  <Diamond className="w-2.5 h-2.5" />
+                                  <span>{item.cost}</span>
+                                </>
+                              )}
+                            </div>
+                          </div>
+                        </motion.button>
+                      );
+                    })}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        )}
       </div>
     );
   }
