@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Share2, Check, Link as LinkIcon } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
+import ChallengeButton from "@/components/ChallengeButton";
 
 export default function ShareButton({ gameTitle, gameId }: { gameTitle: string; gameId: string }) {
   const [open, setOpen] = useState(false);
@@ -61,32 +62,39 @@ export default function ShareButton({ gameTitle, gameId }: { gameTitle: string; 
               <p className="text-sm text-muted-foreground">
                 Share this game with friends and challenge them to beat your score!
               </p>
-              <div className="flex gap-2">
-                <button
-                  onClick={handleCopyLink}
-                  className="flex-1 flex items-center justify-center gap-2 rounded-lg bg-muted/50 border border-border/30 px-4 py-2.5 font-display text-xs tracking-wider text-foreground hover:bg-muted transition-colors"
-                >
-                  {copied ? <Check className="h-4 w-4 text-neon-green" /> : <LinkIcon className="h-4 w-4" />}
-                  {copied ? "COPIED!" : "COPY LINK"}
-                </button>
-                <button
-                  onClick={handleNativeShare}
-                  className="flex-1 flex items-center justify-center gap-2 rounded-lg bg-primary/20 border border-primary/30 px-4 py-2.5 font-display text-xs tracking-wider text-primary hover:bg-primary/30 transition-colors"
-                >
-                  <Share2 className="h-4 w-4" />
-                  SHARE
-                </button>
+
+              {/* Buttons left, QR right */}
+              <div className="flex gap-3 items-center">
+                <div className="flex-1 flex flex-col gap-2">
+                  <button
+                    onClick={handleCopyLink}
+                    className="flex items-center justify-center gap-2 rounded-lg bg-muted/50 border border-border/30 px-4 py-2.5 font-display text-xs tracking-wider text-foreground hover:bg-muted transition-colors"
+                  >
+                    {copied ? <Check className="h-4 w-4 text-neon-green" /> : <LinkIcon className="h-4 w-4" />}
+                    {copied ? "COPIED!" : "COPY LINK"}
+                  </button>
+                  <button
+                    onClick={handleNativeShare}
+                    className="flex items-center justify-center gap-2 rounded-lg bg-primary/20 border border-primary/30 px-4 py-2.5 font-display text-xs tracking-wider text-primary hover:bg-primary/30 transition-colors"
+                  >
+                    <Share2 className="h-4 w-4" />
+                    SHARE
+                  </button>
+                </div>
+                <div className="flex flex-col items-center gap-1 shrink-0">
+                  <img
+                    src={`https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(shareUrl)}&bgcolor=1a1a2e&color=ffffff&format=png`}
+                    alt="QR code to share this game"
+                    className="rounded-lg border border-border/30"
+                    width={100}
+                    height={100}
+                  />
+                  <p className="font-display text-[9px] tracking-wider text-muted-foreground">SCAN TO PLAY</p>
+                </div>
               </div>
-              <div className="flex flex-col items-center gap-2 pt-1">
-                <img
-                  src={`https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(shareUrl)}&bgcolor=1a1a2e&color=ffffff&format=png`}
-                  alt="QR code to share this game"
-                  className="rounded-lg border border-border/30"
-                  width={120}
-                  height={120}
-                />
-                <p className="font-display text-[10px] tracking-wider text-muted-foreground">SCAN TO PLAY</p>
-              </div>
+
+              {/* Challenge button underneath */}
+              <ChallengeButton gameId={gameId} gameTitle={gameTitle} />
             </div>
           </motion.div>
         )}
