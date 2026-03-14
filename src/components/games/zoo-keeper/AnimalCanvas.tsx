@@ -798,19 +798,19 @@ const VISUALS: Record<string, AnimalVisual> = {
     },
     drawFace(ctx, cx, cy, r, t, state) {
       const headCy = cy - r * 0.12;
-      drawEyes(ctx, cx, headCy - r * 0.05, r * 0.8, t, state);
+      drawEyes(ctx, cx, headCy - r * 0.06, r * 0.95, t, state);
       // Snout/muzzle
       ctx.fillStyle = "#f0d070";
-      ellipse(ctx, cx, headCy + r * 0.1, r * 0.22, r * 0.15);
+      ellipse(ctx, cx, headCy + r * 0.12, r * 0.28, r * 0.19);
       // Nose triangle
       ctx.fillStyle = "#333";
       ctx.beginPath();
-      ctx.moveTo(cx - r * 0.06, headCy + r * 0.06);
-      ctx.lineTo(cx + r * 0.06, headCy + r * 0.06);
-      ctx.lineTo(cx, headCy + r * 0.13);
+      ctx.moveTo(cx - r * 0.08, headCy + r * 0.07);
+      ctx.lineTo(cx + r * 0.08, headCy + r * 0.07);
+      ctx.lineTo(cx, headCy + r * 0.16);
       ctx.closePath();
       ctx.fill();
-      drawMouth(ctx, cx, headCy + r * 0.05, r * 0.7, state, t);
+      drawMouth(ctx, cx, headCy + r * 0.06, r * 0.85, state, t);
     },
     drawExtras(ctx, cx, cy, r, t) {
       const idle = activeIdle(t, 3, 9, 2.5, 7.5);
