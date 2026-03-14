@@ -133,7 +133,8 @@ const GAME_VOICES: Record<string, {lose: string[];win: string[];icon: string;}> 
   "code-cracker": { lose: ["Code unbroken.", "Cipher wins.", "Decryption failed."], win: ["Code cracked!", "Cipher master.", "Hacker supreme."], icon: "🔐" },
 
   // ── Multiplayer / External (fallback to default) ──
-  "push-the-rock": { lose: ["Rock stands.", "Idle too long.", "Bomb went off."], win: ["Rock moved!", "Team player.", "Mountain mover."], icon: "🪨" }
+  "push-the-rock": { lose: ["Rock stands.", "Idle too long.", "Bomb went off."], win: ["Rock moved!", "Team player.", "Mountain mover."], icon: "🪨" },
+  "zoo-keeper": { lose: ["Your animal ran away.", "Neglected.", "The zoo is empty."], win: ["Zookeeper of the year!", "Happy animal.", "Perfect care."], icon: "🦁" }
 };
 
 const DEFAULT_VOICE = {
@@ -236,6 +237,7 @@ const GAME_CONSUMABLES: Record<string, ConsumableKey[]> = {
   "crystal-chain": ["revive", "score_shield"],
   "sugar-smash": ["revive", "score_shield"],
   "dragons-keep": ["revive", "slow_time"],
+  "zoo-keeper": ["revive", "slow_time"],
 };
 
 /* ── Component ── */

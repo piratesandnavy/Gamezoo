@@ -1318,6 +1318,19 @@ export const GAMES: Game[] = [
     emoji: "🔐",
     keywords: ["cipher", "code", "decode", "matrix", "puzzle", "crypto", "hacker"],
   },
+  {
+    id: "zoo-keeper",
+    title: "Zoo Keeper",
+    description: "Adopt a zoo animal and keep it alive! Feed, wash, play & sleep — manage 4 stats before they hit zero. 🐕🐉",
+    genre: "Simulation",
+    tier: "free",
+    playerCount: "3.2K",
+    totalPlays: 42000,
+    rating: 4.6,
+    color: "green",
+    emoji: "🦁",
+    keywords: ["tamagotchi", "pet", "animal", "care", "virtual pet", "zoo", "feed", "simulation"],
+  },
 ];
 
 export const GENRE_CATEGORY: Record<string, string> = {
