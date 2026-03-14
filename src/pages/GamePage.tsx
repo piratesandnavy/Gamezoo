@@ -101,6 +101,7 @@ import DriftKingsGame from "@/components/games/DriftKingsGame";
 import WaveSurferGame from "@/components/games/WaveSurferGame";
 import HistoryHuntGame from "@/components/games/HistoryHuntGame";
 import CodeCrackerGame from "@/components/games/CodeCrackerGame";
+import ZooKeeperGame from "@/components/games/ZooKeeperGame";
 import { useIsMobile } from "@/hooks/use-mobile";
 import BugReportForm from "@/components/BugReportForm";
 import ShareButton from "@/components/ShareButton";
