@@ -484,8 +484,9 @@ const VISUALS: Record<string, AnimalVisual> = {
       gradientFill(ctx, cx + r * 0.32, headCy + r * 0.08, r * 0.15, "rgba(255,200,160,0.7)", "rgba(255,170,130,0.5)");
       ellipse(ctx, cx + r * 0.32, headCy + r * 0.08, r * 0.16 * puff, r * 0.13 * puff);
     },
-    drawExtras(ctx, cx, cy, r) {
+    drawExtras(ctx, cx, cy, r, t) {
       const headCy = cy - r * 0.3;
+      const idle = activeIdle(t, 3, 6.5, 1.8, 3.0);
       // Round ears
       for (const side of [-1, 1]) {
         ctx.fillStyle = "#d49840";
@@ -496,6 +497,40 @@ const VISUALS: Record<string, AnimalVisual> = {
       // Nub tail
       ctx.fillStyle = "#d49840";
       circle(ctx, cx + r * 0.7, cy + r * 0.2, r * 0.06);
+      // Idle 0: Stuffs cheeks (puff out)
+      if (idle && idle.index === 0) {
+        const puff = 1.0 + Math.sin(idle.progress * Math.PI) * 0.5;
+        gradientFill(ctx, cx - r * 0.35, headCy + r * 0.08, r * 0.2, "rgba(255,200,160,0.8)", "rgba(255,170,130,0.6)");
+        ellipse(ctx, cx - r * 0.35, headCy + r * 0.08, r * 0.18 * puff, r * 0.15 * puff);
+        gradientFill(ctx, cx + r * 0.35, headCy + r * 0.08, r * 0.2, "rgba(255,200,160,0.8)", "rgba(255,170,130,0.6)");
+        ellipse(ctx, cx + r * 0.35, headCy + r * 0.08, r * 0.18 * puff, r * 0.15 * puff);
+      }
+      // Idle 1: Spin in place (running wheel motion)
+      if (idle && idle.index === 1) {
+        const spin = idle.progress * Math.PI * 4;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(spin);
+        // Motion blur lines
+        ctx.strokeStyle = "rgba(200,160,80,0.3)";
+        ctx.lineWidth = r * 0.03;
+        for (let i = 0; i < 4; i++) {
+          const a = (i / 4) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * r * 0.5, Math.sin(a) * r * 0.5);
+          ctx.lineTo(Math.cos(a) * r * 0.7, Math.sin(a) * r * 0.7);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      // Idle 2: Face wash with both paws
+      if (idle && idle.index === 2) {
+        const p = idle.progress;
+        const washY = headCy - r * 0.05 + Math.sin(p * Math.PI * 4) * r * 0.04;
+        ctx.fillStyle = "#e0a848";
+        ellipse(ctx, cx - r * 0.15, washY, r * 0.07, r * 0.05);
+        ellipse(ctx, cx + r * 0.15, washY, r * 0.07, r * 0.05);
+      }
     }
   },
   rabbit: {
