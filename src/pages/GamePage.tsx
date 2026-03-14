@@ -225,6 +225,7 @@ export default function GamePage() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const { shakeClass } = useScreenShake();
 
   useEffect(() => {
     scrollContainerRef.current?.scrollTo({ top: 0 });
