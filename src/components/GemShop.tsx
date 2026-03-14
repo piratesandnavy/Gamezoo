@@ -65,7 +65,7 @@ export function GemShopContent({ sharedData }: { sharedData?: ReturnType<typeof 
   // Filter out owned items from shop
   const unowned = items.filter(i => !ownedIds.has(i.id));
 
-  const filtered = activeTab === "all" ? items : items.filter(i => i.category === activeTab);
+  const filtered = activeTab === "all" ? unowned : unowned.filter(i => i.category === activeTab);
   const visible = filtered.slice(0, visibleCount);
   const hasMore = filtered.length > visibleCount;
 
