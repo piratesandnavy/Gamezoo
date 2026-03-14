@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Diamond, Sparkles, Lock, Check } from "lucide-react";
+import { Diamond, Sparkles, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth-context";
 import { toast } from "@/hooks/use-toast";
@@ -22,7 +22,7 @@ const CATEGORY_TABS: { key: StoreCategory | "all"; label: string; icon: string }
   { key: "content_unlock", label: "UNLOCKS", icon: "🔓" },
 ];
 
-const RARITY_COLORS: Record<string, { border: string; text: string; bg: string }> = {
+export const RARITY_COLORS: Record<string, { border: string; text: string; bg: string }> = {
   common: { border: "border-border", text: "text-muted-foreground", bg: "bg-muted/20" },
   rare: { border: "border-primary/40", text: "text-primary", bg: "bg-primary/10" },
   epic: { border: "border-secondary/40", text: "text-secondary", bg: "bg-secondary/10" },
@@ -30,14 +30,11 @@ const RARITY_COLORS: Record<string, { border: string; text: string; bg: string }
 };
 
 /** Embeddable shop content — used inside Profile collectibles tab */
-export function GemShopContent() {
-  const { user, refreshProfile } = useAuth();
+export function useGemShopData() {
+  const { user } = useAuth();
   const [items, setItems] = useState<StoreItem[]>([]);
   const [ownedIds, setOwnedIds] = useState<Set<string>>(new Set());
-  const [activeTab, setActiveTab] = useState<StoreCategory | "all">("all");
-  const [purchasing, setPurchasing] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [visibleCount, setVisibleCount] = useState(6);
 
   useEffect(() => {
     setLoading(true);
@@ -51,7 +48,24 @@ export function GemShopContent() {
     });
   }, [user]);
 
-  const filtered = activeTab === "all" ? items : items.filter(i => i.category === activeTab);
+  const ownedItems = items.filter(i => ownedIds.has(i.id));
+
+  return { items, ownedIds, setOwnedIds, loading, ownedItems };
+}
+
+/** Embeddable shop content — used inside Profile collectibles tab */
+export function GemShopContent({ sharedData }: { sharedData?: ReturnType<typeof useGemShopData> }) {
+  const { user, refreshProfile } = useAuth();
+  const localData = useGemShopData();
+  const { items, ownedIds, setOwnedIds, loading } = sharedData || localData;
+  const [activeTab, setActiveTab] = useState<StoreCategory | "all">("all");
+  const [purchasing, setPurchasing] = useState<string | null>(null);
+  const [visibleCount, setVisibleCount] = useState(6);
+
+  // Filter out owned items from shop
+  const unowned = items.filter(i => !ownedIds.has(i.id));
+
+  const filtered = activeTab === "all" ? unowned : unowned.filter(i => i.category === activeTab);
   const visible = filtered.slice(0, visibleCount);
   const hasMore = filtered.length > visibleCount;
 
@@ -115,7 +129,6 @@ export function GemShopContent() {
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {visible.map((item, i) => {
               const style = RARITY_COLORS[item.rarity] || RARITY_COLORS.common;
-              const owned = ownedIds.has(item.id);
               const isPurchasing = purchasing === item.id;
               const canAfford = (user?.gems ?? 0) >= item.cost;
 
@@ -125,9 +138,7 @@ export function GemShopContent() {
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.03 }}
-                  className={`rounded-xl border ${style.border} bg-card p-3 space-y-2 transition-all hover:scale-[1.02] ${
-                    owned ? "opacity-60" : ""
-                  }`}
+                  className={`rounded-xl border ${style.border} bg-card p-3 space-y-2 transition-all hover:scale-[1.02]`}
                 >
                   <div className="flex items-center justify-between">
                     <span className={`text-[9px] font-display tracking-[0.2em] uppercase ${style.text}`}>
@@ -151,31 +162,24 @@ export function GemShopContent() {
                     <p className="text-[10px] text-muted-foreground leading-relaxed line-clamp-2">{item.description}</p>
                   </div>
 
-                  {owned ? (
-                    <div className="flex items-center gap-1.5 rounded-lg bg-neon-green/10 border border-neon-green/20 px-2 py-1.5 justify-center">
-                      <Check className="h-3 w-3 text-neon-green" />
-                      <span className="text-[10px] font-display tracking-widest text-neon-green">OWNED</span>
-                    </div>
-                  ) : (
-                    <Button
-                      size="sm"
-                      disabled={!canAfford || isPurchasing}
-                      onClick={() => handlePurchase(item)}
-                      className={`w-full font-display text-[10px] tracking-widest ${
-                        canAfford
-                          ? `${style.bg} ${style.text} border ${style.border} hover:opacity-80 bg-transparent`
-                          : "bg-muted text-muted-foreground border-border"
-                      }`}
-                    >
-                      {isPurchasing ? (
-                        "..."
-                      ) : !canAfford ? (
-                        <><Lock className="h-3 w-3 mr-1" />{item.cost} 💎</>
-                      ) : (
-                        <>{item.cost} 💎</>
-                      )}
-                    </Button>
-                  )}
+                  <Button
+                    size="sm"
+                    disabled={!canAfford || isPurchasing}
+                    onClick={() => handlePurchase(item)}
+                    className={`w-full font-display text-[10px] tracking-widest ${
+                      canAfford
+                        ? `${style.bg} ${style.text} border ${style.border} hover:opacity-80 bg-transparent`
+                        : "bg-muted text-muted-foreground border-border"
+                    }`}
+                  >
+                    {isPurchasing ? (
+                      "..."
+                    ) : !canAfford ? (
+                      <><Lock className="h-3 w-3 mr-1" />{item.cost} 💎</>
+                    ) : (
+                      <>{item.cost} 💎</>
+                    )}
+                  </Button>
                 </motion.div>
               );
             })}
