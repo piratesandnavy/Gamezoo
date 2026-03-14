@@ -52,6 +52,13 @@ export function GemShopContent() {
   }, [user]);
 
   const filtered = activeTab === "all" ? items : items.filter(i => i.category === activeTab);
+  const visible = filtered.slice(0, visibleCount);
+  const hasMore = filtered.length > visibleCount;
+
+  const handleTabChange = (tab: StoreCategory | "all") => {
+    setActiveTab(tab);
+    setVisibleCount(6);
+  };
 
   const handlePurchase = async (item: StoreItem) => {
     if (!user) { toast({ title: "Sign in required", description: "Log in to purchase items." }); return; }
