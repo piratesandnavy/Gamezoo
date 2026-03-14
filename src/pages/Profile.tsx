@@ -511,22 +511,33 @@ export default function Profile() {
             </div>
 
             {/* Progress bar */}
-            <div className="space-y-2 pt-2">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-display tracking-wider text-muted-foreground">{referralCount} / 5 FRIENDS INVITED</span>
-                <span className="font-display tracking-wider text-accent flex items-center gap-1">
-                  <Star className="h-3 w-3" /> UNLOCK ALL REWARDS
-                </span>
-              </div>
-              <div className="h-2 rounded-full bg-muted/50 overflow-hidden">
-                <motion.div
-                  initial={{ width: 0 }}
-                  animate={{ width: `${Math.min(100, (referralCount / 5) * 100)}%` }}
-                  transition={{ delay: 0.8, duration: 0.6 }}
-                  className="h-full rounded-full bg-gradient-to-r from-accent via-secondary to-primary"
-                />
-              </div>
-            </div>
+            {(() => {
+              const milestones = [1, 3, 5, 10, 25, 50, 100];
+              const nextMilestone = milestones.find(m => referralCount < m) ?? 100;
+              const prevMilestone = milestones[milestones.indexOf(nextMilestone) - 1] ?? 0;
+              const allClaimed = referralCount >= 100;
+              const progress = allClaimed ? 100 : ((referralCount - prevMilestone) / (nextMilestone - prevMilestone)) * 100;
+              return (
+                <div className="space-y-2 pt-2">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-display tracking-wider text-muted-foreground">
+                      {referralCount} / {nextMilestone} FRIENDS INVITED
+                    </span>
+                    <span className="font-display tracking-wider text-accent flex items-center gap-1">
+                      <Star className="h-3 w-3" /> {allClaimed ? "ALL REWARDS UNLOCKED!" : "NEXT REWARD"}
+                    </span>
+                  </div>
+                  <div className="h-2 rounded-full bg-muted/50 overflow-hidden">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
+                      transition={{ delay: 0.8, duration: 0.6 }}
+                      className="h-full rounded-full bg-gradient-to-r from-accent via-secondary to-primary"
+                    />
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         </motion.div>
     </div>
