@@ -13,6 +13,7 @@ interface GamePickerModalProps {
 }
 
 export default function GamePickerModal({ open, onOpenChange, mode = "play" }: GamePickerModalProps) {
+  const isMobile = useIsMobile();
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
 
