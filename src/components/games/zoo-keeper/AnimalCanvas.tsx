@@ -627,7 +627,13 @@ export default function AnimalCanvas({ animalId, state, danger, className }: Pro
 
       ctx2d.clearRect(0, 0, w, h);
 
-      // Danger red overlay
+      // ── Day/Night cycle background ──
+      // Full cycle = 120s. 0→0.25 = dawn, 0.25→0.5 = day, 0.5→0.75 = sunset, 0.75→1 = night
+      const CYCLE = 120;
+      const phase = (t % CYCLE) / CYCLE;
+      drawDayNightBg(ctx2d, w, h, phase, t);
+
+      // Danger red overlay (on top of background)
       if (danger) {
         const pulse = Math.sin(t * 4) * 0.5 + 0.5;
         ctx2d.fillStyle = `rgba(255, 60, 60, ${0.05 + pulse * 0.08})`;
@@ -750,4 +756,185 @@ function drawStar(ctx: CanvasRenderingContext2D, x: number, y: number, r: number
   }
   ctx.closePath();
   ctx.fill();
+}
+
+/* ── Day/Night cycle background ── */
+function lerpColor(a: number[], b: number[], t: number): number[] {
+  return a.map((v, i) => v + (b[i] - v) * t);
+}
+
+function rgbStr(c: number[]): string {
+  return `rgb(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])})`;
+}
+
+function drawDayNightBg(ctx: CanvasRenderingContext2D, w: number, h: number, phase: number, t: number) {
+  // Sky color stops for each quarter
+  // Dawn (0-0.25): dark blue → warm peach
+  // Day (0.25-0.5): peach → bright blue
+  // Sunset (0.5-0.75): blue → orange/purple
+  // Night (0.75-1): purple → dark blue
+  const DAWN_START  = [25, 25, 60];
+  const DAWN_END    = [255, 180, 120];
+  const DAY_SKY     = [120, 180, 240];
+  const SUNSET_START = [120, 180, 240];
+  const SUNSET_END  = [80, 40, 100];
+  const NIGHT_SKY   = [15, 15, 45];
+
+  const GROUND_DAY    = [90, 160, 70];
+  const GROUND_NIGHT  = [20, 50, 30];
+  const GROUND_SUNSET = [60, 80, 50];
+  const GROUND_DAWN   = [50, 100, 50];
+
+  let skyTop: number[], skyBot: number[], groundColor: number[];
+  let sunMoonY: number;   // 0=top, 1=below horizon
+  let showSun = false, showMoon = false;
+  let starAlpha = 0;
+
+  if (phase < 0.25) {
+    // Dawn
+    const p = phase / 0.25;
+    skyTop = lerpColor(NIGHT_SKY, DAWN_END, p);
+    skyBot = lerpColor(DAWN_START, DAY_SKY, p);
+    groundColor = lerpColor(GROUND_NIGHT, GROUND_DAWN, p);
+    showSun = true;
+    sunMoonY = 1.0 - p * 0.7; // rises from below
+    starAlpha = Math.max(0, 1 - p * 3);
+  } else if (phase < 0.5) {
+    // Day
+    const p = (phase - 0.25) / 0.25;
+    skyTop = lerpColor(DAWN_END, DAY_SKY, p);
+    skyBot = DAY_SKY;
+    groundColor = lerpColor(GROUND_DAWN, GROUND_DAY, p);
+    showSun = true;
+    sunMoonY = 0.3 - Math.sin(p * Math.PI) * 0.15; // arc across top
+    starAlpha = 0;
+  } else if (phase < 0.75) {
+    // Sunset
+    const p = (phase - 0.5) / 0.25;
+    skyTop = lerpColor(DAY_SKY, SUNSET_END, p);
+    skyBot = lerpColor(SUNSET_START, SUNSET_END, p);
+    groundColor = lerpColor(GROUND_DAY, GROUND_SUNSET, p);
+    showSun = true;
+    sunMoonY = 0.35 + p * 0.65; // sinks below
+    starAlpha = Math.min(1, p * 2);
+  } else {
+    // Night
+    const p = (phase - 0.75) / 0.25;
+    skyTop = lerpColor(SUNSET_END, NIGHT_SKY, p);
+    skyBot = lerpColor(SUNSET_END, DAWN_START, p);
+    groundColor = lerpColor(GROUND_SUNSET, GROUND_NIGHT, p);
+    showMoon = true;
+    sunMoonY = 0.5 - Math.sin(p * Math.PI) * 0.25;
+    starAlpha = 1;
+  }
+
+  // Draw sky gradient
+  const skyH = h * 0.72;
+  const grad = ctx.createLinearGradient(0, 0, 0, skyH);
+  grad.addColorStop(0, rgbStr(skyTop));
+  grad.addColorStop(1, rgbStr(skyBot));
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, skyH);
+
+  // Stars
+  if (starAlpha > 0) {
+    ctx.fillStyle = `rgba(255, 255, 230, ${starAlpha * 0.8})`;
+    // Deterministic stars
+    const seed = 42;
+    for (let i = 0; i < 25; i++) {
+      const sx = ((seed * (i + 1) * 7) % 1000) / 1000 * w;
+      const sy = ((seed * (i + 1) * 13) % 1000) / 1000 * skyH * 0.7;
+      const twinkle = Math.sin(t * 2 + i * 1.5) * 0.5 + 0.5;
+      const sr = 1 + twinkle * 1.5;
+      ctx.globalAlpha = starAlpha * (0.4 + twinkle * 0.6);
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // Sun
+  if (showSun && sunMoonY < 1.05) {
+    const sunR = w * 0.06;
+    const sunX = w * 0.75;
+    const sunY = skyH * sunMoonY;
+    // Glow
+    const glow = ctx.createRadialGradient(sunX, sunY, sunR * 0.5, sunX, sunY, sunR * 3);
+    glow.addColorStop(0, "rgba(255, 220, 80, 0.4)");
+    glow.addColorStop(1, "rgba(255, 220, 80, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(sunX - sunR * 3, sunY - sunR * 3, sunR * 6, sunR * 6);
+    // Sun body
+    ctx.fillStyle = "#ffd840";
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Moon
+  if (showMoon) {
+    const moonR = w * 0.045;
+    const moonX = w * 0.7;
+    const moonY = skyH * sunMoonY;
+    // Glow
+    const glow = ctx.createRadialGradient(moonX, moonY, moonR * 0.5, moonX, moonY, moonR * 2.5);
+    glow.addColorStop(0, "rgba(200, 210, 255, 0.3)");
+    glow.addColorStop(1, "rgba(200, 210, 255, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(moonX - moonR * 3, moonY - moonR * 3, moonR * 6, moonR * 6);
+    // Moon body
+    ctx.fillStyle = "#e8e8f0";
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+    ctx.fill();
+    // Crescent shadow
+    ctx.fillStyle = rgbStr(skyTop);
+    ctx.beginPath();
+    ctx.arc(moonX + moonR * 0.35, moonY - moonR * 0.1, moonR * 0.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Clouds (subtle, drift across)
+  const cloudAlpha = phase > 0.75 || phase < 0.05 ? 0.15 : 0.3;
+  ctx.fillStyle = `rgba(255, 255, 255, ${cloudAlpha})`;
+  for (let i = 0; i < 3; i++) {
+    const cx = ((t * 8 + i * w * 0.4) % (w + 80)) - 40;
+    const cy2 = skyH * (0.2 + i * 0.18);
+    const cw = w * (0.1 + i * 0.03);
+    ctx.beginPath();
+    ctx.ellipse(cx, cy2, cw, cw * 0.35, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(cx - cw * 0.5, cy2 + cw * 0.1, cw * 0.6, cw * 0.25, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(cx + cw * 0.4, cy2 + cw * 0.08, cw * 0.5, cw * 0.22, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Ground
+  const groundGrad = ctx.createLinearGradient(0, skyH - 5, 0, h);
+  groundGrad.addColorStop(0, rgbStr(lerpColor(groundColor, skyBot, 0.3)));
+  groundGrad.addColorStop(1, rgbStr(groundColor));
+  ctx.fillStyle = groundGrad;
+  ctx.fillRect(0, skyH - 5, w, h - skyH + 5);
+
+  // Ground texture (small grass tufts)
+  const grassColor = lerpColor(groundColor, [50, 200, 60], 0.2);
+  ctx.strokeStyle = rgbStr(grassColor);
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i < 20; i++) {
+    const gx = ((i * 53 + 17) % 100) / 100 * w;
+    const gy = skyH + ((i * 37 + 7) % 100) / 100 * (h - skyH) * 0.6;
+    const gh = 3 + (i % 3) * 2;
+    ctx.beginPath();
+    ctx.moveTo(gx, gy);
+    ctx.lineTo(gx - 2, gy - gh);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(gx + 3, gy);
+    ctx.lineTo(gx + 5, gy - gh * 0.8);
+    ctx.stroke();
+  }
 }
