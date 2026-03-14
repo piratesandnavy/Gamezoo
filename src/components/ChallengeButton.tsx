@@ -9,6 +9,12 @@ import { motion, AnimatePresence } from "framer-motion";
 
 const WAGER_OPTIONS = [10, 25, 50, 100, 1000, 10000, 100000, 1000000];
 
+const GEM_PACKS = [
+  { amount: 100, price: "$0.99", priceId: "price_1T9wRDJ1lLcvh7oPsA0a8729", popular: false },
+  { amount: 500, price: "$3.99", priceId: "price_1T9wRlJ1lLcvh7oP8tqB4Dlp", popular: true },
+  { amount: 1200, price: "$7.99", priceId: "price_1T9wSJJ1lLcvh7oPq2c9Fk3m", popular: false },
+];
+
 export default function ChallengeButton({ gameId, gameTitle }: { gameId: string; gameTitle: string }) {
   const { user, isAuthenticated } = useAuth();
   const { createChallenge } = useChallenge();
