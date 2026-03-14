@@ -276,6 +276,52 @@ export default function Profile() {
           )}
         </motion.div>
 
+        {/* Achievements */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.25 }}
+          className="space-y-4"
+        >
+          <h2 className="font-display text-lg font-bold tracking-wide text-foreground flex items-center gap-2">
+            <Award className="h-5 w-5 text-neon-yellow" />
+            ACHIEVEMENTS
+            {userAchievements.length > 0 && (
+              <span className="text-xs text-muted-foreground font-normal">({userAchievements.length} unlocked)</span>
+            )}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {ACHIEVEMENTS.map((a) => {
+              const unlocked = userAchievements.some((ua: any) => ua.achievement_key === a.key);
+              const gameIds = userAchievements
+                .filter((ua: any) => ua.achievement_key === a.key)
+                .map((ua: any) => ua.game_id);
+              const gameCount = new Set(gameIds).size;
+              return (
+                <div
+                  key={a.key}
+                  className={`rounded-xl p-4 text-center space-y-1 border transition-colors ${
+                    unlocked
+                      ? "bg-neon-yellow/5 border-neon-yellow/30"
+                      : "bg-muted/30 border-border/30 opacity-50"
+                  }`}
+                >
+                  <span className="text-2xl">{a.emoji}</span>
+                  <p className={`text-sm font-display font-bold tracking-wide ${unlocked ? "text-foreground" : "text-muted-foreground"}`}>
+                    {a.label}
+                  </p>
+                  <p className="text-[10px] text-muted-foreground">{a.description}</p>
+                  {unlocked && gameCount > 0 && (
+                    <p className="text-[9px] font-display tracking-widest text-neon-yellow">
+                      {gameCount} GAME{gameCount > 1 ? "S" : ""}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </motion.div>
+
         {/* Invite Friends */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
