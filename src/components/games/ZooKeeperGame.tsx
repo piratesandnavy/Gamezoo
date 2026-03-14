@@ -335,55 +335,14 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
       })()}
 
       {/* Animal display */}
-      <div className="relative w-full aspect-square max-h-[200px] rounded-2xl bg-card/60 border border-border/40 flex items-center justify-center overflow-hidden">
-        {/* Background mood */}
-        <div className={`absolute inset-0 transition-colors duration-700 ${
-          dangerStats.size > 0
-            ? "bg-destructive/10"
-            : sleeping
-              ? "bg-primary/5"
-              : "bg-transparent"
-        }`} />
-
-        {/* Animal */}
-        <motion.span
-          className="text-7xl sm:text-8xl select-none relative z-10"
-          animate={
-            sleeping
-              ? { y: [0, 4, 0], rotate: [-2, 2, -2] }
-              : gameOver
-                ? { opacity: 0, scale: 0.3, y: -60 }
-                : { y: [0, -8, 0], scale: [1, 1.02, 1] }
-          }
-          transition={sleeping ? { duration: 2, repeat: Infinity } : gameOver ? { duration: 0.8 } : { duration: 1.5, repeat: Infinity }}
-        >
-          {animal?.emoji}
-        </motion.span>
-
-        {/* Sleep overlay */}
-        {sleeping && (
-          <motion.div
-            className="absolute top-4 right-6 text-3xl z-20"
-            animate={{ y: [-10, -30], opacity: [1, 0] }}
-            transition={{ duration: 1.5, repeat: Infinity }}
-          >
-            💤
-          </motion.div>
-        )}
-
-        {/* Particles */}
-        <AnimatePresence>
-          {particles.map(p => (
-            <motion.span
-              key={p.id}
-              className="absolute text-2xl pointer-events-none z-20"
-              style={{ left: `${p.x}%`, top: `${p.y}%` }}
-              initial={{ scale: 0, opacity: 1 }}
-              animate={{ scale: 1.5, opacity: 0, y: -40 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 1 }}
-            >
-              {p.emoji}
+      <div className="relative w-full aspect-square max-h-[240px] rounded-2xl bg-card/60 border border-border/40 overflow-hidden">
+        <AnimalCanvas
+          animalId={animal?.id || "dog"}
+          state={gameOver ? "dying" : animalState}
+          danger={dangerStats.size > 0}
+          className="w-full h-full"
+        />
+      </div>
             </motion.span>
           ))}
         </AnimatePresence>
