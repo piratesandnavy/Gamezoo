@@ -926,7 +926,7 @@ export default function AnimalCanvas({ animalId, state, danger, accessory, mood 
       const visual = VISUALS[animalId] || VISUALS.dog;
       currentMood = mood; // Set module-level mood for drawEyes/drawMouth
       const cx = w * 0.5;
-      const cy = h * 0.5;
+      const cy = h * 0.62;
       const baseR = Math.min(w, h) * 0.28;
       const stageScale = [0.8, 0.9, 1.0][evolutionStage] * evolveScaleRef.current;
       const r = baseR * stageScale;
