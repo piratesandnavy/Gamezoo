@@ -37,6 +37,8 @@ interface AuthContextType {
   logout: () => Promise<void>;
   updateProfile: (updates: Partial<Pick<UserProfile, "username" | "avatarUrl">>) => Promise<void>;
   refreshProfile: () => Promise<void>;
+  pendingReveal: PixelAnimalSprite | null;
+  clearReveal: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
