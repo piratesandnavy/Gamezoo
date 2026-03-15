@@ -131,7 +131,7 @@ export default function Navbar() {
                   <Link to="/">
                     <Button size="sm" className="gap-1 sm:gap-1.5 font-display text-[10px] sm:text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan px-2 sm:px-3">
                       <Joystick className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                      PLAY
+                      <span className="hidden sm:inline">PLAY</span>
                     </Button>
                   </Link>
                 </>
