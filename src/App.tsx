@@ -49,4 +49,41 @@ const App = () => {
   );
 };
 
+function AppShell({ seasonBanner }: { seasonBanner: string | null }) {
+  const { pendingReveal, clearReveal } = useAuth();
+
+  return (
+    <div className="flex flex-col min-h-screen">
+      {seasonBanner && (
+        <div className="bg-primary/10 border-b border-primary/20 text-center py-1">
+          <p className="font-display text-[10px] tracking-widest text-primary/80">{seasonBanner}</p>
+        </div>
+      )}
+      <Navbar />
+      <main className="flex-1">
+        <Routes>
+          <Route path="/" element={<Index />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/subscribe" element={<Subscribe />} />
+          <Route path="/vip-club" element={<VipClub />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/game/:gameId" element={<GamePage />} />
+          <Route path="/admin/bugs" element={<AdminBugReports />} />
+          <Route path="/payment-success" element={<PaymentSuccess />} />
+          <Route path="/invite/:username" element={<InvitePage />} />
+          <Route path="/challenge/:challengeId" element={<ChallengePage />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </main>
+      <Footer />
+      <InstallBanner />
+
+      {/* Welcome gift reveal overlay */}
+      {pendingReveal && (
+        <CollectibleReveal sprite={pendingReveal} onClose={clearReveal} />
+      )}
+    </div>
+  );
+}
+
 export default App;
