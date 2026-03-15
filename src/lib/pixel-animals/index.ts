@@ -1,0 +1,49 @@
+export type { Rarity, PixelAnimalSprite, RarityConfig } from './types';
+export { RARITY_CONFIG } from './types';
+
+import { PixelAnimalSprite, Rarity, RARITY_CONFIG } from './types';
+import { commonAnimals } from './common';
+import { uncommonAnimals } from './uncommon';
+import { rareAnimals } from './rare';
+import { epicAnimals } from './epic';
+import { legendaryAnimals } from './legendary';
+
+export const ALL_ANIMALS: PixelAnimalSprite[] = [
+  ...commonAnimals,
+  ...uncommonAnimals,
+  ...rareAnimals,
+  ...epicAnimals,
+  ...legendaryAnimals,
+];
+
+export const ANIMALS_BY_RARITY: Record<Rarity, PixelAnimalSprite[]> = {
+  common: commonAnimals,
+  uncommon: uncommonAnimals,
+  rare: rareAnimals,
+  epic: epicAnimals,
+  legendary: legendaryAnimals,
+};
+
+export function getAnimalById(id: string): PixelAnimalSprite | undefined {
+  return ALL_ANIMALS.find(a => a.id === id);
+}
+
+export function rollRandomAnimal(): PixelAnimalSprite {
+  const roll = Math.random() * 100;
+  let rarity: Rarity;
+
+  if (roll < RARITY_CONFIG.legendary.chance) {
+    rarity = 'legendary';
+  } else if (roll < RARITY_CONFIG.legendary.chance + RARITY_CONFIG.epic.chance) {
+    rarity = 'epic';
+  } else if (roll < RARITY_CONFIG.legendary.chance + RARITY_CONFIG.epic.chance + RARITY_CONFIG.rare.chance) {
+    rarity = 'rare';
+  } else if (roll < RARITY_CONFIG.legendary.chance + RARITY_CONFIG.epic.chance + RARITY_CONFIG.rare.chance + RARITY_CONFIG.uncommon.chance) {
+    rarity = 'uncommon';
+  } else {
+    rarity = 'common';
+  }
+
+  const pool = ANIMALS_BY_RARITY[rarity];
+  return pool[Math.floor(Math.random() * pool.length)];
+}
