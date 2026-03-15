@@ -19,6 +19,7 @@ import { GemShopContent, useGemShopData, RARITY_COLORS as storeRarityColors } fr
 
 const rarityColors: Record<string, string> = {
   common: "bg-muted text-muted-foreground border-border",
+  uncommon: "bg-blue-500/10 text-blue-400 border border-blue-500/30",
   rare: "bg-primary/10 text-primary neon-border",
   epic: "bg-secondary/10 text-secondary neon-border-magenta",
   legendary: "bg-accent/10 text-accent border border-accent/30",
