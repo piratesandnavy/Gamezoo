@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/lib/auth-context";
-import { User, LogOut, Crown, Volume2, VolumeOff, Joystick } from "lucide-react";
+import { User, LogOut, Crown, Volume2, VolumeOff, Joystick, PawPrint } from "lucide-react";
 import NotificationToggle from "@/components/NotificationToggle";
 import giraffeLogo from "@/assets/giraffe-logo.png";
 import { Button } from "@/components/ui/button";
@@ -144,13 +144,7 @@ export default function Navbar() {
                         style={{ boxShadow: `0 0 10px 2px ${SPECIES[petData.species]?.frameGlow ?? 'rgba(180,180,180,0.3)'}` }}
                         title="Visit your pet"
                       >
-                        <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4 text-primary drop-shadow-[0_0_6px_hsl(var(--primary))]">
-                          <ellipse cx="12" cy="17" rx="4" ry="5" />
-                          <circle cx="6" cy="8" r="2.5" />
-                          <circle cx="18" cy="8" r="2.5" />
-                          <circle cx="9" cy="4" r="2" />
-                          <circle cx="15" cy="4" r="2" />
-                        </svg>
+                        <PawPrint className="h-4 w-4 text-primary drop-shadow-[0_0_6px_hsl(var(--primary))]" />
                         {petData.needsAttention && (
                           <span className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-rose-400 border-2 border-background animate-pulse" />
                         )}

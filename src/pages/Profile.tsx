@@ -188,13 +188,7 @@ export default function Profile() {
                 style={{ boxShadow: `0 0 8px 1px ${SPECIES[petEmoji.species]?.frameGlow ?? 'rgba(180,180,180,0.3)'}` }}
                 title="Visit your pet"
               >
-                <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5 text-primary drop-shadow-[0_0_6px_hsl(var(--primary))]">
-                  <ellipse cx="12" cy="17" rx="4" ry="5" />
-                  <circle cx="6" cy="8" r="2.5" />
-                  <circle cx="18" cy="8" r="2.5" />
-                  <circle cx="9" cy="4" r="2" />
-                  <circle cx="15" cy="4" r="2" />
-                </svg>
+                {petEmoji.emoji}
               </Link>
             )}
           </div>
