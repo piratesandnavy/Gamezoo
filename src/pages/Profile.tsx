@@ -44,8 +44,19 @@ export default function Profile() {
   const [userAchievements, setUserAchievements] = useState<any[]>([]);
   const [collectibleVisibleCount, setCollectibleVisibleCount] = useState(6);
   const gemShopData = useGemShopData();
+  const [petEmoji, setPetEmoji] = useState<{ emoji: string; species: string } | null>(null);
 
   useEffect(() => {
+    if (!user) return;
+    supabase
+      .from("home_pets")
+      .select("emoji, species")
+      .eq("user_id", user.id)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data) setPetEmoji({ emoji: data.emoji, species: data.species });
+      });
+  }, [user]);
     if (!user) return;
     const check = async () => {
       const { count } = await supabase
