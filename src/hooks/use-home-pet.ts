@@ -42,6 +42,10 @@ export interface HomePetData {
   play_today: number;
   bathe_today: number;
   rest_today: number;
+  feed_lifetime: number;
+  play_lifetime: number;
+  bathe_lifetime: number;
+  rest_lifetime: number;
   current_streak: number;
   best_streak: number;
 }
