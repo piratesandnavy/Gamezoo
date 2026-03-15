@@ -45,16 +45,21 @@ export default function Profile() {
   const [collectibleVisibleCount, setCollectibleVisibleCount] = useState(6);
   const gemShopData = useGemShopData();
   const [petEmoji, setPetEmoji] = useState<{ emoji: string; species: string } | null>(null);
+  const [petNeedsAttention, setPetNeedsAttention] = useState(false);
 
   useEffect(() => {
     if (!user) return;
     supabase
       .from("home_pets")
-      .select("emoji, species")
+      .select("emoji, species, nourishment_value, happiness_value, cleanliness_value, rest_value")
       .eq("user_id", user.id)
       .maybeSingle()
       .then(({ data }) => {
-        if (data) setPetEmoji({ emoji: data.emoji, species: data.species });
+        if (data) {
+          setPetEmoji({ emoji: data.emoji, species: data.species });
+          const needs = [data.nourishment_value, data.happiness_value, data.cleanliness_value, data.rest_value];
+          setPetNeedsAttention(needs.some(v => (v ?? 100) < 25));
+        }
       });
   }, [user]);
 
