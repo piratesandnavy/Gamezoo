@@ -7,13 +7,15 @@ import giraffeLogo from "@/assets/giraffe-logo.png";
 import { Button } from "@/components/ui/button";
 import { setMuted, isMuted } from "@/lib/game-sounds";
 import { supabase } from "@/integrations/supabase/client";
+import { SPECIES } from "@/components/home-pet/species-config";
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
   const [hasOpenChallenges, setHasOpenChallenges] = useState(false);
+  const [petData, setPetData] = useState<{ emoji: string; species: string; needsAttention: boolean } | null>(null);
 
   useEffect(() => {
-    if (!user) { setHasOpenChallenges(false); return; }
+    if (!user) { setHasOpenChallenges(false); setPetData(null); return; }
     const check = async () => {
       const { count } = await supabase
         .from("challenges")
@@ -24,6 +26,25 @@ export default function Navbar() {
     };
     check();
     const interval = setInterval(check, 30000);
+
+    // Fetch pet data
+    const loadPet = async () => {
+      const { data } = await supabase
+        .from("home_pets")
+        .select("emoji, species, nourishment_value, happiness_value, cleanliness_value, rest_value")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (data) {
+        const needs = [data.nourishment_value, data.happiness_value, data.cleanliness_value, data.rest_value];
+        setPetData({
+          emoji: data.emoji,
+          species: data.species,
+          needsAttention: needs.some(v => (Number(v) ?? 100) < 25),
+        });
+      }
+    };
+    loadPet();
+
     return () => clearInterval(interval);
   }, [user]);
   const location = useLocation();
@@ -92,28 +113,60 @@ export default function Navbar() {
           {isAuthenticated && user ? (
             <>
               {location.pathname === "/profile" ? (
-                <Link to="/">
-                  <Button size="sm" className="gap-1 sm:gap-1.5 font-display text-[10px] sm:text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan px-2 sm:px-3">
-                    <Joystick className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                    PLAY
-                  </Button>
-                </Link>
+                <>
+                  {petData && (
+                    <Link to="/home-pet">
+                      <div
+                        className="relative h-8 w-8 rounded-full flex items-center justify-center text-base cursor-pointer animate-[pet-breathe_3.5s_ease-in-out_infinite] hover:scale-110 transition-transform"
+                        style={{ boxShadow: `0 0 10px 2px ${SPECIES[petData.species]?.frameGlow ?? 'rgba(180,180,180,0.3)'}` }}
+                        title="Visit your pet"
+                      >
+                        {petData.emoji}
+                        {petData.needsAttention && (
+                          <span className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-rose-400 border-2 border-background animate-pulse" />
+                        )}
+                      </div>
+                    </Link>
+                  )}
+                  <Link to="/">
+                    <Button size="sm" className="gap-1 sm:gap-1.5 font-display text-[10px] sm:text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan px-2 sm:px-3">
+                      <Joystick className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                      PLAY
+                    </Button>
+                  </Link>
+                </>
               ) : (
-                <Link to="/profile">
-                  <Button variant="ghost" size="sm" className="gap-1 px-1 sm:gap-2 sm:px-2 text-muted-foreground hover:text-foreground">
-                    <span className="relative">
-                      {user.avatarUrl ? (
-                        <img src={user.avatarUrl} alt={user.username} className="h-8 w-8 rounded-full border border-border object-cover" />
-                      ) : (
-                        <User className="h-8 w-8" />
-                      )}
-                      {hasOpenChallenges && (
-                        <span className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-destructive border-2 border-background animate-pulse" />
-                      )}
-                    </span>
-                    <span className="hidden sm:inline">{user.username}</span>
-                  </Button>
-                </Link>
+                <>
+                  {petData && (
+                    <Link to="/home-pet">
+                      <div
+                        className="relative h-8 w-8 rounded-full flex items-center justify-center text-base cursor-pointer animate-[pet-breathe_3.5s_ease-in-out_infinite] hover:scale-110 transition-transform"
+                        style={{ boxShadow: `0 0 10px 2px ${SPECIES[petData.species]?.frameGlow ?? 'rgba(180,180,180,0.3)'}` }}
+                        title="Visit your pet"
+                      >
+                        {petData.emoji}
+                        {petData.needsAttention && (
+                          <span className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-rose-400 border-2 border-background animate-pulse" />
+                        )}
+                      </div>
+                    </Link>
+                  )}
+                  <Link to="/profile">
+                    <Button variant="ghost" size="sm" className="gap-1 px-1 sm:gap-2 sm:px-2 text-muted-foreground hover:text-foreground">
+                      <span className="relative">
+                        {user.avatarUrl ? (
+                          <img src={user.avatarUrl} alt={user.username} className="h-8 w-8 rounded-full border border-border object-cover" />
+                        ) : (
+                          <User className="h-8 w-8" />
+                        )}
+                        {hasOpenChallenges && (
+                          <span className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-destructive border-2 border-background animate-pulse" />
+                        )}
+                      </span>
+                      <span className="hidden sm:inline">{user.username}</span>
+                    </Button>
+                  </Link>
+                </>
               )}
               <Button variant="ghost" size="icon" onClick={logout} className="h-8 w-8 text-muted-foreground hover:text-foreground">
                 <LogOut className="h-4 w-4" />
