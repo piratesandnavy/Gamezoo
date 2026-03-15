@@ -48,6 +48,9 @@ const SORT_LABELS: Record<SortOption, string> = {
 export default function Index() {
   const { isAuthenticated, user } = useAuth();
   const isMobile = useIsMobile();
+  const { scrollY } = useScroll();
+  const dailyY = useTransform(scrollY, [0, 150], [-20, 0]);
+  const dailyOpacity = useTransform(scrollY, [0, 120], [0.5, 1]);
   const [sortBy, setSortBy] = useState<SortOption>("rating");
   const [popularSortIndex, setPopularSortIndex] = useState(0);
   const [visibleCount, setVisibleCount] = useState(6);
