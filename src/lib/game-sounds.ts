@@ -452,3 +452,53 @@ export function playRevealDrumroll() {
   // Final rising sweep
   osc("sine", 200, 0.1, 0.3, t + 1.0, 800, 0.25);
 }
+
+// ═══════════════════════════════════════════════════════════════
+//  HEALING / HOME PET SOUNDS (ASMR-style)
+// ═══════════════════════════════════════════════════════════════
+
+/** Soft warm bloop — feed interaction */
+export function playHealingBloop() {
+  if (_muted) return;
+  const t = ctx().currentTime;
+  osc("sine", 392, 0.1, 0.2, t, 440, 0.15);
+  osc("sine", 523, 0.08, 0.25, t + 0.1, 587, 0.2);
+  osc("sine", 659, 0.06, 0.3, t + 0.2, 698, 0.25);
+}
+
+/** Gentle bubble pop sequence — bathe interaction */
+export function playHealingBubble() {
+  if (_muted) return;
+  const t = ctx().currentTime;
+  [0, 0.15, 0.35].forEach((offset, i) => {
+    const freq = 800 + i * 200;
+    osc("sine", freq, 0.06, 0.08, t + offset, freq * 0.6, 0.06);
+  });
+}
+
+/** Light xylophone tap — play interaction */
+export function playHealingXylophone() {
+  if (_muted) return;
+  const t = ctx().currentTime;
+  osc("triangle", 784, 0.1, 0.15, t);
+  osc("triangle", 988, 0.08, 0.18, t + 0.12);
+}
+
+/** Sustained singing bowl — rest interaction */
+export function playHealingSingingBowl() {
+  if (_muted) return;
+  const c = ctx();
+  const t = c.currentTime;
+  const o = c.createOscillator();
+  const g = c.createGain();
+  o.connect(g);
+  g.connect(master());
+  o.type = "sine";
+  o.frequency.setValueAtTime(264, t);
+  g.gain.setValueAtTime(0.08, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 2.5);
+  o.start(t);
+  o.stop(t + 2.5);
+  // Shimmer overtone
+  osc("triangle", 528, 0.03, 2, t + 0.1);
+}

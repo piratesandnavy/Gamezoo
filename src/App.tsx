@@ -13,6 +13,7 @@ import Subscribe from "./pages/Subscribe";
 import VipClub from "./pages/VipClub";
 import Profile from "./pages/Profile";
 import GamePage from "./pages/GamePage";
+import HomePet from "./pages/HomePet";
 import NotFound from "./pages/NotFound";
 import AdminBugReports from "./pages/AdminBugReports";
 import PaymentSuccess from "./pages/PaymentSuccess";
@@ -70,6 +71,7 @@ function AppShell({ seasonBanner }: { seasonBanner: string | null }) {
           <Route path="/vip-club" element={<VipClub />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/game/:gameId" element={<GamePage />} />
+          <Route path="/home-pet" element={<HomePet />} />
           <Route path="/admin/bugs" element={<AdminBugReports />} />
           <Route path="/payment-success" element={<PaymentSuccess />} />
           <Route path="/invite/:username" element={<InvitePage />} />
