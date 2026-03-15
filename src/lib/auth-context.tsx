@@ -1,12 +1,13 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { User } from "@supabase/supabase-js";
+import { rollRandomAnimal, type PixelAnimalSprite } from "@/lib/pixel-animals";
 
 export interface Collectible {
   id: string;
   name: string;
   icon: string;
-  rarity: "common" | "rare" | "epic" | "legendary";
+  rarity: "common" | "uncommon" | "rare" | "epic" | "legendary";
   gameId: string;
   earnedAt: string;
 }
