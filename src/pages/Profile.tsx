@@ -294,9 +294,41 @@ export default function Profile() {
                   <div className="space-y-3">
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                       {allItems.slice(0, collectibleVisibleCount).map((c) => {
+                        // Check if this is a pixel art welcome gift animal
+                        const isPixelAnimal = c.source === "game" && typeof c.id === "string" && (c as any).gameId?.startsWith("welcome-gift-");
+                        const pixelAnimalId = isPixelAnimal ? (c as any).gameId?.replace("welcome-gift-", "") : null;
+                        const pixelSprite = pixelAnimalId ? getAnimalById(pixelAnimalId) : null;
+
                         const colors = c.source === "shop"
                           ? `${storeRarityColors[c.rarity]?.bg || "bg-muted/20"} border ${storeRarityColors[c.rarity]?.border || "border-border"}`
-                          : rarityColors[c.rarity];
+                          : rarityColors[c.rarity] || rarityColors.common;
+
+                        if (pixelSprite) {
+                          const config = RARITY_CONFIG[pixelSprite.rarity];
+                          return (
+                            <div
+                              key={c.id}
+                              className="rounded-xl p-3 text-center space-y-1 border overflow-hidden"
+                              style={{
+                                background: `linear-gradient(145deg, ${config.bgFrom}, ${config.bgTo})`,
+                                borderColor: config.borderColor,
+                                boxShadow: `0 0 12px ${config.glowColor}`,
+                              }}
+                            >
+                              <div className="flex justify-center">
+                                <PixelAnimal sprite={pixelSprite} scale={2.5} />
+                              </div>
+                              <p className="text-sm font-medium" style={{ color: config.textColor }}>{pixelSprite.name}</p>
+                              <p
+                                className="text-[10px] font-display tracking-widest uppercase"
+                                style={{ color: config.color }}
+                              >
+                                {config.label}
+                              </p>
+                            </div>
+                          );
+                        }
+
                         return (
                           <div key={c.id} className={`rounded-xl p-4 text-center space-y-1 ${colors}`}>
                             <span className="text-3xl">{c.icon}</span>
