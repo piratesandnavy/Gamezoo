@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 
 import { useAuth } from "@/lib/auth-context";
+import PixelAnimal from "@/components/collectibles/PixelAnimal";
+import { getAnimalById, RARITY_CONFIG } from "@/lib/pixel-animals";
 import { supabase } from "@/integrations/supabase/client";
 import { Navigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -17,6 +19,7 @@ import { GemShopContent, useGemShopData, RARITY_COLORS as storeRarityColors } fr
 
 const rarityColors: Record<string, string> = {
   common: "bg-muted text-muted-foreground border-border",
+  uncommon: "bg-blue-500/10 text-blue-400 border border-blue-500/30",
   rare: "bg-primary/10 text-primary neon-border",
   epic: "bg-secondary/10 text-secondary neon-border-magenta",
   legendary: "bg-accent/10 text-accent border border-accent/30",
@@ -282,8 +285,8 @@ export default function Profile() {
             <TabsContent value="collection">
               {(() => {
                 const allItems = [
-                  ...user.collectibles.map(c => ({ id: c.id, icon: c.icon, name: c.name, rarity: c.rarity, source: "game" as const })),
-                  ...gemShopData.ownedItems.map(i => ({ id: i.id, icon: i.icon, name: i.name, rarity: i.rarity, source: "shop" as const })),
+                  ...user.collectibles.map(c => ({ id: c.id, icon: c.icon, name: c.name, rarity: c.rarity, gameId: c.gameId, source: "game" as const })),
+                  ...gemShopData.ownedItems.map(i => ({ id: i.id, icon: i.icon, name: i.name, rarity: i.rarity, gameId: "", source: "shop" as const })),
                 ];
                 if (allItems.length === 0) {
                   return <p className="text-sm text-muted-foreground py-6 text-center">Play games and buy items to grow your collection!</p>;
@@ -292,9 +295,41 @@ export default function Profile() {
                   <div className="space-y-3">
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                       {allItems.slice(0, collectibleVisibleCount).map((c) => {
+                        // Check if this is a pixel art welcome gift animal
+                        const isPixelAnimal = c.source === "game" && typeof c.id === "string" && (c as any).gameId?.startsWith("welcome-gift-");
+                        const pixelAnimalId = isPixelAnimal ? (c as any).gameId?.replace("welcome-gift-", "") : null;
+                        const pixelSprite = pixelAnimalId ? getAnimalById(pixelAnimalId) : null;
+
                         const colors = c.source === "shop"
                           ? `${storeRarityColors[c.rarity]?.bg || "bg-muted/20"} border ${storeRarityColors[c.rarity]?.border || "border-border"}`
-                          : rarityColors[c.rarity];
+                          : rarityColors[c.rarity] || rarityColors.common;
+
+                        if (pixelSprite) {
+                          const config = RARITY_CONFIG[pixelSprite.rarity];
+                          return (
+                            <div
+                              key={c.id}
+                              className="rounded-xl p-3 text-center space-y-1 border overflow-hidden"
+                              style={{
+                                background: `linear-gradient(145deg, ${config.bgFrom}, ${config.bgTo})`,
+                                borderColor: config.borderColor,
+                                boxShadow: `0 0 12px ${config.glowColor}`,
+                              }}
+                            >
+                              <div className="flex justify-center">
+                                <PixelAnimal sprite={pixelSprite} scale={2.5} />
+                              </div>
+                              <p className="text-sm font-medium" style={{ color: config.textColor }}>{pixelSprite.name}</p>
+                              <p
+                                className="text-[10px] font-display tracking-widest uppercase"
+                                style={{ color: config.color }}
+                              >
+                                {config.label}
+                              </p>
+                            </div>
+                          );
+                        }
+
                         return (
                           <div key={c.id} className={`rounded-xl p-4 text-center space-y-1 ${colors}`}>
                             <span className="text-3xl">{c.icon}</span>
