@@ -18,6 +18,7 @@ import AdminBugReports from "./pages/AdminBugReports";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import InvitePage from "./pages/InvitePage";
 import ChallengePage from "./pages/ChallengePage";
+import HomePet from "./pages/HomePet";
 import InstallBanner from "@/components/InstallBanner";
 import CollectibleReveal from "@/components/collectibles/CollectibleReveal";
 import { useEffect, useState } from "react";
