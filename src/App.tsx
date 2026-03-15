@@ -21,6 +21,7 @@ import ChallengePage from "./pages/ChallengePage";
 import InstallBanner from "@/components/InstallBanner";
 import CollectibleReveal from "@/components/collectibles/CollectibleReveal";
 import { useEffect, useState } from "react";
+import { useScreenShake } from "@/hooks/use-screen-shake";
 
 const queryClient = new QueryClient();
 
