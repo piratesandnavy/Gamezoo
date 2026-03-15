@@ -452,3 +452,52 @@ export function playRevealDrumroll() {
   // Final rising sweep
   osc("sine", 200, 0.1, 0.3, t + 1.0, 800, 0.25);
 }
+
+// ═══════════════════════════════════════════════════════════════
+//  HOME PET — HEALING COMPANION SOUNDS
+// ═══════════════════════════════════════════════════════════════
+
+/** Soft ascending chime — three warm notes, pet arrival / naming */
+export function playPetChime() {
+  if (_muted) return;
+  const t = ctx().currentTime;
+  // Three ascending warm sine notes
+  osc("sine", 392, 0.08, 0.6, t);        // G4
+  osc("sine", 494, 0.07, 0.5, t + 0.25); // B4
+  osc("sine", 587, 0.06, 0.7, t + 0.5);  // D5
+  // Subtle triangle undertone
+  osc("triangle", 196, 0.03, 1.2, t);
+}
+
+/** Soft bloop — feeding sound, warm resonance */
+export function playPetFeed() {
+  if (_muted) return;
+  const t = ctx().currentTime;
+  osc("sine", 330, 0.1, 0.25, t, 220, 0.2);
+  osc("triangle", 440, 0.04, 0.3, t + 0.05);
+}
+
+/** Bubble pop sequence — bathing */
+export function playPetBathe() {
+  if (_muted) return;
+  const t = ctx().currentTime;
+  for (let i = 0; i < 3; i++) {
+    osc("sine", 800 + i * 100, 0.05, 0.12, t + i * 0.2, 400, 0.1);
+  }
+}
+
+/** Light wooden xylophone — play interaction */
+export function playPetPlay() {
+  if (_muted) return;
+  const t = ctx().currentTime;
+  osc("triangle", 523, 0.08, 0.15, t);
+  osc("triangle", 659, 0.06, 0.12, t + 0.1);
+}
+
+/** Sustained singing bowl — rest interaction */
+export function playPetRest() {
+  if (_muted) return;
+  const t = ctx().currentTime;
+  osc("sine", 262, 0.06, 2.5, t);
+  osc("sine", 524, 0.02, 2.0, t + 0.1);
+}
