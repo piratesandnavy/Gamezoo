@@ -284,8 +284,8 @@ export default function Profile() {
             <TabsContent value="collection">
               {(() => {
                 const allItems = [
-                  ...user.collectibles.map(c => ({ id: c.id, icon: c.icon, name: c.name, rarity: c.rarity, source: "game" as const })),
-                  ...gemShopData.ownedItems.map(i => ({ id: i.id, icon: i.icon, name: i.name, rarity: i.rarity, source: "shop" as const })),
+                  ...user.collectibles.map(c => ({ id: c.id, icon: c.icon, name: c.name, rarity: c.rarity, gameId: c.gameId, source: "game" as const })),
+                  ...gemShopData.ownedItems.map(i => ({ id: i.id, icon: i.icon, name: i.name, rarity: i.rarity, gameId: "", source: "shop" as const })),
                 ];
                 if (allItems.length === 0) {
                   return <p className="text-sm text-muted-foreground py-6 text-center">Play games and buy items to grow your collection!</p>;
