@@ -177,3 +177,9 @@
   100% { opacity: 0; transform: translate(-50%, -40px) scale(1.3); }
 }
 .animate-score-pop { animation: score-pop 0.85s ease-out forwards; }
+
+/* Pet breathing animation */
+@keyframes pet-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
