@@ -61,6 +61,23 @@
   }
 }
 
+/* Home Pet — Healing Minimal scoped theme */
+.home-pet-theme {
+  --hp-bg: 30 40% 97%;
+  --hp-surface: 30 50% 98%;
+  --hp-surface-2: 30 25% 93%;
+  --hp-accent-rose: 12 60% 75%;
+  --hp-accent-sage: 110 18% 61%;
+  --hp-accent-lav: 265 30% 75%;
+  --hp-text-main: 25 30% 14%;
+  --hp-text-soft: 30 20% 44%;
+  --hp-text-ghost: 30 20% 72%;
+  --hp-meter-full: 110 18% 61%;
+  --hp-meter-low: 12 60% 75%;
+  --hp-border: 30 20% 87%;
+  --hp-glow: 12 60% 75%;
+}
+
 @layer base {
   * {
     @apply border-border;
