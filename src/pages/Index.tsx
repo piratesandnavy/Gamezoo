@@ -304,7 +304,7 @@ export default function Index() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: isAuthenticated ? 0.3 : 0.4, duration: 0.5 }}
             id="search"
-            className="max-w-md mx-auto w-full mt-8"
+            className="max-w-md mx-auto w-full mt-8 relative z-10"
           >
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
@@ -317,6 +317,15 @@ export default function Index() {
               />
             </div>
           </motion.div>
+
+          {!searchQuery && (
+            <motion.div
+              style={{ y: dailyY, opacity: dailyOpacity }}
+              className="max-w-md mx-auto w-full -mt-1 relative z-0"
+            >
+              <DailyChallenge />
+            </motion.div>
+          )}
         </div>
       </section>
       {searchQuery && (
