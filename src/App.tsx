@@ -3,7 +3,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { AuthProvider } from "@/lib/auth-context";
+import { AuthProvider, useAuth } from "@/lib/auth-context";
 import { applySeasonalTheme, getActiveSeason } from "@/lib/seasonal-theme";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -19,6 +19,7 @@ import PaymentSuccess from "./pages/PaymentSuccess";
 import InvitePage from "./pages/InvitePage";
 import ChallengePage from "./pages/ChallengePage";
 import InstallBanner from "@/components/InstallBanner";
+import CollectibleReveal from "@/components/collectibles/CollectibleReveal";
 import { useEffect, useState } from "react";
 
 const queryClient = new QueryClient();
