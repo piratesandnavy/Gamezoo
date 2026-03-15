@@ -13,6 +13,7 @@ import Subscribe from "./pages/Subscribe";
 import VipClub from "./pages/VipClub";
 import Profile from "./pages/Profile";
 import GamePage from "./pages/GamePage";
+import HomePet from "./pages/HomePet";
 import NotFound from "./pages/NotFound";
 import AdminBugReports from "./pages/AdminBugReports";
 import PaymentSuccess from "./pages/PaymentSuccess";
