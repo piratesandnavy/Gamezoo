@@ -362,6 +362,119 @@ export type Database = {
         }
         Relationships: []
       }
+      home_pets: {
+        Row: {
+          bathe_lifetime: number | null
+          bathe_today: number | null
+          best_streak: number | null
+          cleanliness_updated_at: string | null
+          cleanliness_value: number | null
+          collectible_id: string | null
+          created_at: string | null
+          current_streak: number | null
+          emoji: string
+          feed_lifetime: number | null
+          feed_today: number | null
+          happiness_updated_at: string | null
+          happiness_value: number | null
+          id: string
+          interaction_day_reset: string | null
+          last_visit: string | null
+          name: string | null
+          naming_complete: boolean | null
+          next_rare_mood: string | null
+          nourishment_updated_at: string | null
+          nourishment_value: number | null
+          play_lifetime: number | null
+          play_today: number | null
+          rare_mood_log: string[] | null
+          rarity: string
+          rest_lifetime: number | null
+          rest_today: number | null
+          rest_updated_at: string | null
+          rest_value: number | null
+          room_items: string[] | null
+          species: string
+          user_id: string
+        }
+        Insert: {
+          bathe_lifetime?: number | null
+          bathe_today?: number | null
+          best_streak?: number | null
+          cleanliness_updated_at?: string | null
+          cleanliness_value?: number | null
+          collectible_id?: string | null
+          created_at?: string | null
+          current_streak?: number | null
+          emoji: string
+          feed_lifetime?: number | null
+          feed_today?: number | null
+          happiness_updated_at?: string | null
+          happiness_value?: number | null
+          id?: string
+          interaction_day_reset?: string | null
+          last_visit?: string | null
+          name?: string | null
+          naming_complete?: boolean | null
+          next_rare_mood?: string | null
+          nourishment_updated_at?: string | null
+          nourishment_value?: number | null
+          play_lifetime?: number | null
+          play_today?: number | null
+          rare_mood_log?: string[] | null
+          rarity?: string
+          rest_lifetime?: number | null
+          rest_today?: number | null
+          rest_updated_at?: string | null
+          rest_value?: number | null
+          room_items?: string[] | null
+          species: string
+          user_id: string
+        }
+        Update: {
+          bathe_lifetime?: number | null
+          bathe_today?: number | null
+          best_streak?: number | null
+          cleanliness_updated_at?: string | null
+          cleanliness_value?: number | null
+          collectible_id?: string | null
+          created_at?: string | null
+          current_streak?: number | null
+          emoji?: string
+          feed_lifetime?: number | null
+          feed_today?: number | null
+          happiness_updated_at?: string | null
+          happiness_value?: number | null
+          id?: string
+          interaction_day_reset?: string | null
+          last_visit?: string | null
+          name?: string | null
+          naming_complete?: boolean | null
+          next_rare_mood?: string | null
+          nourishment_updated_at?: string | null
+          nourishment_value?: number | null
+          play_lifetime?: number | null
+          play_today?: number | null
+          rare_mood_log?: string[] | null
+          rarity?: string
+          rest_lifetime?: number | null
+          rest_today?: number | null
+          rest_updated_at?: string | null
+          rest_value?: number | null
+          room_items?: string[] | null
+          species?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "home_pets_collectible_id_fkey"
+            columns: ["collectible_id"]
+            isOneToOne: false
+            referencedRelation: "collectibles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
