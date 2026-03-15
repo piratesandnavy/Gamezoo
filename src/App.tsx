@@ -52,9 +52,10 @@ const App = () => {
 
 function AppShell({ seasonBanner }: { seasonBanner: string | null }) {
   const { pendingReveal, clearReveal } = useAuth();
+  const { shakeClass } = useScreenShake();
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className={`flex flex-col min-h-screen ${shakeClass}`}>
       {seasonBanner && (
         <div className="bg-primary/10 border-b border-primary/20 text-center py-1">
           <p className="font-display text-[10px] tracking-widest text-primary/80">{seasonBanner}</p>

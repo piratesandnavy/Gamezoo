@@ -435,3 +435,20 @@ export function playCombo(combo: number) {
   osc("sine", base, 0.1, 0.08, t);
   osc("triangle", base * 1.5, 0.06, 0.1, t + 0.03);
 }
+
+/** Reveal drumroll — suspenseful rising rumble for collectible reveals */
+export function playRevealDrumroll() {
+  if (_muted) return;
+  const t = ctx().currentTime;
+  // Low rumbling rolls building in pitch and intensity
+  for (let i = 0; i < 12; i++) {
+    const progress = i / 11;
+    const freq = 80 + progress * 200;
+    const vol = 0.04 + progress * 0.08;
+    const dur = 0.1 - progress * 0.03;
+    osc("triangle", freq, vol, dur, t + i * 0.09);
+    osc("square", freq * 0.5, vol * 0.3, dur, t + i * 0.09 + 0.02);
+  }
+  // Final rising sweep
+  osc("sine", 200, 0.1, 0.3, t + 1.0, 800, 0.25);
+}
