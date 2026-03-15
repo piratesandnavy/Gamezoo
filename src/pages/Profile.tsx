@@ -57,6 +57,8 @@ export default function Profile() {
         if (data) setPetEmoji({ emoji: data.emoji, species: data.species });
       });
   }, [user]);
+
+  useEffect(() => {
     if (!user) return;
     const check = async () => {
       const { count } = await supabase
