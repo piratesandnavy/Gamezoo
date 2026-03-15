@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 
 import { useAuth } from "@/lib/auth-context";
+import PixelAnimal from "@/components/collectibles/PixelAnimal";
+import { getAnimalById, RARITY_CONFIG } from "@/lib/pixel-animals";
 import { supabase } from "@/integrations/supabase/client";
 import { Navigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
