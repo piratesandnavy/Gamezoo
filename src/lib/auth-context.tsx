@@ -81,6 +81,33 @@ async function fetchProfile(authUser: User): Promise<UserProfile> {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [pendingReveal, setPendingReveal] = useState<PixelAnimalSprite | null>(null);
+
+  const clearReveal = () => setPendingReveal(null);
+
+  const grantWelcomeGift = async (userId: string) => {
+    // Check if user already has any collectibles (not a new user)
+    const { data: existing } = await supabase
+      .from("collectibles")
+      .select("id")
+      .eq("user_id", userId)
+      .limit(1);
+
+    if (existing && existing.length > 0) return; // Already has collectibles
+
+    const animal = rollRandomAnimal();
+    const { error } = await supabase.from("collectibles").insert({
+      user_id: userId,
+      name: animal.name,
+      icon: animal.emoji,
+      rarity: animal.rarity,
+      game_id: `welcome-gift-${animal.id}`,
+    });
+
+    if (!error) {
+      setPendingReveal(animal);
+    }
+  };
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
@@ -105,6 +132,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 });
               }
             }
+
+            // Grant welcome gift on first sign-in
+            await grantWelcomeGift(session.user.id);
           }
           const profile = await fetchProfile(session.user);
           setUser(profile);
