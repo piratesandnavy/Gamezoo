@@ -152,6 +152,10 @@ export function useHomePet() {
       play_today: data.play_today ?? 0,
       bathe_today: data.bathe_today ?? 0,
       rest_today: data.rest_today ?? 0,
+      feed_lifetime: data.feed_lifetime ?? 0,
+      play_lifetime: data.play_lifetime ?? 0,
+      bathe_lifetime: data.bathe_lifetime ?? 0,
+      rest_lifetime: data.rest_lifetime ?? 0,
       current_streak: streak,
       best_streak: best,
     });
