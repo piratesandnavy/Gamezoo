@@ -1,29 +1,46 @@
 
 
-## Data Strategy — Saved for Future Reference
+## Parallax Daily Challenge — Tucked Behind Search Bar
 
-I've reviewed and absorbed the full **Part 2 — Data Strategy** document. No code changes needed now. Here's a condensed summary of what I'll reference when we're ready to implement:
+### Concept
+Move the Daily Challenge card so it sits directly below the search bar in the hero section, partially hidden/overlapped by the search bar initially. As the user scrolls, a parallax effect reveals it fully. On desktop, constrain its width to match the search bar (`max-w-md`).
 
-### Three-Tier Rollout
-1. **Before Launch (Free):** Plausible Analytics (traffic), Mixpanel (product events), Stripe dashboard (revenue)
-2. **At 50 Players (Free):** Microsoft Clarity (session recordings, heatmaps)
-3. **At 500 Players (~$100/mo):** Customer.io/Brevo (behavioral email automation), simple data warehouse queries in the existing backend
+### Implementation
 
-### Key Event Schema to Implement Later
-14 core events across gameplay, adoption, sharing, email capture, and subscription lifecycle — each with specific properties like `trigger_type`, `session_number`, and `player_tier`.
+**File: `src/pages/Index.tsx`**
 
-### Derived Player Scores to Build
-- **Content exhaustion score** — % of catalog played, triggers new content surfacing
-- **Churn risk score** — recency + frequency + interaction rate, triggers win-back sequences
-- **Upgrade propensity score** — engagement depth + tier + time as free, targets upgrade prompts
+1. **Move `<DailyChallenge />`** from its current standalone `<section>` (lines 350-355) to directly inside the hero section, right after the search bar `motion.div` (after line 319), still inside the hero `<section>`.
 
-### Weekly Ritual (7 Questions)
-Acquisition (2), Engagement (2), Revenue (2), Health (1) — 30 minutes every Monday.
+2. **Wrap it in a parallax container** using `framer-motion`'s `useScroll` + `useTransform`:
+   - `translateY` starts at roughly `-20px` (tucked behind/under the search bar) and moves to `0` as the user scrolls past the hero.
+   - Apply `max-w-md mx-auto` to match the search bar width on desktop.
+   - Add a negative top margin (`-mt-3` or similar) so it visually overlaps/peeks from behind the search bar.
 
-### Privacy (PIPEDA)
-- Plausible over GA4 (no cookies, no consent banner needed)
-- One-click data deletion in account settings
-- Explicit email opt-in required
+3. **Remove the old Daily Challenge section** (lines 350-355).
 
-I'll reference this when we're ready to wire up event tracking or build the player profile schema.
+**File: `src/components/DailyChallenge.tsx`**
+- No structural changes needed. The component is already a self-contained card. Just ensure it doesn't force full-width (it already uses `block rounded-xl` which respects parent width).
+
+### Technical approach
+```tsx
+// In Index.tsx, inside the hero section after the search bar:
+const { scrollY } = useScroll();
+const dailyY = useTransform(scrollY, [0, 150], [0, 0]); // parallax range
+const dailyOpacity = useTransform(scrollY, [0, 100], [0.6, 1]);
+
+// After search bar motion.div:
+{!searchQuery && (
+  <motion.div
+    style={{ y: dailyY, opacity: dailyOpacity }}
+    className="max-w-md mx-auto w-full mt-2 relative z-0"
+  >
+    <DailyChallenge />
+  </motion.div>
+)}
+```
+
+The search bar gets a higher `z-index` so it visually sits on top, creating the "peeking out from behind" effect. As the user scrolls, the daily challenge gains full opacity and settles into view.
+
+### Summary of changes
+- **`src/pages/Index.tsx`** — Move DailyChallenge into hero section with parallax scroll transforms, constrain to `max-w-md` on desktop, remove old section
 
