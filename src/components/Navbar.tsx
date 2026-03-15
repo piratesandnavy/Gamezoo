@@ -120,21 +120,37 @@ export default function Navbar() {
                   </Button>
                 </Link>
               ) : (
-                <Link to="/profile">
-                  <Button variant="ghost" size="sm" className="gap-1 px-1 sm:gap-2 sm:px-2 text-muted-foreground hover:text-foreground">
-                    <span className="relative">
-                      {user.avatarUrl ? (
-                        <img src={user.avatarUrl} alt={user.username} className="h-8 w-8 rounded-full border border-border object-cover" />
-                      ) : (
-                        <User className="h-8 w-8" />
-                      )}
-                      {hasOpenChallenges && (
-                        <span className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-destructive border-2 border-background animate-pulse" />
-                      )}
-                    </span>
-                    <span className="hidden sm:inline">{user.username}</span>
-                  </Button>
-                </Link>
+                <>
+                  {petData && (
+                    <Link to="/home-pet">
+                      <div
+                        className="relative h-8 w-8 rounded-full flex items-center justify-center text-base cursor-pointer animate-[pet-breathe_3.5s_ease-in-out_infinite] hover:scale-110 transition-transform"
+                        style={{ boxShadow: `0 0 10px 2px ${SPECIES[petData.species]?.frameGlow ?? 'rgba(180,180,180,0.3)'}` }}
+                        title="Visit your pet"
+                      >
+                        {petData.emoji}
+                        {petData.needsAttention && (
+                          <span className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-rose-400 border-2 border-background animate-pulse" />
+                        )}
+                      </div>
+                    </Link>
+                  )}
+                  <Link to="/profile">
+                    <Button variant="ghost" size="sm" className="gap-1 px-1 sm:gap-2 sm:px-2 text-muted-foreground hover:text-foreground">
+                      <span className="relative">
+                        {user.avatarUrl ? (
+                          <img src={user.avatarUrl} alt={user.username} className="h-8 w-8 rounded-full border border-border object-cover" />
+                        ) : (
+                          <User className="h-8 w-8" />
+                        )}
+                        {hasOpenChallenges && (
+                          <span className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-destructive border-2 border-background animate-pulse" />
+                        )}
+                      </span>
+                      <span className="hidden sm:inline">{user.username}</span>
+                    </Button>
+                  </Link>
+                </>
               )}
               <Button variant="ghost" size="icon" onClick={logout} className="h-8 w-8 text-muted-foreground hover:text-foreground">
                 <LogOut className="h-4 w-4" />
