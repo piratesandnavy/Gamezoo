@@ -1,7 +1,7 @@
 import { useState, useMemo, useCallback } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getRecentGamesFromStorage } from "@/hooks/use-game-session";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import { useAuth } from "@/lib/auth-context";
 import { GAMES, getCategory } from "@/lib/games-data";
 import GameCard from "@/components/GameCard";
@@ -48,6 +48,9 @@ const SORT_LABELS: Record<SortOption, string> = {
 export default function Index() {
   const { isAuthenticated, user } = useAuth();
   const isMobile = useIsMobile();
+  const { scrollY } = useScroll();
+  const dailyY = useTransform(scrollY, [0, 150], [-20, 0]);
+  const dailyOpacity = useTransform(scrollY, [0, 120], [0.5, 1]);
   const [sortBy, setSortBy] = useState<SortOption>("rating");
   const [popularSortIndex, setPopularSortIndex] = useState(0);
   const [visibleCount, setVisibleCount] = useState(6);
@@ -304,7 +307,7 @@ export default function Index() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: isAuthenticated ? 0.3 : 0.4, duration: 0.5 }}
             id="search"
-            className="max-w-md mx-auto w-full mt-8"
+            className="max-w-md mx-auto w-full mt-8 relative z-10"
           >
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
@@ -317,6 +320,15 @@ export default function Index() {
               />
             </div>
           </motion.div>
+
+          {!searchQuery && (
+            <motion.div
+              style={{ y: dailyY, opacity: dailyOpacity }}
+              className="max-w-md mx-auto w-full -mt-1 relative z-0"
+            >
+              <DailyChallenge />
+            </motion.div>
+          )}
         </div>
       </section>
       {searchQuery && (
@@ -347,12 +359,6 @@ export default function Index() {
         </section>
       )}
 
-      {/* Daily Challenge */}
-      {!searchQuery && (
-        <section className="container pt-4 pb-4">
-          <DailyChallenge />
-        </section>
-      )}
 
       {/* Popular Games */}
       {!searchQuery && (
