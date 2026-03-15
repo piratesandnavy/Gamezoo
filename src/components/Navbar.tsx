@@ -7,13 +7,15 @@ import giraffeLogo from "@/assets/giraffe-logo.png";
 import { Button } from "@/components/ui/button";
 import { setMuted, isMuted } from "@/lib/game-sounds";
 import { supabase } from "@/integrations/supabase/client";
+import { SPECIES } from "@/components/home-pet/species-config";
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
   const [hasOpenChallenges, setHasOpenChallenges] = useState(false);
+  const [petData, setPetData] = useState<{ emoji: string; species: string; needsAttention: boolean } | null>(null);
 
   useEffect(() => {
-    if (!user) { setHasOpenChallenges(false); return; }
+    if (!user) { setHasOpenChallenges(false); setPetData(null); return; }
     const check = async () => {
       const { count } = await supabase
         .from("challenges")
@@ -24,6 +26,25 @@ export default function Navbar() {
     };
     check();
     const interval = setInterval(check, 30000);
+
+    // Fetch pet data
+    const loadPet = async () => {
+      const { data } = await supabase
+        .from("home_pets")
+        .select("emoji, species, nourishment_value, happiness_value, cleanliness_value, rest_value")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (data) {
+        const needs = [data.nourishment_value, data.happiness_value, data.cleanliness_value, data.rest_value];
+        setPetData({
+          emoji: data.emoji,
+          species: data.species,
+          needsAttention: needs.some(v => (Number(v) ?? 100) < 25),
+        });
+      }
+    };
+    loadPet();
+
     return () => clearInterval(interval);
   }, [user]);
   const location = useLocation();
