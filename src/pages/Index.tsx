@@ -1,7 +1,7 @@
 import { useState, useMemo, useCallback } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getRecentGamesFromStorage } from "@/hooks/use-game-session";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import { useAuth } from "@/lib/auth-context";
 import { GAMES, getCategory } from "@/lib/games-data";
 import GameCard from "@/components/GameCard";
