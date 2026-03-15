@@ -331,54 +331,6 @@ export default function Index() {
           )}
         </div>
       </section>
-
-      {/* Home Pet Featured Card */}
-      {!searchQuery && (
-        <section className="container pb-6 -mt-2">
-          <div className="max-w-lg mx-auto overflow-x-auto snap-x snap-mandatory scrollbar-hide flex gap-0">
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.35, duration: 0.5 }}
-              className="snap-start shrink-0 w-full"
-            >
-              <Link to="/home-pet" className="block">
-                <div
-                  className="relative overflow-hidden rounded-2xl p-6 text-center"
-                  style={{
-                    background: "linear-gradient(135deg, hsl(30 40% 92%), hsl(350 40% 88%), hsl(30 35% 90%))",
-                    boxShadow: "0 4px 24px hsl(350 30% 70% / 0.15)",
-                  }}
-                >
-                  <div
-                    className="mx-auto mb-3 text-6xl leading-none select-none"
-                    style={{ animation: "petBreath 3.5s ease-in-out infinite" }}
-                  >
-                    🐱
-                  </div>
-                  <h3 className="font-display text-lg font-bold tracking-wide" style={{ color: "hsl(30 20% 25%)" }}>
-                    HOME PET
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed max-w-xs mx-auto" style={{ color: "hsl(30 15% 40%)" }}>
-                    A healing companion who lives with you. Feed, play, and care for your own pet — they'll be waiting when you come back.
-                  </p>
-                  <div
-                    className="mt-4 inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-display tracking-wider font-semibold transition-transform hover:scale-105"
-                    style={{
-                      background: "hsl(350 35% 55%)",
-                      color: "hsl(30 40% 96%)",
-                      boxShadow: "0 2px 12px hsl(350 40% 50% / 0.25)",
-                    }}
-                  >
-                    <Heart className="h-3.5 w-3.5" /> MEET YOUR PET
-                  </div>
-                </div>
-              </Link>
-            </motion.div>
-          </div>
-        </section>
-      )}
-
       {searchQuery && (
         <section className="container pt-6 pb-8">
           <div className="space-y-4">
