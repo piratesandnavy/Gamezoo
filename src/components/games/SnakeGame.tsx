@@ -517,7 +517,7 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
       </div>
 
       {/* D-pad controls */}
-      <div className="grid grid-cols-3 gap-2 max-w-[160px] mx-auto flex-shrink-0">
+      {!gameOver && <div className="grid grid-cols-3 gap-2 max-w-[160px] mx-auto flex-shrink-0">
         <div />
         <button onPointerDown={() => changeDir({ x: 0, y: -1 })}
           className="rounded bg-muted p-2 text-center font-bold active:scale-90 active:bg-primary/20 transition-transform">↑</button>
