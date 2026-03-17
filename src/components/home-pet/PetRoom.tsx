@@ -359,9 +359,9 @@ const STARS = [
 ];
 
 const STAT_RING_META = [
-  { key: 'nourishment' as const, emoji: '🍜', label: 'Feed', color: 'hsl(25 80% 55%)' },
-  { key: 'happiness' as const, emoji: '⚽', label: 'Play', color: 'hsl(45 80% 55%)' },
-  { key: 'cleanliness' as const, emoji: '🧼', label: 'Bathe', color: 'hsl(195 70% 55%)' },
+  { key: 'nourishment' as const, emoji: '🍗', label: 'Feed', color: 'hsl(25 80% 55%)' },
+  { key: 'happiness' as const, emoji: '🎾', label: 'Play', color: 'hsl(45 80% 55%)' },
+  { key: 'cleanliness' as const, emoji: '🛁', label: 'Bathe', color: 'hsl(195 70% 55%)' },
   { key: 'rest' as const, emoji: '💤', label: 'Rest', color: 'hsl(270 50% 60%)' },
 ];
 
