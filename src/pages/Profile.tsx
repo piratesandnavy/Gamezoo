@@ -88,6 +88,7 @@ export default function Profile() {
     },
   });
 
+  useEffect(() => {
     if (!user) return;
     supabase
       .from("home_pets")
