@@ -444,7 +444,7 @@ export default function TetrisGame({ gameId, onGameOver }: GameComponentProps) {
         </div>
 
         {/* On-Screen Controls */}
-        <div className="flex gap-4 mt-2 flex-shrink-0 select-none">
+        {!gameOver && <div className="flex gap-4 mt-2 flex-shrink-0 select-none">
           {/* Left cluster */}
           <div className="flex gap-1">
             <button
