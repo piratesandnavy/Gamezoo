@@ -146,10 +146,17 @@ export default function HomePet() {
               <ArrowLeft className="h-3 w-3" /> PROFILE
             </Link>
             {pet.name && (
-              <span className="ml-auto text-xs font-display tracking-widest text-muted-foreground/50">
+              <span className="ml-auto text-xs font-display tracking-widest text-muted-foreground/50 mr-2">
                 {pet.name}
               </span>
             )}
+            <button
+              onClick={() => setShareOpen(true)}
+              className="p-1.5 rounded-md hover:bg-muted/20 text-muted-foreground hover:text-foreground transition-colors"
+              title="Share pet card"
+            >
+              <Share2 className="h-3.5 w-3.5" />
+            </button>
           </div>
 
           <PetRoom
