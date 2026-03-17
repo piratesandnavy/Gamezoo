@@ -84,9 +84,9 @@ function BannerPill() {
 }
 
 const HERO_PHRASES = [
-  "Your central hub for internet's weirdest games.",
-  "One account, one subscription, endless fun.",
-  "Track your progress across every game.",
+  "The internet's weirdest games.",
+  "One subscription. Endless fun!",
+  "Track progress across all games.",
 ];
 
 function HeroSubtitle() {
