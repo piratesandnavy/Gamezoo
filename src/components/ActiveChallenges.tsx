@@ -111,6 +111,17 @@ function ChallengeRow({ c, userId, onCancel, onDelete }: { c: Challenge; userId:
             <Bell className="h-3.5 w-3.5" />
           </Button>
         )}
+        {canForward && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-6 w-6 text-primary hover:text-primary/80 hover:bg-primary/10"
+            onClick={handleForward}
+            title="Forward challenge"
+          >
+            <Share2 className="h-3.5 w-3.5" />
+          </Button>
+        )}
         {canDelete && (
           <Button
             variant="ghost"

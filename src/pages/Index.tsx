@@ -157,7 +157,7 @@ export default function Index() {
 
   const topChartOptions = useMemo(() => {
     const categories = [...new Set(GAMES.map(g => getCategory(g)))].slice(0, 8);
-    return ["plays", "rating", ...categories] as const;
+    return ["rating", "plays", ...categories] as const;
   }, []);
 
   const popularSortKey = topChartOptions[popularSortIndex % topChartOptions.length];

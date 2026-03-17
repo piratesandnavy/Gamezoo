@@ -340,7 +340,18 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
                 return (
                   <div
                     key={idx}
-                    onClick={() => card.faceUp && handleColumnClick(ci, idx)}
+                    onClick={() => {
+                      if (!card.faceUp) return;
+                      const now = Date.now();
+                      const last = lastTapRef.current;
+                      if (last && last.col === ci && last.idx === idx && now - last.time < 350) {
+                        lastTapRef.current = null;
+                        handleColumnDoubleClick(ci, idx);
+                        return;
+                      }
+                      lastTapRef.current = { col: ci, idx, time: now };
+                      handleColumnClick(ci, idx);
+                    }}
                     onDoubleClick={() => card.faceUp && handleColumnDoubleClick(ci, idx)}
                     className="cursor-pointer"
                     style={{
