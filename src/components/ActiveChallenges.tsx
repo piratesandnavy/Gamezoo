@@ -48,9 +48,21 @@ function ChallengeRow({ c, userId, onCancel, onDelete }: { c: Challenge; userId:
   const canCancel = c.status === "open" && isChallenger;
   const canRemind = c.status === "accepted" && theirScore === null && myScore !== null;
   const canDelete = c.status === "completed";
+  const canForward = c.status === "open" || c.status === "accepted";
 
   const handleRemind = () => {
     toast.success("Reminder sent! 🔔", { description: `${opponentName || "Your opponent"} will be nudged to play.` });
+  };
+
+  const handleForward = async () => {
+    const url = `${window.location.origin}/game/${c.game_id}?challenge=${c.id}`;
+    const text = `Challenge me in ${game?.title || "a game"} on GameZoo! Wager: ${c.wager_gems} gems 💎`;
+    if (navigator.share) {
+      try { await navigator.share({ title: "GameZoo Challenge", text, url }); } catch {}
+    } else {
+      await navigator.clipboard.writeText(`${text}\n${url}`);
+      toast.success("Challenge link copied!");
+    }
   };
 
   return (
