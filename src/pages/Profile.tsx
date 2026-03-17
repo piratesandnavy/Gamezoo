@@ -317,6 +317,15 @@ export default function Profile() {
                     )}
                   </div>
                 </div>
+                {isAdmin && (
+                  <div className="mt-3 pt-3 border-t border-border/30">
+                    <Link to="/admin">
+                      <Button size="sm" variant="outline" className="font-display text-[10px] tracking-widest h-7 border-destructive/40 text-destructive hover:bg-destructive/10 gap-1">
+                        <ShieldCheck className="h-3 w-3" /> ADMIN
+                      </Button>
+                    </Link>
+                  </div>
+                )}
               </>
             )}
           </div>
