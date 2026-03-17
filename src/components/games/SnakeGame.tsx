@@ -528,7 +528,7 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
           className="rounded bg-muted p-2 text-center font-bold active:scale-90 active:bg-primary/20 transition-transform">↓</button>
         <button onPointerDown={() => changeDir({ x: 1, y: 0 })}
           className="rounded bg-muted p-2 text-center font-bold active:scale-90 active:bg-primary/20 transition-transform">→</button>
-      </div>
+      </div>}
 
       {gameOver && (
         <GameOverScreen

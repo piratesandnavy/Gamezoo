@@ -479,7 +479,7 @@ export default function TetrisGame({ gameId, onGameOver }: GameComponentProps) {
               className="rounded-lg bg-secondary/30 w-12 h-12 flex items-center justify-center font-bold text-xs active:bg-secondary/50 touch-none"
             >HOLD</button>
           </div>
-        </div>
+        </div>}
 
         {gameOver && (
           <GameOverScreen
