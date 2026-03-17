@@ -7,7 +7,31 @@ import { getAnimalById, RARITY_CONFIG } from "@/lib/pixel-animals";
 import { supabase } from "@/integrations/supabase/client";
 import { Navigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Calendar, Crown, Pencil, X, Check, Rocket, Zap, ArrowUpRight, Camera, Copy, Gift, Users, Gem, Star, Trophy, Sparkles, QrCode, ShieldCheck, CheckCircle, Swords, Award, Diamond, ShoppingBag } from "lucide-react";
+import {
+  Calendar,
+  Crown,
+  Pencil,
+  X,
+  Check,
+  Rocket,
+  Zap,
+  ArrowUpRight,
+  Camera,
+  Copy,
+  Gift,
+  Users,
+  Gem,
+  Star,
+  Trophy,
+  Sparkles,
+  QrCode,
+  ShieldCheck,
+  CheckCircle,
+  Swords,
+  Award,
+  Diamond,
+  ShoppingBag,
+} from "lucide-react";
 import StatsBar from "@/components/StatsBar";
 import ActiveChallenges from "@/components/ActiveChallenges";
 import { Button } from "@/components/ui/button";
@@ -58,7 +82,7 @@ export default function Profile() {
         if (data) {
           setPetEmoji({ emoji: data.emoji, species: data.species });
           const needs = [data.nourishment_value, data.happiness_value, data.cleanliness_value, data.rest_value];
-          setPetNeedsAttention(needs.some(v => (v ?? 100) < 25));
+          setPetNeedsAttention(needs.some((v) => (v ?? 100) < 25));
         }
       });
   }, [user]);
@@ -78,11 +102,8 @@ export default function Profile() {
 
   const fetchMilestones = useCallback(async () => {
     if (!user) return;
-    const { data } = await supabase
-      .from("referral_milestone_claims")
-      .select("milestone_count")
-      .eq("user_id", user.id);
-    if (data) setClaimedMilestones(new Set(data.map(d => d.milestone_count)));
+    const { data } = await supabase.from("referral_milestone_claims").select("milestone_count").eq("user_id", user.id);
+    if (data) setClaimedMilestones(new Set(data.map((d) => d.milestone_count)));
   }, [user]);
 
   useEffect(() => {
@@ -111,7 +132,7 @@ export default function Profile() {
           .update({ gems: (user.gems ?? 0) + gemAmount })
           .eq("user_id", user.id);
       }
-      setClaimedMilestones(prev => new Set([...prev, milestoneCount]));
+      setClaimedMilestones((prev) => new Set([...prev, milestoneCount]));
       toast.success(`🎉 Claimed: ${reward}!`);
     } catch {
       toast.error("Failed to claim reward");
@@ -135,7 +156,10 @@ export default function Profile() {
     reader.readAsDataURL(file);
   };
 
-  if (loading) return <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center text-muted-foreground">Loading...</div>;
+  if (loading)
+    return (
+      <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center text-muted-foreground">Loading...</div>
+    );
   if (!isAuthenticated || !user) return <Navigate to="/login" />;
 
   const startEdit = () => {
@@ -174,25 +198,21 @@ export default function Profile() {
             >
               <Camera className="h-5 w-5 text-primary" />
             </button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={handleAvatarUpload}
-            />
-             {petEmoji && (
+            <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} />
+            {petEmoji && (
               <Link
                 to="/home-pet"
-                className={`absolute -bottom-2 right-0 h-10 w-10 rounded-full flex items-center justify-center text-xl bg-background border border-border hover:scale-110 transition-transform z-10 ${petNeedsAttention ? 'animate-pet-bounce' : ''}`}
-                style={{ boxShadow: `0 0 8px 1px ${SPECIES[petEmoji.species]?.frameGlow ?? 'rgba(180,180,180,0.3)'}` }}
+                className={`absolute -bottom-2 right-0 h-15 w-10 rounded-full flex items-center justify-center text-xl bg-background border border-border hover:scale-110 transition-transform z-10 ${petNeedsAttention ? "animate-pet-bounce" : ""}`}
+                style={{ boxShadow: `0 0 8px 1px ${SPECIES[petEmoji.species]?.frameGlow ?? "rgba(180,180,180,0.3)"}` }}
                 title="Visit your pet"
               >
                 {(() => {
                   const sprite = getAnimalById(petEmoji.species);
-                  return sprite
-                    ? <PixelAnimal sprite={sprite} scale={1.2} className="pointer-events-none" />
-                    : <span>{petEmoji.emoji}</span>;
+                  return sprite ? (
+                    <PixelAnimal sprite={sprite} scale={1.2} className="pointer-events-none" />
+                  ) : (
+                    <span>{petEmoji.emoji}</span>
+                  );
                 })()}
                 {petNeedsAttention && (
                   <span className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-rose-400 border-2 border-background animate-pulse" />
@@ -231,35 +251,50 @@ export default function Profile() {
                   <Calendar className="h-3 w-3" /> Joined {new Date(user.joinedAt).toLocaleDateString()}
                 </span>
                 <div className="flex items-center gap-3 mt-1">
-                  {user.isSubscribed && (
-                    user.subscriptionTier === "ultra" ? (
-                      <Link to="/vip-club" className="flex items-center gap-1 rounded-full bg-secondary/10 neon-border-magenta px-3 py-0.5 text-[10px] font-display text-secondary tracking-widest hover:bg-secondary/20 transition-colors">
+                  {user.isSubscribed &&
+                    (user.subscriptionTier === "ultra" ? (
+                      <Link
+                        to="/vip-club"
+                        className="flex items-center gap-1 rounded-full bg-secondary/10 neon-border-magenta px-3 py-0.5 text-[10px] font-display text-secondary tracking-widest hover:bg-secondary/20 transition-colors"
+                      >
                         <Crown className="h-3 w-3" /> ULTRA VIP ACCESS
                       </Link>
                     ) : (
                       <span className="flex items-center gap-1 rounded-full bg-secondary/10 neon-border-magenta px-3 py-0.5 text-[10px] font-display text-secondary tracking-widest">
                         <Crown className="h-3 w-3" /> {user.subscriptionTier.toUpperCase()}
                       </span>
-                    )
-                  )}
+                    ))}
                 </div>
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 mt-3 pt-3 border-t border-border/30">
                   <div className="flex-1 min-w-0">
                     <p className="font-display text-xs font-bold tracking-widest text-foreground">{tier.label}</p>
                     <p className="text-[10px] text-muted-foreground">
-                      {user.subscriptionTier === "free" ? "Free forever" : user.subscriptionTier === "pro" ? "All Pro games + leaderboards" : "All games + VIP Club + early access"}
+                      {user.subscriptionTier === "free"
+                        ? "Free forever"
+                        : user.subscriptionTier === "pro"
+                          ? "All Pro games + leaderboards"
+                          : "All games + VIP Club + early access"}
                     </p>
                   </div>
                   <div className="flex gap-2 shrink-0">
                     {tier.next && (
-                      <Button asChild size="sm" className="font-display text-[10px] tracking-wider bg-secondary text-secondary-foreground hover:bg-secondary/90 whitespace-nowrap h-7">
+                      <Button
+                        asChild
+                        size="sm"
+                        className="font-display text-[10px] tracking-wider bg-secondary text-secondary-foreground hover:bg-secondary/90 whitespace-nowrap h-7"
+                      >
                         <Link to="/subscribe">
                           <ArrowUpRight className="h-3 w-3 mr-1" /> {tier.nextLabel}
                         </Link>
                       </Button>
                     )}
                     {user.subscriptionTier !== "free" && (
-                      <Button asChild variant="outline" size="sm" className="font-display text-[10px] tracking-wider whitespace-nowrap h-7">
+                      <Button
+                        asChild
+                        variant="outline"
+                        size="sm"
+                        className="font-display text-[10px] tracking-wider whitespace-nowrap h-7"
+                      >
                         <Link to="/subscribe">MANAGE PLAN</Link>
                       </Button>
                     )}
@@ -282,9 +317,7 @@ export default function Profile() {
         >
           <h2 className="font-display text-lg font-bold tracking-wide text-foreground flex items-center gap-2">
             <Swords className="h-5 w-5 text-neon-yellow" /> CHALLENGES
-            {activeChallengeCount > 0 && (
-              <span className="h-3 w-3 rounded-full bg-destructive animate-pulse" />
-            )}
+            {activeChallengeCount > 0 && <span className="h-3 w-3 rounded-full bg-destructive animate-pulse" />}
           </h2>
           <div className="rounded-2xl gradient-card neon-border p-4">
             <ActiveChallenges />
@@ -311,10 +344,16 @@ export default function Profile() {
 
           <Tabs defaultValue="collection" className="w-full">
             <TabsList className="w-full bg-muted/30 border border-border/30">
-              <TabsTrigger value="collection" className="flex-1 font-display text-[10px] tracking-widest data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
+              <TabsTrigger
+                value="collection"
+                className="flex-1 font-display text-[10px] tracking-widest data-[state=active]:bg-primary/10 data-[state=active]:text-primary"
+              >
                 <Diamond className="h-3 w-3 mr-1 inline" /> MY COLLECTION
               </TabsTrigger>
-              <TabsTrigger value="shop" className="flex-1 font-display text-[10px] tracking-widest data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
+              <TabsTrigger
+                value="shop"
+                className="flex-1 font-display text-[10px] tracking-widest data-[state=active]:bg-primary/10 data-[state=active]:text-primary"
+              >
                 <ShoppingBag className="h-3 w-3 mr-1" /> SHOP
               </TabsTrigger>
             </TabsList>
@@ -322,24 +361,46 @@ export default function Profile() {
             <TabsContent value="collection">
               {(() => {
                 const allItems = [
-                  ...user.collectibles.map(c => ({ id: c.id, icon: c.icon, name: c.name, rarity: c.rarity, gameId: c.gameId, source: "game" as const })),
-                  ...gemShopData.ownedItems.map(i => ({ id: i.id, icon: i.icon, name: i.name, rarity: i.rarity, gameId: "", source: "shop" as const })),
+                  ...user.collectibles.map((c) => ({
+                    id: c.id,
+                    icon: c.icon,
+                    name: c.name,
+                    rarity: c.rarity,
+                    gameId: c.gameId,
+                    source: "game" as const,
+                  })),
+                  ...gemShopData.ownedItems.map((i) => ({
+                    id: i.id,
+                    icon: i.icon,
+                    name: i.name,
+                    rarity: i.rarity,
+                    gameId: "",
+                    source: "shop" as const,
+                  })),
                 ];
                 if (allItems.length === 0) {
-                  return <p className="text-sm text-muted-foreground py-6 text-center">Play games and buy items to grow your collection!</p>;
+                  return (
+                    <p className="text-sm text-muted-foreground py-6 text-center">
+                      Play games and buy items to grow your collection!
+                    </p>
+                  );
                 }
                 return (
                   <div className="space-y-3">
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                       {allItems.slice(0, collectibleVisibleCount).map((c) => {
                         // Check if this is a pixel art welcome gift animal
-                        const isPixelAnimal = c.source === "game" && typeof c.id === "string" && (c as any).gameId?.startsWith("welcome-gift-");
+                        const isPixelAnimal =
+                          c.source === "game" &&
+                          typeof c.id === "string" &&
+                          (c as any).gameId?.startsWith("welcome-gift-");
                         const pixelAnimalId = isPixelAnimal ? (c as any).gameId?.replace("welcome-gift-", "") : null;
                         const pixelSprite = pixelAnimalId ? getAnimalById(pixelAnimalId) : null;
 
-                        const colors = c.source === "shop"
-                          ? `${storeRarityColors[c.rarity]?.bg || "bg-muted/20"} border ${storeRarityColors[c.rarity]?.border || "border-border"}`
-                          : rarityColors[c.rarity] || rarityColors.common;
+                        const colors =
+                          c.source === "shop"
+                            ? `${storeRarityColors[c.rarity]?.bg || "bg-muted/20"} border ${storeRarityColors[c.rarity]?.border || "border-border"}`
+                            : rarityColors[c.rarity] || rarityColors.common;
 
                         if (pixelSprite) {
                           const config = RARITY_CONFIG[pixelSprite.rarity];
@@ -356,7 +417,9 @@ export default function Profile() {
                               <div className="flex justify-center">
                                 <PixelAnimal sprite={pixelSprite} scale={2.5} />
                               </div>
-                              <p className="text-sm font-medium" style={{ color: config.textColor }}>{pixelSprite.name}</p>
+                              <p className="text-sm font-medium" style={{ color: config.textColor }}>
+                                {pixelSprite.name}
+                              </p>
                               <p
                                 className="text-[10px] font-display tracking-widest uppercase"
                                 style={{ color: config.color }}
@@ -380,7 +443,7 @@ export default function Profile() {
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => setCollectibleVisibleCount(prev => prev + 6)}
+                        onClick={() => setCollectibleVisibleCount((prev) => prev + 6)}
                         className="w-full font-display text-[10px] tracking-widest border-border/40 text-muted-foreground hover:text-foreground"
                       >
                         Show more items ({allItems.length - collectibleVisibleCount} remaining)
@@ -422,13 +485,13 @@ export default function Profile() {
                 <div
                   key={a.key}
                   className={`rounded-xl p-4 text-center space-y-1 border transition-colors ${
-                    unlocked
-                      ? "bg-neon-yellow/5 border-neon-yellow/30"
-                      : "bg-muted/30 border-border/30 opacity-50"
+                    unlocked ? "bg-neon-yellow/5 border-neon-yellow/30" : "bg-muted/30 border-border/30 opacity-50"
                   }`}
                 >
                   <span className="text-2xl">{a.emoji}</span>
-                  <p className={`text-sm font-display font-bold tracking-wide ${unlocked ? "text-foreground" : "text-muted-foreground"}`}>
+                  <p
+                    className={`text-sm font-display font-bold tracking-wide ${unlocked ? "text-foreground" : "text-muted-foreground"}`}
+                  >
                     {a.label}
                   </p>
                   <p className="text-[10px] text-muted-foreground">{a.description}</p>
@@ -493,13 +556,62 @@ export default function Profile() {
             {/* Reward tiers */}
             <div className="grid grid-cols-3 sm:grid-cols-7 gap-1.5">
               {[
-                { count: 1, reward: "50 💎", gems: 50, icon: Gem, color: "text-neon-yellow", bg: "bg-neon-yellow/10 border-neon-yellow/30" },
-                { count: 3, reward: "Badge", gems: 0, icon: ShieldCheck, color: "text-primary", bg: "bg-primary/10 border-primary/30" },
-                { count: 5, reward: "500 💎", gems: 500, icon: Sparkles, color: "text-secondary", bg: "bg-secondary/10 border-secondary/30" },
-                { count: 10, reward: "1K 💎", gems: 1000, icon: Gem, color: "text-neon-green", bg: "bg-neon-green/10 border-neon-green/30" },
-                { count: 25, reward: "5K 💎", gems: 5000, icon: Sparkles, color: "text-neon-yellow", bg: "bg-neon-yellow/10 border-neon-yellow/30" },
-                { count: 50, reward: "15K 💎", gems: 15000, icon: Trophy, color: "text-accent", bg: "bg-accent/10 border-accent/30" },
-                { count: 100, reward: "50K 💎", gems: 50000, icon: Crown, color: "text-secondary", bg: "bg-secondary/10 border-secondary/30" },
+                {
+                  count: 1,
+                  reward: "50 💎",
+                  gems: 50,
+                  icon: Gem,
+                  color: "text-neon-yellow",
+                  bg: "bg-neon-yellow/10 border-neon-yellow/30",
+                },
+                {
+                  count: 3,
+                  reward: "Badge",
+                  gems: 0,
+                  icon: ShieldCheck,
+                  color: "text-primary",
+                  bg: "bg-primary/10 border-primary/30",
+                },
+                {
+                  count: 5,
+                  reward: "500 💎",
+                  gems: 500,
+                  icon: Sparkles,
+                  color: "text-secondary",
+                  bg: "bg-secondary/10 border-secondary/30",
+                },
+                {
+                  count: 10,
+                  reward: "1K 💎",
+                  gems: 1000,
+                  icon: Gem,
+                  color: "text-neon-green",
+                  bg: "bg-neon-green/10 border-neon-green/30",
+                },
+                {
+                  count: 25,
+                  reward: "5K 💎",
+                  gems: 5000,
+                  icon: Sparkles,
+                  color: "text-neon-yellow",
+                  bg: "bg-neon-yellow/10 border-neon-yellow/30",
+                },
+                {
+                  count: 50,
+                  reward: "15K 💎",
+                  gems: 15000,
+                  icon: Trophy,
+                  color: "text-accent",
+                  bg: "bg-accent/10 border-accent/30",
+                },
+                {
+                  count: 100,
+                  reward: "50K 💎",
+                  gems: 50000,
+                  icon: Crown,
+                  color: "text-secondary",
+                  bg: "bg-secondary/10 border-secondary/30",
+                },
               ].map((tier, i) => {
                 const isClaimed = claimedMilestones.has(tier.count);
                 const canClaim = referralCount >= tier.count && !isClaimed;
@@ -513,17 +625,15 @@ export default function Profile() {
                       isClaimed
                         ? "bg-neon-green/10 border-neon-green/40"
                         : canClaim
-                        ? `${tier.bg} ring-2 ring-neon-green/50`
-                        : tier.bg
+                          ? `${tier.bg} ring-2 ring-neon-green/50`
+                          : tier.bg
                     }`}
                   >
-                    {isClaimed && (
-                      <CheckCircle className="h-3 w-3 text-neon-green absolute top-0.5 right-0.5" />
-                    )}
-                    <p className="font-display text-[9px] tracking-widest text-muted-foreground">
-                      {tier.count}
-                    </p>
-                    <p className={`font-display text-[10px] tracking-wider font-bold ${isClaimed ? "text-neon-green" : tier.color}`}>
+                    {isClaimed && <CheckCircle className="h-3 w-3 text-neon-green absolute top-0.5 right-0.5" />}
+                    <p className="font-display text-[9px] tracking-widest text-muted-foreground">{tier.count}</p>
+                    <p
+                      className={`font-display text-[10px] tracking-wider font-bold ${isClaimed ? "text-neon-green" : tier.color}`}
+                    >
                       {tier.reward}
                     </p>
                     {canClaim && (
@@ -542,7 +652,9 @@ export default function Profile() {
 
             {/* Referral link */}
             <div className="space-y-3">
-              <p className="text-[10px] font-display tracking-widest text-muted-foreground uppercase">Your unique invite link</p>
+              <p className="text-[10px] font-display tracking-widest text-muted-foreground uppercase">
+                Your unique invite link
+              </p>
               <div className="flex gap-2">
                 <div className="flex-1 rounded-lg bg-background/60 border border-border/40 px-4 py-2.5 text-sm text-muted-foreground font-mono truncate">
                   gamezoo.lovable.app/invite/{user.username}
@@ -566,7 +678,10 @@ export default function Profile() {
                 size="sm"
                 className="font-display text-[10px] tracking-wider border-border/40"
                 onClick={() => {
-                  window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(`🎮 Join me on GameZoo! Play games, earn gems, and collect epic rewards. Use my link: https://gamezoo.lovable.app/invite/${user.username}`)}`, "_blank");
+                  window.open(
+                    `https://twitter.com/intent/tweet?text=${encodeURIComponent(`🎮 Join me on GameZoo! Play games, earn gems, and collect epic rewards. Use my link: https://gamezoo.lovable.app/invite/${user.username}`)}`,
+                    "_blank",
+                  );
                 }}
               >
                 𝕏 SHARE ON X
@@ -576,7 +691,10 @@ export default function Profile() {
                 size="sm"
                 className="font-display text-[10px] tracking-wider border-border/40"
                 onClick={() => {
-                  window.open(`https://wa.me/?text=${encodeURIComponent(`🎮 Join me on GameZoo and we both get FREE gems! https://gamezoo.lovable.app/invite/${user.username}`)}`, "_blank");
+                  window.open(
+                    `https://wa.me/?text=${encodeURIComponent(`🎮 Join me on GameZoo and we both get FREE gems! https://gamezoo.lovable.app/invite/${user.username}`)}`,
+                    "_blank",
+                  );
                 }}
               >
                 💬 WHATSAPP
@@ -598,7 +716,10 @@ export default function Profile() {
                 className="font-display text-[10px] tracking-wider border-border/40"
                 onClick={() => {
                   const url = `https://gamezoo.lovable.app/invite/${user.username}`;
-                  window.open(`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url)}`, "_blank");
+                  window.open(
+                    `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url)}`,
+                    "_blank",
+                  );
                 }}
               >
                 <QrCode className="h-3 w-3 mr-1" /> QR CODE
@@ -608,10 +729,12 @@ export default function Profile() {
             {/* Progress bar */}
             {(() => {
               const milestones = [1, 3, 5, 10, 25, 50, 100];
-              const nextMilestone = milestones.find(m => referralCount < m) ?? 100;
+              const nextMilestone = milestones.find((m) => referralCount < m) ?? 100;
               const prevMilestone = milestones[milestones.indexOf(nextMilestone) - 1] ?? 0;
               const allClaimed = referralCount >= 100;
-              const progress = allClaimed ? 100 : ((referralCount - prevMilestone) / (nextMilestone - prevMilestone)) * 100;
+              const progress = allClaimed
+                ? 100
+                : ((referralCount - prevMilestone) / (nextMilestone - prevMilestone)) * 100;
               return (
                 <div className="space-y-2 pt-2">
                   <div className="flex items-center justify-between text-xs">
@@ -635,8 +758,7 @@ export default function Profile() {
             })()}
           </div>
         </motion.div>
-    </div>
-      
+      </div>
     </div>
   );
 }
