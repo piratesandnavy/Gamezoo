@@ -45,7 +45,7 @@ const SORT_LABELS: Record<SortOption, string> = {
   newest: "Newest First",
 };
 
-const BANNER_TEXTS = ["WEB'S WEIRDEST GAME UNIVERSE", "異 世 界 遊 戲 檔 案"] as const;
+const BANNER_TEXTS = ["Web's Weirdest Games", "異   世   界   遊   戲   檔   案"] as const;
 
 function BannerPill() {
   const isAsianTz = useMemo(() => {

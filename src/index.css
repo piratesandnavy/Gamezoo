@@ -195,3 +195,87 @@
   50% { transform: translateY(-3px); }
 }
 .animate-pet-bounce { animation: pet-bounce 2s ease-in-out infinite; }
+
+/* ============ PET ROOM ANIMATIONS ============ */
+@keyframes pr-sway {
+  0%, 100% { transform: rotate(-1.5deg); }
+  50% { transform: rotate(2deg); }
+}
+@keyframes pr-flame {
+  0%, 100% { transform: scaleY(1) scaleX(1); }
+  33% { transform: scaleY(1.18) scaleX(0.85); }
+  66% { transform: scaleY(0.9) scaleX(1.1); }
+}
+@keyframes pr-steam {
+  0% { opacity: 0; transform: translateY(0) scaleX(1); }
+  40% { opacity: 0.45; }
+  100% { opacity: 0; transform: translateY(-30px) scaleX(0.4); }
+}
+@keyframes pr-curtainwave {
+  0%, 100% { transform: skewY(-0.5deg) scaleX(1); }
+  50% { transform: skewY(0.5deg) scaleX(0.98); }
+}
+@keyframes pr-neonflicker {
+  0%,19%,21%,23%,25%,54%,56%,100% { opacity: 1; text-shadow: 0 0 4px #ff6eb0, 0 0 10px #ff3090, 0 0 20px #ff3090; }
+  20%,24%,55% { opacity: 0.6; text-shadow: none; }
+}
+@keyframes pr-bulbpulse {
+  0%, 100% { opacity: 0.9; }
+  50% { opacity: 0.6; }
+}
+@keyframes pr-bulbglow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.65; }
+}
+@keyframes pr-bulbnight {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+@keyframes pr-mote {
+  0% { opacity: 0; transform: translateY(0) translateX(0); }
+  20% { opacity: 0.7; }
+  80% { opacity: 0.4; }
+  100% { opacity: 0; transform: translateY(-60px) translateX(18px); }
+}
+@keyframes pr-cloudmove {
+  0% { transform: translateX(-20px); }
+  100% { transform: translateX(20px); }
+}
+@keyframes pr-sunglow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.88; }
+}
+@keyframes pr-pagefloat {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(-6deg); }
+}
+@keyframes pr-citywin {
+  0%, 100% { opacity: 1; }
+  47% { opacity: 0.2; }
+}
+@keyframes pr-moonpulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.88; }
+}
+@keyframes pr-twinkle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.3; transform: scale(0.6); }
+}
+@keyframes pr-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes pr-candleglow {
+  0%, 100% { opacity: 0.18; }
+  50% { opacity: 0.28; }
+}
+@keyframes pr-screenflicker {
+  0%, 100% { opacity: 0.9; }
+  30% { opacity: 0.75; }
+  60% { opacity: 0.95; }
+}
+@keyframes pr-incensesmoke {
+  0% { opacity: 0; transform: translateY(0) translateX(0) scaleX(1); }
+  30% { opacity: 0.6; transform: translateY(-10px) translateX(2px) scaleX(1.1); }
+  100% { opacity: 0; transform: translateY(-40px) translateX(-4px) scaleX(0.3); }
+}
