@@ -176,7 +176,7 @@ export default function Index() {
       return [...visibleGames].sort((a, b) => getPlays(b) - getPlays(a)).slice(0, 10);
     }
     if (key === "rating") {
-      return [...visibleGames].sort((a, b) => getRating(b) - getRating(a)).slice(0, 10);
+      return [...visibleGames].sort((a, b) => getRating(b) - getRating(a) || getPlays(b) - getPlays(a)).slice(0, 10);
     }
     // Filter by broad category, sort by rating
     return [...visibleGames]
