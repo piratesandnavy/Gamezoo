@@ -95,29 +95,6 @@ export default function Index() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [bugReportOpen, setBugReportOpen] = useState(false);
 
-  // Fetch popular games by real session count (staleTime: 5 min)
-  const { data: popularGameIds } = useQuery({
-    queryKey: ["popular-games"],
-    staleTime: 5 * 60 * 1000, // 5 minutes — reduces reads at scale
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("game_sessions")
-        .select("game_id")
-        .order("played_at", { ascending: false });
-
-      if (!data) return [];
-
-      const counts: Record<string, number> = {};
-      data.forEach((s) => {
-        counts[s.game_id] = (counts[s.game_id] || 0) + 1;
-      });
-
-      return Object.entries(counts)
-        .sort(([, a], [, b]) => b - a)
-        .slice(0, 10)
-        .map(([id]) => id);
-    },
-  });
 
   // "Continue Playing" — read from localStorage first (zero DB calls)
   const localRecent = useMemo(() => getRecentGamesFromStorage(), []);
