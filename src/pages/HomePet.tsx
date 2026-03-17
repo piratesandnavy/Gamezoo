@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useHomePet } from '@/components/home-pet/useHomePet';
 import type { PetStage } from '@/components/home-pet/useHomePet';
 import NamingCeremony from '@/components/home-pet/NamingCeremony';
-import PetRoom from '@/components/home-pet/PetRoom';
+import PetRoom, { StatRing, STAT_RING_META } from '@/components/home-pet/PetRoom';
 import PetShareCard from '@/components/home-pet/PetShareCard';
 import RareMoodEvent from '@/components/home-pet/RareMoodEvent';
 import PetStickerGenerator from '@/components/home-pet/PetStickerGenerator';
