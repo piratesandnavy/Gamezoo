@@ -304,7 +304,7 @@ export default function Profile() {
           <Tabs defaultValue="collection" className="w-full">
             <TabsList className="w-full bg-muted/30 border border-border/30">
               <TabsTrigger value="collection" className="flex-1 font-display text-[10px] tracking-widest data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
-                🎒 MY COLLECTION
+                <Diamond className="h-3 w-3 mr-1 inline" /> MY COLLECTION
               </TabsTrigger>
               <TabsTrigger value="shop" className="flex-1 font-display text-[10px] tracking-widest data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
                 <ShoppingBag className="h-3 w-3 mr-1" /> SHOP
