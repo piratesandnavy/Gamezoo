@@ -181,7 +181,7 @@ export default function Profile() {
               className="hidden"
               onChange={handleAvatarUpload}
             />
-            {petEmoji && (
+             {petEmoji && (
               <Link
                 to="/home-pet"
                 className={`absolute -bottom-2 right-0 h-10 w-10 rounded-full flex items-center justify-center text-xl bg-background border border-border hover:scale-110 transition-transform z-10 ${petNeedsAttention ? 'animate-pet-bounce' : ''}`}
@@ -189,6 +189,9 @@ export default function Profile() {
                 title="Visit your pet"
               >
                 {petEmoji.emoji}
+                {petNeedsAttention && (
+                  <span className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-rose-400 border-2 border-background animate-pulse" />
+                )}
               </Link>
             )}
           </div>

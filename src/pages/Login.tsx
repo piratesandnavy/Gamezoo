@@ -12,7 +12,8 @@ import { toast } from "sonner";
 export default function Login() {
   const [searchParams] = useSearchParams();
   const isReferral = searchParams.get("ref") === "invite";
-  const [isSignup, setIsSignup] = useState(isReferral);
+  const modeParam = searchParams.get("mode");
+  const [isSignup, setIsSignup] = useState(isReferral || modeParam === "signup");
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
