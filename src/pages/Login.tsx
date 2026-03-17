@@ -39,8 +39,13 @@ export default function Login() {
   };
 
   const handleGoogle = async () => {
+    setGoogleLoading(true);
     const error = await loginWithGoogle();
-    if (error) toast.error(error);
+    if (error) {
+      toast.error(error);
+      setGoogleLoading(false);
+    }
+    // Don't reset on success — redirect will unmount
   };
 
   return (
