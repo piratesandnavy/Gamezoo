@@ -182,11 +182,6 @@ export default function Index() {
   const popularGames = useMemo(() => {
     const key = topChartOptions[popularSortIndex % topChartOptions.length];
     if (key === "plays") {
-      if (popularGameIds && popularGameIds.length > 0) {
-        return popularGameIds
-          .map((id) => visibleGames.find((g) => g.id === id))
-          .filter(Boolean) as typeof GAMES;
-      }
       return [...visibleGames].sort((a, b) => getPlays(b) - getPlays(a)).slice(0, 10);
     }
     if (key === "rating") {
