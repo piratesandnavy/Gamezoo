@@ -51,7 +51,7 @@ export default function Index() {
   const { scrollY } = useScroll();
   const dailyY = useTransform(scrollY, [0, 150], [-20, 0]);
   const dailyOpacity = useTransform(scrollY, [0, 120], [0.5, 1]);
-  const [sortBy, setSortBy] = useState<SortOption>("rating");
+  const [sortBy, setSortBy] = useState<SortOption>("popular");
   const [popularSortIndex, setPopularSortIndex] = useState(0);
   const [visibleCount, setVisibleCount] = useState(6);
   const [searchQuery, setSearchQuery] = useState("");
