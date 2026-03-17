@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { getSpeciesConfig } from './species-config';
+import PixelAnimal from '@/components/collectibles/PixelAnimal';
+import { getAnimalById } from '@/lib/pixel-animals';
 
 interface PetAvatarProps {
   species: string;
@@ -15,7 +17,9 @@ export default function PetAvatar({ species, emoji, rarity, size = 180, showArri
   const [blinking, setBlinking] = useState(false);
   const blinkTimer = useRef<ReturnType<typeof setTimeout>>();
 
-  // Blink system — every 4-8 seconds
+  const sprite = getAnimalById(species);
+  const scale = Math.max(1, Math.round((size * 0.5) / 32));
+
   useEffect(() => {
     const scheduleBlink = () => {
       const delay = 4000 + Math.random() * 4000;
@@ -35,7 +39,6 @@ export default function PetAvatar({ species, emoji, rarity, size = 180, showArri
 
   return (
     <div className="relative flex items-center justify-center">
-      {/* Habitat frame */}
       <motion.div
         className="rounded-full relative flex items-center justify-center"
         style={{
@@ -49,7 +52,6 @@ export default function PetAvatar({ species, emoji, rarity, size = 180, showArri
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 1.2, ease: 'easeOut' }}
       >
-        {/* Legendary shimmer ring */}
         {isLegendary && (
           <div
             className="absolute inset-0 rounded-full pointer-events-none"
@@ -60,10 +62,8 @@ export default function PetAvatar({ species, emoji, rarity, size = 180, showArri
           />
         )}
 
-        {/* Pet emoji with breathing */}
         <motion.div
           className="flex items-center justify-center select-none"
-          style={{ fontSize: size * 0.5 }}
           initial={showArrival ? { y: 80, opacity: 0 } : undefined}
           animate={{
             y: 0,
@@ -76,15 +76,21 @@ export default function PetAvatar({ species, emoji, rarity, size = 180, showArri
             scale: { duration: 3.5, ease: 'easeInOut', repeat: Infinity },
           }}
         >
-          {/* Blink overlay — dims the emoji briefly */}
           <span
             style={{
               transition: 'opacity 0.12s ease',
               opacity: blinking ? 0.3 : 1,
               filter: blinking ? 'brightness(0.6)' : 'none',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
             }}
           >
-            {emoji}
+            {sprite ? (
+              <PixelAnimal sprite={sprite} scale={scale} />
+            ) : (
+              <span style={{ fontSize: size * 0.5 }}>{emoji}</span>
+            )}
           </span>
         </motion.div>
       </motion.div>
