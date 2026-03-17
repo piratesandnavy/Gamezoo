@@ -72,7 +72,22 @@ export default function Profile() {
   const [petEmoji, setPetEmoji] = useState<{ emoji: string; species: string } | null>(null);
   const [petNeedsAttention, setPetNeedsAttention] = useState(false);
 
-  useEffect(() => {
+  // Admin check
+  const { data: isAdmin } = useQuery({
+    queryKey: ["is-admin", user?.id],
+    enabled: !!user?.id,
+    staleTime: 5 * 60 * 1000,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user!.id)
+        .eq("role", "admin")
+        .maybeSingle();
+      return !!data;
+    },
+  });
+
     if (!user) return;
     supabase
       .from("home_pets")
