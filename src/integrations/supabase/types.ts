@@ -722,6 +722,14 @@ export type Database = {
     }
     Functions: {
       cancel_challenge: { Args: { challenge_id: string }; Returns: undefined }
+      get_game_stats: {
+        Args: never
+        Returns: {
+          avg_rating: number
+          game_id: string
+          total_plays: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
