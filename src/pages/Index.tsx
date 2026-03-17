@@ -192,7 +192,7 @@ export default function Index() {
       .filter(g => getCategory(g) === key)
       .sort((a, b) => getRating(b) - getRating(a))
       .slice(0, 10);
-  }, [popularSortIndex, topChartOptions, popularGameIds, liveStats, visibleGames]);
+  }, [popularSortIndex, topChartOptions, liveStats, visibleGames]);
 
   const recentGames = useMemo(() => {
     // Prefer localStorage (zero DB calls), fallback to DB query
