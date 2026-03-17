@@ -446,6 +446,28 @@ export default function PetRoom({ pet, activeItemAnim, onStatTap }: PetRoomProps
   const isEvening = timeOfDay === 'evening';
   const showTrees = !isNight && !isEvening;
 
+  // ====== IDLE ROUTINE SYSTEM ======
+  const [idleRoutine, setIdleRoutine] = useState<IdleRoutine | null>(null);
+  const canIdle = !isDormant && !isHibernating && !activeItemAnim;
+
+  useEffect(() => {
+    if (!canIdle) { setIdleRoutine(null); return; }
+    // Start first routine after 5s gap
+    const startTimeout = setTimeout(() => {
+      setIdleRoutine(pickIdleRoutine(timeOfDay));
+    }, 5000);
+
+    const interval = setInterval(() => {
+      // 5s gap then new routine
+      setIdleRoutine(null);
+      setTimeout(() => {
+        setIdleRoutine(pickIdleRoutine(timeOfDay));
+      }, 5000);
+    }, 20000); // 15s routine + 5s gap
+
+    return () => { clearTimeout(startTimeout); clearInterval(interval); };
+  }, [canIdle, timeOfDay]);
+
   return (
     <motion.div className="relative w-full max-w-md mx-auto overflow-hidden select-none" style={{ filter: healthFilter }}
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.5 }}>
