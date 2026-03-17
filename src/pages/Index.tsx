@@ -103,6 +103,173 @@ function HeroSubtitle() {
   );
 }
 
+function HeroCarousel({ isAuthenticated, searchQuery, setSearchQuery, setVisibleCount, dailyY, dailyOpacity }: {
+  isAuthenticated: boolean;
+  searchQuery: string;
+  setSearchQuery: (q: string) => void;
+  setVisibleCount: (fn: (c: number) => number) => void;
+  dailyY: any;
+  dailyOpacity: any;
+}) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [activeSlide, setActiveSlide] = useState(0);
+
+  // Fetch featured games
+  const { data: featuredGames } = useQuery({
+    queryKey: ["featured-games-carousel"],
+    staleTime: 5 * 60 * 1000,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("featured_games")
+        .select("game_id, sort_order")
+        .order("sort_order", { ascending: true });
+      if (!data) return [];
+      return data
+        .map((fg) => GAMES.find((g) => g.id === fg.game_id))
+        .filter(Boolean) as typeof GAMES;
+    },
+  });
+
+  const totalSlides = 1 + (featuredGames?.length ?? 0);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const handler = () => {
+      const slideWidth = el.children[0]?.clientWidth ?? el.clientWidth;
+      if (slideWidth > 0) {
+        setActiveSlide(Math.round(el.scrollLeft / slideWidth));
+      }
+    };
+    el.addEventListener("scroll", handler, { passive: true });
+    return () => el.removeEventListener("scroll", handler);
+  }, []);
+
+  return (
+    <div className="relative">
+      <div
+        ref={scrollRef}
+        className="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide gap-0"
+        style={{ scrollBehavior: "smooth" }}
+      >
+        {/* Slide 1: Hero */}
+        <div className="w-full shrink-0 snap-start text-center space-y-6 px-2">
+          <BannerPill />
+
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1, duration: 0.5 }}
+            className="font-display text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-black tracking-tight relative"
+          >
+            <span className="text-foreground">ONE PORTAL.</span>
+            <br />
+            <span style={{ background: "linear-gradient(135deg, hsl(185 100% 50%), hsl(270 100% 65%), hsl(320 100% 60%))", WebkitBackgroundClip: "text", backgroundClip: "text", WebkitTextFillColor: "transparent", color: "transparent" }}>INFINITE GAMES.</span>
+            <br />
+            <span style={{ WebkitBackgroundClip: "text", backgroundClip: "text", WebkitTextFillColor: "transparent", color: "transparent", backgroundImage: "linear-gradient(135deg, hsl(230 25% 12%), hsl(230 25% 25%), hsl(230 25% 8%))", WebkitTextStroke: "1px hsl(43 70% 50% / 0.35)", filter: "drop-shadow(0 0 6px hsl(43 80% 50% / 0.25)) drop-shadow(0 1px 2px hsl(0 0% 100% / 0.1))" }}>
+              ALL THE FUN!
+            </span>
+          </motion.h1>
+
+          <HeroSubtitle />
+
+          {!isAuthenticated && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3, duration: 0.5 }}
+              className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full max-w-md mx-auto"
+            >
+              <Link to="/login?mode=signup" className="w-full sm:w-auto">
+                <Button size="lg" className="w-full font-display text-sm tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan">
+                  <Gamepad2 className="mr-2 h-4 w-4" /> GET STARTED
+                </Button>
+              </Link>
+              <Link to="/subscribe" className="w-full sm:w-auto">
+                <Button size="lg" variant="outline" className="w-full font-display text-sm tracking-wider border-secondary/40 text-secondary hover:bg-secondary/10">
+                  VIEW PLANS
+                </Button>
+              </Link>
+            </motion.div>
+          )}
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: isAuthenticated ? 0.3 : 0.4, duration: 0.5 }}
+            id="search"
+            className="max-w-md mx-auto w-full mt-8 relative z-10"
+          >
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => { setSearchQuery(e.target.value); setVisibleCount(() => 6); }}
+                placeholder="Search games..."
+                className="w-full h-11 rounded-lg border border-primary/40 bg-muted/50 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary glow-cyan font-display tracking-wider"
+              />
+            </div>
+          </motion.div>
+
+          {!searchQuery && (
+            <motion.div
+              style={{ y: dailyY, opacity: dailyOpacity }}
+              className="max-w-md mx-auto w-full -mt-1 relative z-0"
+            >
+              <DailyChallenge />
+            </motion.div>
+          )}
+        </div>
+
+        {/* Featured game slides */}
+        {featuredGames?.map((game) => (
+          <div key={game.id} className="w-full shrink-0 snap-start flex items-center justify-center px-4">
+            <Link
+              to={`/game/${game.id}`}
+              state={{ autoStart: true }}
+              className="w-full max-w-sm rounded-2xl gradient-card neon-border p-8 text-center space-y-4 hover:scale-[1.02] transition-transform"
+            >
+              <span className="text-7xl block">{game.emoji}</span>
+              <div className="space-y-2">
+                <span className="rounded-full bg-primary/10 px-3 py-1 text-[10px] font-display tracking-widest text-primary">⭐ FEATURED</span>
+                <h3 className="font-display text-2xl font-black tracking-wide text-foreground">{game.title}</h3>
+                <p className="text-sm text-muted-foreground line-clamp-2">{game.description}</p>
+              </div>
+              <div className="inline-flex items-center gap-2 rounded-full bg-neon-green/10 border border-neon-green/30 px-6 py-2 font-display text-sm tracking-wider text-neon-green">
+                <Gamepad2 className="h-4 w-4" /> PLAY NOW
+              </div>
+            </Link>
+          </div>
+        ))}
+      </div>
+
+      {/* Dot indicators */}
+      {totalSlides > 1 && (
+        <div className="flex items-center justify-center gap-1.5 mt-4">
+          {Array.from({ length: totalSlides }).map((_, i) => (
+            <button
+              key={i}
+              onClick={() => {
+                const el = scrollRef.current;
+                if (el) {
+                  const slideWidth = el.children[0]?.clientWidth ?? el.clientWidth;
+                  el.scrollTo({ left: slideWidth * i, behavior: "smooth" });
+                }
+              }}
+              className={`h-1.5 rounded-full transition-all ${
+                i === activeSlide
+                  ? "w-6 bg-primary"
+                  : "w-1.5 bg-muted-foreground/30 hover:bg-muted-foreground/50"
+              }`}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function Index() {
   const { isAuthenticated, user } = useAuth();
   const isMobile = useIsMobile();
@@ -250,7 +417,7 @@ export default function Index() {
 
   return (
     <div className="min-h-screen">
-      {/* Hero */}
+      {/* Hero + Featured Games Carousel */}
       <section className="relative overflow-hidden pt-20 pb-10 md:pt-28 md:pb-14">
         {/* Glow blobs */}
         <div className="absolute inset-0 opacity-20">
@@ -277,74 +444,16 @@ export default function Index() {
           ))}
         </div>
 
-        <div className="container relative text-center space-y-6">
-          <BannerPill />
-
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1, duration: 0.5 }}
-            className="font-display text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-black tracking-tight relative"
-          >
-            <span className="text-foreground">ONE PORTAL.</span>
-            <br />
-            <span style={{ background: "linear-gradient(135deg, hsl(185 100% 50%), hsl(270 100% 65%), hsl(320 100% 60%))", WebkitBackgroundClip: "text", backgroundClip: "text", WebkitTextFillColor: "transparent", color: "transparent" }}>INFINITE GAMES.</span>
-            <br />
-            <span style={{ WebkitBackgroundClip: "text", backgroundClip: "text", WebkitTextFillColor: "transparent", color: "transparent", backgroundImage: "linear-gradient(135deg, hsl(230 25% 12%), hsl(230 25% 25%), hsl(230 25% 8%))", WebkitTextStroke: "1px hsl(43 70% 50% / 0.35)", filter: "drop-shadow(0 0 6px hsl(43 80% 50% / 0.25)) drop-shadow(0 1px 2px hsl(0 0% 100% / 0.1))" }}>
-              ALL THE FUN!
-            </span>
-          </motion.h1>
-
-          <HeroSubtitle />
-
-
-          {!isAuthenticated && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3, duration: 0.5 }}
-              className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full max-w-md mx-auto"
-            >
-              <Link to="/login?mode=signup" className="w-full sm:w-auto">
-                <Button size="lg" className="w-full font-display text-sm tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan">
-                  <Gamepad2 className="mr-2 h-4 w-4" /> GET STARTED
-                </Button>
-              </Link>
-              <Link to="/subscribe" className="w-full sm:w-auto">
-                <Button size="lg" variant="outline" className="w-full font-display text-sm tracking-wider border-secondary/40 text-secondary hover:bg-secondary/10">
-                  VIEW PLANS
-                </Button>
-              </Link>
-            </motion.div>
-          )}
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: isAuthenticated ? 0.3 : 0.4, duration: 0.5 }}
-            id="search"
-            className="max-w-md mx-auto w-full mt-8 relative z-10"
-          >
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => { setSearchQuery(e.target.value); setVisibleCount(6); }}
-                placeholder="Search games..."
-                className="w-full h-11 rounded-lg border border-primary/40 bg-muted/50 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary glow-cyan font-display tracking-wider"
-              />
-            </div>
-          </motion.div>
-
-          {!searchQuery && (
-            <motion.div
-              style={{ y: dailyY, opacity: dailyOpacity }}
-              className="max-w-md mx-auto w-full -mt-1 relative z-0"
-            >
-              <DailyChallenge />
-            </motion.div>
-          )}
+        <div className="container relative">
+          {/* Manga-style horizontal carousel */}
+          <HeroCarousel
+            isAuthenticated={isAuthenticated}
+            searchQuery={searchQuery}
+            setSearchQuery={setSearchQuery}
+            setVisibleCount={setVisibleCount}
+            dailyY={dailyY}
+            dailyOpacity={dailyOpacity}
+          />
         </div>
       </section>
       {searchQuery && (
