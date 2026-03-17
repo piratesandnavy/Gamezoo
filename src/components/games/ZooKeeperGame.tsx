@@ -339,6 +339,9 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
       return;
     }
 
+    // Haptic feedback
+    navigator.vibrate?.(50);
+
     // Apply effect
     setStats(prev => action.effect(prev));
     setCooldowns(prev => ({ ...prev, [action.id]: now + action.cooldown }));

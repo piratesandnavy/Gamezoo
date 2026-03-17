@@ -181,7 +181,7 @@ export default function Profile() {
               className="hidden"
               onChange={handleAvatarUpload}
             />
-            {petEmoji && (
+             {petEmoji && (
               <Link
                 to="/home-pet"
                 className={`absolute -bottom-2 right-0 h-10 w-10 rounded-full flex items-center justify-center text-xl bg-background border border-border hover:scale-110 transition-transform z-10 ${petNeedsAttention ? 'animate-pet-bounce' : ''}`}
@@ -189,6 +189,9 @@ export default function Profile() {
                 title="Visit your pet"
               >
                 {petEmoji.emoji}
+                {petNeedsAttention && (
+                  <span className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-rose-400 border-2 border-background animate-pulse" />
+                )}
               </Link>
             )}
           </div>
@@ -226,7 +229,7 @@ export default function Profile() {
                   {user.isSubscribed && (
                     user.subscriptionTier === "ultra" ? (
                       <Link to="/vip-club" className="flex items-center gap-1 rounded-full bg-secondary/10 neon-border-magenta px-3 py-0.5 text-[10px] font-display text-secondary tracking-widest hover:bg-secondary/20 transition-colors">
-                        <Crown className="h-3 w-3" /> {user.subscriptionTier.toUpperCase()}
+                        <Crown className="h-3 w-3" /> ULTRA VIP ACCESS
                       </Link>
                     ) : (
                       <span className="flex items-center gap-1 rounded-full bg-secondary/10 neon-border-magenta px-3 py-0.5 text-[10px] font-display text-secondary tracking-widest">
@@ -304,7 +307,7 @@ export default function Profile() {
           <Tabs defaultValue="collection" className="w-full">
             <TabsList className="w-full bg-muted/30 border border-border/30">
               <TabsTrigger value="collection" className="flex-1 font-display text-[10px] tracking-widest data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
-                🎒 MY COLLECTION
+                <Diamond className="h-3 w-3 mr-1 inline" /> MY COLLECTION
               </TabsTrigger>
               <TabsTrigger value="shop" className="flex-1 font-display text-[10px] tracking-widest data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
                 <ShoppingBag className="h-3 w-3 mr-1" /> SHOP

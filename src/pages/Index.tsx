@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getRecentGamesFromStorage } from "@/hooks/use-game-session";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
@@ -44,6 +44,43 @@ const SORT_LABELS: Record<SortOption, string> = {
   "name-desc": "Name Z–A",
   newest: "Newest First",
 };
+
+const BANNER_TEXTS = ["WEB'S WEIRDEST GAME UNIVERSE", "異 世 界 遊 戲 檔 案"] as const;
+
+function BannerPill() {
+  const isAsianTz = useMemo(() => {
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      return /^Asia\//.test(tz);
+    } catch { return false; }
+  }, []);
+  const [idx, setIdx] = useState(isAsianTz ? 1 : 0);
+  useEffect(() => {
+    const id = setInterval(() => setIdx(i => (i + 1) % 2), 5000);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.8 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.5 }}
+      className="inline-flex items-center gap-2 rounded-full bg-primary/10 neon-border px-4 py-1.5 text-xs font-display tracking-widest text-primary overflow-hidden"
+    >
+      <Sparkles className="h-3 w-3 shrink-0" />
+      <AnimatePresence mode="wait">
+        <motion.span
+          key={idx}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.4 }}
+        >
+          {BANNER_TEXTS[idx]}
+        </motion.span>
+      </AnimatePresence>
+    </motion.div>
+  );
+}
 
 export default function Index() {
   const { isAuthenticated, user } = useAuth();
@@ -176,7 +213,7 @@ export default function Index() {
       return [...visibleGames].sort((a, b) => getPlays(b) - getPlays(a)).slice(0, 10);
     }
     if (key === "rating") {
-      return [...visibleGames].sort((a, b) => getRating(b) - getRating(a)).slice(0, 10);
+      return [...visibleGames].sort((a, b) => getRating(b) - getRating(a) || getPlays(b) - getPlays(a)).slice(0, 10);
     }
     // Filter by broad category, sort by rating
     return [...visibleGames]
@@ -206,7 +243,7 @@ export default function Index() {
       case "popular":
         return list.sort((a, b) => getPlays(b) - getPlays(a));
       case "rating":
-        return list.sort((a, b) => getRating(b) - getRating(a));
+        return list.sort((a, b) => getRating(b) - getRating(a) || getPlays(b) - getPlays(a));
       case "name-asc":
         return list.sort((a, b) => a.title.localeCompare(b.title));
       case "name-desc":
@@ -248,14 +285,7 @@ export default function Index() {
         </div>
 
         <div className="container relative text-center space-y-6">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 rounded-full bg-primary/10 neon-border px-4 py-1.5 text-xs font-display tracking-widest text-primary"
-          >
-            <Sparkles className="h-3 w-3" /> WEB'S WEIRDEST GAME UNIVERSE
-          </motion.div>
+          <BannerPill />
 
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
@@ -289,7 +319,7 @@ export default function Index() {
               transition={{ delay: 0.3, duration: 0.5 }}
               className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full max-w-md mx-auto"
             >
-              <Link to="/login" className="w-full sm:w-auto">
+              <Link to="/login?mode=signup" className="w-full sm:w-auto">
                 <Button size="lg" className="w-full font-display text-sm tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan">
                   <Gamepad2 className="mr-2 h-4 w-4" /> GET STARTED
                 </Button>
@@ -496,7 +526,7 @@ export default function Index() {
               { title: "Chrono Drift", emoji: "⏳", genre: "Puzzle RPG", status: "Early Access — May 2026" },
             ].map((g) => (
               <div key={g.title} className="w-[260px] shrink-0 rounded-xl gradient-card border border-accent/20 p-5 relative overflow-hidden group">
-                <div className="absolute inset-0 bg-background/60 backdrop-blur-[2px] z-10 flex items-center justify-center">
+                <div className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
                   <Lock className="h-6 w-6 text-accent/60" />
                 </div>
                 <div className="space-y-2">

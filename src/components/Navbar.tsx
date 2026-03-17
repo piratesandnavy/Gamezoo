@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/lib/auth-context";
-import { User, LogOut, Crown, Volume2, VolumeOff, Joystick, PawPrint } from "lucide-react";
+import { User, LogOut, Crown, Volume2, VolumeOff, Joystick } from "lucide-react";
 import NotificationToggle from "@/components/NotificationToggle";
 import giraffeLogo from "@/assets/giraffe-logo.png";
 import { Button } from "@/components/ui/button";
@@ -114,20 +114,6 @@ export default function Navbar() {
             <>
               {location.pathname === "/profile" ? (
                 <>
-                  {petData && (
-                    <Link to="/home-pet">
-                      <div
-                        className="relative h-8 w-8 rounded-full flex items-center justify-center text-base cursor-pointer animate-[pet-breathe_3.5s_ease-in-out_infinite] hover:scale-110 transition-transform"
-                        style={{ boxShadow: `0 0 10px 2px ${SPECIES[petData.species]?.frameGlow ?? 'rgba(180,180,180,0.3)'}` }}
-                        title="Visit your pet"
-                      >
-                        <PawPrint className="h-4 w-4 text-primary drop-shadow-[0_0_6px_hsl(var(--primary))]" />
-                        {petData.needsAttention && (
-                          <span className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-rose-400 border-2 border-background animate-pulse" />
-                        )}
-                      </div>
-                    </Link>
-                  )}
                   <Link to="/">
                     <Button size="sm" className="gap-1 sm:gap-1.5 font-display text-[10px] sm:text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan px-2 sm:px-3">
                       <Joystick className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
@@ -137,20 +123,6 @@ export default function Navbar() {
                 </>
               ) : (
                 <>
-                  {petData && (
-                    <Link to="/home-pet">
-                      <div
-                        className="relative h-8 w-8 rounded-full flex items-center justify-center text-base cursor-pointer animate-[pet-breathe_3.5s_ease-in-out_infinite] hover:scale-110 transition-transform"
-                        style={{ boxShadow: `0 0 10px 2px ${SPECIES[petData.species]?.frameGlow ?? 'rgba(180,180,180,0.3)'}` }}
-                        title="Visit your pet"
-                      >
-                        <PawPrint className="h-4 w-4 text-primary drop-shadow-[0_0_6px_hsl(var(--primary))]" />
-                        {petData.needsAttention && (
-                          <span className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-rose-400 border-2 border-background animate-pulse" />
-                        )}
-                      </div>
-                    </Link>
-                  )}
                   <Link to="/profile">
                     <Button variant="ghost" size="sm" className="gap-1 px-1 sm:gap-2 sm:px-2 text-muted-foreground hover:text-foreground">
                       <span className="relative">
@@ -159,7 +131,7 @@ export default function Navbar() {
                         ) : (
                           <User className="h-8 w-8" />
                         )}
-                        {hasOpenChallenges && (
+                        {(hasOpenChallenges || petData?.needsAttention) && (
                           <span className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-destructive border-2 border-background animate-pulse" />
                         )}
                       </span>
