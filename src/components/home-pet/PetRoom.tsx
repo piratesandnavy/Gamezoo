@@ -44,7 +44,7 @@ const IDLE_EMOJI: Record<IdleRoutine, string> = {
   'watch-sunset': '🌅',
 };
 
-function getTimeOfDay(): TimeOfDay {
+export function getTimeOfDay(): TimeOfDay {
   const h = new Date().getHours();
   if (h >= 6 && h < 12) return 'morning';
   if (h < 18) return 'afternoon';
