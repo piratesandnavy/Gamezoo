@@ -678,13 +678,13 @@ export default function GamePage() {
           )}
         </div>
 
-        {/* Bug Report & Share */}
+        {/* Share & Bug Report */}
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="flex-1 min-w-0">
-            <BugReportForm defaultGameName={game.title} />
+            <ShareButton gameTitle={game.title} gameId={game.id} autoOpenChallenge={openChallenge} />
           </div>
           <div className="flex-1 min-w-0">
-            <ShareButton gameTitle={game.title} gameId={game.id} autoOpenChallenge={openChallenge} />
+            <BugReportForm defaultGameName={game.title} />
           </div>
         </div>
 
