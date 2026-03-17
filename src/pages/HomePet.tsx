@@ -5,8 +5,9 @@ import { useHomePet } from '@/components/home-pet/useHomePet';
 import type { PetStage } from '@/components/home-pet/useHomePet';
 import NamingCeremony from '@/components/home-pet/NamingCeremony';
 import PetRoom from '@/components/home-pet/PetRoom';
+import PetShareCard from '@/components/home-pet/PetShareCard';
 import { playLevelUp } from '@/lib/game-sounds';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Share2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const STAGE_CELEBRATION: Record<PetStage, { title: string; subtitle: string; emoji: string }> = {
