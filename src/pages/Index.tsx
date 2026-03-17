@@ -82,6 +82,7 @@ function BannerPill() {
   );
 }
 
+export default function Index() {
   const { isAuthenticated, user } = useAuth();
   const isMobile = useIsMobile();
   const { scrollY } = useScroll();
