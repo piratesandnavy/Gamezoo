@@ -90,18 +90,28 @@ export default function Profile() {
 
   useEffect(() => {
     if (!user) return;
-    supabase
-      .from("home_pets")
-      .select("emoji, species, nourishment_value, happiness_value, cleanliness_value, rest_value")
-      .eq("user_id", user.id)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (data) {
-          setPetEmoji({ emoji: data.emoji, species: data.species });
-          const needs = [data.nourishment_value, data.happiness_value, data.cleanliness_value, data.rest_value];
-          setPetNeedsAttention(needs.some((v) => (v ?? 100) < 25));
+    const loadOrCreatePet = async () => {
+      const { data } = await supabase
+        .from("home_pets")
+        .select("emoji, species, nourishment_value, happiness_value, cleanliness_value, rest_value")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (data) {
+        setPetEmoji({ emoji: data.emoji, species: data.species });
+        const needs = [data.nourishment_value, data.happiness_value, data.cleanliness_value, data.rest_value];
+        setPetNeedsAttention(needs.some((v) => (v ?? 100) < 25));
+      } else {
+        // Auto-create pet for users without one
+        const { ensurePetExists } = await import("@/components/home-pet/create-pet-helper");
+        const created = await ensurePetExists(user.id);
+        if (created) {
+          setPetEmoji({ emoji: created.emoji, species: created.species });
+          setPetNeedsAttention(false);
         }
-      });
+      }
+    };
+    loadOrCreatePet();
   }, [user]);
 
   useEffect(() => {
