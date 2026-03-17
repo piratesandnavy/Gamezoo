@@ -3,6 +3,9 @@ import { motion } from 'framer-motion';
 import { getSpeciesConfig } from './species-config';
 import PixelAnimal from '@/components/collectibles/PixelAnimal';
 import { getAnimalById } from '@/lib/pixel-animals';
+import type { MoodKey } from './mood-config';
+import { MOOD_VISUALS } from './mood-config';
+import MoodParticles from './MoodParticles';
 
 interface PetAvatarProps {
   species: string;
@@ -10,9 +13,10 @@ interface PetAvatarProps {
   rarity: string;
   size?: number;
   showArrival?: boolean;
+  dominantMood?: string | null;
 }
 
-export default function PetAvatar({ species, emoji, rarity, size = 180, showArrival = false }: PetAvatarProps) {
+export default function PetAvatar({ species, emoji, rarity, size = 180, showArrival = false, dominantMood }: PetAvatarProps) {
   const config = getSpeciesConfig(species);
   const [blinking, setBlinking] = useState(false);
   const blinkTimer = useRef<ReturnType<typeof setTimeout>>();
@@ -36,16 +40,33 @@ export default function PetAvatar({ species, emoji, rarity, size = 180, showArri
   }, []);
 
   const isLegendary = rarity === 'legendary';
+  const moodKey = dominantMood as MoodKey | undefined;
+  const moodVis = moodKey && MOOD_VISUALS[moodKey] ? MOOD_VISUALS[moodKey] : null;
+  const isChaotic = moodKey === 'chaotic';
 
   return (
     <div className="relative flex items-center justify-center">
+      {/* Mood aura */}
+      {moodVis && (
+        <div
+          className="absolute rounded-full pointer-events-none"
+          style={{
+            width: size + 60,
+            height: size + 60,
+            background: `radial-gradient(circle, ${moodVis.auraColor}, transparent 70%)`,
+            boxShadow: moodVis.auraGlow,
+            animation: isChaotic ? 'mood-chaotic-hue 4s linear infinite' : 'mood-aura-pulse 3s ease-in-out infinite',
+          }}
+        />
+      )}
+
       <motion.div
         className="rounded-full relative flex items-center justify-center"
         style={{
           width: size + 40,
           height: size + 40,
           border: `2.5px solid rgba(255,255,255,0.85)`,
-          boxShadow: `0 8px 48px ${config.frameGlow}`,
+          boxShadow: moodVis ? moodVis.auraGlow : `0 8px 48px ${config.frameGlow}`,
           background: `radial-gradient(circle at 55% 40%, ${config.frameGlow}, transparent 70%)`,
         }}
         initial={showArrival ? { opacity: 0.3, scale: 0.9 } : undefined}
@@ -78,9 +99,13 @@ export default function PetAvatar({ species, emoji, rarity, size = 180, showArri
         >
           <span
             style={{
-              transition: 'opacity 0.12s ease',
+              transition: 'opacity 0.12s ease, filter 0.4s ease',
               opacity: blinking ? 0.3 : 1,
-              filter: blinking ? 'brightness(0.6)' : 'none',
+              filter: blinking
+                ? 'brightness(0.6)'
+                : moodVis
+                ? moodVis.filter
+                : 'none',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -94,6 +119,11 @@ export default function PetAvatar({ species, emoji, rarity, size = 180, showArri
           </span>
         </motion.div>
       </motion.div>
+
+      {/* Mood particles */}
+      {moodVis && moodKey && (
+        <MoodParticles mood={moodKey} size={size} />
+      )}
     </div>
   );
 }

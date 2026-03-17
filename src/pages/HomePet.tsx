@@ -6,9 +6,12 @@ import type { PetStage } from '@/components/home-pet/useHomePet';
 import NamingCeremony from '@/components/home-pet/NamingCeremony';
 import PetRoom from '@/components/home-pet/PetRoom';
 import PetShareCard from '@/components/home-pet/PetShareCard';
+import RareMoodEvent from '@/components/home-pet/RareMoodEvent';
+import PetStickerGenerator from '@/components/home-pet/PetStickerGenerator';
 import { playLevelUp } from '@/lib/game-sounds';
-import { ArrowLeft, Share2 } from 'lucide-react';
+import { ArrowLeft, Share2, Sticker } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import type { RareMoodKey } from '@/components/home-pet/mood-config';
 
 const STAGE_CELEBRATION: Record<PetStage, { title: string; subtitle: string; emoji: string }> = {
   dormant: { title: '', subtitle: '', emoji: '' },
@@ -22,10 +25,12 @@ export default function HomePet() {
     pet, loading, error, namePet,
     interactStat, checkAwakening, wakeFromHibernation,
     activeItemAnim, isAuthenticated,
+    currentRareMood, dismissRareMood,
   } = useHomePet();
   const navigate = useNavigate();
   const [celebration, setCelebration] = useState<PetStage | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
+  const [stickerOpen, setStickerOpen] = useState(false);
 
   useEffect(() => {
     if (!loading && !isAuthenticated) {
@@ -134,6 +139,12 @@ export default function HomePet() {
         )}
       </AnimatePresence>
 
+      {/* Rare mood event overlay */}
+      <RareMoodEvent
+        mood={currentRareMood as RareMoodKey | null}
+        onDismiss={dismissRareMood}
+      />
+
       {/* Main room */}
       {pet.namingComplete && (
         <div className="pt-2 px-4">
@@ -150,6 +161,13 @@ export default function HomePet() {
                 {pet.name}
               </span>
             )}
+            <button
+              onClick={() => setStickerOpen(true)}
+              className="p-1.5 rounded-md hover:bg-muted/20 text-muted-foreground hover:text-foreground transition-colors mr-1"
+              title="Generate sticker"
+            >
+              <Sticker className="h-3.5 w-3.5" />
+            </button>
             <button
               onClick={() => setShareOpen(true)}
               className="p-1.5 rounded-md hover:bg-muted/20 text-muted-foreground hover:text-foreground transition-colors"
@@ -170,6 +188,16 @@ export default function HomePet() {
       {/* Share card modal */}
       {pet.namingComplete && (
         <PetShareCard pet={pet} open={shareOpen} onClose={() => setShareOpen(false)} />
+      )}
+
+      {/* Sticker generator modal */}
+      {pet.namingComplete && (
+        <PetStickerGenerator
+          pet={pet}
+          open={stickerOpen}
+          onClose={() => setStickerOpen(false)}
+          rareMood={currentRareMood as RareMoodKey | null}
+        />
       )}
     </div>
   );

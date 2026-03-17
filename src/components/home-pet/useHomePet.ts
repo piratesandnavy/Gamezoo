@@ -411,6 +411,59 @@ export function useHomePet() {
     } : null);
   }, [pet]);
 
+  // --- Rare mood events ---
+  const [currentRareMood, setCurrentRareMood] = useState<string | null>(null);
+
+  const checkRareMood = useCallback(async () => {
+    if (!pet || !user) return;
+    const { data } = await supabase
+      .from('home_pets')
+      .select('next_rare_mood, rare_mood_log')
+      .eq('id', pet.id)
+      .single();
+    if (!data) return;
+
+    const now = new Date();
+
+    // If no next_rare_mood scheduled, schedule one 7-12 days out
+    if (!data.next_rare_mood) {
+      const daysOut = 7 + Math.random() * 5;
+      const nextDate = new Date(now.getTime() + daysOut * 24 * 60 * 60 * 1000);
+      await supabase.from('home_pets').update({
+        next_rare_mood: nextDate.toISOString(),
+      }).eq('id', pet.id);
+      return;
+    }
+
+    const scheduledTime = new Date(data.next_rare_mood);
+    if (now < scheduledTime) return; // not yet
+
+    // Trigger rare mood!
+    const { RARE_MOODS } = await import('./mood-config');
+    const rareMood = RARE_MOODS[Math.floor(Math.random() * RARE_MOODS.length)];
+
+    // Schedule next one
+    const daysOut = 7 + Math.random() * 5;
+    const nextDate = new Date(now.getTime() + daysOut * 24 * 60 * 60 * 1000);
+    const newLog = [...(data.rare_mood_log || []), now.toISOString()];
+
+    await supabase.from('home_pets').update({
+      next_rare_mood: nextDate.toISOString(),
+      rare_mood_log: newLog,
+    }).eq('id', pet.id);
+
+    setCurrentRareMood(rareMood);
+  }, [pet, user]);
+
+  // Check rare mood on mount (after pet loads)
+  useEffect(() => {
+    if (pet && pet.stage !== 'dormant') {
+      checkRareMood();
+    }
+  }, [pet?.id, pet?.stage]);
+
+  const dismissRareMood = useCallback(() => setCurrentRareMood(null), []);
+
   return {
     pet,
     loading,
@@ -421,5 +474,7 @@ export function useHomePet() {
     wakeFromHibernation,
     activeItemAnim,
     isAuthenticated,
+    currentRareMood,
+    dismissRareMood,
   };
 }
