@@ -1,6 +1,9 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { X, Diamond } from "lucide-react";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { useAuth } from "@/lib/auth-context";
+import { spendGemsOnConsumable } from "@/lib/gem-store";
 import {
   playMove as playCardPlace,
   playFlip as playCardFlip,
@@ -33,10 +36,12 @@ function rankVal(r: string): number {
 }
 
 const SUIT_FOUNDATION_MAP: Record<string, number> = { "♠": 0, "♥": 1, "♦": 2, "♣": 3 };
+const AUTO_SORT_COST = 100;
 
 export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps) {
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
+  const { user, refreshProfile } = useAuth();
   const [started, setStarted] = useState(false);
   const [columns, setColumns] = useState<Card[][]>([]);
   const [stock, setStock] = useState<Card[]>([]);
@@ -45,6 +50,7 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
   const [selected, setSelected] = useState<{ from: string; col?: number; idx?: number } | null>(null);
   const [moves, setMoves] = useState(0);
   const [elapsed, setElapsed] = useState(0);
+  const [sortBuying, setSortBuying] = useState(false);
   const lastTapRef = useRef<{ col: number; idx: number; time: number } | null>(null);
 
   // Timer
@@ -164,7 +170,6 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
   const handleWasteClick = () => {
     if (waste.length === 0) return;
     if (selected?.from === "waste") {
-      // Double-tap: try auto-foundation
       autoFoundation(waste[waste.length - 1], "waste");
       return;
     }
@@ -206,9 +211,77 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
     setSelected(null);
   };
 
+  // Send foundation card back to a legal tableau column
+  const handleFoundationReturn = (fIdx: number) => {
+    const pile = foundations[fIdx];
+    if (pile.length === 0) return;
+    const card = pile[pile.length - 1];
+    // Find a legal column
+    for (let ci = 0; ci < columns.length; ci++) {
+      const col = columns[ci];
+      const target = col.length > 0 ? col[col.length - 1] : undefined;
+      if (canStack(card, target, false)) {
+        const newF = foundations.map((f) => [...f]);
+        newF[fIdx] = newF[fIdx].slice(0, -1);
+        const newCols = columns.map((c) => [...c]);
+        newCols[ci].push(card);
+        setFoundations(newF);
+        setColumns(newCols);
+        setMoves((m) => m + 1);
+        playCardPlace();
+        return;
+      }
+    }
+    playInvalid();
+  };
+
   const handleEmptyColumnClick = (colIdx: number) => {
     if (!selected) return;
     handleColumnClick(colIdx, 0);
+  };
+
+  // Check if all cards are face-up (auto-sort eligible)
+  const allFaceUp = started && stock.length === 0 && waste.length === 0 &&
+    columns.every((col) => col.every((c) => c.faceUp));
+  const totalFoundationCards = foundations.reduce((sum, f) => sum + f.length, 0);
+  const showAutoSort = allFaceUp && totalFoundationCards < 52;
+
+  // Auto-sort: move all remaining cards to foundations
+  const handleAutoSort = async () => {
+    if (!user) return;
+    setSortBuying(true);
+    const result = await spendGemsOnConsumable(user.id, "hint", user.gems); // Using hint cost pattern
+    // Actually we do a direct deduction
+    if (user.gems < AUTO_SORT_COST) {
+      setSortBuying(false);
+      playInvalid();
+      return;
+    }
+    const { error } = await (await import("@/integrations/supabase/client")).supabase
+      .from("profiles")
+      .update({ gems: user.gems - AUTO_SORT_COST })
+      .eq("user_id", user.id);
+    if (error) {
+      setSortBuying(false);
+      playInvalid();
+      return;
+    }
+    await refreshProfile();
+    // Fill all foundations to 13
+    const newF: Card[][] = [[], [], [], []];
+    const allCards = [...columns.flat()];
+    for (const card of allCards) {
+      const fIdx = SUIT_FOUNDATION_MAP[card.suit];
+      newF[fIdx].push(card);
+    }
+    // Sort each foundation by rank
+    newF.forEach((f) => f.sort((a, b) => rankVal(a.rank) - rankVal(b.rank)));
+    // Merge with existing foundations
+    const mergedF = foundations.map((f, i) => [...f, ...newF[i]]);
+    setFoundations(mergedF);
+    setColumns(Array.from({ length: 7 }, () => []));
+    setSortBuying(false);
+    playFoundation();
   };
 
   const won = foundations.every((f) => f.length === 13);
@@ -308,16 +381,27 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
           </div>
         </div>
 
-        {/* Foundations */}
+        {/* Foundations with (X) buttons */}
         <div className="flex gap-1 sm:gap-1.5 shrink-0">
           {foundations.map((f, i) => (
-            <div key={i} onClick={() => handleFoundationClick(i)} className="cursor-pointer">
-              {f.length > 0 ? (
-                <CardFace card={f[f.length - 1]} small />
-              ) : (
-                <div className="w-9 h-[3.25rem] sm:w-10 sm:h-14 rounded-lg border-2 border-dashed border-primary/30 flex items-center justify-center text-primary/30 text-sm sm:text-lg select-none">
-                  {SUITS[i]}
-                </div>
+            <div key={i} className="relative">
+              <div onClick={() => handleFoundationClick(i)} className="cursor-pointer">
+                {f.length > 0 ? (
+                  <CardFace card={f[f.length - 1]} small />
+                ) : (
+                  <div className="w-9 h-[3.25rem] sm:w-10 sm:h-14 rounded-lg border-2 border-dashed border-primary/30 flex items-center justify-center text-primary/30 text-sm sm:text-lg select-none">
+                    {SUITS[i]}
+                  </div>
+                )}
+              </div>
+              {/* (X) button to return top card to tableau */}
+              {f.length > 0 && (
+                <button
+                  onClick={(e) => { e.stopPropagation(); handleFoundationReturn(i); }}
+                  className="absolute -top-1 -left-1 z-20 w-4 h-4 rounded-full bg-destructive/80 hover:bg-destructive flex items-center justify-center transition-colors shadow-sm"
+                >
+                  <X className="h-2.5 w-2.5 text-destructive-foreground" />
+                </button>
               )}
             </div>
           ))}
@@ -372,6 +456,35 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
           </div>
         ))}
       </div>
+
+      {/* Auto-sort pill */}
+      <AnimatePresence>
+        {showAutoSort && user && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 10 }}
+            className="flex justify-center"
+          >
+            <button
+              onClick={handleAutoSort}
+              disabled={sortBuying || (user.gems < AUTO_SORT_COST)}
+              className={`flex items-center gap-2 rounded-full px-5 py-2 font-display text-xs tracking-wider transition-all shadow-lg ${
+                user.gems >= AUTO_SORT_COST
+                  ? "bg-neon-yellow/10 border border-neon-yellow/40 text-neon-yellow hover:bg-neon-yellow/20"
+                  : "bg-muted/30 border border-border/30 text-muted-foreground cursor-not-allowed"
+              }`}
+            >
+              <span>🃏</span>
+              <span>{sortBuying ? "SORTING..." : "SORT ALL CARDS"}</span>
+              <span className="flex items-center gap-0.5">
+                <Diamond className="h-3 w-3" />
+                {AUTO_SORT_COST}
+              </span>
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Stats bar below board */}
       <div className="flex items-center justify-center gap-2 sm:gap-4 rounded-lg bg-muted/30 px-2 sm:px-4 py-2 whitespace-nowrap text-[10px] sm:text-xs">
