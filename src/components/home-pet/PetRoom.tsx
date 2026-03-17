@@ -928,7 +928,7 @@ export default function PetRoom({ pet, activeItemAnim, onStatTap }: PetRoomProps
                 exit={{ opacity: 0 }}
               >
                 <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6 }}>
-                  <PetAvatar species={pet.species} emoji={pet.emoji} rarity={pet.rarity} size={120} />
+                  <PetAvatar species={pet.species} emoji={pet.emoji} rarity={pet.rarity} size={120} dominantMood={pet.dominantMood} />
                 </motion.div>
 
                 {/* Idle routine overlay */}
