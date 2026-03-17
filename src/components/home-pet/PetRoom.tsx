@@ -9,7 +9,7 @@ interface PetRoomProps {
   onStatTap: (stat: 'nourishment' | 'cleanliness' | 'happiness' | 'rest') => void;
 }
 
-type TimeOfDay = 'morning' | 'afternoon' | 'evening' | 'night';
+export type TimeOfDay = 'morning' | 'afternoon' | 'evening' | 'night';
 type IdleRoutine = 'meditate' | 'brew-tea' | 'read' | 'watch-sunset';
 
 const IDLE_POOLS: Record<TimeOfDay, { routine: IdleRoutine; weight: number }[]> = {
@@ -44,7 +44,7 @@ const IDLE_EMOJI: Record<IdleRoutine, string> = {
   'watch-sunset': '🌅',
 };
 
-function getTimeOfDay(): TimeOfDay {
+export function getTimeOfDay(): TimeOfDay {
   const h = new Date().getHours();
   if (h >= 6 && h < 12) return 'morning';
   if (h < 18) return 'afternoon';
@@ -162,7 +162,7 @@ interface TimePalette {
   moodColor: string;
 }
 
-const PALETTES: Record<TimeOfDay, TimePalette> = {
+export const PALETTES: Record<TimeOfDay, TimePalette> = {
   morning: {
     scene: '#1c1008', wall: '#2a1e0f',
     wallGlow: 'radial-gradient(ellipse 60% 40% at 50% 30%,rgba(255,180,60,0.06) 0%,transparent 70%),radial-gradient(ellipse 30% 50% at 20% 60%,rgba(255,140,40,0.04) 0%,transparent 60%)',
