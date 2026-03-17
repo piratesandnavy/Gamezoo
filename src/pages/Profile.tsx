@@ -203,7 +203,7 @@ export default function Profile() {
             {petEmoji && (
               <Link
                 to="/home-pet"
-                className={`absolute -bottom-2 right-0 h-15 w-10 rounded-full flex items-center justify-center text-xl bg-background border border-border hover:scale-110 transition-transform z-10 ${petNeedsAttention ? "animate-pet-bounce" : ""}`}
+                className={`absolute -bottom-4 -right-1 h-10 w-10 rounded-full flex items-center justify-center text-xl bg-background border border-border hover:scale-110 transition-transform z-10 ${petNeedsAttention ? "animate-pet-bounce" : ""} ${petEmoji.species === "fish" ? "bg-sky-100/20 border-sky-400/40" : ""}`}
                 style={{ boxShadow: `0 0 8px 1px ${SPECIES[petEmoji.species]?.frameGlow ?? "rgba(180,180,180,0.3)"}` }}
                 title="Visit your pet"
               >
