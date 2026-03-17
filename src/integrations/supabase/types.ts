@@ -146,6 +146,30 @@ export type Database = {
         }
         Relationships: []
       }
+      featured_games: {
+        Row: {
+          featured_at: string
+          featured_by: string
+          game_id: string
+          id: string
+          sort_order: number
+        }
+        Insert: {
+          featured_at?: string
+          featured_by: string
+          game_id: string
+          id?: string
+          sort_order?: number
+        }
+        Update: {
+          featured_at?: string
+          featured_by?: string
+          game_id?: string
+          id?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
       game_achievements: {
         Row: {
           achievement_key: string

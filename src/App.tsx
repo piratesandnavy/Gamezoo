@@ -14,7 +14,8 @@ import VipClub from "./pages/VipClub";
 import Profile from "./pages/Profile";
 import GamePage from "./pages/GamePage";
 import NotFound from "./pages/NotFound";
-import AdminBugReports from "./pages/AdminBugReports";
+import AdminDashboard from "./pages/AdminDashboard";
+import { Navigate } from "react-router-dom";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import InvitePage from "./pages/InvitePage";
 import ChallengePage from "./pages/ChallengePage";
@@ -71,7 +72,8 @@ function AppShell({ seasonBanner }: { seasonBanner: string | null }) {
           <Route path="/vip-club" element={<VipClub />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/game/:gameId" element={<GamePage />} />
-          <Route path="/admin/bugs" element={<AdminBugReports />} />
+          <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/admin/bugs" element={<Navigate to="/admin?tab=bugs" replace />} />
           <Route path="/payment-success" element={<PaymentSuccess />} />
           <Route path="/invite/:username" element={<InvitePage />} />
           <Route path="/challenge/:challengeId" element={<ChallengePage />} />
