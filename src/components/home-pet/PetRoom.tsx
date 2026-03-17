@@ -10,6 +10,39 @@ interface PetRoomProps {
 }
 
 type TimeOfDay = 'morning' | 'afternoon' | 'evening' | 'night';
+type IdleRoutine = 'meditate' | 'brew-tea' | 'read' | 'watch-sunset';
+
+const IDLE_POOLS: Record<TimeOfDay, { routine: IdleRoutine; weight: number }[]> = {
+  morning:   [{ routine: 'read', weight: 40 }, { routine: 'brew-tea', weight: 40 }, { routine: 'meditate', weight: 20 }],
+  afternoon: [{ routine: 'read', weight: 30 }, { routine: 'brew-tea', weight: 20 }, { routine: 'meditate', weight: 30 }, { routine: 'watch-sunset', weight: 20 }],
+  evening:   [{ routine: 'watch-sunset', weight: 50 }, { routine: 'meditate', weight: 30 }, { routine: 'brew-tea', weight: 20 }],
+  night:     [{ routine: 'meditate', weight: 50 }, { routine: 'read', weight: 30 }, { routine: 'brew-tea', weight: 20 }],
+};
+
+function pickIdleRoutine(time: TimeOfDay): IdleRoutine {
+  const pool = IDLE_POOLS[time];
+  const total = pool.reduce((s, p) => s + p.weight, 0);
+  let r = Math.random() * total;
+  for (const entry of pool) {
+    r -= entry.weight;
+    if (r <= 0) return entry.routine;
+  }
+  return pool[0].routine;
+}
+
+const IDLE_POSITIONS: Record<IdleRoutine, { top?: string; bottom?: string; left?: string; right?: string }> = {
+  meditate:      { bottom: '33%', right: '16%' },
+  'brew-tea':    { bottom: '33%', right: '10%' },
+  read:          { top: '38%', left: '50%' },
+  'watch-sunset': { top: '36%', left: '46%' },
+};
+
+const IDLE_EMOJI: Record<IdleRoutine, string> = {
+  meditate: '🧘',
+  'brew-tea': '🍵',
+  read: '📖',
+  'watch-sunset': '🌅',
+};
 
 function getTimeOfDay(): TimeOfDay {
   const h = new Date().getHours();
