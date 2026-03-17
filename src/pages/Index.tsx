@@ -496,7 +496,7 @@ export default function Index() {
               { title: "Chrono Drift", emoji: "⏳", genre: "Puzzle RPG", status: "Early Access — May 2026" },
             ].map((g) => (
               <div key={g.title} className="w-[260px] shrink-0 rounded-xl gradient-card border border-accent/20 p-5 relative overflow-hidden group">
-                <div className="absolute inset-0 bg-background/60 backdrop-blur-[2px] z-10 flex items-center justify-center">
+                <div className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
                   <Lock className="h-6 w-6 text-accent/60" />
                 </div>
                 <div className="space-y-2">
