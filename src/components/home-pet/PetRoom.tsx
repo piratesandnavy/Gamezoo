@@ -9,7 +9,7 @@ interface PetRoomProps {
   onStatTap: (stat: 'nourishment' | 'cleanliness' | 'happiness' | 'rest') => void;
 }
 
-type TimeOfDay = 'morning' | 'afternoon' | 'evening' | 'night';
+export type TimeOfDay = 'morning' | 'afternoon' | 'evening' | 'night';
 type IdleRoutine = 'meditate' | 'brew-tea' | 'read' | 'watch-sunset';
 
 const IDLE_POOLS: Record<TimeOfDay, { routine: IdleRoutine; weight: number }[]> = {
