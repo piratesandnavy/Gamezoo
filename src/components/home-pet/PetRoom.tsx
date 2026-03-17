@@ -162,7 +162,7 @@ interface TimePalette {
   moodColor: string;
 }
 
-const PALETTES: Record<TimeOfDay, TimePalette> = {
+export const PALETTES: Record<TimeOfDay, TimePalette> = {
   morning: {
     scene: '#1c1008', wall: '#2a1e0f',
     wallGlow: 'radial-gradient(ellipse 60% 40% at 50% 30%,rgba(255,180,60,0.06) 0%,transparent 70%),radial-gradient(ellipse 30% 50% at 20% 60%,rgba(255,140,40,0.04) 0%,transparent 60%)',
