@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useHomePet } from '@/components/home-pet/useHomePet';
 import type { PetStage } from '@/components/home-pet/useHomePet';
 import NamingCeremony from '@/components/home-pet/NamingCeremony';
-import PetRoom from '@/components/home-pet/PetRoom';
+import PetRoom, { StatRing, STAT_RING_META } from '@/components/home-pet/PetRoom';
 import PetShareCard from '@/components/home-pet/PetShareCard';
 import RareMoodEvent from '@/components/home-pet/RareMoodEvent';
 import PetStickerGenerator from '@/components/home-pet/PetStickerGenerator';
@@ -182,6 +182,22 @@ export default function HomePet() {
             activeItemAnim={activeItemAnim}
             onStatTap={handleStatTap}
           />
+
+          {/* Stat controls below pet window */}
+          {pet.stage !== 'dormant' && !pet.hibernationStart && (
+            <div className="max-w-md mx-auto flex justify-center gap-2 mt-3">
+              {STAT_RING_META.map(sm => (
+                <StatRing
+                  key={sm.key}
+                  value={{ nourishment: pet.nourishmentValue, happiness: pet.happinessValue, cleanliness: pet.cleanlinessValue, rest: pet.restValue }[sm.key]}
+                  emoji={sm.emoji}
+                  color={sm.color}
+                  label={sm.label}
+                  onTap={() => handleStatTap(sm.key)}
+                />
+              ))}
+            </div>
+          )}
         </div>
       )}
 

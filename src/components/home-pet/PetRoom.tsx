@@ -358,7 +358,7 @@ const STARS = [
   { top: 42, left: 130, s: 2, dur: 2.4, d: 0.7 }, { top: 22, left: 240, s: 1.5, dur: 3.8, d: 1.2 },
 ];
 
-const STAT_RING_META = [
+export const STAT_RING_META = [
   { key: 'nourishment' as const, emoji: '🍗', label: 'Feed', color: 'hsl(25 80% 55%)' },
   { key: 'happiness' as const, emoji: '🎾', label: 'Play', color: 'hsl(45 80% 55%)' },
   { key: 'cleanliness' as const, emoji: '🛁', label: 'Bathe', color: 'hsl(195 70% 55%)' },
@@ -367,7 +367,7 @@ const STAT_RING_META = [
 
 /* ====== SUB-COMPONENTS ====== */
 
-function StatRing({ value, emoji, color, onTap, label }: {
+export function StatRing({ value, emoji, color, onTap, label }: {
   value: number; emoji: string; color: string; onTap: () => void; label: string;
 }) {
   const radius = 28;
@@ -1009,16 +1009,7 @@ export default function PetRoom({ pet, activeItemAnim, onStatTap }: PetRoomProps
             </div>
           )}
 
-          {/* Stat rings */}
-          {showStats && (
-            <div className="absolute bottom-3 left-0 right-0 flex justify-center gap-2 z-[15]">
-              {STAT_RING_META.map(sm => (
-                <StatRing key={sm.key}
-                  value={{ nourishment: pet.nourishmentValue, happiness: pet.happinessValue, cleanliness: pet.cleanlinessValue, rest: pet.restValue }[sm.key]}
-                  emoji={sm.emoji} color={sm.color} label={sm.label} onTap={() => onStatTap(sm.key)} />
-              ))}
-            </div>
-          )}
+          {/* Stat rings moved to HomePet.tsx below the pet window */}
 
         </div>
       </div>
