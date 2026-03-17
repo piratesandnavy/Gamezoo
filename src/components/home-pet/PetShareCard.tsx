@@ -4,6 +4,8 @@ import { toPng } from 'html-to-image';
 import { X, Share2, Copy, Check, Download } from 'lucide-react';
 import type { HomePetState } from './useHomePet';
 import { getTimeOfDay, PALETTES } from './PetRoom';
+import PixelAnimal from '@/components/collectibles/PixelAnimal';
+import { getAnimalById } from '@/lib/pixel-animals';
 
 interface PetShareCardProps {
   pet: HomePetState;
