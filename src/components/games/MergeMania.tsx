@@ -128,17 +128,19 @@ export default function MergeMania({ onGameOver }: GameComponentProps) {
         ))}
       </div>
       {/* Mobile: arrows + label in one row; Desktop: just label */}
-      <div className="flex items-center gap-2">
-        <div className="flex gap-1.5 sm:hidden">
-          <ArrowBtn dir="up"><ChevronUp size={iconSize} /></ArrowBtn>
-          <ArrowBtn dir="left"><ChevronLeft size={iconSize} /></ArrowBtn>
+      {!gameOver && (
+        <div className="flex items-center gap-2">
+          <div className="flex gap-1.5 sm:hidden">
+            <ArrowBtn dir="up"><ChevronUp size={iconSize} /></ArrowBtn>
+            <ArrowBtn dir="left"><ChevronLeft size={iconSize} /></ArrowBtn>
+          </div>
+          <p className="text-muted-foreground text-xs"><span className="hidden sm:inline">Arrow keys to slide</span><span className="sm:hidden">Tap arrows to slide</span></p>
+          <div className="flex gap-1.5 sm:hidden">
+            <ArrowBtn dir="down"><ChevronDown size={iconSize} /></ArrowBtn>
+            <ArrowBtn dir="right"><ChevronRight size={iconSize} /></ArrowBtn>
+          </div>
         </div>
-        <p className="text-muted-foreground text-xs"><span className="hidden sm:inline">Arrow keys to slide</span><span className="sm:hidden">Tap arrows to slide</span></p>
-        <div className="flex gap-1.5 sm:hidden">
-          <ArrowBtn dir="down"><ChevronDown size={iconSize} /></ArrowBtn>
-          <ArrowBtn dir="right"><ChevronRight size={iconSize} /></ArrowBtn>
-        </div>
-      </div>
+      )}
       {gameOver && (
         <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-center space-y-2">
           <p className="font-display text-lg text-foreground">Game Over!</p>
