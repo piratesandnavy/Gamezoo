@@ -166,6 +166,11 @@ export default function HomePet() {
           />
         </div>
       )}
+
+      {/* Share card modal */}
+      {pet.namingComplete && (
+        <PetShareCard pet={pet} open={shareOpen} onClose={() => setShareOpen(false)} />
+      )}
     </div>
   );
 }
