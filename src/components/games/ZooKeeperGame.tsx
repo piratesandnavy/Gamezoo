@@ -698,66 +698,63 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
         )}
       </AnimatePresence>
 
-      {/* Stat bars (hide when game over) */}
+      {/* Ring Stats + Actions (hide when game over) */}
       {!gameOver && (
-        <div className="w-full flex flex-col gap-1.5">
-          {STAT_META.map(sm => {
+        <div className="grid grid-cols-2 gap-3 w-full">
+          {STAT_META.map((sm, i) => {
             const val = stats[sm.key];
             const pct = Math.max(0, Math.min(100, val));
-            const barColor = pct < 25 ? sm.colors[0] : pct < 50 ? sm.colors[1] : sm.colors[2];
+            const ringColor = pct < 25 ? sm.colors[0] : pct < 50 ? sm.colors[1] : sm.colors[2];
             const isDanger = dangerStats.has(sm.key);
-            return (
-              <div key={sm.key} className="flex items-center gap-2">
-                <span className="text-sm w-5 text-center">{sm.emoji}</span>
-                <div className="flex-1 h-3 rounded-full bg-muted/40 overflow-hidden relative">
-                  <motion.div
-                    className={`h-full rounded-full transition-colors ${isDanger ? "animate-pulse" : ""}`}
-                    style={{ width: `${pct}%`, backgroundColor: barColor }}
-                    layout
-                    transition={{ type: "spring", stiffness: 200, damping: 25 }}
-                  />
-                </div>
-                <span className={`text-[10px] font-mono w-8 text-right ${isDanger ? "text-destructive font-bold" : "text-muted-foreground"}`}>
-                  {Math.round(pct)}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Action buttons (hide when game over) */}
-      {!gameOver && (
-        <div className="grid grid-cols-2 gap-2 w-full">
-          {ACTIONS.map(action => {
+            const action = ACTIONS[i];
             const cd = cooldowns[action.id] || 0;
             const remaining = Math.max(0, cd - now);
             const onCooldown = remaining > 0;
             const disabled = onCooldown || (sleeping && action.id !== "sleep");
-            const cdPct = onCooldown ? (remaining / action.cooldown) * 100 : 0;
+            const radius = 36;
+            const circumference = 2 * Math.PI * radius;
+            const offset = circumference - (pct / 100) * circumference;
 
             return (
               <motion.button
-                key={action.id}
+                key={sm.key}
                 whileTap={disabled ? {} : { scale: 0.93 }}
-                onClick={() => doAction(action)}
+                onClick={() => !disabled && doAction(action)}
                 disabled={disabled}
                 className={`
-                  relative flex items-center justify-center gap-2 rounded-xl border py-3 px-4 font-display text-sm tracking-wider transition-all overflow-hidden
+                  relative flex flex-col items-center justify-center rounded-xl border py-3 px-2 transition-all
                   ${disabled
-                    ? "bg-muted/20 border-border/30 text-muted-foreground cursor-not-allowed"
-                    : "bg-card/80 border-border/50 text-foreground hover:border-primary/50 hover:bg-accent/30 active:bg-accent/50"
+                    ? "bg-muted/20 border-border/30 cursor-not-allowed opacity-60"
+                    : "bg-card/80 border-border/50 hover:border-primary/50 active:bg-accent/50 cursor-pointer"
                   }
                 `}
               >
-                {onCooldown && (
-                  <div
-                    className="absolute inset-0 bg-muted/30 pointer-events-none"
-                    style={{ width: `${cdPct}%` }}
+                <svg width="84" height="84" viewBox="0 0 84 84" className="drop-shadow-sm">
+                  <circle cx="42" cy="42" r={radius} fill="none" stroke="hsl(230 20% 18%)" strokeWidth="7" />
+                  <circle
+                    cx="42" cy="42" r={radius}
+                    fill="none"
+                    stroke={ringColor}
+                    strokeWidth="7"
+                    strokeLinecap="round"
+                    strokeDasharray={circumference}
+                    strokeDashoffset={offset}
+                    transform="rotate(-90 42 42)"
+                    className={`transition-all duration-500 ${isDanger ? "animate-pulse" : ""}`}
+                    style={{ filter: `drop-shadow(0 0 4px ${ringColor})` }}
                   />
+                </svg>
+                <span className="absolute text-2xl" style={{ top: "calc(50% - 10px)", left: "50%", transform: "translate(-50%, -50%)" }}>
+                  {sm.emoji}
+                </span>
+                <span className={`text-[10px] font-mono mt-1 ${isDanger ? "text-destructive font-bold" : "text-muted-foreground"}`}>
+                  {Math.round(pct)}%
+                </span>
+                {onCooldown && (
+                  <span className="absolute bottom-1 text-[8px] text-muted-foreground font-mono">
+                    {(remaining / 1000).toFixed(1)}s
+                  </span>
                 )}
-                <span className="text-lg relative z-10">{action.emoji}</span>
-                <span className="relative z-10">{action.label}</span>
               </motion.button>
             );
           })}

@@ -1,6 +1,6 @@
 import { useMyChallenges, useChallenge, type Challenge } from "@/hooks/use-challenge";
 import { useAuth } from "@/lib/auth-context";
-import { Swords, Clock, Trophy, Gem, Loader2, ArrowRight, X, Trash2, Bell } from "lucide-react";
+import { Swords, Clock, Trophy, Gem, Loader2, ArrowRight, X, Trash2, Bell, Share2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { GAMES } from "@/lib/games-data";
 import { useEffect, useState } from "react";
@@ -48,9 +48,21 @@ function ChallengeRow({ c, userId, onCancel, onDelete }: { c: Challenge; userId:
   const canCancel = c.status === "open" && isChallenger;
   const canRemind = c.status === "accepted" && theirScore === null && myScore !== null;
   const canDelete = c.status === "completed";
+  const canForward = c.status === "open" || c.status === "accepted";
 
   const handleRemind = () => {
     toast.success("Reminder sent! 🔔", { description: `${opponentName || "Your opponent"} will be nudged to play.` });
+  };
+
+  const handleForward = async () => {
+    const url = `${window.location.origin}/game/${c.game_id}?challenge=${c.id}`;
+    const text = `Challenge me in ${game?.title || "a game"} on GameZoo! Wager: ${c.wager_gems} gems 💎`;
+    if (navigator.share) {
+      try { await navigator.share({ title: "GameZoo Challenge", text, url }); } catch {}
+    } else {
+      await navigator.clipboard.writeText(`${text}\n${url}`);
+      toast.success("Challenge link copied!");
+    }
   };
 
   return (
@@ -97,6 +109,17 @@ function ChallengeRow({ c, userId, onCancel, onDelete }: { c: Challenge; userId:
             title="Remind opponent"
           >
             <Bell className="h-3.5 w-3.5" />
+          </Button>
+        )}
+        {canForward && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-6 w-6 text-primary hover:text-primary/80 hover:bg-primary/10"
+            onClick={handleForward}
+            title="Forward challenge"
+          >
+            <Share2 className="h-3.5 w-3.5" />
           </Button>
         )}
         {canDelete && (

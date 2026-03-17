@@ -15,7 +15,7 @@ import {
   Sword, Shield, Trophy, Target, Zap, Flame, Crown, Dice1,
   Crosshair, Heart, Star, Rocket, Ghost, Skull, Gem, Bug,
   Puzzle, Joystick, Timer, Bomb, Wand2, Swords, CircleDot, Hexagon,
-  ArrowUpDown, Search, X as XIcon, EyeOff,
+  ArrowUpDown, Search, X as XIcon, EyeOff, Lock,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -51,7 +51,7 @@ export default function Index() {
   const { scrollY } = useScroll();
   const dailyY = useTransform(scrollY, [0, 150], [-20, 0]);
   const dailyOpacity = useTransform(scrollY, [0, 120], [0.5, 1]);
-  const [sortBy, setSortBy] = useState<SortOption>("rating");
+  const [sortBy, setSortBy] = useState<SortOption>("popular");
   const [popularSortIndex, setPopularSortIndex] = useState(0);
   const [visibleCount, setVisibleCount] = useState(6);
   const [searchQuery, setSearchQuery] = useState("");
@@ -157,7 +157,7 @@ export default function Index() {
 
   const topChartOptions = useMemo(() => {
     const categories = [...new Set(GAMES.map(g => getCategory(g)))].slice(0, 8);
-    return ["plays", "rating", ...categories] as const;
+    return ["rating", "plays", ...categories] as const;
   }, []);
 
   const popularSortKey = topChartOptions[popularSortIndex % topChartOptions.length];
@@ -481,6 +481,40 @@ export default function Index() {
           </div>
         )}
       </section>
+      )}
+
+      {/* Ultra Early Access Teaser */}
+      {!searchQuery && (
+        <section className="container pb-12">
+          <div className="mb-4 flex items-center gap-2">
+            <Crown className="h-5 w-5 text-accent" />
+            <h2 className="font-display text-base sm:text-xl font-bold tracking-wide text-foreground">COMING SOON TO ULTRA</h2>
+          </div>
+          <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-hide">
+            {[
+              { title: "Void Arena", emoji: "🕳️", genre: "Battle Royale", status: "Early Access — April 2026" },
+              { title: "Chrono Drift", emoji: "⏳", genre: "Puzzle RPG", status: "Early Access — May 2026" },
+            ].map((g) => (
+              <div key={g.title} className="w-[260px] shrink-0 rounded-xl gradient-card border border-accent/20 p-5 relative overflow-hidden group">
+                <div className="absolute inset-0 bg-background/60 backdrop-blur-[2px] z-10 flex items-center justify-center">
+                  <Lock className="h-6 w-6 text-accent/60" />
+                </div>
+                <div className="space-y-2">
+                  <span className="text-4xl">{g.emoji}</span>
+                  <div className="flex items-center gap-2">
+                    <h3 className="font-display text-sm font-bold tracking-wide text-foreground">{g.title}</h3>
+                    <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[8px] font-display tracking-widest text-accent">ULTRA</span>
+                  </div>
+                  <p className="text-[10px] text-muted-foreground">{g.genre} • {g.status}</p>
+                </div>
+              </div>
+            ))}
+            <Link to="/subscribe" className="w-[180px] shrink-0 rounded-xl border border-dashed border-accent/30 flex flex-col items-center justify-center gap-2 p-5 hover:bg-accent/5 transition-colors">
+              <Crown className="h-8 w-8 text-accent/50" />
+              <span className="font-display text-xs tracking-widest text-accent/70">GO ULTRA</span>
+            </Link>
+          </div>
+        </section>
       )}
 
       <section className="container pb-16 space-y-4 max-w-2xl mx-auto">
