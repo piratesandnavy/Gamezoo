@@ -1,13 +1,14 @@
-import { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getRecentGamesFromStorage } from "@/hooks/use-game-session";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import { useAuth } from "@/lib/auth-context";
-import { GAMES, getCategory } from "@/lib/games-data";
+import { GAMES, getCategory, type Game } from "@/lib/games-data";
 import GameCard from "@/components/GameCard";
 import SuggestGameForm from "@/components/SuggestGameForm";
 import BugReportForm from "@/components/BugReportForm";
 import DailyChallenge from "@/components/DailyChallenge";
+import { useTypewriterPhrases } from "@/hooks/use-typewriter";
 
 
 import {
@@ -79,6 +80,26 @@ function BannerPill() {
         </motion.span>
       </AnimatePresence>
     </motion.div>
+  );
+}
+
+const HERO_PHRASES = [
+  "Your central hub for internet's weirdest games.",
+  "One account, one subscription, endless fun.",
+  "Track your progress across every game.",
+];
+
+function HeroSubtitle() {
+  const display = useTypewriterPhrases(HERO_PHRASES, 35, 2500);
+  return (
+    <motion.p
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.2, duration: 0.5 }}
+      className="mx-auto max-w-lg text-muted-foreground h-6"
+    >
+      {display}<span className="animate-pulse">|</span>
+    </motion.p>
   );
 }
 
@@ -274,14 +295,7 @@ export default function Index() {
             </span>
           </motion.h1>
 
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.5 }}
-            className="mx-auto max-w-lg text-muted-foreground"
-          >
-            Your central hub for internet's weirdest games. One account, one subscription, endless fun. Track your progress across every game.
-          </motion.p>
+          <HeroSubtitle />
 
 
           {!isAuthenticated && (

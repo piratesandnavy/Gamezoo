@@ -4,9 +4,10 @@ import { SPECIES } from "@/components/home-pet/species-config";
 import { useAuth } from "@/lib/auth-context";
 import PixelAnimal from "@/components/collectibles/PixelAnimal";
 import { getAnimalById, RARITY_CONFIG } from "@/lib/pixel-animals";
-import { supabase } from "@/integrations/supabase/client";
 import { Navigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
+import { supabase } from "@/integrations/supabase/client";
+import { useQuery } from "@tanstack/react-query";
 import {
   Calendar,
   Crown,
@@ -70,6 +71,22 @@ export default function Profile() {
   const gemShopData = useGemShopData();
   const [petEmoji, setPetEmoji] = useState<{ emoji: string; species: string } | null>(null);
   const [petNeedsAttention, setPetNeedsAttention] = useState(false);
+
+  // Admin check
+  const { data: isAdmin } = useQuery({
+    queryKey: ["is-admin", user?.id],
+    enabled: !!user?.id,
+    staleTime: 5 * 60 * 1000,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user!.id)
+        .eq("role", "admin")
+        .maybeSingle();
+      return !!data;
+    },
+  });
 
   useEffect(() => {
     if (!user) return;
@@ -202,7 +219,7 @@ export default function Profile() {
             {petEmoji && (
               <Link
                 to="/home-pet"
-                className={`absolute -bottom-2 right-0 h-15 w-10 rounded-full flex items-center justify-center text-xl bg-background border border-border hover:scale-110 transition-transform z-10 ${petNeedsAttention ? "animate-pet-bounce" : ""}`}
+                className={`absolute -bottom-4 -right-1 h-10 w-10 rounded-full flex items-center justify-center text-xl bg-background border border-border hover:scale-110 transition-transform z-10 ${petNeedsAttention ? "animate-pet-bounce" : ""} ${petEmoji.species === "fish" ? "bg-sky-100/20 border-sky-400/40" : ""}`}
                 style={{ boxShadow: `0 0 8px 1px ${SPECIES[petEmoji.species]?.frameGlow ?? "rgba(180,180,180,0.3)"}` }}
                 title="Visit your pet"
               >
@@ -300,6 +317,15 @@ export default function Profile() {
                     )}
                   </div>
                 </div>
+                {isAdmin && (
+                  <div className="mt-3 pt-3 border-t border-border/30">
+                    <Link to="/admin">
+                      <Button size="sm" variant="outline" className="font-display text-[10px] tracking-widest h-7 border-destructive/40 text-destructive hover:bg-destructive/10 gap-1">
+                        <ShieldCheck className="h-3 w-3" /> ADMIN
+                      </Button>
+                    </Link>
+                  </div>
+                )}
               </>
             )}
           </div>

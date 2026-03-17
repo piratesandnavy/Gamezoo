@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect, useMemo } from "react";
+import React, { useState, useCallback, useRef, useEffect, useMemo } from "react";
 import { useParams, Navigate, Link, useLocation, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/lib/auth-context";
 import { GAMES } from "@/lib/games-data";
@@ -213,6 +213,83 @@ const GAME_COMPONENTS: Record<string, React.ComponentType<GameComponentProps>> =
   "code-cracker": CodeCrackerGame,
   "zoo-keeper": ZooKeeperGame,
 };
+
+/* Admin section with bug reports */
+function AdminGameSection({ gameId, gameTitle, isGameHidden, toggleHideMutation }: {
+  gameId: string; gameTitle: string; isGameHidden: boolean | undefined;
+  toggleHideMutation: { mutate: () => void; isPending: boolean };
+}) {
+  const { data: bugReports } = useQuery({
+    queryKey: ["admin-bug-reports", gameTitle],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("bug_reports")
+        .select("*")
+        .eq("game_name", gameTitle)
+        .order("created_at", { ascending: false })
+        .limit(20);
+      return data ?? [];
+    },
+  });
+  const scrollRef = React.useRef<HTMLDivElement>(null);
+
+  return (
+    <div className="space-y-3">
+      <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <ShieldAlert className="h-4 w-4 text-destructive" />
+          <span className="font-display text-xs tracking-wider text-destructive">ADMIN</span>
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => toggleHideMutation.mutate()}
+          disabled={toggleHideMutation.isPending}
+          className={`font-display text-xs tracking-wider gap-1.5 ${
+            isGameHidden
+              ? "border-primary/40 text-primary hover:bg-primary/10"
+              : "border-destructive/40 text-destructive hover:bg-destructive/10"
+          }`}
+        >
+          {isGameHidden ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+          {isGameHidden ? "UNHIDE GAME" : "HIDE GAME"}
+        </Button>
+      </div>
+
+      {/* Bug report cards — swipeable */}
+      {bugReports && bugReports.length > 0 && (
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2">
+            <Bug className="h-3.5 w-3.5 text-destructive" />
+            <span className="font-display text-[10px] tracking-wider text-destructive">{bugReports.length} BUG REPORT{bugReports.length !== 1 ? "S" : ""}</span>
+          </div>
+          <div ref={scrollRef} className="flex gap-2 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-1">
+            {bugReports.map((report) => (
+              <div
+                key={report.id}
+                className="w-[260px] shrink-0 snap-start rounded-lg border border-border/40 bg-muted/20 p-3 space-y-1.5"
+              >
+                <div className="flex items-center justify-between">
+                  <span className={`rounded-full px-2 py-0.5 text-[8px] font-display tracking-widest ${
+                    report.status === "new" ? "bg-neon-yellow/20 text-neon-yellow" :
+                    report.status === "confirmed" ? "bg-primary/20 text-primary" :
+                    report.status === "fixed" ? "bg-neon-green/20 text-neon-green" :
+                    "bg-muted text-muted-foreground"
+                  }`}>{report.status.toUpperCase()}</span>
+                  <span className="text-[9px] text-muted-foreground">{new Date(report.created_at).toLocaleDateString()}</span>
+                </div>
+                <p className="text-xs text-foreground line-clamp-3">{report.description}</p>
+                {report.screenshot_url && (
+                  <img src={report.screenshot_url} alt="Bug screenshot" className="w-full h-16 object-cover rounded border border-border/20" />
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function GamePage() {
   const { gameId } = useParams();
@@ -672,44 +749,25 @@ export default function GamePage() {
                   )}
                 </div>
               </div>
-              <BugReportForm defaultGameName={game.title} />
               <ShareButton gameTitle={game.title} gameId={game.id} autoOpenChallenge={openChallenge} />
+              <BugReportForm defaultGameName={game.title} />
             </div>
           )}
         </div>
 
-        {/* Bug Report & Share */}
+        {/* Share & Bug Report */}
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="flex-1 min-w-0">
-            <BugReportForm defaultGameName={game.title} />
+            <ShareButton gameTitle={game.title} gameId={game.id} autoOpenChallenge={openChallenge} />
           </div>
           <div className="flex-1 min-w-0">
-            <ShareButton gameTitle={game.title} gameId={game.id} autoOpenChallenge={openChallenge} />
+            <BugReportForm defaultGameName={game.title} />
           </div>
         </div>
 
         {/* Admin Controls */}
         {isAdmin && (
-          <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <ShieldAlert className="h-4 w-4 text-destructive" />
-              <span className="font-display text-xs tracking-wider text-destructive">ADMIN</span>
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => toggleHideMutation.mutate()}
-              disabled={toggleHideMutation.isPending}
-              className={`font-display text-xs tracking-wider gap-1.5 ${
-                isGameHidden
-                  ? "border-primary/40 text-primary hover:bg-primary/10"
-                  : "border-destructive/40 text-destructive hover:bg-destructive/10"
-              }`}
-            >
-              {isGameHidden ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
-              {isGameHidden ? "UNHIDE GAME" : "HIDE GAME"}
-            </Button>
-          </div>
+          <AdminGameSection gameId={gameId!} gameTitle={game.title} isGameHidden={isGameHidden} toggleHideMutation={toggleHideMutation} />
         )}
       </div>
 
