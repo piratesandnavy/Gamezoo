@@ -364,6 +364,7 @@ export type Database = {
       }
       home_pets: {
         Row: {
+          all_stats_interacted: Json | null
           bathe_lifetime: number | null
           bathe_today: number | null
           best_streak: number | null
@@ -372,14 +373,18 @@ export type Database = {
           collectible_id: string | null
           created_at: string | null
           current_streak: number | null
+          dominant_mood: string | null
           emoji: string
           feed_lifetime: number | null
           feed_today: number | null
+          games_played_count: number
           happiness_updated_at: string | null
           happiness_value: number | null
+          hibernation_start: string | null
           id: string
           interaction_day_reset: string | null
           last_visit: string | null
+          mutation_traits: Json | null
           name: string | null
           naming_complete: boolean | null
           next_rare_mood: string | null
@@ -395,9 +400,11 @@ export type Database = {
           rest_value: number | null
           room_items: string[] | null
           species: string
+          stage: string
           user_id: string
         }
         Insert: {
+          all_stats_interacted?: Json | null
           bathe_lifetime?: number | null
           bathe_today?: number | null
           best_streak?: number | null
@@ -406,14 +413,18 @@ export type Database = {
           collectible_id?: string | null
           created_at?: string | null
           current_streak?: number | null
+          dominant_mood?: string | null
           emoji: string
           feed_lifetime?: number | null
           feed_today?: number | null
+          games_played_count?: number
           happiness_updated_at?: string | null
           happiness_value?: number | null
+          hibernation_start?: string | null
           id?: string
           interaction_day_reset?: string | null
           last_visit?: string | null
+          mutation_traits?: Json | null
           name?: string | null
           naming_complete?: boolean | null
           next_rare_mood?: string | null
@@ -429,9 +440,11 @@ export type Database = {
           rest_value?: number | null
           room_items?: string[] | null
           species: string
+          stage?: string
           user_id: string
         }
         Update: {
+          all_stats_interacted?: Json | null
           bathe_lifetime?: number | null
           bathe_today?: number | null
           best_streak?: number | null
@@ -440,14 +453,18 @@ export type Database = {
           collectible_id?: string | null
           created_at?: string | null
           current_streak?: number | null
+          dominant_mood?: string | null
           emoji?: string
           feed_lifetime?: number | null
           feed_today?: number | null
+          games_played_count?: number
           happiness_updated_at?: string | null
           happiness_value?: number | null
+          hibernation_start?: string | null
           id?: string
           interaction_day_reset?: string | null
           last_visit?: string | null
+          mutation_traits?: Json | null
           name?: string | null
           naming_complete?: boolean | null
           next_rare_mood?: string | null
@@ -463,6 +480,7 @@ export type Database = {
           rest_value?: number | null
           room_items?: string[] | null
           species?: string
+          stage?: string
           user_id?: string
         }
         Relationships: [

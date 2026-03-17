@@ -1,19 +1,57 @@
-import { useEffect } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useHomePet } from '@/components/home-pet/useHomePet';
+import type { PetStage } from '@/components/home-pet/useHomePet';
 import NamingCeremony from '@/components/home-pet/NamingCeremony';
 import PetRoom from '@/components/home-pet/PetRoom';
+import { playLevelUp } from '@/lib/game-sounds';
+import { ArrowLeft } from 'lucide-react';
+import { Link } from 'react-router-dom';
+
+const STAGE_CELEBRATION: Record<PetStage, { title: string; subtitle: string; emoji: string }> = {
+  dormant: { title: '', subtitle: '', emoji: '' },
+  awake: { title: 'AWAKENED!', subtitle: 'Your companion has come alive!', emoji: '✨' },
+  playful: { title: 'PLAYFUL!', subtitle: 'All senses unlocked. The bond grows.', emoji: '🎉' },
+  bonded: { title: 'BONDED!', subtitle: 'A true companion. Inseparable.', emoji: '💎' },
+};
 
 export default function HomePet() {
-  const { pet, loading, error, namePet, isAuthenticated } = useHomePet();
+  const {
+    pet, loading, error, namePet,
+    interactStat, checkAwakening, wakeFromHibernation,
+    activeItemAnim, isAuthenticated,
+  } = useHomePet();
   const navigate = useNavigate();
+  const [celebration, setCelebration] = useState<PetStage | null>(null);
 
   useEffect(() => {
     if (!loading && !isAuthenticated) {
       navigate('/login');
     }
   }, [loading, isAuthenticated, navigate]);
+
+  // Check awakening on mount
+  useEffect(() => {
+    if (pet && pet.stage === 'dormant') {
+      checkAwakening().then(newStage => {
+        if (newStage) {
+          setCelebration(newStage);
+          playLevelUp();
+        }
+      });
+    }
+  }, [pet?.stage]);
+
+  const handleStatTap = useCallback(async (stat: 'nourishment' | 'cleanliness' | 'happiness' | 'rest') => {
+    const newStage = await interactStat(stat);
+    if (newStage) {
+      setCelebration(newStage as PetStage);
+      playLevelUp();
+    }
+  }, [interactStat]);
+
+  const dismissCelebration = useCallback(() => setCelebration(null), []);
 
   if (loading) {
     return (
@@ -35,7 +73,7 @@ export default function HomePet() {
 
   return (
     <div className="min-h-screen pb-8">
-      {/* Naming ceremony overlay — shows if pet hasn't been named yet */}
+      {/* Naming ceremony overlay */}
       <AnimatePresence>
         {!pet.namingComplete && (
           <NamingCeremony
@@ -47,10 +85,76 @@ export default function HomePet() {
         )}
       </AnimatePresence>
 
-      {/* Main room — visible after naming */}
+      {/* Stage celebration overlay */}
+      <AnimatePresence>
+        {celebration && (
+          <motion.div
+            className="fixed inset-0 z-50 flex flex-col items-center justify-center"
+            style={{ background: 'hsl(230 25% 5% / 0.95)' }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={dismissCelebration}
+          >
+            <motion.span
+              className="text-6xl mb-4"
+              initial={{ scale: 0 }}
+              animate={{ scale: [0, 1.3, 1] }}
+              transition={{ type: 'spring', stiffness: 200, damping: 12 }}
+            >
+              {STAGE_CELEBRATION[celebration].emoji}
+            </motion.span>
+            <motion.h2
+              className="font-display text-2xl tracking-widest text-primary"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+            >
+              {STAGE_CELEBRATION[celebration].title}
+            </motion.h2>
+            <motion.p
+              className="text-sm text-muted-foreground mt-2"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.6 }}
+            >
+              {STAGE_CELEBRATION[celebration].subtitle}
+            </motion.p>
+            <motion.p
+              className="text-[10px] text-muted-foreground/40 mt-6 font-display tracking-widest"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 1.5 }}
+            >
+              TAP TO CONTINUE
+            </motion.p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Main room */}
       {pet.namingComplete && (
-        <div className="pt-4 px-4">
-          <PetRoom pet={pet} />
+        <div className="pt-2 px-4">
+          {/* Back nav */}
+          <div className="max-w-md mx-auto mb-2 flex items-center">
+            <Link
+              to="/profile"
+              className="flex items-center gap-1 text-muted-foreground hover:text-foreground text-xs font-display tracking-wider"
+            >
+              <ArrowLeft className="h-3 w-3" /> PROFILE
+            </Link>
+            {pet.name && (
+              <span className="ml-auto text-xs font-display tracking-widest text-muted-foreground/50">
+                {pet.name}
+              </span>
+            )}
+          </div>
+
+          <PetRoom
+            pet={pet}
+            activeItemAnim={activeItemAnim}
+            onStatTap={handleStatTap}
+          />
         </div>
       )}
     </div>
