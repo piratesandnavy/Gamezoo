@@ -25,6 +25,7 @@ export default function HomePet() {
   } = useHomePet();
   const navigate = useNavigate();
   const [celebration, setCelebration] = useState<PetStage | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
 
   useEffect(() => {
     if (!loading && !isAuthenticated) {
