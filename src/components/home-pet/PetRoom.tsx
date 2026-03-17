@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import PetAvatar from './PetAvatar';
 import type { HomePetState } from './useHomePet';
@@ -10,6 +10,39 @@ interface PetRoomProps {
 }
 
 type TimeOfDay = 'morning' | 'afternoon' | 'evening' | 'night';
+type IdleRoutine = 'meditate' | 'brew-tea' | 'read' | 'watch-sunset';
+
+const IDLE_POOLS: Record<TimeOfDay, { routine: IdleRoutine; weight: number }[]> = {
+  morning:   [{ routine: 'read', weight: 40 }, { routine: 'brew-tea', weight: 40 }, { routine: 'meditate', weight: 20 }],
+  afternoon: [{ routine: 'read', weight: 30 }, { routine: 'brew-tea', weight: 20 }, { routine: 'meditate', weight: 30 }, { routine: 'watch-sunset', weight: 20 }],
+  evening:   [{ routine: 'watch-sunset', weight: 50 }, { routine: 'meditate', weight: 30 }, { routine: 'brew-tea', weight: 20 }],
+  night:     [{ routine: 'meditate', weight: 50 }, { routine: 'read', weight: 30 }, { routine: 'brew-tea', weight: 20 }],
+};
+
+function pickIdleRoutine(time: TimeOfDay): IdleRoutine {
+  const pool = IDLE_POOLS[time];
+  const total = pool.reduce((s, p) => s + p.weight, 0);
+  let r = Math.random() * total;
+  for (const entry of pool) {
+    r -= entry.weight;
+    if (r <= 0) return entry.routine;
+  }
+  return pool[0].routine;
+}
+
+const IDLE_POSITIONS: Record<IdleRoutine, { top?: string; bottom?: string; left?: string; right?: string }> = {
+  meditate:      { bottom: '33%', right: '16%' },
+  'brew-tea':    { bottom: '33%', right: '10%' },
+  read:          { top: '38%', left: '50%' },
+  'watch-sunset': { top: '36%', left: '46%' },
+};
+
+const IDLE_EMOJI: Record<IdleRoutine, string> = {
+  meditate: '🧘',
+  'brew-tea': '🍵',
+  read: '📖',
+  'watch-sunset': '🌅',
+};
 
 function getTimeOfDay(): TimeOfDay {
   const h = new Date().getHours();
@@ -412,6 +445,28 @@ export default function PetRoom({ pet, activeItemAnim, onStatTap }: PetRoomProps
   const isNight = timeOfDay === 'night';
   const isEvening = timeOfDay === 'evening';
   const showTrees = !isNight && !isEvening;
+
+  // ====== IDLE ROUTINE SYSTEM ======
+  const [idleRoutine, setIdleRoutine] = useState<IdleRoutine | null>(null);
+  const canIdle = !isDormant && !isHibernating && !activeItemAnim;
+
+  useEffect(() => {
+    if (!canIdle) { setIdleRoutine(null); return; }
+    // Start first routine after 5s gap
+    const startTimeout = setTimeout(() => {
+      setIdleRoutine(pickIdleRoutine(timeOfDay));
+    }, 5000);
+
+    const interval = setInterval(() => {
+      // 5s gap then new routine
+      setIdleRoutine(null);
+      setTimeout(() => {
+        setIdleRoutine(pickIdleRoutine(timeOfDay));
+      }, 5000);
+    }, 20000); // 15s routine + 5s gap
+
+    return () => { clearTimeout(startTimeout); clearInterval(interval); };
+  }, [canIdle, timeOfDay]);
 
   return (
     <motion.div className="relative w-full max-w-md mx-auto overflow-hidden select-none" style={{ filter: healthFilter }}
@@ -858,9 +913,82 @@ export default function PetRoom({ pet, activeItemAnim, onStatTap }: PetRoomProps
           ) : isDormant ? (
             <DormantView pet={pet} />
           ) : (
-            <div className="absolute left-1/2 -translate-x-1/2" style={{ top: '34%' }}>
-              <PetAvatar species={pet.species} emoji={pet.emoji} rarity={pet.rarity} size={120} />
-            </div>
+            <>
+              {/* Pet — shifts position based on idle routine */}
+              <motion.div
+                className="absolute z-[16]"
+                style={idleRoutine ? {
+                  ...IDLE_POSITIONS[idleRoutine],
+                  ...(IDLE_POSITIONS[idleRoutine].left === '50%' || IDLE_POSITIONS[idleRoutine].left === '46%' ? { transform: 'translateX(-50%)' } : {}),
+                } : { top: '34%', left: '50%', transform: 'translateX(-50%)' }}
+                animate={{ y: idleRoutine ? [0, -3, 0] : 0 }}
+                transition={idleRoutine ? { duration: 3, repeat: Infinity, ease: 'easeInOut' } : {}}
+                key={idleRoutine || 'idle'}
+                initial={{ opacity: 0, scale: 0.95 }}
+                exit={{ opacity: 0 }}
+              >
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6 }}>
+                  <PetAvatar species={pet.species} emoji={pet.emoji} rarity={pet.rarity} size={120} />
+                </motion.div>
+
+                {/* Idle routine overlay */}
+                <AnimatePresence>
+                  {idleRoutine && (
+                    <motion.div
+                      className="absolute -top-6 left-1/2 -translate-x-1/2 flex items-center gap-1 z-[17]"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.4 }}
+                    >
+                      <span className="text-lg">{IDLE_EMOJI[idleRoutine]}</span>
+                      {idleRoutine === 'read' && (
+                        <motion.span className="text-[10px] text-muted-foreground/60 font-mono"
+                          animate={{ opacity: [0.3, 0.8, 0.3] }}
+                          transition={{ duration: 2, repeat: Infinity }}>...</motion.span>
+                      )}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                {/* Meditation zen rings */}
+                {idleRoutine === 'meditate' && (
+                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    {[0, 0.6, 1.2].map((delay, i) => (
+                      <div key={i} className="absolute rounded-full border border-primary/20"
+                        style={{
+                          width: 80 + i * 20, height: 80 + i * 20,
+                          animation: `pr-zen-pulse 3s ease-out infinite ${delay}s`,
+                        }} />
+                    ))}
+                  </div>
+                )}
+
+                {/* Brew tea extra steam */}
+                {idleRoutine === 'brew-tea' && (
+                  <div className="absolute -top-2 right-0 pointer-events-none">
+                    {[0, 0.5, 1].map((d, i) => (
+                      <div key={i} className="absolute rounded-full"
+                        style={{
+                          width: 2, height: 10,
+                          right: i * 6, top: -4 - i * 3,
+                          background: p.steamColor,
+                          animation: `pr-steam 2s ease-out infinite ${d}s`,
+                        }} />
+                    ))}
+                  </div>
+                )}
+
+                {/* Watch sunset warm glow */}
+                {idleRoutine === 'watch-sunset' && (
+                  <div className="absolute inset-0 rounded-full pointer-events-none"
+                    style={{
+                      background: 'radial-gradient(circle, rgba(255,180,60,0.15) 0%, transparent 70%)',
+                      animation: 'pr-idle-float 4s ease-in-out infinite',
+                    }} />
+                )}
+              </motion.div>
+            </>
           )}
 
           {/* Pet name */}
