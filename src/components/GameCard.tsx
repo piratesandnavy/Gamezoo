@@ -66,6 +66,13 @@ export default function GameCard({ game, index, showRank = false, isHidden = fal
         </div>
       )}
 
+      {/* Lock badge for non-free tiers when not accessible */}
+      {!canAccess && game.tier !== "free" && !isExternal && (
+        <div className="absolute top-2 right-2 z-10 rounded-full bg-secondary/80 backdrop-blur px-2 py-0.5 text-[9px] font-display tracking-widest text-secondary-foreground flex items-center gap-1">
+          <Lock className="h-2.5 w-2.5" /> {game.tier.toUpperCase()}
+        </div>
+      )}
+
       {/* External badge */}
       {isExternal && (
         <div className="absolute top-2 right-2 z-10 rounded-full bg-muted/80 backdrop-blur px-2 py-0.5 text-[9px] font-display tracking-widest text-muted-foreground flex items-center gap-1">

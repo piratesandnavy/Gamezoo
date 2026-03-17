@@ -83,6 +83,26 @@ function BannerPill() {
   );
 }
 
+const HERO_PHRASES = [
+  "Your central hub for internet's weirdest games.",
+  "One account, one subscription, endless fun.",
+  "Track your progress across every game.",
+];
+
+function HeroSubtitle() {
+  const display = useTypewriterPhrases(HERO_PHRASES, 35, 2500);
+  return (
+    <motion.p
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.2, duration: 0.5 }}
+      className="mx-auto max-w-lg text-muted-foreground h-6"
+    >
+      {display}<span className="animate-pulse">|</span>
+    </motion.p>
+  );
+}
+
 export default function Index() {
   const { isAuthenticated, user } = useAuth();
   const isMobile = useIsMobile();
