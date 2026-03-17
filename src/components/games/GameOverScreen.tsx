@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import { Diamond } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -294,20 +295,26 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
     }
   }, [phase, isWin, gameId]);
 
-  // Fetch personal best
+  // Fetch personal best (cached 60s to avoid redundant reads on rapid replays)
+  const { data: personalBestData } = useQuery({
+    queryKey: ["personal-best", gameId, user?.id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("game_sessions")
+        .select("score")
+        .eq("game_id", gameId)
+        .eq("user_id", user!.id)
+        .order("score", { ascending: false })
+        .limit(1);
+      return data?.[0]?.score ?? null;
+    },
+    enabled: !!user?.id,
+    staleTime: 60_000,
+  });
+
   useEffect(() => {
-    if (!user?.id) return;
-    supabase.
-    from("game_sessions").
-    select("score").
-    eq("game_id", gameId).
-    eq("user_id", user.id).
-    order("score", { ascending: false }).
-    limit(1).
-    then(({ data }) => {
-      if (data && data.length > 0) setPersonalBest(data[0].score);
-    });
-  }, [user?.id, gameId]);
+    if (personalBestData != null) setPersonalBest(personalBestData);
+  }, [personalBestData]);
 
   // Check achievements on reveal
   useEffect(() => {
