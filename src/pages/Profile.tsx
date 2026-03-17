@@ -188,7 +188,12 @@ export default function Profile() {
                 style={{ boxShadow: `0 0 8px 1px ${SPECIES[petEmoji.species]?.frameGlow ?? 'rgba(180,180,180,0.3)'}` }}
                 title="Visit your pet"
               >
-                {petEmoji.emoji}
+                {(() => {
+                  const sprite = getAnimalById(petEmoji.species);
+                  return sprite
+                    ? <PixelAnimal sprite={sprite} scale={1.2} className="pointer-events-none" />
+                    : <span>{petEmoji.emoji}</span>;
+                })()}
                 {petNeedsAttention && (
                   <span className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-rose-400 border-2 border-background animate-pulse" />
                 )}
