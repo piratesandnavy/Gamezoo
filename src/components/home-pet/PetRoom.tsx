@@ -384,7 +384,7 @@ export function StatRing({ value, emoji, color, onTap, label }: {
           style={{ transition: 'stroke-dashoffset 0.8s ease, stroke 0.3s', filter: `drop-shadow(0 0 3px ${ringColor})` }} />
         <text x="34" y="38" textAnchor="middle" fontSize="20">{emoji}</text>
       </svg>
-      <span className="text-[9px] font-mono text-muted-foreground/70">{Math.round(pct)}%</span>
+      <span className="text-[9px] font-display tracking-wider text-muted-foreground/70">{Math.round(pct)}%</span>
     </motion.button>
   );
 }
