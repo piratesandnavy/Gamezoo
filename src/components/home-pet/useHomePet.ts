@@ -190,50 +190,19 @@ export function useHomePet() {
           lastVisit: data.last_visit,
         });
       } else {
-        // No pet yet — create one from the user's collectible
-        const { getSpeciesConfig } = await import('./species-config');
+        // No pet yet — create one using the shared helper
+        const { ensurePetExists } = await import('./create-pet-helper');
+        const created = await ensurePetExists(user.id);
+        if (!created) throw new Error('Failed to create pet');
 
-        // Try to derive species from user's collectible
-        let species = defaultSpeciesForRarity('common');
-        let rarity = 'common';
-        let collectibleId: string | null = null;
-        const { data: col } = await supabase
-          .from('collectibles')
-          .select('id, game_id, rarity')
-          .eq('user_id', user.id)
-          .order('earned_at', { ascending: true })
-          .limit(1)
-          .maybeSingle();
-
-        if (col) {
-          // Extract animal name from game_id like "welcome-gift-dog" -> "dog"
-          const parts = col.game_id.split('-');
-          const animalName = parts[parts.length - 1];
-          const testConfig = getSpeciesConfig(animalName);
-          // Only use if it's a real species (not the cat fallback for unknown)
-          if (testConfig.id === animalName) {
-            species = animalName;
-          }
-          rarity = col.rarity || 'common';
-          collectibleId = col.id;
-        }
-
-        const config = getSpeciesConfig(species);
-
-        const { data: newPet, error: insertErr } = await supabase
+        // Re-fetch the full row
+        const { data: newPet, error: fetchErr } = await supabase
           .from('home_pets')
-          .insert({
-            user_id: user.id,
-            species,
-            emoji: config.emoji,
-            rarity,
-            collectible_id: collectibleId,
-            naming_complete: false,
-          })
-          .select()
+          .select('*')
+          .eq('id', created.id)
           .single();
 
-        if (insertErr) throw insertErr;
+        if (fetchErr || !newPet) throw fetchErr ?? new Error('Pet not found after creation');
 
         setPet({
           id: newPet.id,
