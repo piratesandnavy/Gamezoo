@@ -206,7 +206,7 @@ export default function Index() {
       case "popular":
         return list.sort((a, b) => getPlays(b) - getPlays(a));
       case "rating":
-        return list.sort((a, b) => getRating(b) - getRating(a));
+        return list.sort((a, b) => getRating(b) - getRating(a) || getPlays(b) - getPlays(a));
       case "name-asc":
         return list.sort((a, b) => a.title.localeCompare(b.title));
       case "name-desc":
