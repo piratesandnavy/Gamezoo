@@ -45,7 +45,43 @@ const SORT_LABELS: Record<SortOption, string> = {
   newest: "Newest First",
 };
 
-export default function Index() {
+const BANNER_TEXTS = ["WEB'S WEIRDEST GAME UNIVERSE", "異 世 界 遊 戲 檔 案"] as const;
+
+function BannerPill() {
+  const isAsianTz = useMemo(() => {
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      return /^Asia\//.test(tz);
+    } catch { return false; }
+  }, []);
+  const [idx, setIdx] = useState(isAsianTz ? 1 : 0);
+  useEffect(() => {
+    const id = setInterval(() => setIdx(i => (i + 1) % 2), 5000);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.8 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.5 }}
+      className="inline-flex items-center gap-2 rounded-full bg-primary/10 neon-border px-4 py-1.5 text-xs font-display tracking-widest text-primary overflow-hidden"
+    >
+      <Sparkles className="h-3 w-3 shrink-0" />
+      <AnimatePresence mode="wait">
+        <motion.span
+          key={idx}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.4 }}
+        >
+          {BANNER_TEXTS[idx]}
+        </motion.span>
+      </AnimatePresence>
+    </motion.div>
+  );
+}
+
   const { isAuthenticated, user } = useAuth();
   const isMobile = useIsMobile();
   const { scrollY } = useScroll();
