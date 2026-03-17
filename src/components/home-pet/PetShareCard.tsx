@@ -4,6 +4,8 @@ import { toPng } from 'html-to-image';
 import { X, Share2, Copy, Check, Download } from 'lucide-react';
 import type { HomePetState } from './useHomePet';
 import { getTimeOfDay, PALETTES } from './PetRoom';
+import PixelAnimal from '@/components/collectibles/PixelAnimal';
+import { getAnimalById } from '@/lib/pixel-animals';
 
 interface PetShareCardProps {
   pet: HomePetState;
@@ -184,13 +186,18 @@ export default function PetShareCard({ pet, open, onClose }: PetShareCardProps) 
                 <div className="absolute inset-0" style={{ background: p.floorGlow }} />
               </div>
 
-              {/* Pet emoji - centered large */}
+              {/* Pet sprite - centered */}
               <div className="absolute flex flex-col items-center" style={{
                 top: '38%',
                 left: '50%',
                 transform: 'translateX(-50%)',
               }}>
-                <span style={{ fontSize: 72, lineHeight: 1 }}>{pet.emoji}</span>
+                {(() => {
+                  const sprite = getAnimalById(pet.species);
+                  return sprite
+                    ? <PixelAnimal sprite={sprite} scale={3} />
+                    : <span style={{ fontSize: 72, lineHeight: 1 }}>{pet.emoji}</span>;
+                })()}
               </div>
 
               {/* Pet name */}
