@@ -12,6 +12,16 @@ export interface SpeciesConfig {
 }
 
 export const SPECIES: Record<string, SpeciesConfig> = {
+  dog: {
+    id: 'dog',
+    emoji: '🐶',
+    personality: 'Loyal. Enthusiastic. Tail always wagging.',
+    frameGlow: 'rgba(194,139,87,0.35)',
+    favoriteFood: 'Bone',
+    foodEmoji: '🦴',
+    toyEmoji: '🎾',
+    surpriseDesc: 'Excited full-body wiggle',
+  },
   cat: {
     id: 'cat',
     emoji: '🐱',

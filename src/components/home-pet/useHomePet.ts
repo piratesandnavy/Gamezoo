@@ -226,7 +226,8 @@ export function useHomePet() {
             user_id: user.id,
             species,
             emoji: config.emoji,
-            rarity: 'common',
+            rarity,
+            collectible_id: collectibleId,
             naming_complete: false,
           })
           .select()
