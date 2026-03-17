@@ -1,6 +1,6 @@
 import { useMyChallenges, useChallenge, type Challenge } from "@/hooks/use-challenge";
 import { useAuth } from "@/lib/auth-context";
-import { Swords, Clock, Trophy, Gem, Loader2, ArrowRight, X, Trash2, Bell } from "lucide-react";
+import { Swords, Clock, Trophy, Gem, Loader2, ArrowRight, X, Trash2, Bell, Share2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { GAMES } from "@/lib/games-data";
 import { useEffect, useState } from "react";
