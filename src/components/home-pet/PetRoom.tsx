@@ -358,7 +358,7 @@ const STARS = [
   { top: 42, left: 130, s: 2, dur: 2.4, d: 0.7 }, { top: 22, left: 240, s: 1.5, dur: 3.8, d: 1.2 },
 ];
 
-const STAT_RING_META = [
+export const STAT_RING_META = [
   { key: 'nourishment' as const, emoji: '🍗', label: 'Feed', color: 'hsl(25 80% 55%)' },
   { key: 'happiness' as const, emoji: '🎾', label: 'Play', color: 'hsl(45 80% 55%)' },
   { key: 'cleanliness' as const, emoji: '🛁', label: 'Bathe', color: 'hsl(195 70% 55%)' },
@@ -367,7 +367,7 @@ const STAT_RING_META = [
 
 /* ====== SUB-COMPONENTS ====== */
 
-function StatRing({ value, emoji, color, onTap, label }: {
+export function StatRing({ value, emoji, color, onTap, label }: {
   value: number; emoji: string; color: string; onTap: () => void; label: string;
 }) {
   const radius = 28;
