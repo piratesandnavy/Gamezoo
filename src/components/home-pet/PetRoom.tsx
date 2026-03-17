@@ -913,9 +913,82 @@ export default function PetRoom({ pet, activeItemAnim, onStatTap }: PetRoomProps
           ) : isDormant ? (
             <DormantView pet={pet} />
           ) : (
-            <div className="absolute left-1/2 -translate-x-1/2" style={{ top: '34%' }}>
-              <PetAvatar species={pet.species} emoji={pet.emoji} rarity={pet.rarity} size={120} />
-            </div>
+            <>
+              {/* Pet — shifts position based on idle routine */}
+              <motion.div
+                className="absolute z-[16]"
+                style={idleRoutine ? {
+                  ...IDLE_POSITIONS[idleRoutine],
+                  ...(IDLE_POSITIONS[idleRoutine].left === '50%' || IDLE_POSITIONS[idleRoutine].left === '46%' ? { transform: 'translateX(-50%)' } : {}),
+                } : { top: '34%', left: '50%', transform: 'translateX(-50%)' }}
+                animate={{ y: idleRoutine ? [0, -3, 0] : 0 }}
+                transition={idleRoutine ? { duration: 3, repeat: Infinity, ease: 'easeInOut' } : {}}
+                key={idleRoutine || 'idle'}
+                initial={{ opacity: 0, scale: 0.95 }}
+                exit={{ opacity: 0 }}
+              >
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6 }}>
+                  <PetAvatar species={pet.species} emoji={pet.emoji} rarity={pet.rarity} size={120} />
+                </motion.div>
+
+                {/* Idle routine overlay */}
+                <AnimatePresence>
+                  {idleRoutine && (
+                    <motion.div
+                      className="absolute -top-6 left-1/2 -translate-x-1/2 flex items-center gap-1 z-[17]"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.4 }}
+                    >
+                      <span className="text-lg">{IDLE_EMOJI[idleRoutine]}</span>
+                      {idleRoutine === 'read' && (
+                        <motion.span className="text-[10px] text-muted-foreground/60 font-mono"
+                          animate={{ opacity: [0.3, 0.8, 0.3] }}
+                          transition={{ duration: 2, repeat: Infinity }}>...</motion.span>
+                      )}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                {/* Meditation zen rings */}
+                {idleRoutine === 'meditate' && (
+                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    {[0, 0.6, 1.2].map((delay, i) => (
+                      <div key={i} className="absolute rounded-full border border-primary/20"
+                        style={{
+                          width: 80 + i * 20, height: 80 + i * 20,
+                          animation: `pr-zen-pulse 3s ease-out infinite ${delay}s`,
+                        }} />
+                    ))}
+                  </div>
+                )}
+
+                {/* Brew tea extra steam */}
+                {idleRoutine === 'brew-tea' && (
+                  <div className="absolute -top-2 right-0 pointer-events-none">
+                    {[0, 0.5, 1].map((d, i) => (
+                      <div key={i} className="absolute rounded-full"
+                        style={{
+                          width: 2, height: 10,
+                          right: i * 6, top: -4 - i * 3,
+                          background: p.steamColor,
+                          animation: `pr-steam 2s ease-out infinite ${d}s`,
+                        }} />
+                    ))}
+                  </div>
+                )}
+
+                {/* Watch sunset warm glow */}
+                {idleRoutine === 'watch-sunset' && (
+                  <div className="absolute inset-0 rounded-full pointer-events-none"
+                    style={{
+                      background: 'radial-gradient(circle, rgba(255,180,60,0.15) 0%, transparent 70%)',
+                      animation: 'pr-idle-float 4s ease-in-out infinite',
+                    }} />
+                )}
+              </motion.div>
+            </>
           )}
 
           {/* Pet name */}
