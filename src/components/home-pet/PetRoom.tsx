@@ -1009,16 +1009,7 @@ export default function PetRoom({ pet, activeItemAnim, onStatTap }: PetRoomProps
             </div>
           )}
 
-          {/* Stat rings */}
-          {showStats && (
-            <div className="absolute bottom-3 left-0 right-0 flex justify-center gap-2 z-[15]">
-              {STAT_RING_META.map(sm => (
-                <StatRing key={sm.key}
-                  value={{ nourishment: pet.nourishmentValue, happiness: pet.happinessValue, cleanliness: pet.cleanlinessValue, rest: pet.restValue }[sm.key]}
-                  emoji={sm.emoji} color={sm.color} label={sm.label} onTap={() => onStatTap(sm.key)} />
-              ))}
-            </div>
-          )}
+          {/* Stat rings moved to HomePet.tsx below the pet window */}
 
         </div>
       </div>
