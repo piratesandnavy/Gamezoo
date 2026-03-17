@@ -390,7 +390,7 @@ function StatRing({ value, emoji, color, onTap, label }: {
 }
 
 function ItemAnimation({ type }: { type: string }) {
-  if (type === 'food') return <motion.div className="absolute text-3xl z-20" style={{ bottom: '32%', left: '50%' }} initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -10, opacity: 0 }} transition={{ duration: 0.5 }}>🍜</motion.div>;
+  if (type === 'food') return <motion.div className="absolute text-3xl z-20" style={{ bottom: '32%', left: '50%' }} initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -10, opacity: 0 }} transition={{ duration: 0.5 }}>🍗</motion.div>;
   if (type === 'bath') return <>{[0,1,2,3,4].map(i=><motion.div key={i} className="absolute text-lg z-20" style={{ bottom:`${30+i*5}%`, left:`${35+i*7}%` }} initial={{ y:0, opacity:0 }} animate={{ y:-30-i*10, opacity:[0,1,0] }} transition={{ duration:2, delay:i*0.2 }}>🫧</motion.div>)}</>;
   if (type === 'sleep') return <>{['Z','z','Z'].map((z,i)=><motion.span key={i} className="absolute font-display text-muted-foreground/60 z-20" style={{ top:`${25-i*4}%`, left:`${54+i*3}%`, fontSize:`${14+i*4}px` }} initial={{ opacity:0, y:0 }} animate={{ opacity:[0,0.8,0], y:-20 }} transition={{ duration:2, delay:i*0.5, repeat:Infinity }}>{z}</motion.span>)}</>;
   if (type === 'play') return <motion.div className="absolute text-2xl z-20" style={{ bottom:'34%' }} initial={{ left:'25%' }} animate={{ left:['25%','65%','25%'] }} transition={{ duration:2, repeat:1, ease:'easeInOut' }}>⚽</motion.div>;
