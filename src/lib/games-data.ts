@@ -13,9 +13,17 @@ export interface Game {
   externalUrl?: string;
   /** Search aliases — original game names, alternate spellings, etc. */
   keywords?: string[];
+  /** Optimized for Tesla steering wheel / gamepad controls */
+  teslaOptimized?: boolean;
 }
 
-export const GAMES: Game[] = [
+const TESLA_OPTIMIZED_IDS = new Set([
+  "snake", "tetris", "backgammon", "checkers", "chess", "sudoku",
+  "pong", "space-invaders", "breakout", "frogger", "minesweeper", "solitaire",
+  "pick-lock",
+]);
+
+const _GAMES: Game[] = [
   // ── Built-in games ──────────────────────────────────────────
   {
     id: "game1",
@@ -1331,7 +1339,26 @@ export const GAMES: Game[] = [
     emoji: "🦁",
     keywords: ["tamagotchi", "pet", "animal", "care", "virtual pet", "zoo", "feed", "simulation"],
   },
+  {
+    id: "pick-lock",
+    title: "Pick Lock",
+    description: "Crack combination locks by spinning the dial with your scroll wheel. Hit the right numbers to unlock collectibles!",
+    genre: "Puzzle",
+    tier: "free",
+    playerCount: "0",
+    totalPlays: 0,
+    rating: 4.7,
+    color: "yellow",
+    emoji: "🔐",
+    keywords: ["lock", "safe", "combo", "dial", "tesla", "scroll wheel"],
+    teslaOptimized: true,
+  },
 ];
+
+// Apply teslaOptimized flag to games that support useTeslaInput
+export const GAMES: Game[] = _GAMES.map(g =>
+  TESLA_OPTIMIZED_IDS.has(g.id) ? { ...g, teslaOptimized: true } : g
+);
 
 export const GENRE_CATEGORY: Record<string, string> = {
   Arcade: "Arcade",

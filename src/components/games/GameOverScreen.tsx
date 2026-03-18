@@ -13,6 +13,7 @@ import ChallengeButton from "@/components/ChallengeButton";
 
 /* ── Per-game personality — ALL games ── */
 const GAME_VOICES: Record<string, {lose: string[];win: string[];icon: string;}> = {
+  "pick-lock": { lose: ["The lock jammed.", "Tumblers won.", "Back to locksmith school."], win: ["Safe cracker!", "Every tumbler fell.", "The vault is yours."], icon: "🔐" },
   // ── Classic Arcade ──
   snake: { lose: ["You ate yourself. Again.", "The tail always wins.", "Ouroboros'd."], win: ["Maximum snek achieved.", "The garden fears you.", "Ssssuperb."], icon: "🐍" },
   tetris: { lose: ["Buried alive.", "The blocks won.", "Gravity always wins."], win: ["Line clear legend.", "Tetromino master.", "Not a single gap."], icon: "🟦" },

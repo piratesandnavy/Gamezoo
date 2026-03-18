@@ -1,10 +1,11 @@
 import { motion } from "framer-motion";
-import { Lock, Star, Users, Play, ExternalLink, EyeOff } from "lucide-react";
+import { Lock, Star, Users, Play, ExternalLink, EyeOff, CircleDot } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { type Game, getCategory } from "@/lib/games-data";
 import { Button } from "@/components/ui/button";
 import { Link, useNavigate } from "react-router-dom";
 import { useGameLiveStats } from "@/hooks/use-game-live-stats";
+import { isTeslaBrowser } from "@/hooks/use-tesla-input";
 
 const colorMap: Record<string, string> = {
   cyan: "neon-border glow-cyan",
@@ -77,6 +78,13 @@ export default function GameCard({ game, index, showRank = false, isHidden = fal
       {isExternal && (
         <div className="absolute top-2 right-2 z-10 rounded-full bg-muted/80 backdrop-blur px-2 py-0.5 text-[9px] font-display tracking-widest text-muted-foreground flex items-center gap-1">
           <ExternalLink className="h-2.5 w-2.5" /> EXTERNAL
+        </div>
+      )}
+
+      {/* Tesla Optimized badge — only on Tesla browsers */}
+      {game.teslaOptimized && isTeslaBrowser() && (
+        <div className="absolute top-2 left-2 z-10 rounded-full bg-neon-yellow/20 backdrop-blur px-2 py-0.5 text-[9px] font-display tracking-widest text-neon-yellow flex items-center gap-1">
+          <CircleDot className="h-2.5 w-2.5" /> TESLA
         </div>
       )}
 
