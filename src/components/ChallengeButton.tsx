@@ -127,7 +127,7 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
                       className="w-full rounded-lg bg-muted/30 border border-border/40 px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-neon-yellow/40"
                       maxLength={80}
                     />
-                    <div className="flex gap-1 overflow-x-auto no-scrollbar pb-0.5">
+                    <div className="flex flex-wrap gap-1">
                       {TRASH_TALK.map((t) => (
                         <button
                           key={t}
