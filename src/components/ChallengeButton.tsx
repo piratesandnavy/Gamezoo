@@ -73,11 +73,11 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
       {compact ? (
         <button
           onClick={() => { setOpen(true); setChallengeLink(null); setMessage(""); }}
-          className="flex flex-col items-center gap-0.5 rounded-lg border border-neon-yellow/30 bg-neon-yellow/5 px-3 py-2 text-neon-yellow hover:bg-neon-yellow/10 transition-all"
+          className="flex items-center gap-1.5 rounded-lg border border-neon-yellow/30 bg-neon-yellow/5 px-3 py-2 text-neon-yellow hover:bg-neon-yellow/10 transition-all"
           title="Challenge a friend"
         >
-          <Swords className="h-5 w-5" />
-          <span className="font-display text-[9px] tracking-widest">CHALLENGE</span>
+          <Swords className="h-4 w-4" />
+          <span className="font-display text-[10px] tracking-widest">CHALLENGE</span>
         </button>
       ) : (
         <Button

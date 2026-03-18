@@ -478,7 +478,7 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
             transition={{ delay: 0.7 }}
             className="space-y-2">
             
-              <div className="flex items-center justify-center gap-3">
+              <div className="flex items-center justify-center gap-2">
                 <button
                 onClick={() => {if (isWin) resetDeathStreak(gameId);onRestart();}}
                 className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">
