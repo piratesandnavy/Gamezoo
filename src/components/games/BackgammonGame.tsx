@@ -366,26 +366,36 @@ export default function BackgammonGame({ gameId, onGameOver }: GameComponentProp
           {gs.turn === "player" ? "YOUR TURN" : "AI THINKING..."}
         </span>
         <div className="flex items-center gap-2">
+          {/* Dice display inline */}
+          {gs.rolled && gs.dice.length > 0 && (
+            <div className="flex gap-1 mr-1">
+              {gs.dice.map((d, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ rotate: 180, scale: 0 }}
+                  animate={{ rotate: 0, scale: 1 }}
+                  transition={{ delay: i * 0.1 }}
+                  className="w-6 h-6 sm:w-7 sm:h-7 rounded bg-background border border-neon-yellow/60 flex items-center justify-center font-display text-xs sm:text-sm text-neon-yellow shadow-[0_0_8px_rgba(255,215,0,0.3)]"
+                >
+                  {d}
+                </motion.div>
+              ))}
+            </div>
+          )}
+          {/* Roll dice button */}
+          {gs.turn === "player" && !gs.rolled && !isOver && (
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={rollDice}
+              className="rounded bg-neon-yellow px-3 py-1 font-display text-[10px] text-background tracking-wider hover:opacity-90 transition-opacity shadow-[0_0_10px_rgba(255,215,0,0.3)]"
+            >
+              🎲 ROLL
+            </motion.button>
+          )}
           <span className="text-[10px] text-cyan-400 font-display">YOU: {gs.off[0]}/{TOTAL_PIECES}</span>
         </div>
       </div>
-
-      {/* Dice display */}
-      {gs.rolled && gs.dice.length > 0 && (
-        <div className="flex justify-center gap-2">
-          {gs.dice.map((d, i) => (
-            <motion.div
-              key={i}
-              initial={{ rotate: 180, scale: 0 }}
-              animate={{ rotate: 0, scale: 1 }}
-              transition={{ delay: i * 0.1 }}
-              className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-background border-2 border-neon-yellow/60 flex items-center justify-center font-display text-lg text-neon-yellow shadow-[0_0_10px_rgba(255,215,0,0.3)]"
-            >
-              {d}
-            </motion.div>
-          ))}
-        </div>
-      )}
 
       {/* Board */}
       <div className="flex-1 min-h-0 flex items-center justify-center px-1">
@@ -489,19 +499,6 @@ export default function BackgammonGame({ gameId, onGameOver }: GameComponentProp
         </button>
       </div>
 
-      {/* Controls */}
-      {gs.turn === "player" && !gs.rolled && !isOver && (
-        <div className="text-center pb-1">
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={rollDice}
-            className="rounded-lg bg-neon-yellow px-8 py-2.5 font-display text-sm text-background tracking-wider hover:opacity-90 transition-opacity shadow-[0_0_15px_rgba(255,215,0,0.3)]"
-          >
-            🎲 ROLL DICE
-          </motion.button>
-        </div>
-      )}
 
       {gs.turn === "player" && gs.rolled && !isOver && gs.dice.length > 0 && (
         <p className="text-center text-[10px] text-muted-foreground/70 pb-1">
