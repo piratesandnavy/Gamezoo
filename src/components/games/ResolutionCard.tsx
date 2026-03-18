@@ -32,6 +32,7 @@ export default function ResolutionCard({ challenge, onClose }: ResolutionCardPro
   const { user } = useAuth();
   const { createChallenge } = useChallenge();
   const [rematchCreating, setRematchCreating] = useState(false);
+  const [rematchCreating, setRematchCreating] = useState(false);
 
   if (!user) return null;
 
