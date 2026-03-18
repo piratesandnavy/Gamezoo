@@ -109,6 +109,7 @@ export default function BackgammonGame({ gameId, onGameOver }: GameComponentProp
   const [gameEnded, setGameEnded] = useState(false);
   const [showPips, setShowPips] = useState(false);
   const aiTimerRef = useRef<number | null>(null);
+  const lastTapRef = useRef<{ idx: number; time: number }>({ idx: -1, time: 0 });
 
   const won = gs.off[0] >= TOTAL_PIECES;
   const lost = gs.off[1] >= TOTAL_PIECES;
@@ -211,15 +212,17 @@ export default function BackgammonGame({ gameId, onGameOver }: GameComponentProp
     // Must move from bar first
     if (gs.bar[0] > 0 && idx !== BAR_PLAYER) return;
 
+    const now = Date.now();
+    const isDoubleTap = lastTapRef.current.idx === idx && now - lastTapRef.current.time < 400;
+    lastTapRef.current = { idx, time: now };
+
     setGs(prev => {
       // If clicking on selected piece's valid move target
       if (prev.selected !== null && prev.validMoves.includes(idx)) {
         const next = applyMove(prev, prev.selected, idx, PLAYER);
-        // Check if more moves available
         if (next.dice.length > 0 && hasAnyMove(next.points, next.bar, next.off, next.dice, PLAYER)) {
           return next;
         }
-        // Turn done
         return { ...next, turn: "ai" as const, rolled: false, dice: [] };
       }
 
@@ -231,6 +234,15 @@ export default function BackgammonGame({ gameId, onGameOver }: GameComponentProp
       if (isPlayerPiece) {
         const vm = getValidMovesForPiece(prev.points, prev.bar, prev.off, idx, prev.dice, PLAYER);
         if (vm.length > 0) {
+          // Double-tap: auto-move to first valid position
+          if (isDoubleTap) {
+            const target = vm[0];
+            const next = applyMove(prev, idx, target, PLAYER);
+            if (next.dice.length > 0 && hasAnyMove(next.points, next.bar, next.off, next.dice, PLAYER)) {
+              return next;
+            }
+            return { ...next, turn: "ai" as const, rolled: false, dice: [] };
+          }
           return { ...prev, selected: idx, validMoves: vm };
         }
       }
