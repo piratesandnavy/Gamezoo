@@ -56,6 +56,7 @@ export type Database = {
       challenges: {
         Row: {
           challenger_id: string
+          challenger_message: string | null
           challenger_score: number | null
           created_at: string
           expires_at: string
@@ -69,6 +70,7 @@ export type Database = {
         }
         Insert: {
           challenger_id: string
+          challenger_message?: string | null
           challenger_score?: number | null
           created_at?: string
           expires_at?: string
@@ -82,6 +84,7 @@ export type Database = {
         }
         Update: {
           challenger_id?: string
+          challenger_message?: string | null
           challenger_score?: number | null
           created_at?: string
           expires_at?: string
