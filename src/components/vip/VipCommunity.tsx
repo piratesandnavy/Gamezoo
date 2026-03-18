@@ -32,7 +32,7 @@ export default function VipCommunity() {
             Access the #vip-lounge channel, exclusive giveaways, and direct chat with the dev team.
           </p>
           <Button asChild size="sm" className="w-full font-display text-[10px] tracking-widest bg-secondary text-secondary-foreground hover:bg-secondary/90">
-            <a href="https://discord.gg/lovable-dev" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
+            <a href="https://discord.gg/tHe5zC6B" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
               JOIN DISCORD <ExternalLink className="h-3 w-3" />
             </a>
           </Button>
