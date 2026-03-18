@@ -369,7 +369,7 @@ export default function BackgammonGame({ gameId, onGameOver }: GameComponentProp
 
   return (
     <div className="flex flex-col h-full w-full gap-2">
-      {/* Header */}
+      {/* Header - Turn indicator */}
       <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-3 py-1.5 text-sm flex-shrink-0">
         <div className="flex items-center gap-2">
           <span className="text-[10px] text-pink-400 font-display">AI: {gs.off[1]}/{TOTAL_PIECES}</span>
@@ -378,34 +378,42 @@ export default function BackgammonGame({ gameId, onGameOver }: GameComponentProp
           {gs.turn === "player" ? "YOUR TURN" : "AI THINKING..."}
         </span>
         <div className="flex items-center gap-2">
-          {/* Dice display inline */}
+          <span className="text-[10px] text-cyan-400 font-display">YOU: {gs.off[0]}/{TOTAL_PIECES}</span>
+        </div>
+      </div>
+
+      {/* Dice row - between header and board */}
+      <div className="flex items-center justify-between px-1 min-h-[36px] flex-shrink-0">
+        <div className="flex items-center gap-2">
           {gs.rolled && gs.dice.length > 0 && (
-            <div className="flex gap-1 mr-1">
-              {gs.dice.map((d, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ rotate: 180, scale: 0 }}
-                  animate={{ rotate: 0, scale: 1 }}
-                  transition={{ delay: i * 0.1 }}
-                  className="w-6 h-6 sm:w-7 sm:h-7 rounded bg-background border border-neon-yellow/60 flex items-center justify-center font-display text-xs sm:text-sm text-neon-yellow shadow-[0_0_8px_rgba(255,215,0,0.3)]"
-                >
-                  {d}
-                </motion.div>
-              ))}
-            </div>
+            <AnimatePresence>
+              <div className="flex gap-1.5">
+                {gs.dice.map((d, i) => (
+                  <motion.div
+                    key={`die-${i}-${d}`}
+                    initial={{ rotate: 360, scale: 0, y: -20 }}
+                    animate={{ rotate: 0, scale: 1, y: 0 }}
+                    transition={{ delay: i * 0.12, type: "spring", stiffness: 300, damping: 15 }}
+                    className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-background border-2 border-neon-yellow/60 flex items-center justify-center font-display text-base sm:text-lg text-neon-yellow shadow-[0_0_12px_rgba(255,215,0,0.3)]"
+                  >
+                    {d}
+                  </motion.div>
+                ))}
+              </div>
+            </AnimatePresence>
           )}
-          {/* Roll dice button */}
+        </div>
+        <div>
           {gs.turn === "player" && !gs.rolled && !isOver && (
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               onClick={rollDice}
-              className="rounded bg-neon-yellow px-3 py-1 font-display text-[10px] text-background tracking-wider hover:opacity-90 transition-opacity shadow-[0_0_10px_rgba(255,215,0,0.3)]"
+              className="rounded-lg bg-neon-yellow px-5 py-1.5 font-display text-xs text-background tracking-wider hover:opacity-90 transition-opacity shadow-[0_0_12px_rgba(255,215,0,0.3)]"
             >
-              🎲 ROLL
+              🎲 ROLL DICE
             </motion.button>
           )}
-          <span className="text-[10px] text-cyan-400 font-display">YOU: {gs.off[0]}/{TOTAL_PIECES}</span>
         </div>
       </div>
 
