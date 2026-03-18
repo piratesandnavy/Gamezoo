@@ -51,6 +51,12 @@ export default function PongGame({ gameId, onGameOver }: GameComponentProps) {
     return () => { window.removeEventListener("keydown", handler); el?.removeEventListener("pointermove", moveHandler); };
   }, [started, gameOver]);
 
+  // Tesla steering wheel: scroll = move paddle
+  useTeslaInput({
+    onUp: () => { stateRef.current.px = Math.max(PADDLE_W / 2, stateRef.current.px - 15); },
+    onDown: () => { stateRef.current.px = Math.min(W - PADDLE_W / 2, stateRef.current.px + 15); },
+  }, started && !gameOver);
+
   const [, setTick] = useState(0);
   useEffect(() => {
     if (!started || gameOver) return;

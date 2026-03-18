@@ -63,6 +63,12 @@ export default function BreakoutGame({ gameId, onGameOver }: GameComponentProps)
     return () => { window.removeEventListener("keydown", handler); el?.removeEventListener("pointermove", moveHandler); };
   }, [started, gameOver]);
 
+  // Tesla steering wheel: scroll = move paddle
+  useTeslaInput({
+    onUp: () => { stateRef.current.px = Math.max(PADDLE_W / 2, stateRef.current.px - 12); },
+    onDown: () => { stateRef.current.px = Math.min(W - PADDLE_W / 2, stateRef.current.px + 12); },
+  }, started && !gameOver);
+
   useEffect(() => {
     if (!started || gameOver) return;
     const interval = setInterval(() => {

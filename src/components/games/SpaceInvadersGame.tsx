@@ -47,6 +47,15 @@ export default function SpaceInvadersGame({ gameId, onGameOver }: GameComponentP
     return () => { window.removeEventListener("keydown", kd); window.removeEventListener("keyup", ku); };
   }, [started, gameOver]);
 
+  // Tesla steering wheel: scroll = move ship, press = shoot
+  useTeslaInput({
+    onLeft: () => setPx(p => Math.max(0, p - 1)),
+    onRight: () => setPx(p => Math.min(COLS - 1, p + 1)),
+    onUp: () => setPx(p => Math.max(0, p - 1)),
+    onDown: () => setPx(p => Math.min(COLS - 1, p + 1)),
+    onConfirm: () => { playShoot(); setBullets(b => b.length < 3 ? [...b, { x: pxRef.current, y: ROWS - 2 }] : b); },
+  }, started && !gameOver);
+
   // Player + bullet loop
   useEffect(() => {
     if (!started || gameOver) return;
