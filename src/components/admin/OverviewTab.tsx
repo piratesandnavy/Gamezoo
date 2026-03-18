@@ -79,6 +79,18 @@ export default function OverviewTab() {
 
   const maxPlays = gameStats?.[0] ? Number(gameStats[0].total_plays) : 1;
 
+  const { data: teslaStats, isLoading: teslaLoading } = useQuery({
+    queryKey: ["admin-tesla-retention"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("tesla_retention_stats" as any)
+        .select("*")
+        .single();
+      if (error) return { total_tesla_users: 0, day1_retained: 0, day7_retained: 0 };
+      return data as { total_tesla_users: number; day1_retained: number; day7_retained: number };
+    },
+  });
+
   return (
     <div className="space-y-6">
       {/* Metric cards */}
@@ -88,6 +100,39 @@ export default function OverviewTab() {
         <MetricCard icon={Gem} label="GEMS IN CIRCULATION" value={metrics?.totalGems?.toLocaleString() ?? "0"} loading={metricsLoading} />
         <MetricCard icon={Crown} label="SUBSCRIBERS" value={metrics?.subscribers?.toLocaleString() ?? "0"} loading={metricsLoading} />
       </div>
+
+      {/* Tesla Retention */}
+      <Card className="gradient-card neon-border">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-sm font-display tracking-wider flex items-center gap-2">
+            <Car className="h-4 w-4 text-primary" /> TESLA RETENTION
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {teslaLoading ? (
+            <Skeleton className="h-16 w-full" />
+          ) : (
+            <div className="grid grid-cols-3 gap-4 text-center">
+              <div>
+                <p className="text-2xl font-black font-display text-foreground">{teslaStats?.total_tesla_users ?? 0}</p>
+                <p className="text-[10px] font-display tracking-wider text-muted-foreground">TESLA USERS</p>
+              </div>
+              <div>
+                <p className="text-2xl font-black font-display text-primary">
+                  {teslaStats?.total_tesla_users ? Math.round(((teslaStats.day1_retained ?? 0) / teslaStats.total_tesla_users) * 100) : 0}%
+                </p>
+                <p className="text-[10px] font-display tracking-wider text-muted-foreground">DAY-1 RETAINED</p>
+              </div>
+              <div>
+                <p className="text-2xl font-black font-display text-accent">
+                  {teslaStats?.total_tesla_users ? Math.round(((teslaStats.day7_retained ?? 0) / teslaStats.total_tesla_users) * 100) : 0}%
+                </p>
+                <p className="text-[10px] font-display tracking-wider text-muted-foreground">DAY-7 RETAINED</p>
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Top 5 games */}
       <Card className="gradient-card neon-border">
