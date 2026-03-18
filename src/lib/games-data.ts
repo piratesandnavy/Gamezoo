@@ -1339,7 +1339,26 @@ const _GAMES: Game[] = [
     emoji: "🦁",
     keywords: ["tamagotchi", "pet", "animal", "care", "virtual pet", "zoo", "feed", "simulation"],
   },
+  {
+    id: "pick-lock",
+    title: "Pick Lock",
+    description: "Crack combination locks by spinning the dial with your scroll wheel. Hit the right numbers to unlock collectibles!",
+    genre: "Puzzle",
+    tier: "free",
+    playerCount: "0",
+    totalPlays: 0,
+    rating: 4.7,
+    color: "yellow",
+    emoji: "🔐",
+    keywords: ["lock", "safe", "combo", "dial", "tesla", "scroll wheel"],
+    teslaOptimized: true,
+  },
 ];
+
+// Apply teslaOptimized flag to games that support useTeslaInput
+export const GAMES: Game[] = _GAMES.map(g =>
+  TESLA_OPTIMIZED_IDS.has(g.id) ? { ...g, teslaOptimized: true } : g
+);
 
 export const GENRE_CATEGORY: Record<string, string> = {
   Arcade: "Arcade",
