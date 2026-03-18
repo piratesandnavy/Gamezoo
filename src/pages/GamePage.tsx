@@ -623,7 +623,7 @@ export default function GamePage() {
         <div
           className={`game-canvas ${
             isFullscreen && !isMobile && canAccess && GameComponent
-              ? "fixed inset-0 z-50 flex pointer-events-none"
+              ? "fixed inset-0 z-50 flex pointer-events-none touch-none"
               : ""
           }`}
           onContextMenu={e => e.preventDefault()}
