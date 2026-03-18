@@ -6,6 +6,7 @@ import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
 import { useScreenShake } from "@/hooks/use-screen-shake";
+import { useTeslaInput } from "@/hooks/use-tesla-input";
 import { playMove, playDrop, playCapture, playLevelUp, playGameOver, playVictory } from "@/lib/game-sounds";
 import { fireConfetti } from "@/lib/confetti";
 
