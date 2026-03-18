@@ -13,7 +13,15 @@ export interface Game {
   externalUrl?: string;
   /** Search aliases — original game names, alternate spellings, etc. */
   keywords?: string[];
+  /** Optimized for Tesla steering wheel / gamepad controls */
+  teslaOptimized?: boolean;
 }
+
+const TESLA_OPTIMIZED_IDS = new Set([
+  "snake", "tetris", "backgammon", "checkers", "chess", "sudoku",
+  "pong", "space-invaders", "breakout", "frogger", "minesweeper", "solitaire",
+  "pick-lock",
+]);
 
 export const GAMES: Game[] = [
   // ── Built-in games ──────────────────────────────────────────
