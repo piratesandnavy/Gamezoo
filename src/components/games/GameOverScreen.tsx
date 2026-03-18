@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
-import { Diamond } from "lucide-react";
+import { Diamond, Swords } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import { GAMES } from "@/lib/games-data";
@@ -9,6 +9,7 @@ import { checkAchievements, type AchievementDef } from "@/lib/achievements";
 import { CONSUMABLES, spendGemsOnConsumable, type ConsumableKey } from "@/lib/gem-store";
 import ResultCard from "./ResultCard";
 import AchievementPopup from "./AchievementPopup";
+import ChallengeButton from "@/components/ChallengeButton";
 
 /* ── Per-game personality — ALL games ── */
 const GAME_VOICES: Record<string, {lose: string[];win: string[];icon: string;}> = {
