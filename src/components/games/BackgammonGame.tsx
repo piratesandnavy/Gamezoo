@@ -109,6 +109,7 @@ export default function BackgammonGame({ gameId, onGameOver }: GameComponentProp
   const [gameEnded, setGameEnded] = useState(false);
   const [showPips, setShowPips] = useState(false);
   const aiTimerRef = useRef<number | null>(null);
+  const lastTapRef = useRef<{ idx: number; time: number }>({ idx: -1, time: 0 });
 
   const won = gs.off[0] >= TOTAL_PIECES;
   const lost = gs.off[1] >= TOTAL_PIECES;
