@@ -158,7 +158,7 @@ export default function MinesweeperGame({ gameId, onGameOver }: GameComponentPro
                 diff.size >= 14 ? "text-[9px]" : "text-xs"
               } ${
                 cell.revealed ? (cell.mine ? "bg-destructive/30" : "bg-muted/30") : "bg-muted hover:bg-muted/70"
-              }`}
+              } ${cursor[0]===y&&cursor[1]===x?"ring-2 ring-primary/60":""}`}
             >
               {cell.flagged && !cell.revealed ? "🚩" :
                 cell.revealed && cell.mine ? "💣" :

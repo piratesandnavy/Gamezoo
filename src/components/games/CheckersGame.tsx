@@ -123,9 +123,9 @@ export default function CheckersGame({gameId,onGameOver}:GameComponentProps){
       <div className="flex-1 min-h-0 flex items-center justify-center">
         <div className="grid gap-0 rounded-lg overflow-hidden border border-secondary/30" style={{gridTemplateColumns:"repeat(8,1fr)",aspectRatio:'8/8',height:'100%',maxWidth:'100%'}}>
           {board.map((row,r)=>row.map((cell,c)=>{
-            const light=(r+c)%2===0;const isSel=selected?.[0]===r&&selected?.[1]===c;const isV=validSet.has(`${r},${c}`);
+            const light=(r+c)%2===0;const isSel=selected?.[0]===r&&selected?.[1]===c;const isV=validSet.has(`${r},${c}`);const isCur=cursor[0]===r&&cursor[1]===c;
             return(
-              <div key={`${r}-${c}`} onClick={()=>handleClick(r,c)} className={`aspect-square flex items-center justify-center cursor-pointer ${light?"bg-muted/15":"bg-muted/45"} ${isSel?"ring-2 ring-neon-yellow":""} ${isV?"bg-neon-green/20":""}`}>
+              <div key={`${r}-${c}`} onClick={()=>handleClick(r,c)} className={`aspect-square flex items-center justify-center cursor-pointer ${light?"bg-muted/15":"bg-muted/45"} ${isSel?"ring-2 ring-neon-yellow":isCur?"ring-2 ring-primary/60":""} ${isV?"bg-neon-green/20":""}`}>
                 {cell&&<span className={`text-xl ${cell==="w"||cell==="W"?"drop-shadow-[0_0_4px_hsl(var(--secondary))]":"drop-shadow-[0_0_4px_hsl(var(--foreground))]"}`}>
                   {cell==="w"?"⚪":cell==="W"?"👑":cell==="b"?"⚫":"🖤"}
                 </span>}

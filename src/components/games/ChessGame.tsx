@@ -184,11 +184,12 @@ export default function ChessGame({ gameId, onGameOver }: GameComponentProps) {
                 const isLight=(r+c)%2===0;
                 const isSel=selected?.[0]===r&&selected?.[1]===c;
                 const isValid=validSet.has(`${r},${c}`);
+                const isCur=cursor[0]===r&&cursor[1]===c;
                 return(
                   <div key={`${r}-${c}`} onClick={()=>handleClick(r,c)}
                     className={`aspect-square flex items-center justify-center text-xl sm:text-2xl cursor-pointer transition-colors ${
                       isSel?"bg-neon-yellow/30":isValid?"bg-neon-green/20":isLight?"bg-muted/20":"bg-muted/50"
-                    }`}>
+                    } ${isCur?"ring-2 ring-primary/60":""}`}>
                     {cell}
                   </div>
                 );
