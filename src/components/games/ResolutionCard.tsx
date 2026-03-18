@@ -32,18 +32,14 @@ export default function ResolutionCard({ challenge, onClose }: ResolutionCardPro
   const { user } = useAuth();
   const { createChallenge } = useChallenge();
   const [rematchCreating, setRematchCreating] = useState(false);
-  const [rematchCreating, setRematchCreating] = useState(false);
-
-  if (!user) return null;
 
   const game = GAMES.find((g) => g.id === challenge.game_id);
-  const isChallenger = challenge.challenger_id === user.id;
+  const isChallenger = user ? challenge.challenger_id === user.id : false;
   const myScore = isChallenger ? challenge.challenger_score : challenge.opponent_score;
   const theirScore = isChallenger ? challenge.opponent_score : challenge.challenger_score;
-  const myName = isChallenger ? (challenge.challengerName || "You") : (challenge.opponentName || "You");
   const theirName = isChallenger ? (challenge.opponentName || "Opponent") : (challenge.challengerName || "Opponent");
 
-  const won = challenge.winner_id === user.id;
+  const won = user ? challenge.winner_id === user.id : false;
   const tied = challenge.winner_id === null && challenge.status === "completed";
   const lost = !won && !tied;
 
@@ -56,11 +52,13 @@ export default function ResolutionCard({ challenge, onClose }: ResolutionCardPro
       : `${challenge.wager_gems} gems lost`;
 
   // Confetti on win
-  useState(() => {
+  useEffect(() => {
     if (won) {
-      setTimeout(() => triggerConfetti(), 300);
+      setTimeout(() => fireConfetti(), 300);
     }
-  });
+  }, [won]);
+
+  if (!user) return null;
 
   const handleRematch = async () => {
     setRematchCreating(true);
