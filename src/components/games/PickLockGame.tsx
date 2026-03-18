@@ -216,9 +216,9 @@ export default function PickLockGame({ gameId, onGameOver }: GameComponentProps)
   if (gameOver) {
     return (
       <GameOverScreen
+        gameId={gameId}
         score={score}
-        title="Lock Jammed!"
-        subtitle={`You cracked ${level} lock${level !== 1 ? "s" : ""}!`}
+        statLine={`Cracked ${level} lock${level !== 1 ? "s" : ""}`}
         onRestart={() => {
           setLevel(0);
           setScore(0);
