@@ -212,15 +212,17 @@ export default function BackgammonGame({ gameId, onGameOver }: GameComponentProp
     // Must move from bar first
     if (gs.bar[0] > 0 && idx !== BAR_PLAYER) return;
 
+    const now = Date.now();
+    const isDoubleTap = lastTapRef.current.idx === idx && now - lastTapRef.current.time < 400;
+    lastTapRef.current = { idx, time: now };
+
     setGs(prev => {
       // If clicking on selected piece's valid move target
       if (prev.selected !== null && prev.validMoves.includes(idx)) {
         const next = applyMove(prev, prev.selected, idx, PLAYER);
-        // Check if more moves available
         if (next.dice.length > 0 && hasAnyMove(next.points, next.bar, next.off, next.dice, PLAYER)) {
           return next;
         }
-        // Turn done
         return { ...next, turn: "ai" as const, rolled: false, dice: [] };
       }
 
@@ -232,6 +234,15 @@ export default function BackgammonGame({ gameId, onGameOver }: GameComponentProp
       if (isPlayerPiece) {
         const vm = getValidMovesForPiece(prev.points, prev.bar, prev.off, idx, prev.dice, PLAYER);
         if (vm.length > 0) {
+          // Double-tap: auto-move to first valid position
+          if (isDoubleTap) {
+            const target = vm[0];
+            const next = applyMove(prev, idx, target, PLAYER);
+            if (next.dice.length > 0 && hasAnyMove(next.points, next.bar, next.off, next.dice, PLAYER)) {
+              return next;
+            }
+            return { ...next, turn: "ai" as const, rolled: false, dice: [] };
+          }
           return { ...prev, selected: idx, validMoves: vm };
         }
       }
