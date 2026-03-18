@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
-import { Diamond } from "lucide-react";
+import { Diamond, Swords } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import { GAMES } from "@/lib/games-data";
@@ -9,6 +9,7 @@ import { checkAchievements, type AchievementDef } from "@/lib/achievements";
 import { CONSUMABLES, spendGemsOnConsumable, type ConsumableKey } from "@/lib/gem-store";
 import ResultCard from "./ResultCard";
 import AchievementPopup from "./AchievementPopup";
+import ChallengeButton from "@/components/ChallengeButton";
 
 /* ── Per-game personality — ALL games ── */
 const GAME_VOICES: Record<string, {lose: string[];win: string[];icon: string;}> = {
@@ -475,14 +476,20 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.7 }}
-            className="space-y-1">
+            className="space-y-2">
             
-              <button
-              onClick={() => {if (isWin) resetDeathStreak(gameId);onRestart();}}
-              className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90 mt-2">
-              
-                {isWin ? "PLAY AGAIN" : "TRY AGAIN"}
-              </button>
+              <div className="flex items-center justify-center gap-3">
+                <button
+                onClick={() => {if (isWin) resetDeathStreak(gameId);onRestart();}}
+                className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">
+                
+                  {isWin ? "PLAY AGAIN" : "TRY AGAIN"}
+                </button>
+
+                {user && gameData && (
+                  <ChallengeButton gameId={gameId} gameTitle={gameData.title} score={score} compact />
+                )}
+              </div>
               <p className="text-[10px] text-muted-foreground/50">or press SPACE</p>
             </motion.div>
           </motion.div>
