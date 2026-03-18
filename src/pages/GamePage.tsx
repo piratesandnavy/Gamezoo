@@ -289,7 +289,10 @@ export default function GamePage() {
     // Check if this is a challenge game
     const activeChallengeId = getActiveChallengeId();
     if (activeChallengeId) {
-      await submitChallengeScore(activeChallengeId, score);
+      const result = await submitChallengeScore(activeChallengeId, score);
+      if (result) {
+        setResolvedChallenge(result as ResolvedChallenge);
+      }
     }
 
     // Check daily challenge completion
