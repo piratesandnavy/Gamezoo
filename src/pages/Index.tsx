@@ -358,18 +358,26 @@ export default function Index() {
   const getPlays = (g: typeof GAMES[0]) => liveStats?.[g.id]?.totalPlays ?? g.totalPlays;
   const getRating = (g: typeof GAMES[0]) => liveStats?.[g.id]?.avgRating ?? g.rating;
 
+  const isTesla = useMemo(() => isTeslaBrowser(), []);
+
   const topChartOptions = useMemo(() => {
     const categories = [...new Set(GAMES.map(g => getCategory(g)))].slice(0, 8);
-    return ["rating", "plays", ...categories] as const;
-  }, []);
+    const base = ["rating", "plays", ...categories] as string[];
+    return isTesla ? ["tesla", ...base] : base;
+  }, [isTesla]);
+
+  const [popularSortIndex, setPopularSortIndex] = useState(0);
 
   const popularSortKey = topChartOptions[popularSortIndex % topChartOptions.length];
   const cyclePopularSort = () => setPopularSortIndex(i => (i + 1) % topChartOptions.length);
 
-  const popularSortLabel = popularSortKey === "plays" ? "TOTAL PLAYS" : popularSortKey === "rating" ? "RATING" : popularSortKey.toUpperCase();
+  const popularSortLabel = popularSortKey === "plays" ? "TOTAL PLAYS" : popularSortKey === "rating" ? "RATING" : popularSortKey === "tesla" ? "TESLA PICKS" : popularSortKey.toUpperCase();
 
   const popularGames = useMemo(() => {
     const key = topChartOptions[popularSortIndex % topChartOptions.length];
+    if (key === "tesla") {
+      return [...visibleGames].filter(g => g.teslaOptimized).sort((a, b) => getRating(b) - getRating(a)).slice(0, 10);
+    }
     if (key === "plays") {
       return [...visibleGames].sort((a, b) => getPlays(b) - getPlays(a)).slice(0, 10);
     }
