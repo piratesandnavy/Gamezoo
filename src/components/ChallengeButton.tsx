@@ -9,13 +9,30 @@ import { motion, AnimatePresence } from "framer-motion";
 
 const WAGER_OPTIONS = [10, 25, 50, 100, 1000, 10000, 100000, 1000000];
 
+const TRASH_TALK = [
+  "Not even close 💀",
+  "Come at me 😤",
+  "Easy money 💰",
+  "You won't beat this 🔥",
+  "Try your best 😏",
+];
+
 const GEM_PACKS = [
   { amount: 100, price: "$0.99", priceId: "price_1T9wRDJ1lLcvh7oPsA0a8729", popular: false },
   { amount: 500, price: "$3.99", priceId: "price_1T9wRlJ1lLcvh7oP8tqB4Dlp", popular: true },
   { amount: 1200, price: "$7.99", priceId: "price_1T9wSJJ1lLcvh7oPq2c9Fk3m", popular: false },
 ];
 
-export default function ChallengeButton({ gameId, gameTitle, autoOpen = false }: { gameId: string; gameTitle: string; autoOpen?: boolean }) {
+interface ChallengeButtonProps {
+  gameId: string;
+  gameTitle: string;
+  autoOpen?: boolean;
+  score?: number;
+  /** Compact mode: icon-only button for game-over screen */
+  compact?: boolean;
+}
+
+export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, score, compact = false }: ChallengeButtonProps) {
   const { user, isAuthenticated } = useAuth();
   const { createChallenge } = useChallenge();
   const [open, setOpen] = useState(false);
@@ -30,10 +47,11 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false }:
   const [challengeLink, setChallengeLink] = useState<string | null>(null);
   const [showGemShop, setShowGemShop] = useState(false);
   const [selectedPack, setSelectedPack] = useState<typeof GEM_PACKS[0] | null>(null);
+  const [message, setMessage] = useState("");
 
   const handleCreate = async () => {
     setCreating(true);
-    const id = await createChallenge(gameId, wager);
+    const id = await createChallenge(gameId, wager, score ?? undefined, message || undefined);
     if (id) {
       const link = `${window.location.origin}/challenge/${id}`;
       setChallengeLink(link);
@@ -52,13 +70,24 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false }:
 
   return (
     <>
-      <Button
-        onClick={() => { setOpen(true); setChallengeLink(null); }}
-        variant="outline"
-        className="w-full font-display text-xs tracking-wider border-neon-yellow/30 text-neon-yellow hover:bg-neon-yellow/10 hover:text-neon-yellow"
-      >
-        <Swords className="h-4 w-4 mr-2" /> CHALLENGE A FRIEND
-      </Button>
+      {compact ? (
+        <button
+          onClick={() => { setOpen(true); setChallengeLink(null); setMessage(""); }}
+          className="flex flex-col items-center gap-0.5 rounded-lg border border-neon-yellow/30 bg-neon-yellow/5 px-3 py-2 text-neon-yellow hover:bg-neon-yellow/10 transition-all"
+          title="Challenge a friend"
+        >
+          <Swords className="h-5 w-5" />
+          <span className="font-display text-[9px] tracking-widest">CHALLENGE</span>
+        </button>
+      ) : (
+        <Button
+          onClick={() => { setOpen(true); setChallengeLink(null); setMessage(""); }}
+          variant="outline"
+          className="w-full font-display text-xs tracking-wider border-neon-yellow/30 text-neon-yellow hover:bg-neon-yellow/10 hover:text-neon-yellow"
+        >
+          <Swords className="h-4 w-4 mr-2" /> CHALLENGE A FRIEND
+        </Button>
+      )}
 
       <AnimatePresence>
         {open && (
@@ -80,10 +109,41 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false }:
                 <Swords className="h-8 w-8 text-neon-yellow mx-auto" />
                 <h2 className="font-display text-lg font-bold tracking-wider text-foreground">1v1 CHALLENGE</h2>
                 <p className="text-xs text-muted-foreground">{gameTitle}</p>
+                {score != null && (
+                  <p className="text-xs text-neon-yellow font-display">Your score: <span className="text-lg font-bold">{score}</span></p>
+                )}
               </div>
 
               {!challengeLink ? (
                 <>
+                  {/* Trash talk input */}
+                  <div className="space-y-1">
+                    <p className="font-display text-[10px] tracking-widest text-muted-foreground">TRASH TALK (optional)</p>
+                    <input
+                      type="text"
+                      value={message}
+                      onChange={(e) => setMessage(e.target.value.slice(0, 80))}
+                      placeholder="Say something to your opponent..."
+                      className="w-full rounded-lg bg-muted/30 border border-border/40 px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-neon-yellow/40"
+                      maxLength={80}
+                    />
+                    <div className="flex flex-wrap gap-1">
+                      {TRASH_TALK.map((t) => (
+                        <button
+                          key={t}
+                          onClick={() => setMessage(t)}
+                          className={`rounded-full px-2 py-0.5 text-[10px] border transition-all ${
+                            message === t
+                              ? "border-neon-yellow/40 bg-neon-yellow/10 text-neon-yellow"
+                              : "border-border/30 text-muted-foreground hover:border-neon-yellow/20"
+                          }`}
+                        >
+                          {t}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
                   <div className="space-y-2">
                     <p className="font-display text-[10px] tracking-widest text-muted-foreground">WAGER GEMS</p>
                     <div className="grid grid-cols-4 gap-2">
@@ -212,8 +272,12 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false }:
                   <div className="rounded-lg bg-muted/30 p-3 space-y-1">
                     <p className="text-[10px] font-display tracking-widest text-muted-foreground">HOW IT WORKS</p>
                     <p className="text-xs text-muted-foreground">
+                      {score != null ? (
+                        <>Your score of <span className="text-neon-yellow font-bold">{score}</span> is locked in. </>
+                      ) : null}
                       Both players wager <span className="text-neon-yellow font-bold">{wager}</span> gems. 
-                      Play the same game, compare scores. Winner takes <span className="text-neon-yellow font-bold">{wager * 2}</span> gems! 
+                      {score != null ? " Your opponent plays to beat your score. " : " Play the same game, compare scores. "}
+                      Winner takes <span className="text-neon-yellow font-bold">{wager * 2}</span> gems! 
                       Tie = gems returned.
                     </p>
                   </div>
@@ -253,7 +317,7 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false }:
                       onClick={async () => {
                         if (navigator.share) {
                           try {
-                            await navigator.share({ title: '🎮 GameZoo Challenge', text: '🎮 I challenge you!', url: challengeLink! });
+                            await navigator.share({ title: '🎮 GameZoo Challenge', text: message || '🎮 I challenge you!', url: challengeLink! });
                           } catch { /* cancelled */ }
                         } else {
                           await navigator.clipboard.writeText(challengeLink!);
@@ -265,8 +329,10 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false }:
                     </Button>
                   </div>
 
-                  <p className="text-[20px] text-muted-foreground text-center">
-                    Now play the game to set your score! Your opponent has 24h to accept.
+                  <p className="text-xs text-muted-foreground text-center">
+                    {score != null
+                      ? `Your score of ${score} is locked in. Your opponent has 24h to accept & play.`
+                      : "Now play the game to set your score! Your opponent has 24h to accept."}
                   </p>
 
                   <Button
@@ -274,7 +340,7 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false }:
                     variant="outline"
                     className="w-full font-display text-xs tracking-wider animate-pulse"
                   >
-                    PLAY NOW
+                    {score != null ? "DONE" : "PLAY NOW"}
                   </Button>
                 </div>
               )}

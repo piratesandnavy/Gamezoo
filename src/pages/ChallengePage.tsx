@@ -8,6 +8,30 @@ import { Swords, Gem, Clock, AlertTriangle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 
+function CountdownTimer({ expiresAt }: { expiresAt: string }) {
+  const [remaining, setRemaining] = useState("");
+
+  useEffect(() => {
+    const update = () => {
+      const diff = new Date(expiresAt).getTime() - Date.now();
+      if (diff <= 0) { setRemaining("Expired"); return; }
+      const h = Math.floor(diff / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      setRemaining(`${h}h ${m}m ${s}s`);
+    };
+    update();
+    const id = setInterval(update, 1000);
+    return () => clearInterval(id);
+  }, [expiresAt]);
+
+  return (
+    <span className="flex items-center gap-1 text-muted-foreground font-display text-xs">
+      <Clock className="h-3 w-3" /> {remaining}
+    </span>
+  );
+}
+
 export default function ChallengePage() {
   const { challengeId } = useParams();
   const { user, isAuthenticated, loading: authLoading } = useAuth();
@@ -15,7 +39,8 @@ export default function ChallengePage() {
   const navigate = useNavigate();
 
   const [challenge, setChallenge] = useState<any>(null);
-  const [challengerName, setChallengerName] = useState("");
+  const [challengerProfile, setChallengerProfile] = useState<any>(null);
+  const [challengerPet, setChallengerPet] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [accepting, setAccepting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -23,17 +48,7 @@ export default function ChallengePage() {
   useEffect(() => {
     if (!challengeId) return;
     (async () => {
-      // Use service-level read: the viewer might not be the opponent yet, 
-      // but they need to see challenge info. We'll read minimal fields via a separate approach.
-      // Actually, with RLS, the user can't see the challenge until they're part of it.
-      // We need a workaround: use an edge function or make challenges publicly readable.
-      // For simplicity, let's try reading — if user is challenger, they can see it.
-      // For opponents, they won't be able to read until they accept.
-      // Solution: We'll show game info from the URL and ask them to accept blindly, 
-      // OR we create a simple function.
-      
-      // Let's try a direct read first (works if user is challenger)
-      const { data, error: fetchErr } = await supabase
+      const { data } = await supabase
         .from("challenges")
         .select("*")
         .eq("id", challengeId)
@@ -41,17 +56,13 @@ export default function ChallengePage() {
 
       if (data) {
         setChallenge(data);
-        // Fetch challenger name
-        const { data: p } = await supabase
-          .from("profiles")
-          .select("username")
-          .eq("user_id", data.challenger_id)
-          .single();
-        setChallengerName(p?.username || "A player");
-      } else {
-        // User can't see it yet — that's expected for opponents before accepting
-        // We'll show a generic accept UI
-        setChallenge(null);
+        // Fetch challenger profile + pet in parallel
+        const [profileRes, petRes] = await Promise.all([
+          supabase.from("profiles").select("username, avatar_url").eq("user_id", data.challenger_id).single(),
+          supabase.from("home_pets").select("emoji, name, species").eq("user_id", data.challenger_id).maybeSingle(),
+        ]);
+        setChallengerProfile(profileRes.data);
+        setChallengerPet(petRes.data);
       }
       setLoading(false);
     })();
@@ -65,16 +76,48 @@ export default function ChallengePage() {
     );
   }
 
+  // Not logged in — sign up CTA
   if (!isAuthenticated) {
+    const game = challenge ? GAMES.find((g) => g.id === challenge.game_id) : null;
     return (
       <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="max-w-sm mx-4 rounded-2xl gradient-card neon-border p-6 text-center space-y-4">
-          <Swords className="h-10 w-10 text-neon-yellow mx-auto" />
-          <h1 className="font-display text-xl font-bold tracking-wider text-foreground">CHALLENGE AWAITS!</h1>
-          <p className="text-sm text-muted-foreground">Log in to accept this challenge and compete for gems.</p>
-          <Button asChild className="w-full font-display text-xs tracking-wider">
-            <Link to="/login">LOG IN TO ACCEPT</Link>
-          </Button>
+          {/* Pet sticker if available */}
+          {challengerPet && (
+            <div className="text-5xl">{challengerPet.emoji}</div>
+          )}
+          
+          {challenge?.challenger_message && (
+            <p className="text-sm italic text-muted-foreground">"{challenge.challenger_message}"</p>
+          )}
+          
+          <p className="text-xs text-muted-foreground">
+            — from <span className="text-foreground font-bold">@{challengerProfile?.username || "a player"}</span>
+          </p>
+
+          {challenge?.challenger_score != null && (
+            <div className="space-y-1">
+              <p className="font-display text-[10px] tracking-widest text-muted-foreground">BEAT THIS SCORE</p>
+              <p className="font-display text-4xl font-bold text-neon-yellow">{challenge.challenger_score}</p>
+              {game && <p className="text-xs text-muted-foreground">in {game.title}</p>}
+            </div>
+          )}
+
+          {challenge && (
+            <div className="flex items-center justify-center gap-3 text-sm">
+              <span className="flex items-center gap-1 text-neon-yellow font-display font-bold">
+                <Gem className="h-4 w-4" /> {challenge.wager_gems} each
+              </span>
+              <CountdownTimer expiresAt={challenge.expires_at} />
+            </div>
+          )}
+
+          <div className="space-y-2">
+            <Button asChild className="w-full font-display text-xs tracking-wider bg-neon-yellow/20 text-neon-yellow border border-neon-yellow/40 hover:bg-neon-yellow/30">
+              <Link to="/login">SIGN UP TO ACCEPT</Link>
+            </Button>
+            <p className="text-[10px] text-muted-foreground">Already have an account? <Link to="/login" className="text-primary underline">Log in</Link></p>
+          </div>
         </motion.div>
       </div>
     );
@@ -86,7 +129,6 @@ export default function ChallengePage() {
     setError(null);
     const success = await acceptChallenge(challengeId);
     if (success) {
-      // Refetch to get game_id
       const { data } = await supabase
         .from("challenges")
         .select("game_id")
@@ -101,7 +143,7 @@ export default function ChallengePage() {
     setAccepting(false);
   };
 
-  // If we have challenge data (user is challenger or already accepted)
+  // We have challenge data
   if (challenge) {
     const game = GAMES.find((g) => g.id === challenge.game_id);
     const isExpired = new Date(challenge.expires_at) < new Date() && challenge.status === "open";
@@ -111,18 +153,49 @@ export default function ChallengePage() {
     return (
       <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="max-w-sm mx-4 rounded-2xl gradient-card neon-border p-6 text-center space-y-4">
-          <span className="text-4xl">{game?.emoji || "🎮"}</span>
-          <h1 className="font-display text-xl font-bold tracking-wider text-foreground">{game?.title || "Game Challenge"}</h1>
           
-          <div className="rounded-lg bg-neon-yellow/10 border border-neon-yellow/30 p-3 space-y-1">
-            <p className="text-xs text-muted-foreground">Challenged by</p>
-            <p className="font-display text-sm font-bold text-foreground">@{challengerName}</p>
-            <div className="flex items-center justify-center gap-1 text-neon-yellow font-display text-lg font-bold">
-              <Gem className="h-5 w-5" /> {challenge.wager_gems} gems each
-            </div>
-            <p className="text-[10px] text-muted-foreground">Winner takes {challenge.wager_gems * 2} gems!</p>
-          </div>
+          {/* Pet sticker */}
+          {challengerPet && (
+            <div className="text-5xl">{challengerPet.emoji}</div>
+          )}
 
+          {/* Trash talk */}
+          {challenge.challenger_message && (
+            <p className="text-sm italic text-muted-foreground">"{challenge.challenger_message}"</p>
+          )}
+
+          <p className="text-xs text-muted-foreground">
+            — from <span className="text-foreground font-bold">@{challengerProfile?.username || "a player"}</span>
+          </p>
+
+          {/* Score to beat */}
+          {challenge.challenger_score != null && (
+            <div className="space-y-1">
+              <p className="font-display text-[10px] tracking-widest text-muted-foreground">BEAT THIS SCORE</p>
+              <p className="font-display text-4xl font-bold text-neon-yellow">{challenge.challenger_score}</p>
+              {game && <p className="text-xs text-muted-foreground">in {game.title} {game.emoji}</p>}
+            </div>
+          )}
+
+          {!challenge.challenger_score && (
+            <div>
+              <span className="text-4xl">{game?.emoji || "🎮"}</span>
+              <h1 className="font-display text-xl font-bold tracking-wider text-foreground mt-1">{game?.title || "Game Challenge"}</h1>
+            </div>
+          )}
+
+          {/* Stakes + countdown */}
+          <div className="rounded-lg bg-neon-yellow/10 border border-neon-yellow/30 p-3 flex items-center justify-between">
+            <span className="flex items-center gap-1 text-neon-yellow font-display text-sm font-bold">
+              <Gem className="h-4 w-4" /> {challenge.wager_gems} gems each
+            </span>
+            {!isExpired && challenge.status === "open" && (
+              <CountdownTimer expiresAt={challenge.expires_at} />
+            )}
+          </div>
+          <p className="text-[10px] text-muted-foreground">Winner takes {challenge.wager_gems * 2} 💎</p>
+
+          {/* Actions */}
           {isExpired ? (
             <div className="flex items-center gap-2 justify-center text-muted-foreground">
               <Clock className="h-4 w-4" />
@@ -159,6 +232,13 @@ export default function ChallengePage() {
                 {accepting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Swords className="h-4 w-4 mr-2" />}
                 ACCEPT & PLAY FOR {challenge.wager_gems} GEMS
               </Button>
+              <Button
+                onClick={() => navigate("/")}
+                variant="ghost"
+                className="w-full font-display text-[10px] tracking-widest text-muted-foreground"
+              >
+                DECLINE
+              </Button>
             </div>
           )}
         </motion.div>
@@ -167,7 +247,6 @@ export default function ChallengePage() {
   }
 
   // No challenge data visible — opponent hasn't been added yet
-  // Show generic accept UI
   return (
     <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center">
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="max-w-sm mx-4 rounded-2xl gradient-card neon-border p-6 text-center space-y-4">

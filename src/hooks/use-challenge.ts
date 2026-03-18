@@ -38,7 +38,7 @@ export function useChallenge() {
   const queryClient = useQueryClient();
 
   /** Create a new challenge — deducts gems immediately */
-  const createChallenge = useCallback(async (gameId: string, wagerGems: number): Promise<string | null> => {
+  const createChallenge = useCallback(async (gameId: string, wagerGems: number, score?: number, message?: string): Promise<string | null> => {
     if (!user) return null;
     if ((user.gems ?? 0) < wagerGems) {
       toast.error("Not enough gems!");
@@ -52,9 +52,13 @@ export function useChallenge() {
       .eq("user_id", user.id);
     if (gemErr) { toast.error("Failed to deduct gems"); return null; }
 
+    const insertPayload: any = { challenger_id: user.id, game_id: gameId, wager_gems: wagerGems };
+    if (score != null) insertPayload.challenger_score = score;
+    if (message) insertPayload.challenger_message = message;
+
     const { data, error } = await supabase
       .from("challenges")
-      .insert({ challenger_id: user.id, game_id: gameId, wager_gems: wagerGems })
+      .insert(insertPayload)
       .select("id")
       .single();
 
