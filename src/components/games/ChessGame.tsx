@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { playMove, playSelect, playCapture, playInvalid, playVictory, playGameOver, playPromotion, playCheck } from "@/lib/game-sounds";
+import { useTeslaInput } from "@/hooks/use-tesla-input";
 
 const INIT_BOARD = [
   ["♜","♞","♝","♛","♚","♝","♞","♜"],
