@@ -376,6 +376,7 @@ export default function BackgammonGame({ gameId, onGameOver }: GameComponentProp
     return (
       <div
         key={pointIdx}
+        ref={el => { if (el) pointRefs.current.set(pointIdx, el); }}
         className={`relative flex-1 h-full cursor-pointer ${isValidTarget ? "z-10" : ""}`}
         onClick={() => handleClick(pointIdx)}
       >
