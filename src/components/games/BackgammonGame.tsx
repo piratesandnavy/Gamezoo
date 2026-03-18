@@ -34,11 +34,8 @@ function applyMove(
   }
   return s;
 }
-      if (getValidMovesForPiece(points, bar, off, i, dice, AI).length > 0) return true;
-    }
-  }
-  return false;
-}
+
+
 
 // ── AI ──
 function aiPickMove(
