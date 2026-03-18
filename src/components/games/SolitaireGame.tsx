@@ -53,6 +53,32 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
   const [elapsed, setElapsed] = useState(0);
   const [sortBuying, setSortBuying] = useState(false);
   const lastTapRef = useRef<{ col: number; idx: number; time: number } | null>(null);
+  const [teslaCursor, setTeslaCursor] = useState(0); // 0-6 = columns, 7 = waste/stock
+
+  // Tesla: scroll to cycle columns, press to interact
+  useTeslaInput({
+    onUp: () => setTeslaCursor(c => c <= 0 ? 7 : c - 1),
+    onDown: () => setTeslaCursor(c => c >= 7 ? 0 : c + 1),
+    onLeft: () => setTeslaCursor(c => c <= 0 ? 7 : c - 1),
+    onRight: () => setTeslaCursor(c => c >= 7 ? 0 : c + 1),
+    onConfirm: () => {
+      if (teslaCursor === 7) {
+        // Interact with stock/waste
+        if (waste.length > 0) {
+          handleWasteClick();
+        } else {
+          drawCard();
+        }
+      } else {
+        // Click on last face-up card in column
+        const col = columns[teslaCursor];
+        if (col.length > 0) {
+          const lastFaceUp = col.length - 1;
+          handleColumnClick(teslaCursor, lastFaceUp);
+        }
+      }
+    },
+  }, started);
 
   // Timer
   useEffect(() => {
