@@ -509,6 +509,7 @@ export default function BackgammonGame({ gameId, onGameOver }: GameComponentProp
             </div>
             {/* Bar */}
             <div
+              ref={el => { if (el) pointRefs.current.set(BAR_PLAYER, el); }}
               className={`w-8 sm:w-10 bg-amber-800/50 border-x border-neon-yellow/10 flex flex-col items-center justify-end pb-2 gap-1 cursor-pointer
                 ${gs.bar[0] > 0 && gs.turn === "player" && gs.rolled ? "ring-2 ring-neon-yellow/50" : ""}
               `}
