@@ -285,7 +285,7 @@ export default function GamePage() {
   
   const handleGameOver = useCallback(async (score: number, durationSeconds?: number) => {
     if (!gameId) return;
-    saveSession({ gameId, score, durationSeconds });
+    saveSession({ gameId, score, durationSeconds, deviceType: getDeviceType() });
 
     // Check if this is a challenge game
     const activeChallengeId = getActiveChallengeId();
