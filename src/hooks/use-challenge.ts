@@ -119,9 +119,9 @@ export function useChallenge() {
     return true;
   }, [user, refreshProfile]);
 
-  /** Submit score for a challenge */
-  const submitChallengeScore = useCallback(async (challengeId: string, score: number): Promise<void> => {
-    if (!user) return;
+  /** Submit score for a challenge. Returns resolved challenge data if both scores are in. */
+  const submitChallengeScore = useCallback(async (challengeId: string, score: number): Promise<any | null> => {
+    if (!user) return null;
 
     const { data: c } = await supabase
       .from("challenges")
@@ -129,7 +129,7 @@ export function useChallenge() {
       .eq("id", challengeId)
       .single();
 
-    if (!c || c.status !== "accepted") return;
+    if (!c || c.status !== "accepted") return null;
 
     const isChallenger = c.challenger_id === user.id;
     const updateField = isChallenger ? "challenger_score" : "opponent_score";
@@ -146,19 +146,29 @@ export function useChallenge() {
       await supabase.rpc("resolve_challenge", { challenge_id: challengeId });
       await refreshProfile();
 
-      // Fetch resolved challenge to show result
+      // Fetch resolved challenge + both usernames (2 reads, but only on resolution)
       const { data: resolved } = await supabase
         .from("challenges")
         .select("*")
         .eq("id", challengeId)
         .single();
 
-      if (resolved?.winner_id === user.id) {
-        toast.success(`🏆 You won ${resolved.wager_gems * 2} gems!`);
-      } else if (resolved?.winner_id === null && resolved?.status === "completed") {
-        toast.info("🤝 It's a tie! Gems returned.");
-      } else {
-        toast.error(`💔 You lost! Better luck next time.`);
+      if (resolved) {
+        const [p1, p2] = await Promise.all([
+          supabase.from("profiles").select("username").eq("user_id", resolved.challenger_id).single(),
+          resolved.opponent_id
+            ? supabase.from("profiles").select("username").eq("user_id", resolved.opponent_id).single()
+            : Promise.resolve({ data: null }),
+        ]);
+
+        setActiveChallengeId(null);
+        queryClient.invalidateQueries({ queryKey: ["my-challenges"] });
+
+        return {
+          ...resolved,
+          challengerName: p1.data?.username || "Player",
+          opponentName: p2.data?.username || "Opponent",
+        };
       }
     } else {
       toast.success("Score submitted! Waiting for opponent...");
@@ -166,6 +176,7 @@ export function useChallenge() {
 
     setActiveChallengeId(null);
     queryClient.invalidateQueries({ queryKey: ["my-challenges"] });
+    return null;
   }, [user, refreshProfile, queryClient]);
 
   /** Cancel an open challenge (refunds gems via DB function) */

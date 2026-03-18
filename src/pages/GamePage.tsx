@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import ResolutionCard, { type ResolvedChallenge } from "@/components/games/ResolutionCard";
 
 import PixelDungeonGame from "@/components/games/PixelDungeonGame";
 import NeonRacersGame from "@/components/games/NeonRacersGame";
@@ -263,6 +264,7 @@ export default function GamePage() {
   const isMobile = useIsMobile();
   const [isFullscreen, setIsFullscreen] = useState(false);
   const { shakeClass } = useScreenShake();
+  const [resolvedChallenge, setResolvedChallenge] = useState<ResolvedChallenge | null>(null);
 
   useEffect(() => {
     scrollContainerRef.current?.scrollTo({ top: 0 });
@@ -287,7 +289,10 @@ export default function GamePage() {
     // Check if this is a challenge game
     const activeChallengeId = getActiveChallengeId();
     if (activeChallengeId) {
-      await submitChallengeScore(activeChallengeId, score);
+      const result = await submitChallengeScore(activeChallengeId, score);
+      if (result) {
+        setResolvedChallenge(result as ResolvedChallenge);
+      }
     }
 
     // Check daily challenge completion
@@ -810,6 +815,9 @@ export default function GamePage() {
             )}
           </motion.div>
         </motion.div>
+      )}
+      {resolvedChallenge && (
+        <ResolutionCard challenge={resolvedChallenge} onClose={() => setResolvedChallenge(null)} />
       )}
       
     </div>
