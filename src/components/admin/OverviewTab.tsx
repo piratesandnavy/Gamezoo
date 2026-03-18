@@ -87,7 +87,7 @@ export default function OverviewTab() {
         .select("*")
         .single();
       if (error) return { total_tesla_users: 0, day1_retained: 0, day7_retained: 0 };
-      return data as { total_tesla_users: number; day1_retained: number; day7_retained: number };
+      return data as unknown as { total_tesla_users: number; day1_retained: number; day7_retained: number };
     },
   });
 
