@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { GAMES } from "@/lib/games-data";
-import { Users, Gamepad2, Gem, Crown, TrendingUp } from "lucide-react";
+import { Users, Gamepad2, Gem, Crown, TrendingUp, Car } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
