@@ -23,7 +23,7 @@ const TESLA_OPTIMIZED_IDS = new Set([
   "pick-lock",
 ]);
 
-export const GAMES: Game[] = [
+const _GAMES: Game[] = [
   // ── Built-in games ──────────────────────────────────────────
   {
     id: "game1",
