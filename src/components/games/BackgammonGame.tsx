@@ -4,6 +4,7 @@ import type { GameComponentProps } from "@/pages/GamePage";
 import { playMove, playDiceRoll, playCapture, playVictory, playGameOver, playScore } from "@/lib/game-sounds";
 import { useSpaceStart } from "@/hooks/use-space-start";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
+import { useTeslaInput } from "@/hooks/use-tesla-input";
 import DifficultyPicker from "./DifficultyPicker";
 import ControlHint from "./ControlHint";
 import {
