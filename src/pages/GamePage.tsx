@@ -271,6 +271,24 @@ export default function GamePage() {
     scrollContainerRef.current?.scrollTo({ top: 0 });
   }, [gameId]);
 
+  // Escape key exits Tesla mode
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { e.preventDefault(); setIsFullscreen(false); }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [isFullscreen]);
+
+  // Lock body scroll in Tesla mode
+  useEffect(() => {
+    if (isFullscreen) {
+      document.body.style.overflow = "hidden";
+      return () => { document.body.style.overflow = ""; };
+    }
+  }, [isFullscreen]);
+
   // Auto-start: dispatch Space key + click to bypass game start screens
   useEffect(() => {
     const autoStart = (location.state as { autoStart?: boolean })?.autoStart;
