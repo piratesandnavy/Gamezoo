@@ -302,6 +302,15 @@ export default function TetrisGame({ gameId, onGameOver }: GameComponentProps) {
     return () => window.removeEventListener("keydown", handler);
   }, [started, gameOver, move, moveDown, rotatePiece, hardDrop, holdPiece]);
 
+  // Tesla steering wheel: scroll = move left/right, press = hard drop
+  useTeslaInput({
+    onUp: () => rotatePiece(),
+    onDown: () => moveDown(),
+    onLeft: () => move(-1),
+    onRight: () => move(1),
+    onConfirm: () => hardDrop(),
+  }, started && !gameOver);
+
   /* ── Gravity Tick ──────────────────────────── */
   useEffect(() => {
     if (!started || gameOver || clearingRows.length > 0) return;
