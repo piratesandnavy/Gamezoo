@@ -6,209 +6,34 @@ import { useSpaceStart } from "@/hooks/use-space-start";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyPicker from "./DifficultyPicker";
 import ControlHint from "./ControlHint";
+import {
+  TOTAL_PIECES, PLAYER, AI, BAR_PLAYER, BAR_AI, OFF,
+  type GameState, type PieceOwner,
+  initialBoard, newState, allInHome,
+  getValidMovesForPiece, applyMovePure, hasAnyMove,
+} from "@/lib/backgammon-logic";
 
 /* ═══════════════════════════════════════════════════
    GLOW GAMMON — Full Backgammon with Neon Tavern aesthetic
    ═══════════════════════════════════════════════════ */
 
-// ── Constants ──
-const TOTAL_PIECES = 15;
-const PLAYER = 1;  // positive
-const AI = -1;     // negative
-const BAR_PLAYER = 24; // virtual index for player bar
-const BAR_AI = 25;     // virtual index for AI bar
-const OFF = 26;        // virtual index for bearing off
-
-// ── Initial board setup (standard backgammon) ──
-// points[0..23], positive = player pieces, negative = AI pieces
-function initialBoard(): number[] {
-  const b = new Array(24).fill(0);
-  // Player pieces (moving 0→23)
-  b[0] = 2; b[11] = 5; b[16] = 3; b[18] = 5;
-  // AI pieces (moving 23→0)
-  b[23] = -2; b[12] = -5; b[7] = -3; b[5] = -5;
-  return b;
-}
-
-interface GameState {
-  points: number[];
-  bar: [number, number]; // [player, ai]
-  off: [number, number]; // [player, ai]
-  dice: number[];        // remaining die values to use
-  turn: "player" | "ai";
-  selected: number | null; // selected point or BAR_PLAYER
-  validMoves: number[];
-  rolled: boolean;
-  hits: number; // track hits for scoring
-}
-
-function newState(): GameState {
-  return {
-    points: initialBoard(),
-    bar: [0, 0],
-    off: [0, 0],
-    dice: [],
-    turn: "player",
-    selected: null,
-    validMoves: [],
-    rolled: false,
-    hits: 0,
-  };
-}
-
-// ── Logic helpers ──
-function allInHome(points: number[], bar: number, who: typeof PLAYER | typeof AI): boolean {
-  if (bar > 0) return false;
-  if (who === PLAYER) {
-    for (let i = 0; i < 18; i++) if (points[i] > 0) return false;
-    return true;
-  } else {
-    for (let i = 6; i < 24; i++) if (points[i] < 0) return false;
-    return true;
-  }
-}
-
-function getValidMovesForPiece(
-  points: number[], bar: [number, number], off: [number, number],
-  from: number, dice: number[], who: typeof PLAYER | typeof AI
-): number[] {
-  const moves: number[] = [];
-  const uniqueDice = [...new Set(dice)];
-
-  for (const d of uniqueDice) {
-    let to: number;
-    if (from === BAR_PLAYER) {
-      to = d - 1; // enter from 0-side
-    } else if (from === BAR_AI) {
-      to = 24 - d; // enter from 23-side
-    } else {
-      to = who === PLAYER ? from + d : from - d;
-    }
-
-    // Bearing off
-    if (who === PLAYER && allInHome(points, bar[0], PLAYER)) {
-      if (from !== BAR_PLAYER && from >= 18) {
-        if (to >= 24) {
-          // Exact or higher die when it's the farthest piece
-          if (to === 24) { moves.push(OFF); continue; }
-          // Higher die: only if no pieces on lower points in home
-          let farthest = true;
-          for (let i = 18; i < from; i++) if (points[i] > 0) { farthest = false; break; }
-          if (farthest) { moves.push(OFF); continue; }
-        }
-      }
-    }
-    if (who === AI && allInHome(points, bar[1], AI)) {
-      if (from !== BAR_AI && from < 6) {
-        if (to < 0) {
-          if (to === -1) { moves.push(OFF); continue; }
-          let farthest = true;
-          for (let i = 5; i > from; i--) if (points[i] < 0) { farthest = false; break; }
-          if (farthest) { moves.push(OFF); continue; }
-        }
-      }
-    }
-
-    if (to < 0 || to > 23) continue;
-
-    // Can't land on 2+ opponent pieces
-    if (who === PLAYER && points[to] < -1) continue;
-    if (who === AI && points[to] > 1) continue;
-
-    moves.push(to);
-  }
-  return [...new Set(moves)];
-}
-
+// applyMove with sound effects (wraps pure logic)
 function applyMove(
-  state: GameState, from: number, to: number, who: typeof PLAYER | typeof AI
+  state: GameState, from: number, to: number, who: PieceOwner
 ): GameState {
-  const s: GameState = {
-    ...state,
-    points: [...state.points],
-    bar: [...state.bar] as [number, number],
-    off: [...state.off] as [number, number],
-    dice: [...state.dice],
-    selected: null,
-    validMoves: [],
-  };
-
-  // Determine die used
-  let dieUsed = 0;
+  const prev = state;
+  const s = applyMovePure(state, from, to, who);
+  
+  // Play sounds based on what happened
   if (to === OFF) {
-    if (who === PLAYER) {
-      // Find smallest die that works
-      const dist = 24 - from;
-      const sorted = [...s.dice].sort((a, b) => a - b);
-      dieUsed = sorted.find(d => d >= dist) || sorted[sorted.length - 1];
-    } else {
-      const dist = from + 1;
-      const sorted = [...s.dice].sort((a, b) => a - b);
-      dieUsed = sorted.find(d => d >= dist) || sorted[sorted.length - 1];
-    }
-  } else if (from === BAR_PLAYER) {
-    dieUsed = to + 1;
-  } else if (from === BAR_AI) {
-    dieUsed = 24 - to;
-  } else {
-    dieUsed = Math.abs(to - from);
-  }
-
-  // Remove die
-  const dIdx = s.dice.indexOf(dieUsed);
-  if (dIdx !== -1) s.dice.splice(dIdx, 1);
-
-  // Remove piece from source
-  if (from === BAR_PLAYER) {
-    s.bar[0]--;
-  } else if (from === BAR_AI) {
-    s.bar[1]--;
-  } else {
-    s.points[from] += who === PLAYER ? -1 : 1;
-  }
-
-  // Place piece at destination
-  if (to === OFF) {
-    if (who === PLAYER) s.off[0]++;
-    else s.off[1]++;
     playScore();
+  } else if (s.hits > prev.hits) {
+    playCapture();
   } else {
-    // Check for hit
-    if (who === PLAYER && s.points[to] === -1) {
-      s.points[to] = 0;
-      s.bar[1]++;
-      s.hits++;
-      playCapture();
-    } else if (who === AI && s.points[to] === 1) {
-      s.points[to] = 0;
-      s.bar[0]++;
-      s.hits++;
-      playCapture();
-    } else {
-      playMove();
-    }
-    s.points[to] += who === PLAYER ? 1 : -1;
+    playMove();
   }
-
   return s;
 }
-
-function hasAnyMove(
-  points: number[], bar: [number, number], off: [number, number],
-  dice: number[], who: typeof PLAYER | typeof AI
-): boolean {
-  if (dice.length === 0) return false;
-  if (who === PLAYER && bar[0] > 0) {
-    return getValidMovesForPiece(points, bar, off, BAR_PLAYER, dice, PLAYER).length > 0;
-  }
-  if (who === AI && bar[1] > 0) {
-    return getValidMovesForPiece(points, bar, off, BAR_AI, dice, AI).length > 0;
-  }
-  for (let i = 0; i < 24; i++) {
-    if (who === PLAYER && points[i] > 0) {
-      if (getValidMovesForPiece(points, bar, off, i, dice, PLAYER).length > 0) return true;
-    }
-    if (who === AI && points[i] < 0) {
       if (getValidMovesForPiece(points, bar, off, i, dice, AI).length > 0) return true;
     }
   }
