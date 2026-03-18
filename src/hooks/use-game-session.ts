@@ -12,6 +12,7 @@ interface SaveSessionParams {
   score: number;
   durationSeconds?: number;
   metadata?: Record<string, Json>;
+  deviceType?: string;
 }
 
 /**
