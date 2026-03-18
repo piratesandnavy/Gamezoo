@@ -544,6 +544,35 @@ export default function BackgammonGame({ gameId, onGameOver }: GameComponentProp
               )}
             </div>
           </div>
+
+          {/* AI move arc animation overlay */}
+          <AnimatePresence>
+            {aiAnim && (
+              <motion.div
+                key="ai-arc"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="absolute inset-0 pointer-events-none z-50"
+              >
+                <svg className="w-full h-full" viewBox={`0 0 ${boardRef.current?.offsetWidth || 400} ${boardRef.current?.offsetHeight || 260}`}>
+                  <motion.circle
+                    r={10}
+                    fill="rgba(236,72,153,0.85)"
+                    filter="drop-shadow(0 0 8px rgba(236,72,153,0.7))"
+                    initial={{ cx: aiAnim.fromX, cy: aiAnim.fromY, scale: 0.5, opacity: 0 }}
+                    animate={{
+                      cx: [aiAnim.fromX, (aiAnim.fromX + aiAnim.toX) / 2, aiAnim.toX],
+                      cy: [aiAnim.fromY, Math.min(aiAnim.fromY, aiAnim.toY) - 40, aiAnim.toY],
+                      scale: [0.5, 1.2, 0.8],
+                      opacity: [0, 1, 0.3],
+                    }}
+                    transition={{ duration: 0.5, ease: "easeInOut" }}
+                  />
+                </svg>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 
