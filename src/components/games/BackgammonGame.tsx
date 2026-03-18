@@ -499,19 +499,6 @@ export default function BackgammonGame({ gameId, onGameOver }: GameComponentProp
         </button>
       </div>
 
-      {/* Controls */}
-      {gs.turn === "player" && !gs.rolled && !isOver && (
-        <div className="text-center pb-1">
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={rollDice}
-            className="rounded-lg bg-neon-yellow px-8 py-2.5 font-display text-sm text-background tracking-wider hover:opacity-90 transition-opacity shadow-[0_0_15px_rgba(255,215,0,0.3)]"
-          >
-            🎲 ROLL DICE
-          </motion.button>
-        </div>
-      )}
 
       {gs.turn === "player" && gs.rolled && !isOver && gs.dice.length > 0 && (
         <p className="text-center text-[10px] text-muted-foreground/70 pb-1">
