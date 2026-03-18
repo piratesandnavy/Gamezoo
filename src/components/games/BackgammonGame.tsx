@@ -486,7 +486,7 @@ export default function BackgammonGame({ gameId, onGameOver }: GameComponentProp
               {topRight.map((idx, col) => renderPoint(idx, true, col))}
             </div>
             {/* AI bearing off tray */}
-            <div className="w-6 sm:w-8 bg-pink-900/20 border-l border-pink-400/20 flex flex-col items-center justify-start pt-1 gap-px">
+            <div ref={el => { if (el) pointRefs.current.set(100, el); }} className="w-6 sm:w-8 bg-pink-900/20 border-l border-pink-400/20 flex flex-col items-center justify-start pt-1 gap-px">
               {gs.off[1] > 0 && (
                 <>
                   {Array.from({ length: Math.min(gs.off[1], 8) }, (_, i) => (
