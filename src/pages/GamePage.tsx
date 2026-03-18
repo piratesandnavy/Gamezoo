@@ -112,6 +112,7 @@ import { useGameSession } from "@/hooks/use-game-session";
 import { getActiveChallengeId, setActiveChallengeId, useChallenge } from "@/hooks/use-challenge";
 import { useScreenShake } from "@/hooks/use-screen-shake";
 import { getDailyChallengeInfo, markDailyComplete } from "@/components/DailyChallenge";
+import { getDeviceType } from "@/hooks/use-tesla-input";
 import { fireConfetti } from "@/lib/confetti";
 
 export interface GameComponentProps {
@@ -270,6 +271,24 @@ export default function GamePage() {
     scrollContainerRef.current?.scrollTo({ top: 0 });
   }, [gameId]);
 
+  // Escape key exits Tesla mode
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { e.preventDefault(); setIsFullscreen(false); }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [isFullscreen]);
+
+  // Lock body scroll in Tesla mode
+  useEffect(() => {
+    if (isFullscreen) {
+      document.body.style.overflow = "hidden";
+      return () => { document.body.style.overflow = ""; };
+    }
+  }, [isFullscreen]);
+
   // Auto-start: dispatch Space key + click to bypass game start screens
   useEffect(() => {
     const autoStart = (location.state as { autoStart?: boolean })?.autoStart;
@@ -284,7 +303,7 @@ export default function GamePage() {
   
   const handleGameOver = useCallback(async (score: number, durationSeconds?: number) => {
     if (!gameId) return;
-    saveSession({ gameId, score, durationSeconds });
+    saveSession({ gameId, score, durationSeconds, deviceType: getDeviceType() });
 
     // Check if this is a challenge game
     const activeChallengeId = getActiveChallengeId();
@@ -604,7 +623,7 @@ export default function GamePage() {
         <div
           className={`game-canvas ${
             isFullscreen && !isMobile && canAccess && GameComponent
-              ? "fixed inset-0 z-50 flex pointer-events-none"
+              ? "fixed inset-0 z-50 flex pointer-events-none touch-none"
               : ""
           }`}
           onContextMenu={e => e.preventDefault()}

@@ -12,6 +12,7 @@ interface SaveSessionParams {
   score: number;
   durationSeconds?: number;
   metadata?: Record<string, Json>;
+  deviceType?: string;
 }
 
 /**
@@ -27,7 +28,7 @@ export function useGameSession() {
   const queryClient = useQueryClient();
 
   const saveSession = useCallback(
-    async ({ gameId, score, durationSeconds, metadata }: SaveSessionParams) => {
+    async ({ gameId, score, durationSeconds, metadata, deviceType }: SaveSessionParams) => {
       // 1. Update localStorage immediately (free, no DB call)
       try {
         const raw = localStorage.getItem(RECENT_GAMES_KEY);
@@ -47,7 +48,8 @@ export function useGameSession() {
         score,
         duration_seconds: durationSeconds ?? 0,
         metadata: metadata ?? {},
-      }]);
+        device_type: deviceType ?? null,
+      } as any]);
 
       if (error) {
         console.error("Failed to save game session:", error.message);

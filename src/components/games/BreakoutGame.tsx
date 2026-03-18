@@ -6,6 +6,7 @@ import { useSpaceStart } from "@/hooks/use-space-start";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
+import { useTeslaInput } from "@/hooks/use-tesla-input";
 import { playBounce, playBreak, playLoseLife, playVictory, playGameOver } from "@/lib/game-sounds";
 
 const W = 300, H = 400, COLS = 8, BRICK_ROWS = 5;
@@ -61,6 +62,12 @@ export default function BreakoutGame({ gameId, onGameOver }: GameComponentProps)
     const el = containerRef.current;
     return () => { window.removeEventListener("keydown", handler); el?.removeEventListener("pointermove", moveHandler); };
   }, [started, gameOver]);
+
+  // Tesla steering wheel: scroll = move paddle
+  useTeslaInput({
+    onUp: () => { stateRef.current.px = Math.max(PADDLE_W / 2, stateRef.current.px - 12); },
+    onDown: () => { stateRef.current.px = Math.min(W - PADDLE_W / 2, stateRef.current.px + 12); },
+  }, started && !gameOver);
 
   useEffect(() => {
     if (!started || gameOver) return;

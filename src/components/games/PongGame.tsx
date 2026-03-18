@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
+import { useTeslaInput } from "@/hooks/use-tesla-input";
 import { playBounce, playScore, playVictory, playGameOver } from "@/lib/game-sounds";
 
 const W = 300, H = 400, PADDLE_W = 60, PADDLE_H = 8, BALL_R = 6;
@@ -49,6 +50,12 @@ export default function PongGame({ gameId, onGameOver }: GameComponentProps) {
     const el = canvasRef.current;
     return () => { window.removeEventListener("keydown", handler); el?.removeEventListener("pointermove", moveHandler); };
   }, [started, gameOver]);
+
+  // Tesla steering wheel: scroll = move paddle
+  useTeslaInput({
+    onUp: () => { stateRef.current.px = Math.max(PADDLE_W / 2, stateRef.current.px - 15); },
+    onDown: () => { stateRef.current.px = Math.min(W - PADDLE_W / 2, stateRef.current.px + 15); },
+  }, started && !gameOver);
 
   const [, setTick] = useState(0);
   useEffect(() => {

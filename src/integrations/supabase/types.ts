@@ -223,6 +223,7 @@ export type Database = {
       }
       game_sessions: {
         Row: {
+          device_type: string | null
           duration_seconds: number | null
           game_id: string
           id: string
@@ -232,6 +233,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          device_type?: string | null
           duration_seconds?: number | null
           game_id: string
           id?: string
@@ -241,6 +243,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          device_type?: string | null
           duration_seconds?: number | null
           game_id?: string
           id?: string
@@ -763,7 +766,14 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      tesla_retention_stats: {
+        Row: {
+          day1_retained: number | null
+          day7_retained: number | null
+          total_tesla_users: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       cancel_challenge: { Args: { challenge_id: string }; Returns: undefined }

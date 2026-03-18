@@ -5,6 +5,7 @@ import ControlHint from "@/components/games/ControlHint";
 import ScorePop from "@/components/games/ScorePop";
 import { useSpaceStart } from "@/hooks/use-space-start";
 import { useScreenShake } from "@/hooks/use-screen-shake";
+import { useTeslaInput } from "@/hooks/use-tesla-input";
 import { playSnakeEat, playSnakeTurn, playDangerPulse, playPowerUp, playCombo, playGameOver } from "@/lib/game-sounds";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
@@ -425,6 +426,22 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
     }
   }, []);
 
+  // Tesla steering wheel: scroll up = turn left, scroll down = turn right
+  useTeslaInput({
+    onUp: () => {
+      const d = dirRef.current;
+      // Rotate direction 90° counter-clockwise
+      const newDir: Pos = { x: d.y, y: -d.x };
+      changeDir(newDir);
+    },
+    onDown: () => {
+      const d = dirRef.current;
+      // Rotate direction 90° clockwise
+      const newDir: Pos = { x: -d.y, y: d.x };
+      changeDir(newDir);
+    },
+  }, started && !gameOver);
+
   // Game over save
   useEffect(() => {
     if (gameOver && !savedRef.current) {
@@ -513,7 +530,7 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
           onTouchEnd={handleTouchEnd}
         />
         <ScorePop score={score} />
-        <ControlHint controls="← → ↑ ↓ MOVE · SWIPE ON MOBILE" duration={4000} />
+        <ControlHint controls="← → ↑ ↓ MOVE · SWIPE ON MOBILE" teslaControls="🎡 SCROLL to steer · SWIPE ON SCREEN" duration={4000} />
       </div>
 
       {/* D-pad controls */}
