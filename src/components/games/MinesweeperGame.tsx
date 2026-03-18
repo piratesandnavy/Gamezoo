@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { playSelect, playScore, playInvalid, playVictory, playGameOver } from "@/lib/game-sounds";
+import { useTeslaInput } from "@/hooks/use-tesla-input";
 
 type Difficulty = { label: string; size: number; mines: number };
 const DIFFICULTIES: Difficulty[] = [
@@ -90,8 +91,19 @@ export default function MinesweeperGame({ gameId, onGameOver }: GameComponentPro
     const difficulty = d || diff;
     if (d) setDiff(d);
     savedRef.current = false; startRef.current = Date.now();
-    setBoard(createBoard(difficulty.size, difficulty.mines)); setGameOver(false); setWon(false); setStarted(true); setElapsed(0);
+    setBoard(createBoard(difficulty.size, difficulty.mines)); setGameOver(false); setWon(false); setStarted(true); setElapsed(0); setCursor([0,0]);
   };
+
+  // Tesla cursor for grid navigation
+  const [cursor,setCursor]=useState<[number,number]>([0,0]);
+  useTeslaInput({
+    onUp:()=>setCursor(([y,x])=>[Math.max(0,y-1),x]),
+    onDown:()=>setCursor(([y,x])=>[Math.min(diff.size-1,y+1),x]),
+    onLeft:()=>setCursor(([y,x])=>[y,Math.max(0,x-1)]),
+    onRight:()=>setCursor(([y,x])=>[y,Math.min(diff.size-1,x+1)]),
+    onConfirm:()=>reveal(cursor[1],cursor[0]),
+    onBack:()=>reveal(cursor[1],cursor[0],true),
+  },started&&!gameOver);
 
   const flagCount = board.flat().filter(c => c.flagged).length;
   const numColors = ["", "text-primary", "text-neon-green", "text-secondary", "text-accent", "text-neon-yellow", "text-primary", "text-foreground", "text-muted-foreground"];
@@ -146,7 +158,7 @@ export default function MinesweeperGame({ gameId, onGameOver }: GameComponentPro
                 diff.size >= 14 ? "text-[9px]" : "text-xs"
               } ${
                 cell.revealed ? (cell.mine ? "bg-destructive/30" : "bg-muted/30") : "bg-muted hover:bg-muted/70"
-              }`}
+              } ${cursor[0]===y&&cursor[1]===x?"ring-2 ring-primary/60":""}`}
             >
               {cell.flagged && !cell.revealed ? "🚩" :
                 cell.revealed && cell.mine ? "💣" :

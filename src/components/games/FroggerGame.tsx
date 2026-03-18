@@ -4,6 +4,7 @@ import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
+import { useTeslaInput } from "@/hooks/use-tesla-input";
 import { playJump, playHit, playScore, playSplash, playLoseLife, playGameOver, playVictory } from "@/lib/game-sounds";
 
 const COLS = 9, ROWS = 11;
@@ -67,6 +68,15 @@ export default function FroggerGame({ gameId, onGameOver }: GameComponentProps) 
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
   }, [started, gameOver, move]);
+
+  // Tesla steering wheel: scroll = move up/down, press = hop forward
+  useTeslaInput({
+    onUp: () => move(0, 1),
+    onDown: () => move(0, -1),
+    onLeft: () => move(-1, 0),
+    onRight: () => move(1, 0),
+    onConfirm: () => move(0, 1),
+  }, started && !gameOver);
 
   // Animate obstacles — speed adjusts with difficulty
   useEffect(() => {

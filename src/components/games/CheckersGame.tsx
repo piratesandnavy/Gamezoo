@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { playMove, playSelect, playCapture, playInvalid, playVictory, playGameOver, playPromotion } from "@/lib/game-sounds";
+import { useTeslaInput } from "@/hooks/use-tesla-input";
 
 type Piece = null|"w"|"b"|"W"|"B";
 function initBoard():Piece[][]{
@@ -91,7 +92,17 @@ export default function CheckersGame({gameId,onGameOver}:GameComponentProps){
     }
   },[gameOver,whiteCount,blackCount,onGameOver]);
 
-  const restart=()=>{savedRef.current=false;startRef.current=Date.now();setBoard(initBoard());setSelected(null);setValidMoves([]);setWhiteTurn(true);setGameOver(false);setWhiteCount(12);setBlackCount(12);setStarted(true);};
+  const restart=()=>{savedRef.current=false;startRef.current=Date.now();setBoard(initBoard());setSelected(null);setValidMoves([]);setWhiteTurn(true);setGameOver(false);setWhiteCount(12);setBlackCount(12);setStarted(true);setCursor([0,0]);};
+
+  // Tesla cursor for grid navigation
+  const [cursor,setCursor]=useState<[number,number]>([0,0]);
+  useTeslaInput({
+    onUp:()=>setCursor(([r,c])=>[Math.max(0,r-1),c]),
+    onDown:()=>setCursor(([r,c])=>[Math.min(7,r+1),c]),
+    onLeft:()=>setCursor(([r,c])=>[r,Math.max(0,c-1)]),
+    onRight:()=>setCursor(([r,c])=>[r,Math.min(7,c+1)]),
+    onConfirm:()=>handleClick(cursor[0],cursor[1]),
+  },started&&!gameOver&&whiteTurn);
 
   if(!started)return(
     <div className="text-center space-y-4 py-8">
@@ -112,9 +123,9 @@ export default function CheckersGame({gameId,onGameOver}:GameComponentProps){
       <div className="flex-1 min-h-0 flex items-center justify-center">
         <div className="grid gap-0 rounded-lg overflow-hidden border border-secondary/30" style={{gridTemplateColumns:"repeat(8,1fr)",aspectRatio:'8/8',height:'100%',maxWidth:'100%'}}>
           {board.map((row,r)=>row.map((cell,c)=>{
-            const light=(r+c)%2===0;const isSel=selected?.[0]===r&&selected?.[1]===c;const isV=validSet.has(`${r},${c}`);
+            const light=(r+c)%2===0;const isSel=selected?.[0]===r&&selected?.[1]===c;const isV=validSet.has(`${r},${c}`);const isCur=cursor[0]===r&&cursor[1]===c;
             return(
-              <div key={`${r}-${c}`} onClick={()=>handleClick(r,c)} className={`aspect-square flex items-center justify-center cursor-pointer ${light?"bg-muted/15":"bg-muted/45"} ${isSel?"ring-2 ring-neon-yellow":""} ${isV?"bg-neon-green/20":""}`}>
+              <div key={`${r}-${c}`} onClick={()=>handleClick(r,c)} className={`aspect-square flex items-center justify-center cursor-pointer ${light?"bg-muted/15":"bg-muted/45"} ${isSel?"ring-2 ring-neon-yellow":isCur?"ring-2 ring-primary/60":""} ${isV?"bg-neon-green/20":""}`}>
                 {cell&&<span className={`text-xl ${cell==="w"||cell==="W"?"drop-shadow-[0_0_4px_hsl(var(--secondary))]":"drop-shadow-[0_0_4px_hsl(var(--foreground))]"}`}>
                   {cell==="w"?"⚪":cell==="W"?"👑":cell==="b"?"⚫":"🖤"}
                 </span>}

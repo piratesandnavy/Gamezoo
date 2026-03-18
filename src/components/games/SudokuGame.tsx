@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { playSelect, playScore, playInvalid, playVictory } from "@/lib/game-sounds";
+import { useTeslaInput } from "@/hooks/use-tesla-input";
 import { Undo2, Eraser, PenLine, Lightbulb } from "lucide-react";
 
 const PUZZLES = [
@@ -30,6 +31,16 @@ export default function SudokuGame({gameId,onGameOver}:GameComponentProps){
   const [notesMode,setNotesMode]=useState(false);
   const [notes,setNotes]=useState<Notes>({});
   const [guessHighlight,setGuessHighlight]=useState<number|null>(null);
+  const [teslaDigit,setTeslaDigit]=useState(1);
+
+  // Tesla: scroll to move selection, press to cycle digit and enter
+  useTeslaInput({
+    onUp:()=>setSelected(prev=>{if(!prev)return [0,0];return [Math.max(0,prev[0]-1),prev[1]];}),
+    onDown:()=>setSelected(prev=>{if(!prev)return [0,0];return [Math.min(8,prev[0]+1),prev[1]];}),
+    onLeft:()=>setTeslaDigit(d=>d<=1?9:d-1),
+    onRight:()=>setTeslaDigit(d=>d>=9?1:d+1),
+    onConfirm:()=>handleInput(teslaDigit),
+  },started&&!won);
 
   const pushUndo=useCallback(()=>{
     setUndoStack(prev=>[...prev.slice(-30),{grid:grid.map(r=>[...r]),errors:new Set(errors)}]);
