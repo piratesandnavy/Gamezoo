@@ -459,7 +459,7 @@ export default function BackgammonGame({ gameId, onGameOver }: GameComponentProp
 
       {/* Board */}
       <div className="flex-1 min-h-0 flex items-center justify-center px-1">
-        <div className="w-full max-w-lg aspect-[3/2] rounded-xl border-2 border-neon-yellow/20 bg-gradient-to-br from-amber-950/80 via-amber-900/60 to-amber-950/80 shadow-[0_0_30px_rgba(255,215,0,0.08)] flex flex-col relative overflow-hidden">
+        <div ref={boardRef} className="w-full max-w-lg aspect-[3/2] rounded-xl border-2 border-neon-yellow/20 bg-gradient-to-br from-amber-950/80 via-amber-900/60 to-amber-950/80 shadow-[0_0_30px_rgba(255,215,0,0.08)] flex flex-col relative overflow-hidden">
           {/* Top half */}
           <div className="flex-1 flex relative">
             {/* Top-left 6 points */}
