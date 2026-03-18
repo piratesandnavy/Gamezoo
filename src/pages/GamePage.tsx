@@ -264,6 +264,7 @@ export default function GamePage() {
   const isMobile = useIsMobile();
   const [isFullscreen, setIsFullscreen] = useState(false);
   const { shakeClass } = useScreenShake();
+  const [resolvedChallenge, setResolvedChallenge] = useState<ResolvedChallenge | null>(null);
 
   useEffect(() => {
     scrollContainerRef.current?.scrollTo({ top: 0 });
