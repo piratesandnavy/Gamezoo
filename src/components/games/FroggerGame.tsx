@@ -4,6 +4,7 @@ import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
+import { useTeslaInput } from "@/hooks/use-tesla-input";
 import { playJump, playHit, playScore, playSplash, playLoseLife, playGameOver, playVictory } from "@/lib/game-sounds";
 
 const COLS = 9, ROWS = 11;
