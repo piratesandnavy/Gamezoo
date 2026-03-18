@@ -92,7 +92,17 @@ export default function CheckersGame({gameId,onGameOver}:GameComponentProps){
     }
   },[gameOver,whiteCount,blackCount,onGameOver]);
 
-  const restart=()=>{savedRef.current=false;startRef.current=Date.now();setBoard(initBoard());setSelected(null);setValidMoves([]);setWhiteTurn(true);setGameOver(false);setWhiteCount(12);setBlackCount(12);setStarted(true);};
+  const restart=()=>{savedRef.current=false;startRef.current=Date.now();setBoard(initBoard());setSelected(null);setValidMoves([]);setWhiteTurn(true);setGameOver(false);setWhiteCount(12);setBlackCount(12);setStarted(true);setCursor([0,0]);};
+
+  // Tesla cursor for grid navigation
+  const [cursor,setCursor]=useState<[number,number]>([0,0]);
+  useTeslaInput({
+    onUp:()=>setCursor(([r,c])=>[Math.max(0,r-1),c]),
+    onDown:()=>setCursor(([r,c])=>[Math.min(7,r+1),c]),
+    onLeft:()=>setCursor(([r,c])=>[r,Math.max(0,c-1)]),
+    onRight:()=>setCursor(([r,c])=>[r,Math.min(7,c+1)]),
+    onConfirm:()=>handleClick(cursor[0],cursor[1]),
+  },started&&!gameOver&&whiteTurn);
 
   if(!started)return(
     <div className="text-center space-y-4 py-8">

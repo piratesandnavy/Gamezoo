@@ -291,6 +291,64 @@ export default function BackgammonGame({ gameId, onGameOver }: GameComponentProp
     });
   }, [gs.turn, gs.rolled, isOver, gs.bar]);
 
+  // Tesla steering wheel: scroll to cycle through playable pieces, press to auto-move
+  const teslaPiecesRef = useRef<number[]>([]);
+  const teslaCursorRef = useRef(0);
+
+  // Update playable pieces list when game state changes
+  useEffect(() => {
+    if (gs.turn !== "player" || !gs.rolled) { teslaPiecesRef.current = []; return; }
+    const sources: number[] = [];
+    if (gs.bar[0] > 0) {
+      sources.push(BAR_PLAYER);
+    } else {
+      for (let i = 0; i < 24; i++) {
+        if (gs.points[i] > 0) {
+          const vm = getValidMovesForPiece(gs.points, gs.bar, gs.off, i, gs.dice, PLAYER);
+          if (vm.length > 0) sources.push(i);
+        }
+      }
+    }
+    teslaPiecesRef.current = sources;
+    teslaCursorRef.current = 0;
+    // Auto-select first piece
+    if (sources.length > 0) {
+      const idx = sources[0];
+      const vm = getValidMovesForPiece(gs.points, gs.bar, gs.off, idx, gs.dice, PLAYER);
+      setGs(prev => ({ ...prev, selected: idx, validMoves: vm }));
+    }
+  }, [gs.turn, gs.rolled, gs.points, gs.bar, gs.off, gs.dice]);
+
+  useTeslaInput({
+    onUp: () => {
+      const pieces = teslaPiecesRef.current;
+      if (pieces.length === 0) return;
+      teslaCursorRef.current = (teslaCursorRef.current - 1 + pieces.length) % pieces.length;
+      const idx = pieces[teslaCursorRef.current];
+      handleClick(idx);
+    },
+    onDown: () => {
+      const pieces = teslaPiecesRef.current;
+      if (pieces.length === 0) return;
+      teslaCursorRef.current = (teslaCursorRef.current + 1) % pieces.length;
+      const idx = pieces[teslaCursorRef.current];
+      handleClick(idx);
+    },
+    onConfirm: () => {
+      // If a piece is selected, auto-move to first valid position (like double-tap)
+      if (gs.selected !== null && gs.validMoves.length > 0) {
+        const target = gs.validMoves[0];
+        if (target === OFF) {
+          handleBearOff();
+        } else {
+          handleClick(target);
+        }
+      } else if (!gs.rolled && gs.turn === "player") {
+        rollDice();
+      }
+    },
+  }, started && !gameEnded);
+
   // Handle bearing off click
   const handleBearOff = useCallback(() => {
     if (gs.turn !== "player" || !gs.rolled || isOver) return;

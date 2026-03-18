@@ -135,8 +135,18 @@ export default function ChessGame({ gameId, onGameOver }: GameComponentProps) {
 
   const restart=()=>{
     savedRef.current=false;startRef.current=Date.now();
-    setBoard(INIT_BOARD.map(r=>[...r]));setSelected(null);setValidMoves([]);setWhiteTurn(true);setCaptures({white:0,black:0});setGameOver(false);setWinner("");setStarted(true);
+    setBoard(INIT_BOARD.map(r=>[...r]));setSelected(null);setValidMoves([]);setWhiteTurn(true);setCaptures({white:0,black:0});setGameOver(false);setWinner("");setStarted(true);setCursor([6,0]);
   };
+
+  // Tesla cursor for grid navigation
+  const [cursor,setCursor]=useState<[number,number]>([6,0]);
+  useTeslaInput({
+    onUp:()=>setCursor(([r,c])=>[Math.max(0,r-1),c]),
+    onDown:()=>setCursor(([r,c])=>[Math.min(7,r+1),c]),
+    onLeft:()=>setCursor(([r,c])=>[r,Math.max(0,c-1)]),
+    onRight:()=>setCursor(([r,c])=>[r,Math.min(7,c+1)]),
+    onConfirm:()=>handleClick(cursor[0],cursor[1]),
+  },started&&!gameOver&&whiteTurn);
 
   if(!started){
     return(

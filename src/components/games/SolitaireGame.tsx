@@ -4,6 +4,7 @@ import { X, Diamond } from "lucide-react";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { useAuth } from "@/lib/auth-context";
 import { spendGemsOnConsumable } from "@/lib/gem-store";
+import { useTeslaInput } from "@/hooks/use-tesla-input";
 import {
   playMove as playCardPlace,
   playFlip as playCardFlip,
