@@ -5,6 +5,7 @@ import ControlHint from "@/components/games/ControlHint";
 import ScorePop from "@/components/games/ScorePop";
 import { useSpaceStart } from "@/hooks/use-space-start";
 import { useScreenShake } from "@/hooks/use-screen-shake";
+import { useTeslaInput } from "@/hooks/use-tesla-input";
 import { playSnakeEat, playSnakeTurn, playDangerPulse, playPowerUp, playCombo, playGameOver } from "@/lib/game-sounds";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
