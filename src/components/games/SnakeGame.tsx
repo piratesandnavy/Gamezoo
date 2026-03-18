@@ -426,6 +426,22 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
     }
   }, []);
 
+  // Tesla steering wheel: scroll up = turn left, scroll down = turn right
+  useTeslaInput({
+    onUp: () => {
+      const d = dirRef.current;
+      // Rotate direction 90° counter-clockwise
+      const newDir: Pos = { x: d.y, y: -d.x };
+      changeDir(newDir);
+    },
+    onDown: () => {
+      const d = dirRef.current;
+      // Rotate direction 90° clockwise
+      const newDir: Pos = { x: -d.y, y: d.x };
+      changeDir(newDir);
+    },
+  }, started && !gameOver);
+
   // Game over save
   useEffect(() => {
     if (gameOver && !savedRef.current) {
