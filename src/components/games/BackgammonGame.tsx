@@ -243,8 +243,8 @@ export default function BackgammonGame({ gameId, onGameOver }: GameComponentProp
       });
     }, 550);
     return () => { if (aiTimerRef.current) clearTimeout(aiTimerRef.current); };
+  }, [gs.turn, gs.rolled, gs.dice, gs.points, gs.bar, gs.off, isOver, difficulty, getPointCenter]);
 
-  // Handle point/bar click
   const handleClick = useCallback((idx: number) => {
     if (gs.turn !== "player" || !gs.rolled || isOver) return;
 
