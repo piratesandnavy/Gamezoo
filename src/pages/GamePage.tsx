@@ -215,6 +215,7 @@ const GAME_COMPONENTS: Record<string, React.ComponentType<GameComponentProps>> =
   "history-hunt": HistoryHuntGame,
   "code-cracker": CodeCrackerGame,
   "zoo-keeper": ZooKeeperGame,
+  "pick-lock": PickLockGame,
 };
 
 /* Admin section */
