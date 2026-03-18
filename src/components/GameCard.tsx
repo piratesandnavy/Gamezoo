@@ -1,10 +1,11 @@
 import { motion } from "framer-motion";
-import { Lock, Star, Users, Play, ExternalLink, EyeOff } from "lucide-react";
+import { Lock, Star, Users, Play, ExternalLink, EyeOff, CircleDot } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { type Game, getCategory } from "@/lib/games-data";
 import { Button } from "@/components/ui/button";
 import { Link, useNavigate } from "react-router-dom";
 import { useGameLiveStats } from "@/hooks/use-game-live-stats";
+import { isTeslaBrowser } from "@/hooks/use-tesla-input";
 
 const colorMap: Record<string, string> = {
   cyan: "neon-border glow-cyan",
