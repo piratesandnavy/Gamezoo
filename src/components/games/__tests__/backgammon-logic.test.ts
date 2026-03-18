@@ -170,10 +170,8 @@ describe("Backgammon Logic", () => {
       const b = emptyBoard();
       b[19] = 1; b[21] = 1; // piece on 19 is farther back
       const moves = getValidMovesForPiece(b, [0, 0], [0, 0], 21, [5], PLAYER);
-      // 21+5=26>24, but point 19 has a piece → not farthest → can't bear off with 5
-      expect(moves).toContain(OFF); // Wait, let me re-check...
-      // Actually: from=21, checking i from 18 to 20 (i < from=21). b[19]=1 → farthest=false
-      // So this should NOT contain OFF
+      // from=21, checking i from 18 to 20 (i < from=21). b[19]=1 → farthest=false
+      expect(moves).not.toContain(OFF);
     });
 
     it("AI can bear off with exact die", () => {
