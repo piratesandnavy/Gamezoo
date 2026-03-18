@@ -111,6 +111,24 @@ export default function BackgammonGame({ gameId, onGameOver }: GameComponentProp
   const aiTimerRef = useRef<number | null>(null);
   const lastTapRef = useRef<{ idx: number; time: number }>({ idx: -1, time: 0 });
 
+  // Arc animation refs & state
+  const [aiAnim, setAiAnim] = useState<{ fromX: number; fromY: number; toX: number; toY: number } | null>(null);
+  const pointRefs = useRef<Map<number, HTMLDivElement>>(new Map());
+  const boardRef = useRef<HTMLDivElement>(null);
+
+  // Helper: get center coords of a point/bar/off element relative to boardRef
+  const getPointCenter = useCallback((idx: number): { x: number; y: number } | null => {
+    const el = pointRefs.current.get(idx);
+    const board = boardRef.current;
+    if (!el || !board) return null;
+    const bRect = board.getBoundingClientRect();
+    const eRect = el.getBoundingClientRect();
+    return {
+      x: eRect.left + eRect.width / 2 - bRect.left,
+      y: eRect.top + eRect.height / 2 - bRect.top,
+    };
+  }, []);
+
   const won = gs.off[0] >= TOTAL_PIECES;
   const lost = gs.off[1] >= TOTAL_PIECES;
   const isOver = won || lost;
