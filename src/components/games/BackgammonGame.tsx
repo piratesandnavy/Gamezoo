@@ -468,6 +468,7 @@ export default function BackgammonGame({ gameId, onGameOver }: GameComponentProp
             </div>
             {/* Bar */}
             <div
+              ref={el => { if (el) pointRefs.current.set(BAR_AI, el); }}
               className="w-8 sm:w-10 bg-amber-800/50 border-x border-neon-yellow/10 flex flex-col items-center justify-start pt-2 gap-1 cursor-pointer"
               onClick={() => gs.bar[1] > 0 ? null : gs.bar[0] > 0 ? handleClick(BAR_PLAYER) : null}
             >
