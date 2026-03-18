@@ -111,6 +111,24 @@ export default function BackgammonGame({ gameId, onGameOver }: GameComponentProp
   const aiTimerRef = useRef<number | null>(null);
   const lastTapRef = useRef<{ idx: number; time: number }>({ idx: -1, time: 0 });
 
+  // Arc animation refs & state
+  const [aiAnim, setAiAnim] = useState<{ fromX: number; fromY: number; toX: number; toY: number } | null>(null);
+  const pointRefs = useRef<Map<number, HTMLDivElement>>(new Map());
+  const boardRef = useRef<HTMLDivElement>(null);
+
+  // Helper: get center coords of a point/bar/off element relative to boardRef
+  const getPointCenter = useCallback((idx: number): { x: number; y: number } | null => {
+    const el = pointRefs.current.get(idx);
+    const board = boardRef.current;
+    if (!el || !board) return null;
+    const bRect = board.getBoundingClientRect();
+    const eRect = el.getBoundingClientRect();
+    return {
+      x: eRect.left + eRect.width / 2 - bRect.left,
+      y: eRect.top + eRect.height / 2 - bRect.top,
+    };
+  }, []);
+
   const won = gs.off[0] >= TOTAL_PIECES;
   const lost = gs.off[1] >= TOTAL_PIECES;
   const isOver = won || lost;
@@ -195,17 +213,38 @@ export default function BackgammonGame({ gameId, onGameOver }: GameComponentProp
       return () => { if (aiTimerRef.current) clearTimeout(aiTimerRef.current); };
     }
 
-    aiTimerRef.current = window.setTimeout(() => {
-      setGs(prev => {
-        const move = aiPickMove(prev, difficulty);
-        if (!move) return { ...prev, turn: "player" as const, rolled: false, dice: [] };
-        return applyMove(prev, move.from, move.to, AI);
-      });
-    }, 900);
-    return () => { if (aiTimerRef.current) clearTimeout(aiTimerRef.current); };
-  }, [gs.turn, gs.rolled, gs.dice, gs.points, gs.bar, gs.off, isOver, difficulty]);
+    // Compute AI move eagerly so we can animate before applying
+    const move = aiPickMove(gs, difficulty);
+    if (!move) {
+      aiTimerRef.current = window.setTimeout(() => {
+        setGs(prev => ({ ...prev, turn: "player" as const, rolled: false, dice: [] }));
+      }, 400);
+      return () => { if (aiTimerRef.current) clearTimeout(aiTimerRef.current); };
+    }
 
-  // Handle point/bar click
+    // Resolve from/to indices to special ref keys
+    const fromKey = move.from;
+    const toKey = move.to;
+
+    // Start arc animation
+    const fromPt = getPointCenter(fromKey);
+    const toPt = move.to === OFF ? getPointCenter(100) : getPointCenter(toKey); // 100 = AI off tray ref key
+
+    if (fromPt && toPt) {
+      setAiAnim({ fromX: fromPt.x, fromY: fromPt.y, toX: toPt.x, toY: toPt.y });
+    }
+
+    aiTimerRef.current = window.setTimeout(() => {
+      setAiAnim(null);
+      setGs(prev => {
+        const m = aiPickMove(prev, difficulty);
+        if (!m) return { ...prev, turn: "player" as const, rolled: false, dice: [] };
+        return applyMove(prev, m.from, m.to, AI);
+      });
+    }, 550);
+    return () => { if (aiTimerRef.current) clearTimeout(aiTimerRef.current); };
+  }, [gs.turn, gs.rolled, gs.dice, gs.points, gs.bar, gs.off, isOver, difficulty, getPointCenter]);
+
   const handleClick = useCallback((idx: number) => {
     if (gs.turn !== "player" || !gs.rolled || isOver) return;
 
@@ -337,6 +376,7 @@ export default function BackgammonGame({ gameId, onGameOver }: GameComponentProp
     return (
       <div
         key={pointIdx}
+        ref={el => { if (el) pointRefs.current.set(pointIdx, el); }}
         className={`relative flex-1 h-full cursor-pointer ${isValidTarget ? "z-10" : ""}`}
         onClick={() => handleClick(pointIdx)}
       >
@@ -419,7 +459,7 @@ export default function BackgammonGame({ gameId, onGameOver }: GameComponentProp
 
       {/* Board */}
       <div className="flex-1 min-h-0 flex items-center justify-center px-1">
-        <div className="w-full max-w-lg aspect-[3/2] rounded-xl border-2 border-neon-yellow/20 bg-gradient-to-br from-amber-950/80 via-amber-900/60 to-amber-950/80 shadow-[0_0_30px_rgba(255,215,0,0.08)] flex flex-col relative overflow-hidden">
+        <div ref={boardRef} className="w-full max-w-lg aspect-[3/2] rounded-xl border-2 border-neon-yellow/20 bg-gradient-to-br from-amber-950/80 via-amber-900/60 to-amber-950/80 shadow-[0_0_30px_rgba(255,215,0,0.08)] flex flex-col relative overflow-hidden">
           {/* Top half */}
           <div className="flex-1 flex relative">
             {/* Top-left 6 points */}
@@ -428,6 +468,7 @@ export default function BackgammonGame({ gameId, onGameOver }: GameComponentProp
             </div>
             {/* Bar */}
             <div
+              ref={el => { if (el) pointRefs.current.set(BAR_AI, el); }}
               className="w-8 sm:w-10 bg-amber-800/50 border-x border-neon-yellow/10 flex flex-col items-center justify-start pt-2 gap-1 cursor-pointer"
               onClick={() => gs.bar[1] > 0 ? null : gs.bar[0] > 0 ? handleClick(BAR_PLAYER) : null}
             >
@@ -445,7 +486,7 @@ export default function BackgammonGame({ gameId, onGameOver }: GameComponentProp
               {topRight.map((idx, col) => renderPoint(idx, true, col))}
             </div>
             {/* AI bearing off tray */}
-            <div className="w-6 sm:w-8 bg-pink-900/20 border-l border-pink-400/20 flex flex-col items-center justify-start pt-1 gap-px">
+            <div ref={el => { if (el) pointRefs.current.set(100, el); }} className="w-6 sm:w-8 bg-pink-900/20 border-l border-pink-400/20 flex flex-col items-center justify-start pt-1 gap-px">
               {gs.off[1] > 0 && (
                 <>
                   {Array.from({ length: Math.min(gs.off[1], 8) }, (_, i) => (
@@ -468,6 +509,7 @@ export default function BackgammonGame({ gameId, onGameOver }: GameComponentProp
             </div>
             {/* Bar */}
             <div
+              ref={el => { if (el) pointRefs.current.set(BAR_PLAYER, el); }}
               className={`w-8 sm:w-10 bg-amber-800/50 border-x border-neon-yellow/10 flex flex-col items-center justify-end pb-2 gap-1 cursor-pointer
                 ${gs.bar[0] > 0 && gs.turn === "player" && gs.rolled ? "ring-2 ring-neon-yellow/50" : ""}
               `}
@@ -503,6 +545,35 @@ export default function BackgammonGame({ gameId, onGameOver }: GameComponentProp
               )}
             </div>
           </div>
+
+          {/* AI move arc animation overlay */}
+          <AnimatePresence>
+            {aiAnim && (
+              <motion.div
+                key="ai-arc"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="absolute inset-0 pointer-events-none z-50"
+              >
+                <svg className="w-full h-full" viewBox={`0 0 ${boardRef.current?.offsetWidth || 400} ${boardRef.current?.offsetHeight || 260}`}>
+                  <motion.circle
+                    r={10}
+                    fill="rgba(236,72,153,0.85)"
+                    filter="drop-shadow(0 0 8px rgba(236,72,153,0.7))"
+                    initial={{ cx: aiAnim.fromX, cy: aiAnim.fromY, scale: 0.5, opacity: 0 }}
+                    animate={{
+                      cx: [aiAnim.fromX, (aiAnim.fromX + aiAnim.toX) / 2, aiAnim.toX],
+                      cy: [aiAnim.fromY, Math.min(aiAnim.fromY, aiAnim.toY) - 40, aiAnim.toY],
+                      scale: [0.5, 1.2, 0.8],
+                      opacity: [0, 1, 0.3],
+                    }}
+                    transition={{ duration: 0.5, ease: "easeInOut" }}
+                  />
+                </svg>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 
