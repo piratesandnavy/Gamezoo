@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { playSelect, playScore, playInvalid, playVictory } from "@/lib/game-sounds";
+import { useTeslaInput } from "@/hooks/use-tesla-input";
 import { Undo2, Eraser, PenLine, Lightbulb } from "lucide-react";
 
 const PUZZLES = [
