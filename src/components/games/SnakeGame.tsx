@@ -530,7 +530,7 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
           onTouchEnd={handleTouchEnd}
         />
         <ScorePop score={score} />
-        <ControlHint controls="← → ↑ ↓ MOVE · SWIPE ON MOBILE" duration={4000} />
+        <ControlHint controls="← → ↑ ↓ MOVE · SWIPE ON MOBILE" teslaControls="🎡 SCROLL to steer · SWIPE ON SCREEN" duration={4000} />
       </div>
 
       {/* D-pad controls */}
