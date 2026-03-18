@@ -81,6 +81,13 @@ export default function GameCard({ game, index, showRank = false, isHidden = fal
         </div>
       )}
 
+      {/* Tesla Optimized badge — only on Tesla browsers */}
+      {game.teslaOptimized && isTeslaBrowser() && (
+        <div className="absolute top-2 left-2 z-10 rounded-full bg-neon-yellow/20 backdrop-blur px-2 py-0.5 text-[9px] font-display tracking-widest text-neon-yellow flex items-center gap-1">
+          <CircleDot className="h-2.5 w-2.5" /> TESLA
+        </div>
+      )}
+
       {/* Emoji hero */}
       <div className="relative flex h-24 sm:h-40 items-center justify-center bg-muted/30 text-5xl sm:text-8xl select-none">
         {showRank && (
