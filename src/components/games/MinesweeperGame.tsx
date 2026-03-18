@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { playSelect, playScore, playInvalid, playVictory, playGameOver } from "@/lib/game-sounds";
+import { useTeslaInput } from "@/hooks/use-tesla-input";
 
 type Difficulty = { label: string; size: number; mines: number };
 const DIFFICULTIES: Difficulty[] = [
