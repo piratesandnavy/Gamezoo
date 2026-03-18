@@ -816,6 +816,9 @@ export default function GamePage() {
           </motion.div>
         </motion.div>
       )}
+      {resolvedChallenge && (
+        <ResolutionCard challenge={resolvedChallenge} onClose={() => setResolvedChallenge(null)} />
+      )}
       
     </div>
   );
