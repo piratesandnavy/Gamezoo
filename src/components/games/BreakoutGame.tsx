@@ -6,6 +6,7 @@ import { useSpaceStart } from "@/hooks/use-space-start";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
+import { useTeslaInput } from "@/hooks/use-tesla-input";
 import { playBounce, playBreak, playLoseLife, playVictory, playGameOver } from "@/lib/game-sounds";
 
 const W = 300, H = 400, COLS = 8, BRICK_ROWS = 5;
