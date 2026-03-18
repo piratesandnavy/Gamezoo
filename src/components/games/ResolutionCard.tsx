@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Trophy, Gem, Share2, Swords, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -6,7 +6,7 @@ import { GAMES } from "@/lib/games-data";
 import { useAuth } from "@/lib/auth-context";
 import { useChallenge } from "@/hooks/use-challenge";
 import { toast } from "sonner";
-import { triggerConfetti } from "@/lib/confetti";
+import { fireConfetti } from "@/lib/confetti";
 
 export interface ResolvedChallenge {
   id: string;
