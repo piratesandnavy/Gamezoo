@@ -213,15 +213,36 @@ export default function BackgammonGame({ gameId, onGameOver }: GameComponentProp
       return () => { if (aiTimerRef.current) clearTimeout(aiTimerRef.current); };
     }
 
+    // Compute AI move eagerly so we can animate before applying
+    const move = aiPickMove(gs, difficulty);
+    if (!move) {
+      aiTimerRef.current = window.setTimeout(() => {
+        setGs(prev => ({ ...prev, turn: "player" as const, rolled: false, dice: [] }));
+      }, 400);
+      return () => { if (aiTimerRef.current) clearTimeout(aiTimerRef.current); };
+    }
+
+    // Resolve from/to indices to special ref keys
+    const fromKey = move.from;
+    const toKey = move.to;
+
+    // Start arc animation
+    const fromPt = getPointCenter(fromKey);
+    const toPt = move.to === OFF ? getPointCenter(100) : getPointCenter(toKey); // 100 = AI off tray ref key
+
+    if (fromPt && toPt) {
+      setAiAnim({ fromX: fromPt.x, fromY: fromPt.y, toX: toPt.x, toY: toPt.y });
+    }
+
     aiTimerRef.current = window.setTimeout(() => {
+      setAiAnim(null);
       setGs(prev => {
-        const move = aiPickMove(prev, difficulty);
-        if (!move) return { ...prev, turn: "player" as const, rolled: false, dice: [] };
-        return applyMove(prev, move.from, move.to, AI);
+        const m = aiPickMove(prev, difficulty);
+        if (!m) return { ...prev, turn: "player" as const, rolled: false, dice: [] };
+        return applyMove(prev, m.from, m.to, AI);
       });
-    }, 900);
+    }, 550);
     return () => { if (aiTimerRef.current) clearTimeout(aiTimerRef.current); };
-  }, [gs.turn, gs.rolled, gs.dice, gs.points, gs.bar, gs.off, isOver, difficulty]);
 
   // Handle point/bar click
   const handleClick = useCallback((idx: number) => {
