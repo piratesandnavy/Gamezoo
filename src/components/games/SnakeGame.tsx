@@ -27,6 +27,9 @@ const CELL_COLORS = {
 type FoodType = "normal" | "golden" | "slow";
 interface Pos { x: number; y: number }
 interface Particle { x: number; y: number; vx: number; vy: number; life: number; color: string; size: number }
+type GoreType = "chunk" | "eye" | "blood" | "goop" | "face";
+interface GoreParticle { x: number; y: number; vx: number; vy: number; rot: number; rotSpeed: number; size: number; color: string; type: GoreType; life: number; stuck: boolean }
+interface Splat { x: number; y: number; size: number; color: string; life: number }
 
 function randomFood(snake: Pos[]): Pos {
   let pos: Pos;
@@ -49,7 +52,7 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
   const animFrameRef = useRef(0);
   const lastTickRef = useRef(0);
   const particlesRef = useRef<Particle[]>([]);
-  const deathParticlesRef = useRef<{ segments: Pos[]; vels: Pos[]; life: number } | null>(null);
+  const deathParticlesRef = useRef<{ particles: GoreParticle[]; splats: Splat[]; life: number; flash: number } | null>(null);
 
   const [started, setStarted] = useState(false);
   const [baseDifficulty, setBaseDifficulty] = useState<DifficultyLevel>("normal");
@@ -211,17 +214,95 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
     });
     ctx.globalAlpha = 1;
 
-    // Death explosion particles
+    // Death explosion gore system
     const dp = deathParticlesRef.current;
     if (dp && dp.life > 0) {
-      dp.life -= dt * 1.5;
-      dp.segments.forEach((seg, i) => {
-        seg.x += dp.vels[i].x * dt * 4;
-        seg.y += dp.vels[i].y * dt * 4;
-        ctx.globalAlpha = Math.max(0, dp.life);
-        ctx.fillStyle = `hsl(150, 100%, ${30 + Math.random() * 20}%)`;
-        ctx.fillRect(seg.x * cellW, seg.y * cellH, cellW - 1, cellH - 1);
-      });
+      dp.life -= dt * 0.5; // slower fade — ~2s total
+      dp.flash = Math.max(0, dp.flash - dt * 3);
+
+      // Draw splat stains first (underneath)
+      for (const sp of dp.splats) {
+        sp.life -= dt * 0.3;
+        if (sp.life <= 0) continue;
+        ctx.globalAlpha = Math.max(0, sp.life * 0.6);
+        ctx.fillStyle = sp.color;
+        ctx.beginPath();
+        ctx.arc(sp.x * cellW, sp.y * cellH, sp.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Update & draw gore particles
+      const GRAVITY = 12;
+      for (const g of dp.particles) {
+        if (g.stuck) {
+          // stuck particles just fade
+          ctx.globalAlpha = Math.max(0, g.life * dp.life);
+          ctx.fillStyle = g.color;
+          ctx.beginPath();
+          ctx.arc(g.x * cellW, g.y * cellH, g.size, 0, Math.PI * 2);
+          ctx.fill();
+          continue;
+        }
+        g.vy += GRAVITY * dt; // gravity
+        g.x += g.vx * dt;
+        g.y += g.vy * dt;
+        g.rot += g.rotSpeed * dt;
+        g.life -= dt * 0.4;
+
+        // Bounce off walls
+        if (g.x < 0.2) { g.x = 0.2; g.vx = Math.abs(g.vx) * 0.6; dp.splats.push({ x: 0.3, y: g.y, size: g.size * 1.5, color: g.color, life: 1 }); }
+        if (g.x > SIZE - 0.2) { g.x = SIZE - 0.2; g.vx = -Math.abs(g.vx) * 0.6; dp.splats.push({ x: SIZE - 0.3, y: g.y, size: g.size * 1.5, color: g.color, life: 1 }); }
+        if (g.y < 0.2) { g.y = 0.2; g.vy = Math.abs(g.vy) * 0.5; }
+        if (g.y > SIZE - 0.2) {
+          g.y = SIZE - 0.2;
+          if (Math.abs(g.vy) < 1.5) { g.stuck = true; g.vy = 0; g.vx = 0; }
+          else { g.vy = -Math.abs(g.vy) * 0.4; }
+          dp.splats.push({ x: g.x, y: SIZE - 0.1, size: g.size * 2, color: g.color, life: 1 });
+        }
+
+        ctx.globalAlpha = Math.max(0, Math.min(1, g.life * dp.life * 1.5));
+        ctx.save();
+        ctx.translate(g.x * cellW, g.y * cellH);
+        ctx.rotate(g.rot);
+
+        if (g.type === "eye") {
+          // Eyeball: white circle + black pupil
+          ctx.fillStyle = "#fff";
+          ctx.beginPath(); ctx.arc(0, 0, g.size, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#111";
+          ctx.beginPath(); ctx.arc(g.size * 0.3, 0, g.size * 0.45, 0, Math.PI * 2); ctx.fill();
+        } else if (g.type === "face") {
+          // Dead face chunk
+          ctx.fillStyle = g.color;
+          const hs = g.size;
+          ctx.fillRect(-hs, -hs, hs * 2, hs * 2);
+          ctx.fillStyle = "#111";
+          ctx.font = `bold ${Math.round(hs * 1.4)}px monospace`;
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText("X_X", 0, 0);
+        } else if (g.type === "blood") {
+          // Blood drop
+          ctx.fillStyle = g.color;
+          ctx.beginPath(); ctx.arc(0, 0, g.size, 0, Math.PI * 2); ctx.fill();
+        } else if (g.type === "goop") {
+          // Green goop drip
+          ctx.fillStyle = g.color;
+          ctx.beginPath(); ctx.arc(0, 0, g.size, 0, Math.PI * 2); ctx.fill();
+          ctx.fillRect(-g.size * 0.3, -g.size, g.size * 0.6, g.size * 2);
+        } else {
+          // Chunk: rotated rectangle
+          ctx.fillStyle = g.color;
+          ctx.fillRect(-g.size, -g.size * 0.5, g.size * 2, g.size);
+        }
+        ctx.restore();
+      }
+
+      // Red flash overlay
+      if (dp.flash > 0) {
+        ctx.globalAlpha = dp.flash * 0.35;
+        ctx.fillStyle = "hsl(0, 100%, 40%)";
+        ctx.fillRect(0, 0, w, h);
+      }
       ctx.globalAlpha = 1;
     }
 
@@ -267,18 +348,87 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
             snake.some(p => p.x === head.x && p.y === head.y)) {
           // Death!
           gameOverRef.current = true;
-          // Spawn death explosion
+          // Spawn gory death explosion
+          const goreParticles: GoreParticle[] = [];
+          const goreSplats: Splat[] = [];
+          const headPos = snake[0];
+
+          // Spawn chunks from each segment (4-6 per segment)
+          for (const seg of snake) {
+            const count = 4 + Math.floor(Math.random() * 3);
+            for (let j = 0; j < count; j++) {
+              const angle = Math.random() * Math.PI * 2;
+              const speed = 3 + Math.random() * 8;
+              const awayX = (seg.x - headPos.x) * 0.4;
+              const awayY = (seg.y - headPos.y) * 0.4;
+              goreParticles.push({
+                x: seg.x + 0.5, y: seg.y + 0.5,
+                vx: Math.cos(angle) * speed + awayX,
+                vy: Math.sin(angle) * speed + awayY - 3,
+                rot: Math.random() * Math.PI * 2,
+                rotSpeed: (Math.random() - 0.5) * 15,
+                size: 2 + Math.random() * 4,
+                color: `hsl(150, ${60 + Math.random() * 40}%, ${20 + Math.random() * 30}%)`,
+                type: "chunk", life: 1, stuck: false,
+              });
+            }
+          }
+
+          // Blood splats from head impact (15-20)
+          for (let i = 0; i < 18; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 5 + Math.random() * 10;
+            goreParticles.push({
+              x: headPos.x + 0.5, y: headPos.y + 0.5,
+              vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 4,
+              rot: 0, rotSpeed: 0,
+              size: 2 + Math.random() * 3,
+              color: `hsl(${Math.random() > 0.5 ? 0 : 350}, ${80 + Math.random() * 20}%, ${25 + Math.random() * 20}%)`,
+              type: "blood", life: 1, stuck: false,
+            });
+          }
+
+          // Two eyeballs flying off the head
+          for (let i = 0; i < 2; i++) {
+            goreParticles.push({
+              x: headPos.x + 0.5, y: headPos.y + 0.5,
+              vx: (Math.random() - 0.5) * 12, vy: -6 - Math.random() * 6,
+              rot: 0, rotSpeed: (Math.random() - 0.5) * 20,
+              size: 4, color: "#fff", type: "eye", life: 1, stuck: false,
+            });
+          }
+
+          // A few X_X dead face segments
+          const faceCount = Math.min(3, Math.floor(snake.length / 3));
+          for (let i = 0; i < faceCount; i++) {
+            const seg = snake[Math.floor(Math.random() * snake.length)];
+            goreParticles.push({
+              x: seg.x + 0.5, y: seg.y + 0.5,
+              vx: (Math.random() - 0.5) * 6, vy: -4 - Math.random() * 4,
+              rot: (Math.random() - 0.5) * 0.5, rotSpeed: (Math.random() - 0.5) * 3,
+              size: 6, color: "hsl(150, 80%, 40%)", type: "face", life: 1, stuck: false,
+            });
+          }
+
+          // Green goop drips
+          for (let i = 0; i < 10; i++) {
+            const seg = snake[Math.floor(Math.random() * snake.length)];
+            goreParticles.push({
+              x: seg.x + 0.5, y: seg.y + 0.5,
+              vx: (Math.random() - 0.5) * 4, vy: 2 + Math.random() * 3,
+              rot: 0, rotSpeed: 0,
+              size: 2 + Math.random() * 2,
+              color: `hsl(140, 80%, ${30 + Math.random() * 20}%)`,
+              type: "goop", life: 1, stuck: false,
+            });
+          }
+
           deathParticlesRef.current = {
-            segments: snake.map(s => ({ ...s })),
-            vels: snake.map(s => ({
-              x: (s.x - snake[0].x) * 0.5 + (Math.random() - 0.5) * 3,
-              y: (s.y - snake[0].y) * 0.5 + (Math.random() - 0.5) * 3,
-            })),
-            life: 1,
+            particles: goreParticles, splats: goreSplats, life: 1, flash: 1,
           };
           playGameOver();
-          // Delay showing game over to let death animation play
-          setTimeout(() => setGameOver(true), 600);
+          // Longer delay so carnage lingers
+          setTimeout(() => setGameOver(true), 1400);
           // Continue rendering for death animation
           const deathLoop = (t: number) => {
             if (!running) return;
