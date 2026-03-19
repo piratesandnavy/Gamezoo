@@ -476,17 +476,6 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
             className="space-y-2">
             
               <div className="flex items-center justify-center gap-2">
-                <button
-                onClick={() => {if (isWin) resetDeathStreak(gameId);onRestart();}}
-                className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">
-                
-                  {isWin ? "PLAY AGAIN" : "TRY AGAIN"}
-                </button>
-
-                {user && gameData && (
-                  <ChallengeButton gameId={gameId} gameTitle={gameData.title} score={score} compact />
-                )}
-
                 {gameData && (
                   <ResultCard
                     gameTitle={gameData.title}
@@ -498,6 +487,17 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
                     statLine={statLine}
                     iconOnly
                   />
+                )}
+
+                <button
+                onClick={() => {if (isWin) resetDeathStreak(gameId);onRestart();}}
+                className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">
+                
+                  {isWin ? "PLAY AGAIN" : "TRY AGAIN"}
+                </button>
+
+                {user && gameData && (
+                  <ChallengeButton gameId={gameId} gameTitle={gameData.title} score={score} compact />
                 )}
               </div>
               <p className="text-[10px] text-muted-foreground/50">or press SPACE</p>
