@@ -389,11 +389,113 @@ export function StatRing({ value, emoji, color, onTap, label }: {
   );
 }
 
-function ItemAnimation({ type }: { type: string }) {
-  if (type === 'food') return <motion.div className="absolute text-3xl z-20" style={{ bottom: '32%', left: '50%' }} initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -10, opacity: 0 }} transition={{ duration: 0.5 }}>🍗</motion.div>;
-  if (type === 'bath') return <>{[0,1,2,3,4].map(i=><motion.div key={i} className="absolute text-lg z-20" style={{ bottom:`${30+i*5}%`, left:`${35+i*7}%` }} initial={{ y:0, opacity:0 }} animate={{ y:-30-i*10, opacity:[0,1,0] }} transition={{ duration:2, delay:i*0.2 }}>🫧</motion.div>)}</>;
-  if (type === 'sleep') return <>{['Z','z','Z'].map((z,i)=><motion.span key={i} className="absolute font-display text-muted-foreground/60 z-20" style={{ top:`${25-i*4}%`, left:`${54+i*3}%`, fontSize:`${14+i*4}px` }} initial={{ opacity:0, y:0 }} animate={{ opacity:[0,0.8,0], y:-20 }} transition={{ duration:2, delay:i*0.5, repeat:Infinity }}>{z}</motion.span>)}</>;
-  if (type === 'play') return <motion.div className="absolute text-2xl z-20" style={{ bottom:'34%' }} initial={{ left:'25%' }} animate={{ left:['25%','65%','25%'] }} transition={{ duration:2, repeat:1, ease:'easeInOut' }}>🎾</motion.div>;
+function ItemAnimation({ type, species }: { type: string; species: string }) {
+  const speciesCfg = SPECIES[species] || SPECIES.dog;
+
+  if (type === 'food') {
+    const foodEmoji = speciesCfg.foodEmoji || '🍗';
+    return (
+      <div className="absolute inset-0 z-20 pointer-events-none overflow-hidden">
+        {/* Bowl slides in from left → center */}
+        <motion.div
+          className="absolute text-4xl"
+          style={{ bottom: '30%', left: '50%', marginLeft: -20 }}
+          initial={{ x: -200, opacity: 0 }}
+          animate={{ x: 0, opacity: 1 }}
+          exit={{ x: 200, opacity: 0 }}
+          transition={{ duration: 0.4 }}
+        >
+          🥣
+        </motion.div>
+        {/* Three food items eaten one by one */}
+        {[0, 1, 2].map(i => (
+          <motion.div
+            key={i}
+            className="absolute text-2xl"
+            style={{ bottom: `${36 + i * 4}%`, left: `${42 + i * 8}%` }}
+            initial={{ opacity: 0, scale: 0.5 }}
+            animate={{ opacity: [0, 1, 1, 0], scale: [0.5, 1, 1, 0.3] }}
+            transition={{ duration: 2.4, times: [0, 0.15, 0.3 + i * 0.2, 0.4 + i * 0.2], ease: 'easeInOut' }}
+          >
+            {foodEmoji}
+          </motion.div>
+        ))}
+      </div>
+    );
+  }
+
+  if (type === 'bath') {
+    return (
+      <div className="absolute inset-0 z-20 pointer-events-none overflow-hidden">
+        {/* Oversized bathtub slides in from left → center, stays, slides out right */}
+        <motion.div
+          className="absolute text-6xl"
+          style={{ bottom: '28%', left: '50%', marginLeft: -30 }}
+          initial={{ x: -250 }}
+          animate={{ x: [- 250, 0, 0, 250] }}
+          transition={{ duration: 10, times: [0, 0.05, 0.92, 1], ease: 'easeInOut' }}
+        >
+          🛁
+        </motion.div>
+        {/* Bubbles clustered around the tub */}
+        {[0, 1, 2, 3, 4, 5, 6].map(i => (
+          <motion.div
+            key={i}
+            className="absolute text-lg"
+            style={{ bottom: `${34 + (i % 3) * 4}%`, left: `${40 + i * 4}%` }}
+            initial={{ y: 0, opacity: 0 }}
+            animate={{ y: [-5, -40 - i * 12], opacity: [0, 0.9, 0] }}
+            transition={{ duration: 2.5, delay: 0.5 + i * 0.8, repeat: 3, ease: 'easeOut' }}
+          >
+            🫧
+          </motion.div>
+        ))}
+      </div>
+    );
+  }
+
+  if (type === 'sleep') {
+    return (
+      <>
+        {['Z', 'z', 'Z'].map((z, i) => (
+          <motion.span
+            key={i}
+            className="absolute font-display text-muted-foreground/60 z-20"
+            style={{ top: `${25 - i * 4}%`, left: `${54 + i * 3}%`, fontSize: `${14 + i * 4}px` }}
+            initial={{ opacity: 0, y: 0 }}
+            animate={{ opacity: [0, 0.8, 0], y: -20 }}
+            transition={{ duration: 2, delay: i * 0.5, repeat: Infinity }}
+          >
+            {z}
+          </motion.span>
+        ))}
+      </>
+    );
+  }
+
+  if (type === 'play') {
+    return (
+      <div className="absolute inset-0 z-20 pointer-events-none overflow-hidden">
+        <motion.div
+          className="absolute text-2xl"
+          style={{ bottom: '34%' }}
+          initial={{ left: '50%', bottom: '80%' }}
+          animate={{
+            left: ['50%', '50%', '65%', '75%', '85%', '100%'],
+            bottom: ['80%', '34%', '50%', '34%', '45%', '34%'],
+          }}
+          transition={{
+            duration: 2.5,
+            times: [0, 0.2, 0.4, 0.55, 0.7, 1],
+            ease: 'easeIn',
+          }}
+        >
+          🎾
+        </motion.div>
+      </div>
+    );
+  }
+
   return null;
 }
 
