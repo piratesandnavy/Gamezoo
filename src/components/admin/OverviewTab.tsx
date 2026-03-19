@@ -23,7 +23,7 @@ function MetricCard({ icon: Icon, label, value, loading }: { icon: any; label: s
   );
 }
 
-export default function OverviewTab() {
+export default function OverviewTab() { // v2
   const { data: metrics, isLoading: metricsLoading } = useQuery({
     queryKey: ["admin-metrics"],
     queryFn: async () => {
