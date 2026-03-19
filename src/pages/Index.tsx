@@ -90,17 +90,33 @@ const HERO_PHRASES = [
   "Track progress across all games.",
 ];
 
+// Typewriter version — kept for future use
+// function HeroSubtitle() {
+//   const display = useTypewriterPhrases(HERO_PHRASES, 35, 2500);
+//   return (
+//     <motion.p
+//       initial={{ opacity: 0, y: 20 }}
+//       animate={{ opacity: 1, y: 0 }}
+//       transition={{ delay: 0.2, duration: 0.5 }}
+//       className="mx-auto max-w-lg text-muted-foreground h-6"
+//     >
+//       {display}<span className="animate-pulse">|</span>
+//     </motion.p>
+//   );
+// }
+
 function HeroSubtitle() {
-  const display = useTypewriterPhrases(HERO_PHRASES, 35, 2500);
   return (
-    <motion.p
+    <motion.ul
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.2, duration: 0.5 }}
-      className="mx-auto max-w-lg text-muted-foreground h-6"
+      className="mx-auto max-w-md text-muted-foreground text-sm space-y-1 list-disc list-inside text-center"
     >
-      {display}<span className="animate-pulse">|</span>
-    </motion.p>
+      {HERO_PHRASES.map((phrase) => (
+        <li key={phrase}>{phrase}</li>
+      ))}
+    </motion.ul>
   );
 }
 
