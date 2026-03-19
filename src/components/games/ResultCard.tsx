@@ -174,11 +174,11 @@ export default function ResultCard({
       <>
         <button
           onClick={handleOpen}
-          className="inline-flex items-center justify-center gap-1.5 h-10 rounded-lg border border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 transition-colors px-2.5 sm:px-3"
+          className="flex items-center gap-1.5 rounded-lg border border-neon-yellow/30 bg-neon-yellow/5 px-3 py-2 text-neon-yellow hover:bg-neon-yellow/10 transition-all"
           title="Share result"
         >
           <Trophy className="h-4 w-4" />
-          <span className="hidden sm:inline font-display text-xs tracking-wider">SHARE</span>
+          <span className="hidden sm:inline font-display text-[10px] tracking-widest">SHARE</span>
         </button>
 
         {/* Modal overlay */}
