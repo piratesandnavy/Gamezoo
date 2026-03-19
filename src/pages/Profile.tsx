@@ -237,19 +237,29 @@ export default function Profile() {
           className="rounded-2xl gradient-card neon-border p-6 flex items-center gap-6"
         >
           <div className="relative group">
-            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-primary/10 neon-border text-3xl font-display font-bold text-primary overflow-hidden">
+            <div
+              onClick={editing ? undefined : handleOpenLeaderboard}
+              className={`flex h-20 w-20 items-center justify-center rounded-full bg-primary/10 neon-border text-3xl font-display font-bold text-primary overflow-hidden ${!editing ? "cursor-pointer hover:ring-2 hover:ring-accent/50 transition-all" : ""}`}
+            >
               {user.avatarUrl ? (
                 <img src={user.avatarUrl} alt="Avatar" className="h-full w-full object-cover" />
               ) : (
                 user.username.charAt(0).toUpperCase()
               )}
             </div>
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              className="absolute inset-0 flex items-center justify-center rounded-full bg-background/70 opacity-0 group-hover:opacity-100 transition-opacity"
-            >
-              <Camera className="h-5 w-5 text-primary" />
-            </button>
+            {editing && (
+              <button
+                onClick={() => fileInputRef.current?.click()}
+                className="absolute inset-0 flex items-center justify-center rounded-full bg-background/70 opacity-0 group-hover:opacity-100 transition-opacity"
+              >
+                <Camera className="h-5 w-5 text-primary" />
+              </button>
+            )}
+            {!editing && (
+              <div className="absolute -bottom-1 -left-1 h-5 w-5 rounded-full bg-accent/20 border border-accent/40 flex items-center justify-center">
+                <Trophy className="h-3 w-3 text-accent" />
+              </div>
+            )}
             <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} />
             {petEmoji && (
               <Link
