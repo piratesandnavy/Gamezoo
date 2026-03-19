@@ -177,7 +177,7 @@ export default function ResultCard({
           className="inline-flex items-center justify-center gap-1.5 h-10 rounded-lg border border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 transition-colors px-2.5 sm:px-3"
           title="Share result"
         >
-          <Share2 className="h-4 w-4" />
+          <Trophy className="h-4 w-4" />
           <span className="hidden sm:inline font-display text-xs tracking-wider">SHARE</span>
         </button>
 
