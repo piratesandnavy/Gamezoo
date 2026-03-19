@@ -2,6 +2,8 @@ import { useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { Trophy, Share2, X } from "lucide-react";
+import PixelAnimal from "@/components/collectibles/PixelAnimal";
+import { getAnimalById } from "@/lib/pixel-animals";
 
 interface ResultCardProps {
   gameTitle: string;
@@ -11,6 +13,7 @@ interface ResultCardProps {
   personalBest: number | null;
   isWin?: boolean;
   statLine?: string;
+  petSpecies?: string;
   petEmoji?: string;
   /** When true, renders only an icon button that opens the card in a modal */
   iconOnly?: boolean;
@@ -39,6 +42,7 @@ export default function ResultCard({
   personalBest,
   isWin = false,
   statLine,
+  petSpecies,
   petEmoji,
   iconOnly = false,
 }: ResultCardProps) {
@@ -184,11 +188,24 @@ export default function ResultCard({
       </div>
 
       {/* Pet sticker */}
-      {petEmoji && (
-        <div className="absolute -bottom-2 -right-2 text-3xl rotate-12 drop-shadow-lg select-none pointer-events-none">
-          {petEmoji}
-        </div>
-      )}
+      {(() => {
+        const sprite = petSpecies ? getAnimalById(petSpecies) : null;
+        if (sprite) {
+          return (
+            <div className="absolute -bottom-1 -right-1 rotate-12 drop-shadow-lg select-none pointer-events-none">
+              <PixelAnimal sprite={sprite} scale={1.5} />
+            </div>
+          );
+        }
+        if (petEmoji) {
+          return (
+            <div className="absolute -bottom-2 -right-2 text-3xl rotate-12 drop-shadow-lg select-none pointer-events-none">
+              {petEmoji}
+            </div>
+          );
+        }
+        return null;
+      })()}
     </div>
   );
 
