@@ -104,16 +104,12 @@ function HeroSubtitle() {
   );
 }
 
-function HeroCarousel({ isAuthenticated, searchQuery, setSearchQuery, setVisibleCount, dailyY, dailyOpacity }: {
+function HeroCarousel({ isAuthenticated }: {
   isAuthenticated: boolean;
-  searchQuery: string;
-  setSearchQuery: (q: string) => void;
-  setVisibleCount: (fn: (c: number) => number) => void;
-  dailyY: any;
-  dailyOpacity: any;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [activeSlide, setActiveSlide] = useState(0);
+  const isPaused = useRef(false);
 
   // Fetch featured games
   const { data: featuredGames } = useQuery({
@@ -133,6 +129,13 @@ function HeroCarousel({ isAuthenticated, searchQuery, setSearchQuery, setVisible
 
   const totalSlides = 1 + (featuredGames?.length ?? 0);
 
+  const scrollToSlide = useCallback((index: number) => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const slideWidth = el.children[0]?.clientWidth ?? el.clientWidth;
+    el.scrollTo({ left: slideWidth * index, behavior: "smooth" });
+  }, []);
+
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
@@ -146,8 +149,31 @@ function HeroCarousel({ isAuthenticated, searchQuery, setSearchQuery, setVisible
     return () => el.removeEventListener("scroll", handler);
   }, []);
 
+  // Auto-rotate with 3s interval, loop back to start
+  useEffect(() => {
+    if (totalSlides <= 1) return;
+    const id = setInterval(() => {
+      if (isPaused.current) return;
+      setActiveSlide((prev) => {
+        const next = (prev + 1) % totalSlides;
+        scrollToSlide(next);
+        return next;
+      });
+    }, 3000);
+    return () => clearInterval(id);
+  }, [totalSlides, scrollToSlide]);
+
+  const handlePause = useCallback(() => { isPaused.current = true; }, []);
+  const handleResume = useCallback(() => { isPaused.current = false; }, []);
+
   return (
-    <div className="relative">
+    <div
+      className="relative"
+      onMouseEnter={handlePause}
+      onMouseLeave={handleResume}
+      onTouchStart={handlePause}
+      onTouchEnd={handleResume}
+    >
       <div
         ref={scrollRef}
         className="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide gap-0"
@@ -193,52 +219,24 @@ function HeroCarousel({ isAuthenticated, searchQuery, setSearchQuery, setVisible
               </Link>
             </motion.div>
           )}
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: isAuthenticated ? 0.3 : 0.4, duration: 0.5 }}
-            id="search"
-            className="max-w-md mx-auto w-full mt-8 relative z-10"
-          >
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => { setSearchQuery(e.target.value); setVisibleCount(() => 6); }}
-                placeholder="Search games..."
-                className="w-full h-11 rounded-lg border border-primary/40 bg-muted/50 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary glow-cyan font-display tracking-wider"
-              />
-            </div>
-          </motion.div>
-
-          {!searchQuery && (
-            <motion.div
-              style={{ y: dailyY, opacity: dailyOpacity }}
-              className="max-w-md mx-auto w-full -mt-1 relative z-0"
-            >
-              <DailyChallenge />
-            </motion.div>
-          )}
         </div>
 
-        {/* Featured game slides */}
+        {/* Featured game slides — 2x size on desktop */}
         {featuredGames?.map((game) => (
           <div key={game.id} className="w-full shrink-0 snap-start flex items-center justify-center px-4">
             <Link
               to={`/game/${game.id}`}
               state={{ autoStart: true }}
-              className="w-full max-w-sm rounded-2xl gradient-card neon-border p-8 text-center space-y-4 hover:scale-[1.02] transition-transform"
+              className="w-full max-w-sm md:max-w-2xl rounded-2xl gradient-card neon-border p-8 md:p-14 text-center space-y-4 md:space-y-6 hover:scale-[1.02] transition-transform"
             >
-              <span className="text-7xl block">{game.emoji}</span>
-              <div className="space-y-2">
-                <span className="rounded-full bg-primary/10 px-3 py-1 text-[10px] font-display tracking-widest text-primary">⭐ FEATURED</span>
-                <h3 className="font-display text-2xl font-black tracking-wide text-foreground">{game.title}</h3>
-                <p className="text-sm text-muted-foreground line-clamp-2">{game.description}</p>
+              <span className="text-7xl md:text-9xl block">{game.emoji}</span>
+              <div className="space-y-2 md:space-y-3">
+                <span className="rounded-full bg-primary/10 px-3 py-1 text-[10px] md:text-xs font-display tracking-widest text-primary">⭐ FEATURED</span>
+                <h3 className="font-display text-2xl md:text-4xl font-black tracking-wide text-foreground">{game.title}</h3>
+                <p className="text-sm md:text-base text-muted-foreground line-clamp-2">{game.description}</p>
               </div>
-              <div className="inline-flex items-center gap-2 rounded-full bg-neon-green/10 border border-neon-green/30 px-6 py-2 font-display text-sm tracking-wider text-neon-green">
-                <Gamepad2 className="h-4 w-4" /> PLAY NOW
+              <div className="inline-flex items-center gap-2 rounded-full bg-neon-green/10 border border-neon-green/30 px-6 md:px-8 py-2 md:py-3 font-display text-sm md:text-base tracking-wider text-neon-green">
+                <Gamepad2 className="h-4 w-4 md:h-5 md:w-5" /> PLAY NOW
               </div>
             </Link>
           </div>
@@ -251,13 +249,7 @@ function HeroCarousel({ isAuthenticated, searchQuery, setSearchQuery, setVisible
           {Array.from({ length: totalSlides }).map((_, i) => (
             <button
               key={i}
-              onClick={() => {
-                const el = scrollRef.current;
-                if (el) {
-                  const slideWidth = el.children[0]?.clientWidth ?? el.clientWidth;
-                  el.scrollTo({ left: slideWidth * i, behavior: "smooth" });
-                }
-              }}
+              onClick={() => scrollToSlide(i)}
               className={`h-1.5 rounded-full transition-all ${
                 i === activeSlide
                   ? "w-6 bg-primary"
