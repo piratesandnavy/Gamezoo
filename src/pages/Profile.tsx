@@ -278,8 +278,14 @@ export default function Profile() {
             {petEmoji && (
               <Link
                 to="/home-pet"
-                className={`absolute -bottom-4 -right-1 h-10 w-10 rounded-full flex items-center justify-center text-xl bg-background border border-border hover:scale-110 transition-transform z-10 ${petNeedsAttention ? "animate-pet-bounce" : ""} ${petEmoji.species === "fish" ? "bg-sky-100/20 border-sky-400/40" : ""}`}
-                style={{ boxShadow: `0 0 8px 1px ${SPECIES[petEmoji.species]?.frameGlow ?? "rgba(180,180,180,0.3)"}` }}
+                className={`absolute -bottom-4 -right-1 h-10 w-10 rounded-full flex items-center justify-center text-xl bg-background border-2 hover:scale-110 transition-transform z-10 ${petNeedsAttention ? "animate-pet-bounce" : ""} ${petEmoji.species === "fish" ? "bg-sky-100/20" : ""}`}
+                style={{
+                  borderColor: petNeedsAttention && petAttentionColor ? petAttentionColor : (petEmoji.species === "fish" ? "rgba(56,189,248,0.4)" : "hsl(var(--border))"),
+                  boxShadow: petNeedsAttention && petAttentionColor
+                    ? `0 0 12px 3px ${petAttentionColor}, 0 0 24px 6px ${petAttentionColor}40`
+                    : `0 0 8px 1px ${SPECIES[petEmoji.species]?.frameGlow ?? "rgba(180,180,180,0.3)"}`,
+                  animation: petNeedsAttention ? "pet-attention-ring 1.5s ease-in-out infinite" : undefined,
+                }}
                 title="Visit your pet"
               >
                 {(() => {
@@ -290,9 +296,6 @@ export default function Profile() {
                     <span>{petEmoji.emoji}</span>
                   );
                 })()}
-                {petNeedsAttention && (
-                  <span className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-rose-400 border-2 border-background animate-pulse" />
-                )}
               </Link>
             )}
           </div>
