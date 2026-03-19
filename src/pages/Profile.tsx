@@ -830,6 +830,78 @@ export default function Profile() {
           </div>
         </motion.div>
       </div>
+      {/* Global Leaderboard Dialog */}
+      <Dialog open={showLeaderboard} onOpenChange={setShowLeaderboard}>
+        <DialogContent className="max-w-md max-h-[80vh] overflow-y-auto themed-scrollbar bg-background border-accent/30">
+          <DialogHeader>
+            <DialogTitle className="font-display text-2xl text-foreground flex items-center gap-2">
+              <Crown className="h-6 w-6 text-accent" /> Global Leaderboard
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-1">
+            {leaderboard.map((entry, idx) => {
+              const isMe = entry.user_id === user?.id;
+              const rankEmoji = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : null;
+              return (
+                <motion.div
+                  key={entry.user_id}
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: idx * 0.04 }}
+                  className={`flex items-center gap-3 rounded-lg px-3 py-2.5 ${isMe ? "bg-accent/15 border border-accent/40" : "bg-muted/30"}`}
+                >
+                  <span className="font-display text-sm font-bold w-7 text-center shrink-0 text-muted-foreground">
+                    {rankEmoji || `#${idx + 1}`}
+                  </span>
+                  <div className="w-8 h-8 rounded-full bg-muted border border-border/50 flex items-center justify-center overflow-hidden shrink-0">
+                    {entry.avatar_url ? (
+                      <img src={entry.avatar_url} alt="" className="w-full h-full object-cover" />
+                    ) : (
+                      <span className="text-xs font-bold text-muted-foreground">{entry.username?.[0]?.toUpperCase() || "?"}</span>
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className={`font-display text-sm truncate ${isMe ? "text-accent font-bold" : "text-foreground"}`}>
+                        {entry.username}
+                      </span>
+                      {isMe && (
+                        <span className="text-[9px] font-display bg-accent/20 text-accent px-1.5 py-0.5 rounded-full tracking-wider shrink-0">YOU</span>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-muted-foreground">Lvl {entry.level}</p>
+                  </div>
+                  <span className="font-display text-sm font-bold text-primary shrink-0">
+                    {entry.points.toLocaleString()} pts
+                  </span>
+                </motion.div>
+              );
+            })}
+          </div>
+          {myRank && myRank > 10 && user && (
+            <div className="mt-3 border-t border-border/30 pt-3">
+              <div className="flex items-center gap-3 rounded-lg px-3 py-2.5 bg-accent/15 border border-accent/40">
+                <span className="font-display text-sm font-bold w-7 text-center shrink-0 text-accent">#{myRank}</span>
+                <div className="w-8 h-8 rounded-full bg-muted border border-border/50 flex items-center justify-center overflow-hidden shrink-0">
+                  {user.avatarUrl ? (
+                    <img src={user.avatarUrl} alt="" className="w-full h-full object-cover" />
+                  ) : (
+                    <span className="text-xs font-bold text-muted-foreground">{user.username?.[0]?.toUpperCase() || "?"}</span>
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="font-display text-sm text-accent font-bold truncate">{user.username}</span>
+                    <span className="text-[9px] font-display bg-accent/20 text-accent px-1.5 py-0.5 rounded-full tracking-wider shrink-0">YOU</span>
+                  </div>
+                  <p className="text-[11px] text-muted-foreground">Lvl {user.level}</p>
+                </div>
+                <span className="font-display text-sm font-bold text-primary shrink-0">{user.points.toLocaleString()} pts</span>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
