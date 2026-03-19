@@ -188,11 +188,24 @@ export default function ResultCard({
       </div>
 
       {/* Pet sticker */}
-      {petEmoji && (
-        <div className="absolute -bottom-2 -right-2 text-3xl rotate-12 drop-shadow-lg select-none pointer-events-none">
-          {petEmoji}
-        </div>
-      )}
+      {(() => {
+        const sprite = petSpecies ? getAnimalById(petSpecies) : null;
+        if (sprite) {
+          return (
+            <div className="absolute -bottom-1 -right-1 rotate-12 drop-shadow-lg select-none pointer-events-none">
+              <PixelAnimal sprite={sprite} scale={1.5} />
+            </div>
+          );
+        }
+        if (petEmoji) {
+          return (
+            <div className="absolute -bottom-2 -right-2 text-3xl rotate-12 drop-shadow-lg select-none pointer-events-none">
+              {petEmoji}
+            </div>
+          );
+        }
+        return null;
+      })()}
     </div>
   );
 
