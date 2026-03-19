@@ -196,6 +196,12 @@
 }
 .animate-pet-bounce { animation: pet-bounce 2s ease-in-out infinite; }
 
+/* Pet attention neon ring pulse */
+@keyframes pet-attention-ring {
+  0%, 100% { box-shadow: 0 0 8px 2px var(--pet-attn-color, hsl(25 80% 55%)), 0 0 16px 4px color-mix(in srgb, var(--pet-attn-color, hsl(25 80% 55%)) 40%, transparent); border-color: var(--pet-attn-color, hsl(25 80% 55%)); }
+  50% { box-shadow: 0 0 18px 6px var(--pet-attn-color, hsl(25 80% 55%)), 0 0 36px 10px color-mix(in srgb, var(--pet-attn-color, hsl(25 80% 55%)) 30%, transparent); border-color: var(--pet-attn-color, hsl(25 80% 55%)); }
+}
+
 /* ============ PET ROOM ANIMATIONS ============ */
 @keyframes pr-sway {
   0%, 100% { transform: rotate(-1.5deg); }

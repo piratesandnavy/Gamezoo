@@ -72,6 +72,7 @@ export default function Profile() {
   const gemShopData = useGemShopData();
   const [petEmoji, setPetEmoji] = useState<{ emoji: string; species: string } | null>(null);
   const [petNeedsAttention, setPetNeedsAttention] = useState(false);
+  const [petAttentionColor, setPetAttentionColor] = useState<string | null>(null);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
   const [leaderboard, setLeaderboard] = useState<{ username: string; points: number; level: number; avatar_url: string | null; user_id: string }[]>([]);
   const [myRank, setMyRank] = useState<number | null>(null);
@@ -124,8 +125,21 @@ export default function Profile() {
 
       if (data) {
         setPetEmoji({ emoji: data.emoji, species: data.species });
-        const needs = [data.nourishment_value, data.happiness_value, data.cleanliness_value, data.rest_value];
-        setPetNeedsAttention(needs.some((v) => (v ?? 100) < 25));
+        const statEntries = [
+          { value: data.nourishment_value, color: 'hsl(25 80% 55%)' },
+          { value: data.happiness_value, color: 'hsl(45 80% 55%)' },
+          { value: data.cleanliness_value, color: 'hsl(195 70% 55%)' },
+          { value: data.rest_value, color: 'hsl(270 50% 60%)' },
+        ];
+        const lowStats = statEntries.filter(s => (s.value ?? 100) < 25);
+        setPetNeedsAttention(lowStats.length > 0);
+        if (lowStats.length > 0) {
+          // Use the color of the lowest stat
+          const lowest = lowStats.reduce((a, b) => ((a.value ?? 100) < (b.value ?? 100) ? a : b));
+          setPetAttentionColor(lowest.color);
+        } else {
+          setPetAttentionColor(null);
+        }
       } else {
         // Auto-create pet for users without one
         const { ensurePetExists } = await import("@/components/home-pet/create-pet-helper");
@@ -264,8 +278,13 @@ export default function Profile() {
             {petEmoji && (
               <Link
                 to="/home-pet"
-                className={`absolute -bottom-4 -right-1 h-10 w-10 rounded-full flex items-center justify-center text-xl bg-background border border-border hover:scale-110 transition-transform z-10 ${petNeedsAttention ? "animate-pet-bounce" : ""} ${petEmoji.species === "fish" ? "bg-sky-100/20 border-sky-400/40" : ""}`}
-                style={{ boxShadow: `0 0 8px 1px ${SPECIES[petEmoji.species]?.frameGlow ?? "rgba(180,180,180,0.3)"}` }}
+                className={`absolute -bottom-4 -right-1 h-10 w-10 rounded-full flex items-center justify-center text-xl bg-background border-[3px] hover:scale-110 transition-transform z-10 ${petNeedsAttention ? "" : ""} ${petEmoji.species === "fish" ? "bg-sky-100/20" : ""}`}
+                style={{
+                  "--pet-attn-color": petAttentionColor ?? "hsl(25 80% 55%)",
+                  borderColor: petNeedsAttention && petAttentionColor ? petAttentionColor : (petEmoji.species === "fish" ? "rgba(56,189,248,0.4)" : "hsl(var(--border))"),
+                  boxShadow: !petNeedsAttention ? `0 0 8px 1px ${SPECIES[petEmoji.species]?.frameGlow ?? "rgba(180,180,180,0.3)"}` : undefined,
+                  animation: petNeedsAttention && petAttentionColor ? "pet-attention-ring 1.5s ease-in-out infinite, pet-bounce 2s ease-in-out infinite" : undefined,
+                } as React.CSSProperties}
                 title="Visit your pet"
               >
                 {(() => {
@@ -276,9 +295,6 @@ export default function Profile() {
                     <span>{petEmoji.emoji}</span>
                   );
                 })()}
-                {petNeedsAttention && (
-                  <span className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-rose-400 border-2 border-background animate-pulse" />
-                )}
               </Link>
             )}
           </div>
