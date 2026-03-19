@@ -486,6 +486,19 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
                 {user && gameData && (
                   <ChallengeButton gameId={gameId} gameTitle={gameData.title} score={score} compact />
                 )}
+
+                {gameData && (
+                  <ResultCard
+                    gameTitle={gameData.title}
+                    gameId={gameId}
+                    emoji={voice.icon}
+                    score={score}
+                    personalBest={personalBest}
+                    isWin={isWin}
+                    statLine={statLine}
+                    iconOnly
+                  />
+                )}
               </div>
               <p className="text-[10px] text-muted-foreground/50">or press SPACE</p>
             </motion.div>
