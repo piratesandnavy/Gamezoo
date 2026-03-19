@@ -125,8 +125,21 @@ export default function Profile() {
 
       if (data) {
         setPetEmoji({ emoji: data.emoji, species: data.species });
-        const needs = [data.nourishment_value, data.happiness_value, data.cleanliness_value, data.rest_value];
-        setPetNeedsAttention(needs.some((v) => (v ?? 100) < 25));
+        const statEntries = [
+          { value: data.nourishment_value, color: 'hsl(25 80% 55%)' },
+          { value: data.happiness_value, color: 'hsl(45 80% 55%)' },
+          { value: data.cleanliness_value, color: 'hsl(195 70% 55%)' },
+          { value: data.rest_value, color: 'hsl(270 50% 60%)' },
+        ];
+        const lowStats = statEntries.filter(s => (s.value ?? 100) < 25);
+        setPetNeedsAttention(lowStats.length > 0);
+        if (lowStats.length > 0) {
+          // Use the color of the lowest stat
+          const lowest = lowStats.reduce((a, b) => ((a.value ?? 100) < (b.value ?? 100) ? a : b));
+          setPetAttentionColor(lowest.color);
+        } else {
+          setPetAttentionColor(null);
+        }
       } else {
         // Auto-create pet for users without one
         const { ensurePetExists } = await import("@/components/home-pet/create-pet-helper");
