@@ -27,6 +27,9 @@ const CELL_COLORS = {
 type FoodType = "normal" | "golden" | "slow";
 interface Pos { x: number; y: number }
 interface Particle { x: number; y: number; vx: number; vy: number; life: number; color: string; size: number }
+type GoreType = "chunk" | "eye" | "blood" | "goop" | "face";
+interface GoreParticle { x: number; y: number; vx: number; vy: number; rot: number; rotSpeed: number; size: number; color: string; type: GoreType; life: number; stuck: boolean }
+interface Splat { x: number; y: number; size: number; color: string; life: number }
 
 function randomFood(snake: Pos[]): Pos {
   let pos: Pos;
