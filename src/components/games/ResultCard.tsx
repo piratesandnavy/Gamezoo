@@ -13,6 +13,7 @@ interface ResultCardProps {
   personalBest: number | null;
   isWin?: boolean;
   statLine?: string;
+  petSpecies?: string;
   petEmoji?: string;
   /** When true, renders only an icon button that opens the card in a modal */
   iconOnly?: boolean;
