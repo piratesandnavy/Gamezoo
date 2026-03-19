@@ -192,7 +192,7 @@ function HeroCarousel({ isAuthenticated }: {
     >
       <div
         ref={scrollRef}
-        className="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide gap-0"
+        className="flex overflow-x-auto overflow-y-hidden snap-x snap-mandatory scrollbar-hide gap-0"
         style={{ scrollBehavior: "smooth" }}
       >
         {/* Slide 1: Hero */}
