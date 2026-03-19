@@ -2,6 +2,8 @@ import { useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { Trophy, Share2, X } from "lucide-react";
+import PixelAnimal from "@/components/collectibles/PixelAnimal";
+import { getAnimalById } from "@/lib/pixel-animals";
 
 interface ResultCardProps {
   gameTitle: string;
