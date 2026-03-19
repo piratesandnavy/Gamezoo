@@ -285,7 +285,8 @@ export function useHomePet() {
       rest: 'sleep',
     };
     setActiveItemAnim(animMap[statKey]);
-    setTimeout(() => setActiveItemAnim(null), 3000);
+    const animTimeout = statKey === 'cleanliness' ? 10000 : 3000;
+    setTimeout(() => setActiveItemAnim(null), animTimeout);
 
     const now = new Date().toISOString();
     const currentVal = pet[`${statKey}Value` as keyof HomePetState] as number;
