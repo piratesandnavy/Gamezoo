@@ -159,7 +159,7 @@ function HeroCarousel({ isAuthenticated }: {
         scrollToSlide(next);
         return next;
       });
-    }, 3000);
+    }, 5000);
     return () => clearInterval(id);
   }, [totalSlides, scrollToSlide]);
 
