@@ -448,12 +448,31 @@ export default function Index() {
           {/* Manga-style horizontal carousel */}
           <HeroCarousel
             isAuthenticated={isAuthenticated}
-            searchQuery={searchQuery}
-            setSearchQuery={setSearchQuery}
-            setVisibleCount={setVisibleCount}
-            dailyY={dailyY}
-            dailyOpacity={dailyOpacity}
           />
+
+          {/* Search bar below carousel */}
+          <div className="max-w-md mx-auto w-full mt-6 relative z-10">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => { setSearchQuery(e.target.value); setVisibleCount(() => 6); }}
+                placeholder="Search games..."
+                className="w-full h-11 rounded-lg border border-primary/40 bg-muted/50 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary glow-cyan font-display tracking-wider"
+              />
+            </div>
+          </div>
+
+          {/* Daily challenge below search */}
+          {!searchQuery && (
+            <motion.div
+              style={{ y: dailyY, opacity: dailyOpacity }}
+              className="max-w-md mx-auto w-full mt-4 relative z-0"
+            >
+              <DailyChallenge />
+            </motion.div>
+          )}
         </div>
       </section>
       {searchQuery && (
