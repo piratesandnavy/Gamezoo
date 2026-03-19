@@ -1,6 +1,7 @@
 import { useMemo, useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import PetAvatar from './PetAvatar';
+import { SPECIES } from './species-config';
 import type { HomePetState } from './useHomePet';
 
 interface PetRoomProps {
