@@ -411,22 +411,6 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
               </motion.p>
           }
 
-            {/* Share card */}
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6 }}
-            >
-              <ResultCard
-                gameTitle={gameData?.title ?? gameId}
-                gameId={gameId}
-                emoji={voice.icon}
-                score={score}
-                personalBest={personalBest}
-                isWin={isWin}
-                statLine={statLine}
-              />
-            </motion.div>
 
           
 
@@ -501,6 +485,19 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
 
                 {user && gameData && (
                   <ChallengeButton gameId={gameId} gameTitle={gameData.title} score={score} compact />
+                )}
+
+                {gameData && (
+                  <ResultCard
+                    gameTitle={gameData.title}
+                    gameId={gameId}
+                    emoji={voice.icon}
+                    score={score}
+                    personalBest={personalBest}
+                    isWin={isWin}
+                    statLine={statLine}
+                    iconOnly
+                  />
                 )}
               </div>
               <p className="text-[10px] text-muted-foreground/50">or press SPACE</p>

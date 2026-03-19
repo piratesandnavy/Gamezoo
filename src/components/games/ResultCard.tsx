@@ -1,7 +1,7 @@
-import { useRef } from "react";
-import { motion } from "framer-motion";
+import { useRef, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
-import { Share2 } from "lucide-react";
+import { Share2, X } from "lucide-react";
 
 interface ResultCardProps {
   gameTitle: string;
@@ -11,11 +11,25 @@ interface ResultCardProps {
   personalBest: number | null;
   isWin?: boolean;
   statLine?: string;
+  /** When true, renders only an icon button that opens the card in a modal */
+  iconOnly?: boolean;
 }
 
-/**
- * Screenshot-ready shareable result card with "Beat Me" CTA.
- */
+/* ── Celebratory messages based on score tier ── */
+function getCelebration(score: number, isWin: boolean, isNewPB: boolean): string {
+  if (isNewPB) return "🔥 New Personal Best!";
+  if (isWin) {
+    if (score >= 500) return "🏆 Absolutely Legendary!";
+    if (score >= 300) return "⚡ On Fire!";
+    if (score >= 150) return "🎯 Nailed It!";
+    return "✅ Victory!";
+  }
+  if (score >= 300) return "💪 So Close to Greatness!";
+  if (score >= 100) return "🚀 Getting Better!";
+  if (score >= 30) return "🎮 Not Bad!";
+  return "🎲 Better Luck Next Time!";
+}
+
 export default function ResultCard({
   gameTitle,
   gameId,
@@ -24,19 +38,15 @@ export default function ResultCard({
   personalBest,
   isWin = false,
   statLine,
+  iconOnly = false,
 }: ResultCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
 
   const shareUrl = `${window.location.origin}/game/${gameId}`;
   const isNewPB = personalBest !== null && score > personalBest;
+  const celebration = getCelebration(score, isWin, isNewPB);
 
-  // Visual score bar (Wordle-style)
-  const getScoreBar = () => {
-    const filled = Math.min(Math.ceil(score / 50), 10);
-    return "🟩".repeat(filled) + "⬛".repeat(Math.max(0, 10 - filled));
-  };
-
-  // Rank badge based on score
   const getRank = () => {
     if (score >= 500) return { label: "S", color: "text-neon-yellow", glow: "shadow-[0_0_12px_hsl(var(--neon-yellow)/0.5)]" };
     if (score >= 300) return { label: "A", color: "text-neon-green", glow: "" };
@@ -47,13 +57,20 @@ export default function ResultCard({
 
   const rank = getRank();
 
+  // Visual score bar
+  const getScoreBar = () => {
+    const filled = Math.min(Math.ceil(score / 50), 10);
+    return "🟩".repeat(filled) + "⬛".repeat(Math.max(0, 10 - filled));
+  };
+
   const shareText = [
     `${emoji} ${gameTitle} — GameZoo`,
-    `Score: ${score.toLocaleString()}${isNewPB ? " 🔥 NEW PB!" : ""} | Rank: ${rank.label}`,
-    statLine ? `${statLine}` : null,
+    `${celebration}`,
+    `Score: ${score.toLocaleString()} | Rank: ${rank.label}`,
+    statLine ? statLine : null,
     getScoreBar(),
     ``,
-    `Think you can beat me? 👇`,
+    `Play it here 👇`,
     shareUrl,
   ]
     .filter(Boolean)
@@ -64,7 +81,7 @@ export default function ResultCard({
       try {
         await navigator.share({ title: `${gameTitle} — GameZoo`, text: shareText, url: shareUrl });
         return;
-      } catch { /* user cancelled, fall through to copy */ }
+      } catch { /* user cancelled */ }
     }
     try {
       await navigator.clipboard.writeText(shareText);
@@ -74,6 +91,139 @@ export default function ResultCard({
     }
   };
 
+  const handleOpen = () => {
+    setOpen(true);
+    // Also trigger native share
+    handleShare();
+  };
+
+  const card = (
+    <div
+      ref={cardRef}
+      className="rounded-xl border border-primary/30 overflow-hidden"
+      style={{ background: "linear-gradient(145deg, hsl(230 25% 12%), hsl(230 25% 6%))" }}
+    >
+      {/* Top accent stripe */}
+      <div
+        className="h-1.5"
+        style={{
+          background: isWin || isNewPB
+            ? "linear-gradient(90deg, hsl(var(--neon-green)), hsl(var(--neon-yellow)), hsl(var(--primary)))"
+            : "linear-gradient(90deg, hsl(var(--primary)), hsl(var(--secondary)), hsl(var(--primary)))",
+        }}
+      />
+
+      <div className="px-5 py-5 space-y-3 text-center">
+        {/* Celebration headline */}
+        <motion.p
+          initial={{ opacity: 0, y: -5 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="font-display text-sm tracking-wide text-neon-yellow"
+        >
+          {celebration}
+        </motion.p>
+
+        {/* Game identity */}
+        <div className="flex items-center justify-center gap-2">
+          <span className="text-3xl">{emoji}</span>
+          <span className="font-display text-xs tracking-[0.2em] text-primary/80">{gameTitle.toUpperCase()}</span>
+        </div>
+
+        {/* Score + Rank */}
+        <div className="flex items-center justify-center gap-4">
+          <div className="space-y-0.5">
+            <p className="font-display text-4xl font-black text-neon-yellow tracking-tight">{score.toLocaleString()}</p>
+            {statLine && <p className="text-[10px] text-muted-foreground">{statLine}</p>}
+          </div>
+          <div className={`flex items-center justify-center w-10 h-10 rounded-lg border border-primary/20 font-display text-xl font-black ${rank.color} ${rank.glow}`}>
+            {rank.label}
+          </div>
+        </div>
+
+        {/* PB indicator */}
+        {isNewPB && (
+          <motion.div
+            animate={{ scale: [1, 1.05, 1] }}
+            transition={{ duration: 1.5, repeat: Infinity }}
+            className="font-display text-[10px] tracking-widest text-neon-green"
+          >
+            🔥 NEW PERSONAL BEST 🔥
+          </motion.div>
+        )}
+
+        {/* Score bar */}
+        <p className="text-sm tracking-wider leading-none">{getScoreBar()}</p>
+
+        {/* Play CTA - showcasing the game */}
+        <div className="rounded-lg bg-primary/10 border border-primary/20 px-3 py-2 space-y-1">
+          <p className="font-display text-[9px] tracking-[0.25em] text-muted-foreground/60">PLAY IT ON GAMEZOO</p>
+          <p className="text-[10px] text-primary/70 font-mono truncate">{shareUrl.replace("https://", "")}</p>
+        </div>
+
+        {/* Branding */}
+        <p className="font-display text-[7px] tracking-[0.3em] text-muted-foreground/30">
+          GAMEZOO.LOVABLE.APP
+        </p>
+      </div>
+    </div>
+  );
+
+  // Icon-only mode: just render a button
+  if (iconOnly) {
+    return (
+      <>
+        <button
+          onClick={handleOpen}
+          className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+          title="Share result"
+        >
+          <Share2 className="h-4 w-4" />
+        </button>
+
+        {/* Modal overlay */}
+        <AnimatePresence>
+          {open && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+              onClick={() => setOpen(false)}
+            >
+              <motion.div
+                initial={{ opacity: 0, scale: 0.9, y: 20 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.9, y: 20 }}
+                transition={{ type: "spring", stiffness: 300, damping: 25 }}
+                className="w-full max-w-xs space-y-3"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {card}
+
+                <div className="flex gap-2">
+                  <button
+                    onClick={handleShare}
+                    className="flex-1 flex items-center justify-center gap-2 rounded-lg bg-primary/20 border border-primary/30 py-2.5 font-display text-xs tracking-wider text-primary hover:bg-primary/30 transition-colors"
+                  >
+                    <Share2 className="h-3.5 w-3.5" />
+                    SHARE
+                  </button>
+                  <button
+                    onClick={() => setOpen(false)}
+                    className="flex items-center justify-center w-10 rounded-lg border border-border/30 bg-muted/30 text-muted-foreground hover:bg-muted/50 transition-colors"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </>
+    );
+  }
+
+  // Full inline mode (legacy fallback)
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.95 }}
@@ -81,75 +231,13 @@ export default function ResultCard({
       transition={{ delay: 0.3, duration: 0.3 }}
       className="w-full max-w-xs mx-auto"
     >
-      {/* The card — screenshot-ready */}
-      <div
-        ref={cardRef}
-        className="rounded-xl border border-primary/30 overflow-hidden"
-        style={{ background: "linear-gradient(145deg, hsl(230 25% 12%), hsl(230 25% 6%))" }}
-      >
-        {/* Top accent stripe */}
-        <div
-          className="h-1"
-          style={{
-            background: isWin
-              ? "linear-gradient(90deg, hsl(var(--neon-green)), hsl(var(--primary)), hsl(var(--neon-yellow)))"
-              : "linear-gradient(90deg, hsl(var(--destructive)), hsl(var(--secondary)), hsl(var(--destructive)))",
-          }}
-        />
-
-        <div className="px-5 py-4 space-y-3 text-center">
-          {/* Game identity row */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="text-2xl">{emoji}</span>
-              <span className="font-display text-[10px] tracking-[0.2em] text-primary/80">{gameTitle.toUpperCase()}</span>
-            </div>
-            {/* Rank badge */}
-            <div className={`flex items-center justify-center w-8 h-8 rounded-lg border border-primary/20 font-display text-lg font-black ${rank.color} ${rank.glow}`}>
-              {rank.label}
-            </div>
-          </div>
-
-          {/* Score */}
-          <div className="space-y-1">
-            <p className="font-display text-4xl font-black text-neon-yellow tracking-tight">{score.toLocaleString()}</p>
-            {statLine && <p className="text-[10px] text-muted-foreground">{statLine}</p>}
-          </div>
-
-          {/* PB indicator */}
-          {isNewPB && (
-            <motion.p
-              animate={{ scale: [1, 1.05, 1] }}
-              transition={{ duration: 1.5, repeat: Infinity }}
-              className="font-display text-[10px] tracking-widest text-neon-green"
-            >
-              🔥 NEW PERSONAL BEST
-            </motion.p>
-          )}
-
-          {/* Score bar */}
-          <p className="text-sm tracking-wider leading-none">{getScoreBar()}</p>
-
-          {/* Beat Me CTA */}
-          <div className="rounded-lg bg-primary/10 border border-primary/20 px-3 py-2 space-y-1">
-            <p className="font-display text-[9px] tracking-[0.25em] text-muted-foreground/60">THINK YOU CAN BEAT ME?</p>
-            <p className="text-[10px] text-primary/70 font-mono truncate">{shareUrl.replace("https://", "")}</p>
-          </div>
-
-          {/* Branding */}
-          <p className="font-display text-[7px] tracking-[0.3em] text-muted-foreground/30">
-            GAMEZOO.LOVABLE.APP
-          </p>
-        </div>
-      </div>
-
-      {/* Share button */}
+      {card}
       <button
         onClick={handleShare}
         className="mt-2 w-full flex items-center justify-center gap-2 rounded-lg bg-primary/20 border border-primary/30 py-2.5 font-display text-xs tracking-wider text-primary hover:bg-primary/30 transition-colors"
       >
         <Share2 className="h-3.5 w-3.5" />
-        SHARE &amp; CHALLENGE A FRIEND
+        SHARE
       </button>
     </motion.div>
   );
