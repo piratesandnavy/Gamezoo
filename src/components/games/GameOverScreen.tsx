@@ -501,6 +501,7 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
                     personalBest={personalBest}
                     isWin={isWin}
                     statLine={statLine}
+                    petSpecies={petSpecies}
                     petEmoji={petEmoji}
                     iconOnly
                   />
