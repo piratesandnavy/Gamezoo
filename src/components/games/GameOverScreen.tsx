@@ -265,17 +265,19 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
   const [consumableBuying, setConsumableBuying] = useState<string | null>(null);
   const hasPlayedSound = useRef(false);
   const [petEmoji, setPetEmoji] = useState<string | undefined>(undefined);
+  const [petSpecies, setPetSpecies] = useState<string | undefined>(undefined);
 
-  // Fetch pet emoji
+  // Fetch pet data
   useEffect(() => {
     if (!user?.id) return;
     supabase
       .from("home_pets")
-      .select("emoji")
+      .select("emoji, species")
       .eq("user_id", user.id)
       .maybeSingle()
       .then(({ data }) => {
         if (data?.emoji) setPetEmoji(data.emoji);
+        if (data?.species) setPetSpecies(data.species);
       });
   }, [user?.id]);
 
