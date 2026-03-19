@@ -113,7 +113,7 @@ function HeroSubtitle() {
       transition={{ delay: 0.2, duration: 0.5 }}
       className="mx-auto max-w-md text-muted-foreground text-sm text-center"
     >
-      Welcome to the internet's weirdest games central, where you can track your progress across all games you play! One subscription, endless fun!
+      Welcome to the internet's weirdest games! Track your progress across all games you play--One subscription, endless fun!
     </motion.p>
   );
 }
