@@ -72,6 +72,7 @@ export default function Profile() {
   const gemShopData = useGemShopData();
   const [petEmoji, setPetEmoji] = useState<{ emoji: string; species: string } | null>(null);
   const [petNeedsAttention, setPetNeedsAttention] = useState(false);
+  const [petAttentionColor, setPetAttentionColor] = useState<string | null>(null);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
   const [leaderboard, setLeaderboard] = useState<{ username: string; points: number; level: number; avatar_url: string | null; user_id: string }[]>([]);
   const [myRank, setMyRank] = useState<number | null>(null);
