@@ -1008,7 +1008,7 @@ export default function PetRoom({ pet, activeItemAnim, onStatTap }: PetRoomProps
           <div className="absolute pointer-events-none" style={{ top: 60, right: 132, width: 16, height: 200, background: `rgba(0,0,0,${p.shadowAlpha * 0.8})`, borderRadius: '4px 0 0 4px' }} />
 
           {/* ====== PET + OVERLAYS ====== */}
-          <AnimatePresence>{activeItemAnim && <ItemAnimation type={activeItemAnim} />}</AnimatePresence>
+          <AnimatePresence>{activeItemAnim && <ItemAnimation type={activeItemAnim} species={pet.species} />}</AnimatePresence>
 
           {isHibernating ? (
             <HibernationView pet={pet} onWake={() => {}} />
