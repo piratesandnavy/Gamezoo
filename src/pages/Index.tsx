@@ -241,7 +241,7 @@ function HeroCarousel({ isAuthenticated }: {
             <Link
               to={`/game/${game.id}`}
               state={{ autoStart: true }}
-              className="w-full max-w-sm md:max-w-xl rounded-2xl gradient-card neon-border p-8 md:p-11 text-center space-y-4 md:space-y-5 hover:scale-[1.02] transition-transform"
+              className="w-full max-w-sm md:max-w-xl rounded-2xl gradient-card neon-border p-8 md:p-11 text-center space-y-4 md:space-y-5 hover:scale-[0.98] transition-transform"
             >
               <span className="text-7xl md:text-8xl block">{game.emoji}</span>
               <div className="space-y-2 md:space-y-2.5">
