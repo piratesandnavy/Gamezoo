@@ -42,6 +42,7 @@ export default function ResultCard({
   personalBest,
   isWin = false,
   statLine,
+  petSpecies,
   petEmoji,
   iconOnly = false,
 }: ResultCardProps) {
