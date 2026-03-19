@@ -264,6 +264,20 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
   const [reviveUsed, setReviveUsed] = useState(false);
   const [consumableBuying, setConsumableBuying] = useState<string | null>(null);
   const hasPlayedSound = useRef(false);
+  const [petEmoji, setPetEmoji] = useState<string | undefined>(undefined);
+
+  // Fetch pet emoji
+  useEffect(() => {
+    if (!user?.id) return;
+    supabase
+      .from("home_pets")
+      .select("emoji")
+      .eq("user_id", user.id)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data?.emoji) setPetEmoji(data.emoji);
+      });
+  }, [user?.id]);
 
   // Available consumables for this game
   const availableConsumables = !isWin ? GAME_CONSUMABLES[gameId] || ["revive"] : [];
