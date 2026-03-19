@@ -72,6 +72,30 @@ export default function Profile() {
   const gemShopData = useGemShopData();
   const [petEmoji, setPetEmoji] = useState<{ emoji: string; species: string } | null>(null);
   const [petNeedsAttention, setPetNeedsAttention] = useState(false);
+  const [showLeaderboard, setShowLeaderboard] = useState(false);
+  const [leaderboard, setLeaderboard] = useState<{ username: string; points: number; level: number; avatar_url: string | null; user_id: string }[]>([]);
+  const [myRank, setMyRank] = useState<number | null>(null);
+
+  const fetchLeaderboard = async () => {
+    const { data } = await supabase
+      .from("profiles")
+      .select("username, points, level, avatar_url, user_id")
+      .order("points", { ascending: false })
+      .limit(10);
+    if (data) setLeaderboard(data);
+    if (user) {
+      const { count } = await supabase
+        .from("profiles")
+        .select("*", { count: "exact", head: true })
+        .gt("points", user.points);
+      setMyRank((count ?? 0) + 1);
+    }
+  };
+
+  const handleOpenLeaderboard = () => {
+    fetchLeaderboard();
+    setShowLeaderboard(true);
+  };
 
   // Admin check
   const { data: isAdmin } = useQuery({
