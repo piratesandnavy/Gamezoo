@@ -11,6 +11,7 @@ interface ResultCardProps {
   personalBest: number | null;
   isWin?: boolean;
   statLine?: string;
+  petEmoji?: string;
   /** When true, renders only an icon button that opens the card in a modal */
   iconOnly?: boolean;
 }
@@ -38,6 +39,7 @@ export default function ResultCard({
   personalBest,
   isWin = false,
   statLine,
+  petEmoji,
   iconOnly = false,
 }: ResultCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
@@ -70,7 +72,7 @@ export default function ResultCard({
     statLine ? statLine : null,
     getScoreBar(),
     ``,
-    `Play it here 👇`,
+    `Play it on gamezoo.app 👇`,
     shareUrl,
   ]
     .filter(Boolean)
@@ -93,25 +95,46 @@ export default function ResultCard({
 
   const handleOpen = () => {
     setOpen(true);
-    // Also trigger native share
     handleShare();
   };
+
+  const accentGradient = isWin || isNewPB
+    ? "linear-gradient(90deg, hsl(var(--neon-green)), hsl(var(--neon-yellow)), hsl(var(--primary)))"
+    : "linear-gradient(90deg, hsl(var(--primary)), hsl(var(--secondary)), hsl(var(--primary)))";
 
   const card = (
     <div
       ref={cardRef}
-      className="rounded-xl border border-primary/30 overflow-hidden"
-      style={{ background: "linear-gradient(145deg, hsl(230 25% 12%), hsl(230 25% 6%))" }}
+      className="relative rounded-xl overflow-hidden"
+      style={{
+        background: "linear-gradient(145deg, hsl(230 25% 12%), hsl(230 25% 6%))",
+        border: `3px solid transparent`,
+        borderImage: accentGradient,
+        borderImageSlice: 1,
+      }}
     >
       {/* Top accent stripe */}
-      <div
-        className="h-1.5"
-        style={{
-          background: isWin || isNewPB
-            ? "linear-gradient(90deg, hsl(var(--neon-green)), hsl(var(--neon-yellow)), hsl(var(--primary)))"
-            : "linear-gradient(90deg, hsl(var(--primary)), hsl(var(--secondary)), hsl(var(--primary)))",
-        }}
-      />
+      <div className="h-1.5" style={{ background: accentGradient }} />
+
+      {/* Corner buttons (only in modal mode) */}
+      {open && (
+        <>
+          <button
+            onClick={(e) => { e.stopPropagation(); handleShare(); }}
+            className="absolute top-3 left-3 z-10 flex items-center justify-center w-7 h-7 rounded-full bg-primary/20 border border-primary/30 text-primary hover:bg-primary/30 transition-colors"
+            title="Share"
+          >
+            <Share2 className="h-3.5 w-3.5" />
+          </button>
+          <button
+            onClick={(e) => { e.stopPropagation(); setOpen(false); }}
+            className="absolute top-3 right-3 z-10 flex items-center justify-center w-7 h-7 rounded-full bg-muted/30 border border-border/30 text-muted-foreground hover:bg-muted/50 transition-colors"
+            title="Close"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </>
+      )}
 
       <div className="px-5 py-5 space-y-3 text-center">
         {/* Celebration headline */}
@@ -154,17 +177,18 @@ export default function ResultCard({
         {/* Score bar */}
         <p className="text-sm tracking-wider leading-none">{getScoreBar()}</p>
 
-        {/* Play CTA - showcasing the game */}
-        <div className="rounded-lg bg-primary/10 border border-primary/20 px-3 py-2 space-y-1">
-          <p className="font-display text-[9px] tracking-[0.25em] text-muted-foreground/60">PLAY IT ON GAMEZOO</p>
-          <p className="text-[10px] text-primary/70 font-mono truncate">{shareUrl.replace("https://", "")}</p>
-        </div>
-
-        {/* Branding */}
-        <p className="font-display text-[7px] tracking-[0.3em] text-muted-foreground/30">
-          GAMEZOO.LOVABLE.APP
+        {/* Play CTA */}
+        <p className="font-display text-[10px] tracking-[0.2em] text-muted-foreground/50">
+          PLAY IT ON GAMEZOO.APP
         </p>
       </div>
+
+      {/* Pet sticker */}
+      {petEmoji && (
+        <div className="absolute -bottom-2 -right-2 text-3xl rotate-12 drop-shadow-lg select-none pointer-events-none">
+          {petEmoji}
+        </div>
+      )}
     </div>
   );
 
@@ -196,26 +220,10 @@ export default function ResultCard({
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.9, y: 20 }}
                 transition={{ type: "spring", stiffness: 300, damping: 25 }}
-                className="w-full max-w-xs space-y-3"
+                className="w-full max-w-xs"
                 onClick={(e) => e.stopPropagation()}
               >
                 {card}
-
-                <div className="flex gap-2">
-                  <button
-                    onClick={handleShare}
-                    className="flex-1 flex items-center justify-center gap-2 rounded-lg bg-primary/20 border border-primary/30 py-2.5 font-display text-xs tracking-wider text-primary hover:bg-primary/30 transition-colors"
-                  >
-                    <Share2 className="h-3.5 w-3.5" />
-                    SHARE
-                  </button>
-                  <button
-                    onClick={() => setOpen(false)}
-                    className="flex items-center justify-center w-10 rounded-lg border border-border/30 bg-muted/30 text-muted-foreground hover:bg-muted/50 transition-colors"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
               </motion.div>
             </motion.div>
           )}
