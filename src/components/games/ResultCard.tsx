@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
-import { Trophy, X } from "lucide-react";
+import { Trophy, Share2, X } from "lucide-react";
 
 interface ResultCardProps {
   gameTitle: string;
