@@ -278,14 +278,13 @@ export default function Profile() {
             {petEmoji && (
               <Link
                 to="/home-pet"
-                className={`absolute -bottom-4 -right-1 h-10 w-10 rounded-full flex items-center justify-center text-xl bg-background border-2 hover:scale-110 transition-transform z-10 ${petNeedsAttention ? "animate-pet-bounce" : ""} ${petEmoji.species === "fish" ? "bg-sky-100/20" : ""}`}
+                className={`absolute -bottom-4 -right-1 h-10 w-10 rounded-full flex items-center justify-center text-xl bg-background border-[3px] hover:scale-110 transition-transform z-10 ${petNeedsAttention ? "" : ""} ${petEmoji.species === "fish" ? "bg-sky-100/20" : ""}`}
                 style={{
+                  "--pet-attn-color": petAttentionColor ?? "hsl(25 80% 55%)",
                   borderColor: petNeedsAttention && petAttentionColor ? petAttentionColor : (petEmoji.species === "fish" ? "rgba(56,189,248,0.4)" : "hsl(var(--border))"),
-                  boxShadow: petNeedsAttention && petAttentionColor
-                    ? `0 0 12px 3px ${petAttentionColor}, 0 0 24px 6px ${petAttentionColor}40`
-                    : `0 0 8px 1px ${SPECIES[petEmoji.species]?.frameGlow ?? "rgba(180,180,180,0.3)"}`,
-                  animation: petNeedsAttention ? "pet-attention-ring 1.5s ease-in-out infinite" : undefined,
-                }}
+                  boxShadow: !petNeedsAttention ? `0 0 8px 1px ${SPECIES[petEmoji.species]?.frameGlow ?? "rgba(180,180,180,0.3)"}` : undefined,
+                  animation: petNeedsAttention && petAttentionColor ? "pet-attention-ring 1.5s ease-in-out infinite, pet-bounce 2s ease-in-out infinite" : undefined,
+                } as React.CSSProperties}
                 title="Visit your pet"
               >
                 {(() => {
