@@ -348,18 +348,87 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
             snake.some(p => p.x === head.x && p.y === head.y)) {
           // Death!
           gameOverRef.current = true;
-          // Spawn death explosion
+          // Spawn gory death explosion
+          const goreParticles: GoreParticle[] = [];
+          const goreSplats: Splat[] = [];
+          const headPos = snake[0];
+
+          // Spawn chunks from each segment (4-6 per segment)
+          for (const seg of snake) {
+            const count = 4 + Math.floor(Math.random() * 3);
+            for (let j = 0; j < count; j++) {
+              const angle = Math.random() * Math.PI * 2;
+              const speed = 3 + Math.random() * 8;
+              const awayX = (seg.x - headPos.x) * 0.4;
+              const awayY = (seg.y - headPos.y) * 0.4;
+              goreParticles.push({
+                x: seg.x + 0.5, y: seg.y + 0.5,
+                vx: Math.cos(angle) * speed + awayX,
+                vy: Math.sin(angle) * speed + awayY - 3,
+                rot: Math.random() * Math.PI * 2,
+                rotSpeed: (Math.random() - 0.5) * 15,
+                size: 2 + Math.random() * 4,
+                color: `hsl(150, ${60 + Math.random() * 40}%, ${20 + Math.random() * 30}%)`,
+                type: "chunk", life: 1, stuck: false,
+              });
+            }
+          }
+
+          // Blood splats from head impact (15-20)
+          for (let i = 0; i < 18; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 5 + Math.random() * 10;
+            goreParticles.push({
+              x: headPos.x + 0.5, y: headPos.y + 0.5,
+              vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 4,
+              rot: 0, rotSpeed: 0,
+              size: 2 + Math.random() * 3,
+              color: `hsl(${Math.random() > 0.5 ? 0 : 350}, ${80 + Math.random() * 20}%, ${25 + Math.random() * 20}%)`,
+              type: "blood", life: 1, stuck: false,
+            });
+          }
+
+          // Two eyeballs flying off the head
+          for (let i = 0; i < 2; i++) {
+            goreParticles.push({
+              x: headPos.x + 0.5, y: headPos.y + 0.5,
+              vx: (Math.random() - 0.5) * 12, vy: -6 - Math.random() * 6,
+              rot: 0, rotSpeed: (Math.random() - 0.5) * 20,
+              size: 4, color: "#fff", type: "eye", life: 1, stuck: false,
+            });
+          }
+
+          // A few X_X dead face segments
+          const faceCount = Math.min(3, Math.floor(snake.length / 3));
+          for (let i = 0; i < faceCount; i++) {
+            const seg = snake[Math.floor(Math.random() * snake.length)];
+            goreParticles.push({
+              x: seg.x + 0.5, y: seg.y + 0.5,
+              vx: (Math.random() - 0.5) * 6, vy: -4 - Math.random() * 4,
+              rot: (Math.random() - 0.5) * 0.5, rotSpeed: (Math.random() - 0.5) * 3,
+              size: 6, color: "hsl(150, 80%, 40%)", type: "face", life: 1, stuck: false,
+            });
+          }
+
+          // Green goop drips
+          for (let i = 0; i < 10; i++) {
+            const seg = snake[Math.floor(Math.random() * snake.length)];
+            goreParticles.push({
+              x: seg.x + 0.5, y: seg.y + 0.5,
+              vx: (Math.random() - 0.5) * 4, vy: 2 + Math.random() * 3,
+              rot: 0, rotSpeed: 0,
+              size: 2 + Math.random() * 2,
+              color: `hsl(140, 80%, ${30 + Math.random() * 20}%)`,
+              type: "goop", life: 1, stuck: false,
+            });
+          }
+
           deathParticlesRef.current = {
-            segments: snake.map(s => ({ ...s })),
-            vels: snake.map(s => ({
-              x: (s.x - snake[0].x) * 0.5 + (Math.random() - 0.5) * 3,
-              y: (s.y - snake[0].y) * 0.5 + (Math.random() - 0.5) * 3,
-            })),
-            life: 1,
+            particles: goreParticles, splats: goreSplats, life: 1, flash: 1,
           };
           playGameOver();
-          // Delay showing game over to let death animation play
-          setTimeout(() => setGameOver(true), 600);
+          // Longer delay so carnage lingers
+          setTimeout(() => setGameOver(true), 1400);
           // Continue rendering for death animation
           const deathLoop = (t: number) => {
             if (!running) return;
