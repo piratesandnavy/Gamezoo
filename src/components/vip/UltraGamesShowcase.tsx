@@ -10,6 +10,8 @@ const ultraGames = GAMES.filter((g) => g.tier === "ultra");
 const COMING_SOON = [
   { title: "Void Arena", emoji: "🕳️", genre: "Battle Royale", status: "Early Access — April 2026" },
   { title: "Chrono Drift", emoji: "⏳", genre: "Puzzle RPG", status: "Early Access — May 2026" },
+  { title: "Neon Siege", emoji: "⚡", genre: "Tower Defense", status: "Early Access — June 2026" },
+  { title: "Phantom Circuit", emoji: "👻", genre: "Racing Roguelike", status: "Early Access — July 2026" },
 ];
 
 export default function UltraGamesShowcase() {
