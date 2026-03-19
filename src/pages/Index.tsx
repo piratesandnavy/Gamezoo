@@ -667,9 +667,9 @@ export default function Index() {
                 </div>
               </div>
             ))}
-            <Link to="/subscribe" className="w-[180px] shrink-0 rounded-xl border border-dashed border-accent/30 flex flex-col items-center justify-center gap-2 p-5 hover:bg-accent/5 transition-colors">
+            <Link to={user?.subscriptionTier === "ultra" ? "/vip" : "/subscribe"} className="w-[180px] shrink-0 rounded-xl border border-dashed border-accent/30 flex flex-col items-center justify-center gap-2 p-5 hover:bg-accent/5 transition-colors">
               <Crown className="h-8 w-8 text-accent/50" />
-              <span className="font-display text-xs tracking-widest text-accent/70">GO ULTRA</span>
+              <span className="font-display text-xs tracking-widest text-accent/70">{user?.subscriptionTier === "ultra" ? "ENTER VIP CLUB" : "GO ULTRA"}</span>
             </Link>
           </div>
         </section>
