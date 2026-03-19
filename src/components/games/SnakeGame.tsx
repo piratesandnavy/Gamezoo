@@ -52,7 +52,7 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
   const animFrameRef = useRef(0);
   const lastTickRef = useRef(0);
   const particlesRef = useRef<Particle[]>([]);
-  const deathParticlesRef = useRef<{ segments: Pos[]; vels: Pos[]; life: number } | null>(null);
+  const deathParticlesRef = useRef<{ particles: GoreParticle[]; splats: Splat[]; life: number; flash: number } | null>(null);
 
   const [started, setStarted] = useState(false);
   const [baseDifficulty, setBaseDifficulty] = useState<DifficultyLevel>("normal");
