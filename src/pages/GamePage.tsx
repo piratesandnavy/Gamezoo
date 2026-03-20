@@ -221,6 +221,11 @@ const GAME_COMPONENTS: Record<string, React.ComponentType<GameComponentProps>> =
   "code-cracker": CodeCrackerGame,
   "zoo-keeper": ZooKeeperGame,
   "pick-lock": PickLockGame,
+  "life-lottery": LifeLotteryGame,
+  "rich-or-dead": RichOrDeadGame,
+  "infinite-button": InfiniteButtonGame,
+  "dot-connect": DotConnectGame,
+  "sudoflow": SudoFlowGame,
 };
 
 /* Admin section */
