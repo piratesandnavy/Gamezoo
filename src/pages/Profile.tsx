@@ -31,8 +31,8 @@ import {
   Swords,
   Award,
   Diamond,
-  ShoppingBag,
-} from "lucide-react";
+  ShoppingBag } from
+"lucide-react";
 import StatsBar from "@/components/StatsBar";
 import ActiveChallenges from "@/components/ActiveChallenges";
 import { Button } from "@/components/ui/button";
@@ -49,13 +49,13 @@ const rarityColors: Record<string, string> = {
   uncommon: "bg-blue-500/10 text-blue-400 border border-blue-500/30",
   rare: "bg-primary/10 text-primary neon-border",
   epic: "bg-secondary/10 text-secondary neon-border-magenta",
-  legendary: "bg-accent/10 text-accent border border-accent/30",
+  legendary: "bg-accent/10 text-accent border border-accent/30"
 };
 
-const tierConfig: Record<string, { label: string; icon: React.ElementType; next: string | null; nextLabel: string }> = {
+const tierConfig: Record<string, {label: string;icon: React.ElementType;next: string | null;nextLabel: string;}> = {
   free: { label: "FREE", icon: Zap, next: "pro", nextLabel: "Upgrade to PRO" },
   pro: { label: "PRO", icon: Rocket, next: "ultra", nextLabel: "Upgrade to ULTRA" },
-  ultra: { label: "ULTRA", icon: Rocket, next: null, nextLabel: "" },
+  ultra: { label: "ULTRA", icon: Rocket, next: null, nextLabel: "" }
 };
 
 export default function Profile() {
@@ -70,25 +70,25 @@ export default function Profile() {
   const [userAchievements, setUserAchievements] = useState<any[]>([]);
   const [collectibleVisibleCount, setCollectibleVisibleCount] = useState(6);
   const gemShopData = useGemShopData();
-  const [petEmoji, setPetEmoji] = useState<{ emoji: string; species: string } | null>(null);
+  const [petEmoji, setPetEmoji] = useState<{emoji: string;species: string;} | null>(null);
   const [petNeedsAttention, setPetNeedsAttention] = useState(false);
   const [petAttentionColor, setPetAttentionColor] = useState<string | null>(null);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
-  const [leaderboard, setLeaderboard] = useState<{ username: string; points: number; level: number; avatar_url: string | null; user_id: string }[]>([]);
+  const [leaderboard, setLeaderboard] = useState<{username: string;points: number;level: number;avatar_url: string | null;user_id: string;}[]>([]);
   const [myRank, setMyRank] = useState<number | null>(null);
 
   const fetchLeaderboard = async () => {
-    const { data } = await supabase
-      .from("profiles")
-      .select("username, points, level, avatar_url, user_id")
-      .order("points", { ascending: false })
-      .limit(10);
+    const { data } = await supabase.
+    from("profiles").
+    select("username, points, level, avatar_url, user_id").
+    order("points", { ascending: false }).
+    limit(10);
     if (data) setLeaderboard(data);
     if (user) {
-      const { count } = await supabase
-        .from("profiles")
-        .select("*", { count: "exact", head: true })
-        .gt("points", user.points);
+      const { count } = await supabase.
+      from("profiles").
+      select("*", { count: "exact", head: true }).
+      gt("points", user.points);
       setMyRank((count ?? 0) + 1);
     }
   };
@@ -104,38 +104,38 @@ export default function Profile() {
     enabled: !!user?.id,
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {
-      const { data } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", user!.id)
-        .eq("role", "admin")
-        .maybeSingle();
+      const { data } = await supabase.
+      from("user_roles").
+      select("role").
+      eq("user_id", user!.id).
+      eq("role", "admin").
+      maybeSingle();
       return !!data;
-    },
+    }
   });
 
   useEffect(() => {
     if (!user) return;
     const loadOrCreatePet = async () => {
-      const { data } = await supabase
-        .from("home_pets")
-        .select("emoji, species, nourishment_value, happiness_value, cleanliness_value, rest_value")
-        .eq("user_id", user.id)
-        .maybeSingle();
+      const { data } = await supabase.
+      from("home_pets").
+      select("emoji, species, nourishment_value, happiness_value, cleanliness_value, rest_value").
+      eq("user_id", user.id).
+      maybeSingle();
 
       if (data) {
         setPetEmoji({ emoji: data.emoji, species: data.species });
         const statEntries = [
-          { value: data.nourishment_value, color: 'hsl(25 80% 55%)' },
-          { value: data.happiness_value, color: 'hsl(45 80% 55%)' },
-          { value: data.cleanliness_value, color: 'hsl(195 70% 55%)' },
-          { value: data.rest_value, color: 'hsl(270 50% 60%)' },
-        ];
-        const lowStats = statEntries.filter(s => (s.value ?? 100) < 25);
+        { value: data.nourishment_value, color: 'hsl(25 80% 55%)' },
+        { value: data.happiness_value, color: 'hsl(45 80% 55%)' },
+        { value: data.cleanliness_value, color: 'hsl(195 70% 55%)' },
+        { value: data.rest_value, color: 'hsl(270 50% 60%)' }];
+
+        const lowStats = statEntries.filter((s) => (s.value ?? 100) < 25);
         setPetNeedsAttention(lowStats.length > 0);
         if (lowStats.length > 0) {
           // Use the color of the lowest stat
-          const lowest = lowStats.reduce((a, b) => ((a.value ?? 100) < (b.value ?? 100) ? a : b));
+          const lowest = lowStats.reduce((a, b) => (a.value ?? 100) < (b.value ?? 100) ? a : b);
           setPetAttentionColor(lowest.color);
         } else {
           setPetAttentionColor(null);
@@ -156,11 +156,11 @@ export default function Profile() {
   useEffect(() => {
     if (!user) return;
     const check = async () => {
-      const { count } = await supabase
-        .from("challenges")
-        .select("id", { count: "exact", head: true })
-        .or(`challenger_id.eq.${user.id},opponent_id.eq.${user.id}`)
-        .in("status", ["open", "accepted"]);
+      const { count } = await supabase.
+      from("challenges").
+      select("id", { count: "exact", head: true }).
+      or(`challenger_id.eq.${user.id},opponent_id.eq.${user.id}`).
+      in("status", ["open", "accepted"]);
       setActiveChallengeCount(count ?? 0);
     };
     check();
@@ -174,11 +174,11 @@ export default function Profile() {
 
   useEffect(() => {
     if (!user) return;
-    supabase
-      .from("referrals")
-      .select("id", { count: "exact", head: true })
-      .eq("referrer_id", user.id)
-      .then(({ count }) => setReferralCount(count ?? 0));
+    supabase.
+    from("referrals").
+    select("id", { count: "exact", head: true }).
+    eq("referrer_id", user.id).
+    then(({ count }) => setReferralCount(count ?? 0));
     fetchMilestones();
     fetchUserAchievements(user.id).then(setUserAchievements);
   }, [user, fetchMilestones]);
@@ -187,16 +187,16 @@ export default function Profile() {
     if (!user || claimingMilestone !== null) return;
     setClaimingMilestone(milestoneCount);
     try {
-      const { error } = await supabase
-        .from("referral_milestone_claims")
-        .insert({ user_id: user.id, milestone_count: milestoneCount, reward_text: reward });
+      const { error } = await supabase.
+      from("referral_milestone_claims").
+      insert({ user_id: user.id, milestone_count: milestoneCount, reward_text: reward });
       if (error) throw error;
       // Award gems
       if (gemAmount > 0) {
-        await supabase
-          .from("profiles")
-          .update({ gems: (user.gems ?? 0) + gemAmount })
-          .eq("user_id", user.id);
+        await supabase.
+        from("profiles").
+        update({ gems: (user.gems ?? 0) + gemAmount }).
+        eq("user_id", user.id);
       }
       setClaimedMilestones((prev) => new Set([...prev, milestoneCount]));
       toast.success(`🎉 Claimed: ${reward}!`);
@@ -223,9 +223,9 @@ export default function Profile() {
   };
 
   if (loading)
-    return (
-      <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center text-muted-foreground">Loading...</div>
-    );
+  return (
+    <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center text-muted-foreground">Loading...</div>);
+
   if (!isAuthenticated || !user) return <Navigate to="/login" />;
 
   const startEdit = () => {
@@ -248,65 +248,65 @@ export default function Profile() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="rounded-2xl gradient-card neon-border p-6 flex items-center gap-6"
-        >
+          className="rounded-2xl gradient-card neon-border p-6 flex items-center gap-6">
+          
           <div className="relative group">
             <div
               onClick={editing ? undefined : handleOpenLeaderboard}
-              className={`flex h-20 w-20 items-center justify-center rounded-full bg-primary/10 neon-border text-3xl font-display font-bold text-primary overflow-hidden ${!editing ? "cursor-pointer hover:ring-2 hover:ring-accent/50 transition-all" : ""}`}
-            >
-              {user.avatarUrl ? (
-                <img src={user.avatarUrl} alt="Avatar" className="h-full w-full object-cover" />
-              ) : (
-                user.username.charAt(0).toUpperCase()
-              )}
+              className={`flex h-20 w-20 items-center justify-center rounded-full bg-primary/10 neon-border text-3xl font-display font-bold text-primary overflow-hidden ${!editing ? "cursor-pointer hover:ring-2 hover:ring-accent/50 transition-all" : ""}`}>
+              
+              {user.avatarUrl ?
+              <img src={user.avatarUrl} alt="Avatar" className="h-full w-full object-cover" /> :
+
+              user.username.charAt(0).toUpperCase()
+              }
             </div>
-            {editing && (
-              <button
-                onClick={() => fileInputRef.current?.click()}
-                className="absolute inset-0 flex items-center justify-center rounded-full bg-background/70 opacity-0 group-hover:opacity-100 transition-opacity"
-              >
+            {editing &&
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              className="absolute inset-0 flex items-center justify-center rounded-full bg-background/70 opacity-0 group-hover:opacity-100 transition-opacity">
+              
                 <Camera className="h-5 w-5 text-primary" />
               </button>
-            )}
-            {!editing && (
-              <div className="absolute -bottom-1 -left-1 h-5 w-5 rounded-full bg-accent/20 border border-accent/40 flex items-center justify-center">
-                <Trophy className="h-3 w-3 text-accent" />
-              </div>
-            )}
+            }
+            {!editing
+
+
+
+            }
             <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} />
-            {petEmoji && (
-              <Link
-                to="/home-pet"
-                className={`absolute -bottom-4 -right-1 h-10 w-10 rounded-full flex items-center justify-center text-xl bg-background border-[3px] hover:scale-110 transition-transform z-10 ${petNeedsAttention ? "" : ""} ${petEmoji.species === "fish" ? "bg-sky-100/20" : ""}`}
-                style={{
-                  "--pet-attn-color": petAttentionColor ?? "hsl(25 80% 55%)",
-                  borderColor: petNeedsAttention && petAttentionColor ? petAttentionColor : (petEmoji.species === "fish" ? "rgba(56,189,248,0.4)" : "hsl(var(--border))"),
-                  boxShadow: !petNeedsAttention ? `0 0 8px 1px ${SPECIES[petEmoji.species]?.frameGlow ?? "rgba(180,180,180,0.3)"}` : undefined,
-                  animation: petNeedsAttention && petAttentionColor ? "pet-attention-ring 1.5s ease-in-out infinite, pet-bounce 2s ease-in-out infinite" : undefined,
-                } as React.CSSProperties}
-                title="Visit your pet"
-              >
+            {petEmoji &&
+            <Link
+              to="/home-pet"
+              className={`absolute -bottom-4 -right-1 h-10 w-10 rounded-full flex items-center justify-center text-xl bg-background border-[3px] hover:scale-110 transition-transform z-10 ${petNeedsAttention ? "" : ""} ${petEmoji.species === "fish" ? "bg-sky-100/20" : ""}`}
+              style={{
+                "--pet-attn-color": petAttentionColor ?? "hsl(25 80% 55%)",
+                borderColor: petNeedsAttention && petAttentionColor ? petAttentionColor : petEmoji.species === "fish" ? "rgba(56,189,248,0.4)" : "hsl(var(--border))",
+                boxShadow: !petNeedsAttention ? `0 0 8px 1px ${SPECIES[petEmoji.species]?.frameGlow ?? "rgba(180,180,180,0.3)"}` : undefined,
+                animation: petNeedsAttention && petAttentionColor ? "pet-attention-ring 1.5s ease-in-out infinite, pet-bounce 2s ease-in-out infinite" : undefined
+              } as React.CSSProperties}
+              title="Visit your pet">
+              
                 {(() => {
-                  const sprite = getAnimalById(petEmoji.species);
-                  return sprite ? (
-                    <PixelAnimal sprite={sprite} scale={1.2} className="pointer-events-none" />
-                  ) : (
-                    <span>{petEmoji.emoji}</span>
-                  );
-                })()}
+                const sprite = getAnimalById(petEmoji.species);
+                return sprite ?
+                <PixelAnimal sprite={sprite} scale={1.2} className="pointer-events-none" /> :
+
+                <span>{petEmoji.emoji}</span>;
+
+              })()}
               </Link>
-            )}
+            }
           </div>
           <div className="flex-1 space-y-1">
-            {editing ? (
-              <div className="space-y-2">
+            {editing ?
+            <div className="space-y-2">
                 <Input
-                  value={editUsername}
-                  onChange={(e) => setEditUsername(e.target.value)}
-                  placeholder="Username"
-                  className="h-8 text-sm bg-background/50"
-                />
+                value={editUsername}
+                onChange={(e) => setEditUsername(e.target.value)}
+                placeholder="Username"
+                className="h-8 text-sm bg-background/50" />
+              
                 <div className="flex gap-2">
                   <Button size="sm" onClick={saveEdit} className="h-7 text-xs font-display tracking-wider">
                     <Check className="h-3 w-3 mr-1" /> SAVE
@@ -315,9 +315,9 @@ export default function Profile() {
                     <X className="h-3 w-3 mr-1" /> CANCEL
                   </Button>
                 </div>
-              </div>
-            ) : (
-              <>
+              </div> :
+
+            <>
                 <div className="flex items-center gap-2">
                   <h1 className="font-display text-2xl font-bold tracking-wide text-foreground">{user.username}</h1>
                   <button onClick={startEdit} className="text-muted-foreground hover:text-primary transition-colors">
@@ -329,66 +329,66 @@ export default function Profile() {
                   <Calendar className="h-3 w-3" /> Joined {new Date(user.joinedAt).toLocaleDateString()}
                 </span>
                 <div className="flex items-center gap-3 mt-1">
-                  {user.isSubscribed &&
-                    (user.subscriptionTier === "ultra" ? (
-                      <Link
-                        to="/vip-club"
-                        className="flex items-center gap-1 rounded-full bg-secondary/10 neon-border-magenta px-3 py-0.5 text-[10px] font-display text-secondary tracking-widest hover:bg-secondary/20 transition-colors"
-                      >
+                  {user.isSubscribed && (
+                user.subscriptionTier === "ultra" ?
+                <Link
+                  to="/vip-club"
+                  className="flex items-center gap-1 rounded-full bg-secondary/10 neon-border-magenta px-3 py-0.5 text-[10px] font-display text-secondary tracking-widest hover:bg-secondary/20 transition-colors">
+                  
                         <Crown className="h-3 w-3" /> ULTRA VIP ACCESS
-                      </Link>
-                    ) : (
-                      <span className="flex items-center gap-1 rounded-full bg-secondary/10 neon-border-magenta px-3 py-0.5 text-[10px] font-display text-secondary tracking-widest">
+                      </Link> :
+
+                <span className="flex items-center gap-1 rounded-full bg-secondary/10 neon-border-magenta px-3 py-0.5 text-[10px] font-display text-secondary tracking-widest">
                         <Crown className="h-3 w-3" /> {user.subscriptionTier.toUpperCase()}
-                      </span>
-                    ))}
+                      </span>)
+                }
                 </div>
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 mt-3 pt-3 border-t border-border/30">
                   <div className="flex-1 min-w-0">
                     <p className="font-display text-xs font-bold tracking-widest text-foreground">{tier.label}</p>
                     <p className="text-[10px] text-muted-foreground">
-                      {user.subscriptionTier === "free"
-                        ? "Free forever"
-                        : user.subscriptionTier === "pro"
-                          ? "All Pro games + leaderboards"
-                          : "All games + VIP Club + early access"}
+                      {user.subscriptionTier === "free" ?
+                    "Free forever" :
+                    user.subscriptionTier === "pro" ?
+                    "All Pro games + leaderboards" :
+                    "All games + VIP Club + early access"}
                     </p>
                   </div>
                   <div className="flex gap-2 shrink-0">
-                    {tier.next && (
-                      <Button
-                        asChild
-                        size="sm"
-                        className="font-display text-[10px] tracking-wider bg-secondary text-secondary-foreground hover:bg-secondary/90 whitespace-nowrap h-7"
-                      >
+                    {tier.next &&
+                  <Button
+                    asChild
+                    size="sm"
+                    className="font-display text-[10px] tracking-wider bg-secondary text-secondary-foreground hover:bg-secondary/90 whitespace-nowrap h-7">
+                    
                         <Link to="/subscribe">
                           <ArrowUpRight className="h-3 w-3 mr-1" /> {tier.nextLabel}
                         </Link>
                       </Button>
-                    )}
-                    {user.subscriptionTier !== "free" && (
-                      <Button
-                        asChild
-                        variant="outline"
-                        size="sm"
-                        className="font-display text-[10px] tracking-wider whitespace-nowrap h-7"
-                      >
+                  }
+                    {user.subscriptionTier !== "free" &&
+                  <Button
+                    asChild
+                    variant="outline"
+                    size="sm"
+                    className="font-display text-[10px] tracking-wider whitespace-nowrap h-7">
+                    
                         <Link to="/subscribe">MANAGE PLAN</Link>
                       </Button>
-                    )}
+                  }
                   </div>
                 </div>
-                {isAdmin && (
-                  <div className="mt-3 pt-3 border-t border-border/30">
+                {isAdmin &&
+              <div className="mt-3 pt-3 border-t border-border/30">
                     <Link to="/admin">
                       <Button size="sm" variant="outline" className="font-display text-[10px] tracking-widest h-7 border-destructive/40 text-destructive hover:bg-destructive/10 gap-1">
                         <ShieldCheck className="h-3 w-3" /> ADMIN
                       </Button>
                     </Link>
                   </div>
-                )}
+              }
               </>
-            )}
+            }
           </div>
         </motion.div>
 
@@ -400,8 +400,8 @@ export default function Profile() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.15 }}
-          className="space-y-3"
-        >
+          className="space-y-3">
+          
           <h2 className="font-display text-lg font-bold tracking-wide text-foreground flex items-center gap-2">
             <Swords className="h-5 w-5 text-neon-yellow" /> CHALLENGES
             {activeChallengeCount > 0 && <span className="h-3 w-3 rounded-full bg-destructive animate-pulse" />}
@@ -416,8 +416,8 @@ export default function Profile() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="space-y-4"
-        >
+          className="space-y-4">
+          
           <div className="flex items-center justify-between">
             <h2 className="font-display text-lg font-bold tracking-wide text-foreground flex items-center gap-2">
               <ShieldCheck className="h-5 w-5 text-primary" />
@@ -433,14 +433,14 @@ export default function Profile() {
             <TabsList className="w-full bg-muted/30 border border-border/30">
               <TabsTrigger
                 value="collection"
-                className="flex-1 font-display text-[10px] tracking-widest data-[state=active]:bg-primary/10 data-[state=active]:text-primary"
-              >
+                className="flex-1 font-display text-[10px] tracking-widest data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
+                
                 <Diamond className="h-3 w-3 mr-1 inline" /> MY COLLECTION
               </TabsTrigger>
               <TabsTrigger
                 value="shop"
-                className="flex-1 font-display text-[10px] tracking-widest data-[state=active]:bg-primary/10 data-[state=active]:text-primary"
-              >
+                className="flex-1 font-display text-[10px] tracking-widest data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
+                
                 <ShoppingBag className="h-3 w-3 mr-1" /> SHOP
               </TabsTrigger>
             </TabsList>
@@ -448,29 +448,29 @@ export default function Profile() {
             <TabsContent value="collection">
               {(() => {
                 const allItems = [
-                  ...user.collectibles.map((c) => ({
-                    id: c.id,
-                    icon: c.icon,
-                    name: c.name,
-                    rarity: c.rarity,
-                    gameId: c.gameId,
-                    source: "game" as const,
-                  })),
-                  ...gemShopData.ownedItems.map((i) => ({
-                    id: i.id,
-                    icon: i.icon,
-                    name: i.name,
-                    rarity: i.rarity,
-                    gameId: "",
-                    source: "shop" as const,
-                  })),
-                ];
+                ...user.collectibles.map((c) => ({
+                  id: c.id,
+                  icon: c.icon,
+                  name: c.name,
+                  rarity: c.rarity,
+                  gameId: c.gameId,
+                  source: "game" as const
+                })),
+                ...gemShopData.ownedItems.map((i) => ({
+                  id: i.id,
+                  icon: i.icon,
+                  name: i.name,
+                  rarity: i.rarity,
+                  gameId: "",
+                  source: "shop" as const
+                }))];
+
                 if (allItems.length === 0) {
                   return (
                     <p className="text-sm text-muted-foreground py-6 text-center">
                       Play games and buy items to grow your collection!
-                    </p>
-                  );
+                    </p>);
+
                 }
                 return (
                   <div className="space-y-3">
@@ -478,16 +478,16 @@ export default function Profile() {
                       {allItems.slice(0, collectibleVisibleCount).map((c) => {
                         // Check if this is a pixel art welcome gift animal
                         const isPixelAnimal =
-                          c.source === "game" &&
-                          typeof c.id === "string" &&
-                          (c as any).gameId?.startsWith("welcome-gift-");
+                        c.source === "game" &&
+                        typeof c.id === "string" &&
+                        (c as any).gameId?.startsWith("welcome-gift-");
                         const pixelAnimalId = isPixelAnimal ? (c as any).gameId?.replace("welcome-gift-", "") : null;
                         const pixelSprite = pixelAnimalId ? getAnimalById(pixelAnimalId) : null;
 
                         const colors =
-                          c.source === "shop"
-                            ? `${storeRarityColors[c.rarity]?.bg || "bg-muted/20"} border ${storeRarityColors[c.rarity]?.border || "border-border"}`
-                            : rarityColors[c.rarity] || rarityColors.common;
+                        c.source === "shop" ?
+                        `${storeRarityColors[c.rarity]?.bg || "bg-muted/20"} border ${storeRarityColors[c.rarity]?.border || "border-border"}` :
+                        rarityColors[c.rarity] || rarityColors.common;
 
                         if (pixelSprite) {
                           const config = RARITY_CONFIG[pixelSprite.rarity];
@@ -498,9 +498,9 @@ export default function Profile() {
                               style={{
                                 background: `linear-gradient(145deg, ${config.bgFrom}, ${config.bgTo})`,
                                 borderColor: config.borderColor,
-                                boxShadow: `0 0 12px ${config.glowColor}`,
-                              }}
-                            >
+                                boxShadow: `0 0 12px ${config.glowColor}`
+                              }}>
+                              
                               <div className="flex justify-center">
                                 <PixelAnimal sprite={pixelSprite} scale={2.5} />
                               </div>
@@ -509,12 +509,12 @@ export default function Profile() {
                               </p>
                               <p
                                 className="text-[10px] font-display tracking-widest uppercase"
-                                style={{ color: config.color }}
-                              >
+                                style={{ color: config.color }}>
+                                
                                 {config.label}
                               </p>
-                            </div>
-                          );
+                            </div>);
+
                         }
 
                         return (
@@ -522,22 +522,22 @@ export default function Profile() {
                             <span className="text-3xl">{c.icon}</span>
                             <p className="text-sm font-medium">{c.name}</p>
                             <p className="text-[10px] font-display tracking-widest uppercase opacity-70">{c.rarity}</p>
-                          </div>
-                        );
+                          </div>);
+
                       })}
                     </div>
-                    {allItems.length > collectibleVisibleCount && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setCollectibleVisibleCount((prev) => prev + 6)}
-                        className="w-full font-display text-[10px] tracking-widest border-border/40 text-muted-foreground hover:text-foreground"
-                      >
+                    {allItems.length > collectibleVisibleCount &&
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setCollectibleVisibleCount((prev) => prev + 6)}
+                      className="w-full font-display text-[10px] tracking-widest border-border/40 text-muted-foreground hover:text-foreground">
+                      
                         Show more items ({allItems.length - collectibleVisibleCount} remaining)
                       </Button>
-                    )}
-                  </div>
-                );
+                    }
+                  </div>);
+
               })()}
             </TabsContent>
 
@@ -552,43 +552,43 @@ export default function Profile() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.25 }}
-          className="space-y-4"
-        >
+          className="space-y-4">
+          
           <h2 className="font-display text-lg font-bold tracking-wide text-foreground flex items-center gap-2">
             <Award className="h-5 w-5 text-neon-yellow" />
             ACHIEVEMENTS
-            {userAchievements.length > 0 && (
-              <span className="text-xs text-muted-foreground font-normal">({userAchievements.length} unlocked)</span>
-            )}
+            {userAchievements.length > 0 &&
+            <span className="text-xs text-muted-foreground font-normal">({userAchievements.length} unlocked)</span>
+            }
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {ACHIEVEMENTS.map((a) => {
               const unlocked = userAchievements.some((ua: any) => ua.achievement_key === a.key);
-              const gameIds = userAchievements
-                .filter((ua: any) => ua.achievement_key === a.key)
-                .map((ua: any) => ua.game_id);
+              const gameIds = userAchievements.
+              filter((ua: any) => ua.achievement_key === a.key).
+              map((ua: any) => ua.game_id);
               const gameCount = new Set(gameIds).size;
               return (
                 <div
                   key={a.key}
                   className={`rounded-xl p-4 text-center space-y-1 border transition-colors ${
-                    unlocked ? "bg-neon-yellow/5 border-neon-yellow/30" : "bg-muted/30 border-border/30 opacity-50"
-                  }`}
-                >
+                  unlocked ? "bg-neon-yellow/5 border-neon-yellow/30" : "bg-muted/30 border-border/30 opacity-50"}`
+                  }>
+                  
                   <span className="text-2xl">{a.emoji}</span>
                   <p
-                    className={`text-sm font-display font-bold tracking-wide ${unlocked ? "text-foreground" : "text-muted-foreground"}`}
-                  >
+                    className={`text-sm font-display font-bold tracking-wide ${unlocked ? "text-foreground" : "text-muted-foreground"}`}>
+                    
                     {a.label}
                   </p>
                   <p className="text-[10px] text-muted-foreground">{a.description}</p>
-                  {unlocked && gameCount > 0 && (
-                    <p className="text-[9px] font-display tracking-widest text-neon-yellow">
+                  {unlocked && gameCount > 0 &&
+                  <p className="text-[9px] font-display tracking-widest text-neon-yellow">
                       {gameCount} GAME{gameCount > 1 ? "S" : ""}
                     </p>
-                  )}
-                </div>
-              );
+                  }
+                </div>);
+
             })}
           </div>
         </motion.div>
@@ -598,30 +598,30 @@ export default function Profile() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
-          className="rounded-2xl overflow-hidden"
-        >
+          className="rounded-2xl overflow-hidden">
+          
           {/* Hero banner */}
           <div className="relative bg-gradient-to-br from-accent/30 via-secondary/20 to-primary/20 border border-accent/30 rounded-2xl p-6 sm:p-8 space-y-6">
             {/* Floating decorations */}
             <motion.div
               animate={{ y: [-4, 4, -4], rotate: [0, 10, 0] }}
               transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute top-4 right-6 text-neon-yellow text-2xl opacity-60"
-            >
+              className="absolute top-4 right-6 text-neon-yellow text-2xl opacity-60">
+              
               ✨
             </motion.div>
             <motion.div
               animate={{ y: [3, -3, 3], rotate: [0, -8, 0] }}
               transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
-              className="absolute top-12 right-16 text-secondary text-lg opacity-50"
-            >
+              className="absolute top-12 right-16 text-secondary text-lg opacity-50">
+              
               🎁
             </motion.div>
             <motion.div
               animate={{ scale: [1, 1.15, 1] }}
               transition={{ duration: 2, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-              className="absolute bottom-6 right-8 text-primary text-xl opacity-40"
-            >
+              className="absolute bottom-6 right-8 text-primary text-xl opacity-40">
+              
               💎
             </motion.div>
 
@@ -643,63 +643,63 @@ export default function Profile() {
             {/* Reward tiers */}
             <div className="grid grid-cols-3 sm:grid-cols-7 gap-1.5">
               {[
-                {
-                  count: 1,
-                  reward: "50 💎",
-                  gems: 50,
-                  icon: Gem,
-                  color: "text-neon-yellow",
-                  bg: "bg-neon-yellow/10 border-neon-yellow/30",
-                },
-                {
-                  count: 3,
-                  reward: "Badge",
-                  gems: 0,
-                  icon: ShieldCheck,
-                  color: "text-primary",
-                  bg: "bg-primary/10 border-primary/30",
-                },
-                {
-                  count: 5,
-                  reward: "500 💎",
-                  gems: 500,
-                  icon: Sparkles,
-                  color: "text-secondary",
-                  bg: "bg-secondary/10 border-secondary/30",
-                },
-                {
-                  count: 10,
-                  reward: "1K 💎",
-                  gems: 1000,
-                  icon: Gem,
-                  color: "text-neon-green",
-                  bg: "bg-neon-green/10 border-neon-green/30",
-                },
-                {
-                  count: 25,
-                  reward: "5K 💎",
-                  gems: 5000,
-                  icon: Sparkles,
-                  color: "text-neon-yellow",
-                  bg: "bg-neon-yellow/10 border-neon-yellow/30",
-                },
-                {
-                  count: 50,
-                  reward: "15K 💎",
-                  gems: 15000,
-                  icon: Trophy,
-                  color: "text-accent",
-                  bg: "bg-accent/10 border-accent/30",
-                },
-                {
-                  count: 100,
-                  reward: "50K 💎",
-                  gems: 50000,
-                  icon: Crown,
-                  color: "text-secondary",
-                  bg: "bg-secondary/10 border-secondary/30",
-                },
-              ].map((tier, i) => {
+              {
+                count: 1,
+                reward: "50 💎",
+                gems: 50,
+                icon: Gem,
+                color: "text-neon-yellow",
+                bg: "bg-neon-yellow/10 border-neon-yellow/30"
+              },
+              {
+                count: 3,
+                reward: "Badge",
+                gems: 0,
+                icon: ShieldCheck,
+                color: "text-primary",
+                bg: "bg-primary/10 border-primary/30"
+              },
+              {
+                count: 5,
+                reward: "500 💎",
+                gems: 500,
+                icon: Sparkles,
+                color: "text-secondary",
+                bg: "bg-secondary/10 border-secondary/30"
+              },
+              {
+                count: 10,
+                reward: "1K 💎",
+                gems: 1000,
+                icon: Gem,
+                color: "text-neon-green",
+                bg: "bg-neon-green/10 border-neon-green/30"
+              },
+              {
+                count: 25,
+                reward: "5K 💎",
+                gems: 5000,
+                icon: Sparkles,
+                color: "text-neon-yellow",
+                bg: "bg-neon-yellow/10 border-neon-yellow/30"
+              },
+              {
+                count: 50,
+                reward: "15K 💎",
+                gems: 15000,
+                icon: Trophy,
+                color: "text-accent",
+                bg: "bg-accent/10 border-accent/30"
+              },
+              {
+                count: 100,
+                reward: "50K 💎",
+                gems: 50000,
+                icon: Crown,
+                color: "text-secondary",
+                bg: "bg-secondary/10 border-secondary/30"
+              }].
+              map((tier, i) => {
                 const isClaimed = claimedMilestones.has(tier.count);
                 const canClaim = referralCount >= tier.count && !isClaimed;
                 return (
@@ -709,31 +709,31 @@ export default function Profile() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.4 + i * 0.05 }}
                     className={`rounded-lg border p-2 text-center space-y-0.5 relative overflow-hidden ${
-                      isClaimed
-                        ? "bg-neon-green/10 border-neon-green/40"
-                        : canClaim
-                          ? `${tier.bg} ring-2 ring-neon-green/50`
-                          : tier.bg
-                    }`}
-                  >
+                    isClaimed ?
+                    "bg-neon-green/10 border-neon-green/40" :
+                    canClaim ?
+                    `${tier.bg} ring-2 ring-neon-green/50` :
+                    tier.bg}`
+                    }>
+                    
                     {isClaimed && <CheckCircle className="h-3 w-3 text-neon-green absolute top-0.5 right-0.5" />}
                     <p className="font-display text-[9px] tracking-widest text-muted-foreground">{tier.count}</p>
                     <p
-                      className={`font-display text-[10px] tracking-wider font-bold ${isClaimed ? "text-neon-green" : tier.color}`}
-                    >
+                      className={`font-display text-[10px] tracking-wider font-bold ${isClaimed ? "text-neon-green" : tier.color}`}>
+                      
                       {tier.reward}
                     </p>
-                    {canClaim && (
-                      <button
-                        onClick={() => handleClaimMilestone(tier.count, tier.reward, tier.gems)}
-                        disabled={claimingMilestone !== null}
-                        className="w-full rounded bg-neon-green/20 border border-neon-green/40 px-1 py-0.5 font-display text-[8px] tracking-widest text-neon-green hover:bg-neon-green/30 transition-colors disabled:opacity-50"
-                      >
+                    {canClaim &&
+                    <button
+                      onClick={() => handleClaimMilestone(tier.count, tier.reward, tier.gems)}
+                      disabled={claimingMilestone !== null}
+                      className="w-full rounded bg-neon-green/20 border border-neon-green/40 px-1 py-0.5 font-display text-[8px] tracking-widest text-neon-green hover:bg-neon-green/30 transition-colors disabled:opacity-50">
+                      
                         {claimingMilestone === tier.count ? "..." : "CLAIM"}
                       </button>
-                    )}
-                  </motion.div>
-                );
+                    }
+                  </motion.div>);
+
               })}
             </div>
 
@@ -751,8 +751,8 @@ export default function Profile() {
                     navigator.clipboard.writeText(`https://gamezoo.lovable.app/invite/${user.username}`);
                     toast.success("Link copied! Share it with friends 🎉");
                   }}
-                  className="font-display text-xs tracking-wider shrink-0 bg-accent hover:bg-accent/90 text-accent-foreground"
-                >
+                  className="font-display text-xs tracking-wider shrink-0 bg-accent hover:bg-accent/90 text-accent-foreground">
+                  
                   <Copy className="h-4 w-4 mr-1" /> COPY
                 </Button>
               </div>
@@ -767,10 +767,10 @@ export default function Profile() {
                 onClick={() => {
                   window.open(
                     `https://twitter.com/intent/tweet?text=${encodeURIComponent(`🎮 Join me on GameZoo! Play games, earn gems, and collect epic rewards. Use my link: https://gamezoo.lovable.app/invite/${user.username}`)}`,
-                    "_blank",
+                    "_blank"
                   );
-                }}
-              >
+                }}>
+                
                 𝕏 SHARE ON X
               </Button>
               <Button
@@ -780,10 +780,10 @@ export default function Profile() {
                 onClick={() => {
                   window.open(
                     `https://wa.me/?text=${encodeURIComponent(`🎮 Join me on GameZoo and we both get FREE gems! https://gamezoo.lovable.app/invite/${user.username}`)}`,
-                    "_blank",
+                    "_blank"
                   );
-                }}
-              >
+                }}>
+                
                 💬 WHATSAPP
               </Button>
               <Button
@@ -793,8 +793,8 @@ export default function Profile() {
                 onClick={() => {
                   navigator.clipboard.writeText(`https://gamezoo.lovable.app/invite/${user.username}`);
                   toast.success("Link copied!");
-                }}
-              >
+                }}>
+                
                 <Copy className="h-3 w-3 mr-1" /> COPY LINK
               </Button>
               <Button
@@ -805,10 +805,10 @@ export default function Profile() {
                   const url = `https://gamezoo.lovable.app/invite/${user.username}`;
                   window.open(
                     `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url)}`,
-                    "_blank",
+                    "_blank"
                   );
-                }}
-              >
+                }}>
+                
                 <QrCode className="h-3 w-3 mr-1" /> QR CODE
               </Button>
             </div>
@@ -819,9 +819,9 @@ export default function Profile() {
               const nextMilestone = milestones.find((m) => referralCount < m) ?? 100;
               const prevMilestone = milestones[milestones.indexOf(nextMilestone) - 1] ?? 0;
               const allClaimed = referralCount >= 100;
-              const progress = allClaimed
-                ? 100
-                : ((referralCount - prevMilestone) / (nextMilestone - prevMilestone)) * 100;
+              const progress = allClaimed ?
+              100 :
+              (referralCount - prevMilestone) / (nextMilestone - prevMilestone) * 100;
               return (
                 <div className="space-y-2 pt-2">
                   <div className="flex items-center justify-between text-xs">
@@ -837,11 +837,11 @@ export default function Profile() {
                       initial={{ width: 0 }}
                       animate={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
                       transition={{ delay: 0.8, duration: 0.6 }}
-                      className="h-full rounded-full bg-gradient-to-r from-accent via-secondary to-primary"
-                    />
+                      className="h-full rounded-full bg-gradient-to-r from-accent via-secondary to-primary" />
+                    
                   </div>
-                </div>
-              );
+                </div>);
+
             })()}
           </div>
         </motion.div>
@@ -864,46 +864,46 @@ export default function Profile() {
                   initial={{ opacity: 0, x: -10 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: idx * 0.04 }}
-                  className={`flex items-center gap-3 rounded-lg px-3 py-2.5 ${isMe ? "bg-accent/15 border border-accent/40" : "bg-muted/30"}`}
-                >
+                  className={`flex items-center gap-3 rounded-lg px-3 py-2.5 ${isMe ? "bg-accent/15 border border-accent/40" : "bg-muted/30"}`}>
+                  
                   <span className="font-display text-sm font-bold w-7 text-center shrink-0 text-muted-foreground">
                     {rankEmoji || `#${idx + 1}`}
                   </span>
                   <div className="w-8 h-8 rounded-full bg-muted border border-border/50 flex items-center justify-center overflow-hidden shrink-0">
-                    {entry.avatar_url ? (
-                      <img src={entry.avatar_url} alt="" className="w-full h-full object-cover" />
-                    ) : (
-                      <span className="text-xs font-bold text-muted-foreground">{entry.username?.[0]?.toUpperCase() || "?"}</span>
-                    )}
+                    {entry.avatar_url ?
+                    <img src={entry.avatar_url} alt="" className="w-full h-full object-cover" /> :
+
+                    <span className="text-xs font-bold text-muted-foreground">{entry.username?.[0]?.toUpperCase() || "?"}</span>
+                    }
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <span className={`font-display text-sm truncate ${isMe ? "text-accent font-bold" : "text-foreground"}`}>
                         {entry.username}
                       </span>
-                      {isMe && (
-                        <span className="text-[9px] font-display bg-accent/20 text-accent px-1.5 py-0.5 rounded-full tracking-wider shrink-0">YOU</span>
-                      )}
+                      {isMe &&
+                      <span className="text-[9px] font-display bg-accent/20 text-accent px-1.5 py-0.5 rounded-full tracking-wider shrink-0">YOU</span>
+                      }
                     </div>
                     <p className="text-[11px] text-muted-foreground">Lvl {entry.level}</p>
                   </div>
                   <span className="font-display text-sm font-bold text-primary shrink-0">
                     {entry.points.toLocaleString()} pts
                   </span>
-                </motion.div>
-              );
+                </motion.div>);
+
             })}
           </div>
-          {myRank && myRank > 10 && user && (
-            <div className="mt-3 border-t border-border/30 pt-3">
+          {myRank && myRank > 10 && user &&
+          <div className="mt-3 border-t border-border/30 pt-3">
               <div className="flex items-center gap-3 rounded-lg px-3 py-2.5 bg-accent/15 border border-accent/40">
                 <span className="font-display text-sm font-bold w-7 text-center shrink-0 text-accent">#{myRank}</span>
                 <div className="w-8 h-8 rounded-full bg-muted border border-border/50 flex items-center justify-center overflow-hidden shrink-0">
-                  {user.avatarUrl ? (
-                    <img src={user.avatarUrl} alt="" className="w-full h-full object-cover" />
-                  ) : (
-                    <span className="text-xs font-bold text-muted-foreground">{user.username?.[0]?.toUpperCase() || "?"}</span>
-                  )}
+                  {user.avatarUrl ?
+                <img src={user.avatarUrl} alt="" className="w-full h-full object-cover" /> :
+
+                <span className="text-xs font-bold text-muted-foreground">{user.username?.[0]?.toUpperCase() || "?"}</span>
+                }
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
@@ -915,9 +915,9 @@ export default function Profile() {
                 <span className="font-display text-sm font-bold text-primary shrink-0">{user.points.toLocaleString()} pts</span>
               </div>
             </div>
-          )}
+          }
         </DialogContent>
       </Dialog>
-    </div>
-  );
+    </div>);
+
 }
