@@ -32,10 +32,10 @@ function pickIdleRoutine(time: TimeOfDay): IdleRoutine {
 }
 
 const IDLE_POSITIONS: Record<IdleRoutine, { top?: string; bottom?: string; left?: string; right?: string }> = {
-  meditate:      { bottom: '33%', right: '16%' },
-  'brew-tea':    { bottom: '33%', right: '10%' },
-  read:          { top: '38%', left: '50%' },
-  'watch-sunset': { top: '36%', left: '46%' },
+  meditate:      { bottom: '30%', right: '16%' },
+  'brew-tea':    { bottom: '30%', right: '10%' },
+  read:          { bottom: '32%', left: '50%' },
+  'watch-sunset': { bottom: '34%', left: '46%' },
 };
 
 const IDLE_EMOJI: Record<IdleRoutine, string> = {
@@ -1023,7 +1023,7 @@ export default function PetRoom({ pet, activeItemAnim, onStatTap }: PetRoomProps
                 style={idleRoutine ? {
                   ...IDLE_POSITIONS[idleRoutine],
                   ...(IDLE_POSITIONS[idleRoutine].left === '50%' || IDLE_POSITIONS[idleRoutine].left === '46%' ? { transform: 'translateX(-50%)' } : {}),
-                } : { top: '34%', left: '50%', transform: 'translateX(-50%)' }}
+                } : { bottom: '32%', left: '50%', transform: 'translateX(-50%)' }}
                 animate={{ y: idleRoutine ? [0, -3, 0] : 0 }}
                 transition={idleRoutine ? { duration: 3, repeat: Infinity, ease: 'easeInOut' } : {}}
                 key={idleRoutine || 'idle'}
@@ -1031,7 +1031,7 @@ export default function PetRoom({ pet, activeItemAnim, onStatTap }: PetRoomProps
                 exit={{ opacity: 0 }}
               >
                 <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6 }}>
-                  <PetAvatar species={pet.species} emoji={pet.emoji} rarity={pet.rarity} size={150} dominantMood={pet.dominantMood} />
+                  <PetAvatar species={pet.species} emoji={pet.emoji} rarity={pet.rarity} size={120} dominantMood={pet.dominantMood} />
                 </motion.div>
 
                 {/* Idle routine overlay */}
@@ -1111,6 +1111,56 @@ export default function PetRoom({ pet, activeItemAnim, onStatTap }: PetRoomProps
               {pet.dominantMood && <span className="ml-1 opacity-60">• {pet.dominantMood.toUpperCase()}</span>}
             </div>
           )}
+
+          {/* Progression Tracker */}
+          {!isHibernating && (() => {
+            const stage = pet.stage;
+            const interacted = pet.allStatsInteracted || {};
+            const careKeys = ['nourishment', 'happiness', 'cleanliness', 'rest'];
+            const careDone = careKeys.filter(k => interacted[k]).length;
+
+            let label = '';
+            let progress = 0;
+            let total = 1;
+            let icon = '✨';
+
+            if (stage === 'dormant') {
+              label = `Play ${pet.gamesPlayedCount}/3 games to awaken`;
+              progress = Math.min(pet.gamesPlayedCount, 3);
+              total = 3;
+              icon = '💤';
+            } else if (stage === 'awake') {
+              label = `Use ${careDone}/4 care actions → Playful`;
+              progress = careDone;
+              total = 4;
+              icon = '🌱';
+            } else if (stage === 'playful') {
+              label = `${pet.currentStreak}/7 day streak → Bonded`;
+              progress = Math.min(pet.currentStreak, 7);
+              total = 7;
+              icon = '🔥';
+            } else {
+              label = 'Max bond achieved';
+              progress = 1;
+              total = 1;
+              icon = '✨';
+            }
+
+            const pct = Math.round((progress / total) * 100);
+
+            return (
+              <div className="absolute bottom-2 left-2 right-2 z-[18] flex items-center gap-2 px-2.5 py-1.5 rounded-lg backdrop-blur-sm"
+                style={{ background: p.moodBg, border: `1px solid ${p.moodBorder}` }}>
+                <span className="text-sm">{icon}</span>
+                <div className="flex-1 min-w-0">
+                  <p className="text-[9px] font-display tracking-wide truncate" style={{ color: p.moodColor }}>{label}</p>
+                  <div className="w-full h-1 rounded-full mt-0.5" style={{ background: `${p.moodBorder}` }}>
+                    <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, background: p.moodColor }} />
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Stat rings moved to HomePet.tsx below the pet window */}
 
