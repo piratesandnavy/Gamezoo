@@ -621,7 +621,7 @@ export default function PetRoom({ pet, activeItemAnim, onStatTap }: PetRoomProps
           {isNight && <div className="absolute pointer-events-none z-[3]" style={{ top: 20, right: 30, width: 140, height: 80, borderRadius: '50%', background: 'rgba(255,30,120,0.04)', animation: 'pr-neonflicker 7s ease-in-out infinite' }} />}
 
           {/* ====== WINDOW ====== */}
-          <div className="absolute z-[10]" style={{ top: 34, left: '50%', transform: 'translateX(-50%)', width: 300, height: 260 }}>
+          <div className="absolute z-[2]" style={{ top: 34, left: '50%', transform: 'translateX(-50%)', width: 300, height: 260 }}>
             {/* Outer frame */}
             <div className="absolute" style={{ inset: -10, background: p.frameColor, borderRadius: 6, boxShadow: `inset 0 0 0 3px ${mulColor(p.frameColor, 0.7)}, 4px 4px 0 ${mulColor(p.frameColor, 0.5)}` }} />
             {/* Glass */}
