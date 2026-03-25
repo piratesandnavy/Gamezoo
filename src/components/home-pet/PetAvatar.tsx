@@ -51,8 +51,8 @@ export default function PetAvatar({ species, emoji, rarity, size = 180, showArri
         <div
           className="absolute rounded-full pointer-events-none"
           style={{
-            width: size + 60,
-            height: size + 60,
+            width: size + 20,
+            height: size + 20,
             background: `radial-gradient(circle, ${moodVis.auraColor}, transparent 70%)`,
             boxShadow: moodVis.auraGlow,
             animation: isChaotic ? 'mood-chaotic-hue 4s linear infinite' : 'mood-aura-pulse 3s ease-in-out infinite',
