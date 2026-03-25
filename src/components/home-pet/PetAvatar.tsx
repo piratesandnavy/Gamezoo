@@ -89,7 +89,7 @@ export default function PetAvatar({ species, emoji, rarity, size = 180, showArri
           animate={{
             y: 0,
             opacity: 1,
-            scale: [1, 1.025, 1],
+            scale: [1, 1.01, 1],
           }}
           transition={{
             y: showArrival ? { type: 'spring', stiffness: 200, damping: 18, delay: 0.6 } : undefined,
