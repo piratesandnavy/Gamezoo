@@ -63,9 +63,9 @@ export default function PetAvatar({ species, emoji, rarity, size = 180, showArri
       <motion.div
         className="rounded-full relative flex items-center justify-center"
         style={{
-          width: size + 40,
-          height: size + 40,
-          border: `2.5px solid rgba(255,255,255,0.85)`,
+          width: size + 16,
+          height: size + 16,
+          border: `2px solid rgba(255,255,255,0.85)`,
           boxShadow: moodVis ? moodVis.auraGlow : `0 8px 48px ${config.frameGlow}`,
           background: `radial-gradient(circle at 55% 40%, ${config.frameGlow}, transparent 70%)`,
         }}
