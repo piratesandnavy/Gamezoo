@@ -1023,7 +1023,7 @@ export default function PetRoom({ pet, activeItemAnim, onStatTap }: PetRoomProps
                 style={idleRoutine ? {
                   ...IDLE_POSITIONS[idleRoutine],
                   ...(IDLE_POSITIONS[idleRoutine].left === '50%' || IDLE_POSITIONS[idleRoutine].left === '46%' ? { transform: 'translateX(-50%)' } : {}),
-                } : { top: '34%', left: '50%', transform: 'translateX(-50%)' }}
+                } : { bottom: '32%', left: '50%', transform: 'translateX(-50%)' }}
                 animate={{ y: idleRoutine ? [0, -3, 0] : 0 }}
                 transition={idleRoutine ? { duration: 3, repeat: Infinity, ease: 'easeInOut' } : {}}
                 key={idleRoutine || 'idle'}
