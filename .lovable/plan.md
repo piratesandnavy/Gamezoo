@@ -1,51 +1,51 @@
+# Fix Home Pet: Sprite Positioning & Progression Tracker
 
+## Problems
 
-## Bring External Games Into GameZoo
+1. **Pet sprite not inside room window**: The pet avatar (150px + 40px frame + 60px aura = ~250px) is positioned at `top: 34%, left: 50%` which places it over the room scene arbitrarily. The PetAvatar wraps the sprite in a massive aura/frame container that dwarfs the room window (300x260).
+2. **No progression tracker**: Users don't know what milestone is next or what it unlocks.
 
-### Summary
-Rebuild 5 external games as native GameZoo components and remove 3 others from the catalog entirely.
+## Changes
 
-### Games to Rebuild Natively
-1. **Life Lottery** — Luck-based button press. Each click reveals a random fate (win gems, lose points, jackpot, etc.). Simple state machine with animated reveals.
-2. **Rich or Dead** — Risk/reward tap loop. Each tap has a chance to earn virtual currency or "kill" you (game over). Escalating tension with streak tracking.
-3. **The Infinite Button** — Idle clicker. A single button with a massive click counter, milestone unlocks, and visual/audio surprises at thresholds.
-4. **Dot Connect** — Puzzle game. Grid of dots; draw lines to form patterns/shapes. Level-based with increasing complexity.
-5. **SudoFlow** — Sudoku with 4 difficulty levels. Note: there's already an internal `SudokuGame.tsx` — we'll check if it can replace this or needs enhancement.
+### 1. Fix Pet Sprite Size & Position (`PetAvatar.tsx`)
 
-### Games to Remove
-- Global Push
-- Don't Blink
-- The Town
+- Reduce the aura container from `size + 60` to `size + 20`
+- Reduce the frame border container from `size + 40` to `size + 16`
+- Reduce the breathing scale animation from `[1, 1.025, 1]` to `[1, 1.01, 1]` — subtle, not zoomy
+- This makes a 120px pet render within ~140px total instead of ~220px
 
-### Technical Approach
+### 2. Position Pet on the Room Floor (`PetRoom.tsx`)
 
-**For each rebuilt game:**
-- Create `src/components/games/<GameName>.tsx`
-- Follow platform standards: `GameOverScreen`, `DifficultyPicker` (where applicable), `useScreenShake`, `useSpaceStart`
-- Standard start screen with large emoji, title, reward summary
-- Remove `externalUrl` from the game entry in `games-data.ts`
-- Wire into `GamePage.tsx` lazy-load map
+- Change pet default position from `top: 34%` to `bottom: 220px` (just above the rug, on the floor area) (the rug is actually not visible.
+- Reduce PetAvatar `size` prop from `150` to `120` so it fits naturally in the room
+- Adjust idle routine positions to also use floor-level positioning
 
-**For removed games:**
-- Delete entries from the `GAMES` array in `games-data.ts`
+### 3. Add Progression Tracker (`PetRoom.tsx`)
 
-**SudoFlow special case:**
-- Check if existing `SudokuGame.tsx` already covers SudoFlow's feature set (4 difficulty levels, smooth UX). If so, just remove the external entry and keep the internal one. If not, enhance the existing component.
+- Add a small progression bar at the bottom of the room scene (inside the rounded container)
+- Shows current stage and what's needed for the next stage:
+  - **Dormant** → "Play 3 games to awaken" with game count progress (X/3)
+  - **Awake** → "Use all 4 care actions to unlock Playful" with checkmarks for each used action
+  - **Playful** → "7-day login streak to reach Bonded" with streak counter (X/7)
+  - **Bonded** → "Max bond achieved ✨" (complete state)
+- Styled as a subtle frosted bar matching the room's mood palette, positioned `absolute bottom-2 left-2 right-2`
+- Uses the `p.moodBg`, `p.moodBorder`, `p.moodColor` from the time palette for consistency
 
-### File Changes
-| Action | File |
-|--------|------|
-| Edit | `src/lib/games-data.ts` — remove 3 external entries, convert 5 to internal |
-| Create | `src/components/games/LifeLotteryGame.tsx` |
-| Create | `src/components/games/RichOrDeadGame.tsx` |
-| Create | `src/components/games/InfiniteButtonGame.tsx` |
-| Create | `src/components/games/DotConnectGame.tsx` |
-| Review | `src/components/games/SudokuGame.tsx` — enhance or reuse for SudoFlow |
-| Edit | `src/pages/GamePage.tsx` — add lazy imports for new games |
+## Technical Details
 
-### Implementation Order
-1. Clean up `games-data.ts` (remove 3, convert 5)
-2. Build simpler games first: Life Lottery → Rich or Dead → Infinite Button
-3. Build puzzle games: Dot Connect → SudoFlow enhancement
-4. Wire all into GamePage
+`**src/components/home-pet/PetAvatar.tsx`:**
 
+- Shrink aura: `width/height: size + 20` (was `size + 60`)
+- Shrink frame: `width/height: size + 16` (was `size + 40`)
+- Reduce breathing: `scale: [1, 1.01, 1]`
+
+`**src/components/home-pet/PetRoom.tsx`:**
+
+- Pet position: change from `top: '34%'` to `bottom: '32%'` (lines 1022-1026)
+- PetAvatar size: `size={120}` (was 150)
+- Idle positions: adjust all to use `bottom` percentages relative to floor level
+- Add `ProgressionTracker` component rendered inside the room container
+- Tracker reads from `pet.stage`, `pet.gamesPlayedCount`, `pet.allStatsInteracted`, `pet.currentStreak`
+- Simple horizontal bar with icon, text, and small progress indicator
+
+**No new files needed** — the tracker is a small inline component within PetRoom.
