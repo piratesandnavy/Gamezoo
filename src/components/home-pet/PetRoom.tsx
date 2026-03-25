@@ -32,10 +32,10 @@ function pickIdleRoutine(time: TimeOfDay): IdleRoutine {
 }
 
 const IDLE_POSITIONS: Record<IdleRoutine, { top?: string; bottom?: string; left?: string; right?: string }> = {
-  meditate:      { bottom: '33%', right: '16%' },
-  'brew-tea':    { bottom: '33%', right: '10%' },
-  read:          { top: '38%', left: '50%' },
-  'watch-sunset': { top: '36%', left: '46%' },
+  meditate:      { bottom: '30%', right: '16%' },
+  'brew-tea':    { bottom: '30%', right: '10%' },
+  read:          { bottom: '32%', left: '50%' },
+  'watch-sunset': { bottom: '34%', left: '46%' },
 };
 
 const IDLE_EMOJI: Record<IdleRoutine, string> = {
