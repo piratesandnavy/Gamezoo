@@ -31,11 +31,11 @@ function pickIdleRoutine(time: TimeOfDay): IdleRoutine {
   return pool[0].routine;
 }
 
-const IDLE_POSITIONS: Record<IdleRoutine, { top?: string; bottom?: string; left?: string; right?: string }> = {
-  meditate:      { bottom: '30%', right: '16%' },
-  'brew-tea':    { bottom: '30%', right: '10%' },
-  read:          { bottom: '32%', left: '50%' },
-  'watch-sunset': { bottom: '34%', left: '46%' },
+const IDLE_POSITIONS: Record<IdleRoutine, Record<string, number | string>> = {
+  meditate:      { bottom: 260, right: 80 },
+  'brew-tea':    { bottom: 260, right: 50 },
+  read:          { bottom: 270, left: 350, transform: 'translateX(-50%)' },
+  'watch-sunset': { bottom: 280, left: 322, transform: 'translateX(-50%)' },
 };
 
 const IDLE_EMOJI: Record<IdleRoutine, string> = {
@@ -1022,8 +1022,7 @@ export default function PetRoom({ pet, activeItemAnim, onStatTap }: PetRoomProps
                 className="absolute z-[16]"
                 style={idleRoutine ? {
                   ...IDLE_POSITIONS[idleRoutine],
-                  ...(IDLE_POSITIONS[idleRoutine].left === '50%' || IDLE_POSITIONS[idleRoutine].left === '46%' ? { transform: 'translateX(-50%)' } : {}),
-                } : { bottom: '32%', left: '50%', transform: 'translateX(-50%)' }}
+                } : { bottom: 250, left: '50%', transform: 'translateX(-50%)' }}
                 animate={{ y: idleRoutine ? [0, -3, 0] : 0 }}
                 transition={idleRoutine ? { duration: 3, repeat: Infinity, ease: 'easeInOut' } : {}}
                 key={idleRoutine || 'idle'}
