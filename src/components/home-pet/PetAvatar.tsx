@@ -61,27 +61,15 @@ export default function PetAvatar({ species, emoji, rarity, size = 180, showArri
       )}
 
       <motion.div
-        className="rounded-full relative flex items-center justify-center"
+        className="relative flex items-center justify-center"
         style={{
-          width: size + 16,
-          height: size + 16,
-          border: `2px solid rgba(255,255,255,0.85)`,
-          boxShadow: moodVis ? moodVis.auraGlow : `0 8px 48px ${config.frameGlow}`,
-          background: `radial-gradient(circle at 55% 40%, ${config.frameGlow}, transparent 70%)`,
+          width: size,
+          height: size,
         }}
         initial={showArrival ? { opacity: 0.3, scale: 0.9 } : undefined}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 1.2, ease: 'easeOut' }}
       >
-        {isLegendary && (
-          <div
-            className="absolute inset-0 rounded-full pointer-events-none"
-            style={{
-              background: 'conic-gradient(from 0deg, transparent, rgba(124,58,237,0.3), transparent, rgba(0,229,255,0.2), transparent)',
-              animation: 'spin 8s linear infinite',
-            }}
-          />
-        )}
 
         <motion.div
           className="flex items-center justify-center select-none"
