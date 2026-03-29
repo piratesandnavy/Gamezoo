@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { SPECIES } from "@/components/home-pet/species-config";
+import PetStickerWidget from "@/components/home-pet/PetStickerWidget";
 
 import { useAuth } from "@/lib/auth-context";
 import PixelAnimal from "@/components/collectibles/PixelAnimal";
