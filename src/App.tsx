@@ -19,7 +19,7 @@ import { Navigate } from "react-router-dom";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import InvitePage from "./pages/InvitePage";
 import ChallengePage from "./pages/ChallengePage";
-import HomePet from "./pages/HomePet";
+// HomePet page removed — pet is now a sticker widget on Profile
 import InstallBanner from "@/components/InstallBanner";
 import CollectibleReveal from "@/components/collectibles/CollectibleReveal";
 import { useEffect, useState } from "react";
