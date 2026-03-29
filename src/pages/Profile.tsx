@@ -392,6 +392,9 @@ export default function Profile() {
         {/* Stats */}
         <StatsBar />
 
+        {/* Pet Sticker Widget */}
+        <PetStickerWidget />
+
         {/* Active Challenges */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
