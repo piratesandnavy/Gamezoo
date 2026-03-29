@@ -277,26 +277,22 @@ export default function Profile() {
             }
             <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} />
             {petEmoji &&
-            <Link
-              to="/home-pet"
-              className={`absolute -bottom-4 -right-1 h-10 w-10 rounded-full flex items-center justify-center text-xl bg-background border-[3px] hover:scale-110 transition-transform z-10 ${petNeedsAttention ? "" : ""} ${petEmoji.species === "fish" ? "bg-sky-100/20" : ""}`}
+            <div
+              className={`absolute -bottom-4 -right-1 h-10 w-10 rounded-full flex items-center justify-center text-xl bg-background border-[3px] z-10 ${petEmoji.species === "fish" ? "bg-sky-100/20" : ""}`}
               style={{
                 "--pet-attn-color": petAttentionColor ?? "hsl(25 80% 55%)",
                 borderColor: petNeedsAttention && petAttentionColor ? petAttentionColor : petEmoji.species === "fish" ? "rgba(56,189,248,0.4)" : "hsl(var(--border))",
                 boxShadow: !petNeedsAttention ? `0 0 8px 1px ${SPECIES[petEmoji.species]?.frameGlow ?? "rgba(180,180,180,0.3)"}` : undefined,
                 animation: petNeedsAttention && petAttentionColor ? "pet-attention-ring 1.5s ease-in-out infinite, pet-bounce 2s ease-in-out infinite" : undefined
               } as React.CSSProperties}
-              title="Visit your pet">
-              
+            >
                 {(() => {
                 const sprite = getAnimalById(petEmoji.species);
                 return sprite ?
                 <PixelAnimal sprite={sprite} scale={1.2} className="pointer-events-none" /> :
-
                 <span>{petEmoji.emoji}</span>;
-
               })()}
-              </Link>
+            </div>
             }
           </div>
           <div className="flex-1 space-y-1">
