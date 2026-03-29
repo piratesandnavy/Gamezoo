@@ -19,7 +19,7 @@ import { Navigate } from "react-router-dom";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import InvitePage from "./pages/InvitePage";
 import ChallengePage from "./pages/ChallengePage";
-import HomePet from "./pages/HomePet";
+// HomePet page removed — pet is now a sticker widget on Profile
 import InstallBanner from "@/components/InstallBanner";
 import CollectibleReveal from "@/components/collectibles/CollectibleReveal";
 import { useEffect, useState } from "react";
@@ -77,7 +77,7 @@ function AppShell({ seasonBanner }: { seasonBanner: string | null }) {
           <Route path="/payment-success" element={<PaymentSuccess />} />
           <Route path="/invite/:username" element={<InvitePage />} />
           <Route path="/challenge/:challengeId" element={<ChallengePage />} />
-          <Route path="/home-pet" element={<HomePet />} />
+          {/* /home-pet route removed — pet widget is on Profile */}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

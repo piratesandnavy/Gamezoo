@@ -7,7 +7,7 @@ import giraffeLogo from "@/assets/giraffe-logo.png";
 import { Button } from "@/components/ui/button";
 import { setMuted, isMuted } from "@/lib/game-sounds";
 import { supabase } from "@/integrations/supabase/client";
-import { SPECIES } from "@/components/home-pet/species-config";
+// Pet badge no longer links to /home-pet; pet is on Profile
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();

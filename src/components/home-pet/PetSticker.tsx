@@ -4,34 +4,100 @@ import { toPng } from 'html-to-image';
 import { X, Download, Share2 } from 'lucide-react';
 import PixelAnimal from '@/components/collectibles/PixelAnimal';
 import { getAnimalById } from '@/lib/pixel-animals';
-import type { HomePetState } from './useHomePet';
-import type { MoodKey, RareMoodKey } from './mood-config';
-import { MOOD_VISUALS, STICKER_BG, STICKER_ACCENT, RARE_MOOD_VISUALS } from './mood-config';
+import type { StickerDef } from './sticker-config';
 
-interface PetStickerGeneratorProps {
-  pet: HomePetState;
-  open: boolean;
-  onClose: () => void;
-  rareMood?: RareMoodKey | null;
+interface PetStickerProps {
+  sticker: StickerDef;
+  species: string;
+  emoji: string;
+  petName: string;
+  /** Thumbnail mode (e.g. 64px) vs full-size (512px) */
+  size?: number;
+  onClick?: () => void;
 }
 
-export default function PetStickerGenerator({ pet, open, onClose, rareMood }: PetStickerGeneratorProps) {
+export default function PetSticker({ sticker, species, emoji, petName, size = 64, onClick }: PetStickerProps) {
+  const sprite = useMemo(() => getAnimalById(species), [species]);
+  const isThumbnail = size <= 80;
+  const scale = isThumbnail ? 1.5 : Math.max(1, Math.round((size * 0.6) / 32));
+
+  return (
+    <div
+      onClick={onClick}
+      className={`relative overflow-hidden flex-shrink-0 ${onClick ? 'cursor-pointer hover:scale-105 transition-transform' : ''}`}
+      style={{
+        width: size,
+        height: size,
+        borderRadius: isThumbnail ? 12 : 24,
+        background: `radial-gradient(circle at 50% 40%, ${sticker.accentColor}30, ${sticker.bgColor})`,
+        border: `${isThumbnail ? 2 : 6}px solid ${sticker.accentColor}60`,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        imageRendering: 'pixelated' as any,
+      }}
+    >
+      <div style={{ imageRendering: 'pixelated' as any }}>
+        {sprite ? (
+          <PixelAnimal sprite={sprite} scale={scale} />
+        ) : (
+          <span style={{ fontSize: size * 0.35 }}>{emoji}</span>
+        )}
+      </div>
+      {!isThumbnail && (
+        <p
+          style={{
+            fontFamily: "'JetBrains Mono', monospace",
+            fontSize: Math.max(10, size * 0.05),
+            fontWeight: 700,
+            letterSpacing: '0.08em',
+            color: sticker.accentColor,
+            textAlign: 'center',
+            padding: '0 8px',
+            margin: '4px 0 0',
+            lineHeight: 1.3,
+          }}
+        >
+          {sticker.caption(petName)}
+        </p>
+      )}
+      {isThumbnail && (
+        <span
+          style={{
+            position: 'absolute',
+            bottom: 2,
+            fontSize: size * 0.22,
+            lineHeight: 1,
+          }}
+        >
+          {sticker.emoji}
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** Full-screen sticker viewer with share/download */
+export function StickerViewer({
+  sticker,
+  species,
+  emoji,
+  petName,
+  open,
+  onClose,
+}: {
+  sticker: StickerDef;
+  species: string;
+  emoji: string;
+  petName: string;
+  open: boolean;
+  onClose: () => void;
+}) {
   const stickerRef = useRef<HTMLDivElement>(null);
   const [generating, setGenerating] = useState(false);
-
-  const mood = (pet.dominantMood as MoodKey) || 'chaotic';
-  const bgColor = STICKER_BG[mood];
-  const accentColor = STICKER_ACCENT[mood];
-
-  const caption = useMemo(() => {
-    const name = pet.name || 'Pet';
-    if (rareMood && RARE_MOOD_VISUALS[rareMood]) {
-      return RARE_MOOD_VISUALS[rareMood].stickerCaption(name);
-    }
-    return MOOD_VISUALS[mood].stickerCaption(name);
-  }, [pet.name, mood, rareMood]);
-
-  const sprite = useMemo(() => getAnimalById(pet.species), [pet.species]);
+  const sprite = useMemo(() => getAnimalById(species), [species]);
+  const caption = sticker.caption(petName);
 
   const exportSticker = useCallback(async () => {
     if (!stickerRef.current) return null;
@@ -55,9 +121,9 @@ export default function PetStickerGenerator({ pet, open, onClose, rareMood }: Pe
     if (!dataUrl) return;
     const a = document.createElement('a');
     a.href = dataUrl;
-    a.download = `${pet.name || 'pet'}-sticker.png`;
+    a.download = `${petName || 'pet'}-sticker.png`;
     a.click();
-  }, [exportSticker, pet.name]);
+  }, [exportSticker, petName]);
 
   const handleShare = useCallback(async () => {
     const dataUrl = await exportSticker();
@@ -65,14 +131,14 @@ export default function PetStickerGenerator({ pet, open, onClose, rareMood }: Pe
     try {
       const res = await fetch(dataUrl);
       const blob = await res.blob();
-      const file = new File([blob], `${pet.name || 'pet'}-sticker.png`, { type: 'image/png' });
+      const file = new File([blob], `${petName || 'pet'}-sticker.png`, { type: 'image/png' });
       if (navigator.share) {
         await navigator.share({ files: [file], title: caption });
         return;
       }
     } catch { /* fallback */ }
     handleDownload();
-  }, [exportSticker, pet.name, caption, handleDownload]);
+  }, [exportSticker, petName, caption, handleDownload]);
 
   return (
     <AnimatePresence>
@@ -96,15 +162,14 @@ export default function PetStickerGenerator({ pet, open, onClose, rareMood }: Pe
               <X className="w-5 h-5" />
             </button>
 
-            {/* Sticker preview (scaled down for display) */}
             <div className="rounded-xl overflow-hidden" style={{ transform: 'scale(0.6)', transformOrigin: 'top center' }}>
               <div
                 ref={stickerRef}
                 style={{
                   width: 512,
                   height: 512,
-                  background: `radial-gradient(circle at 50% 40%, ${accentColor}30, ${bgColor})`,
-                  border: `8px solid ${accentColor}`,
+                  background: `radial-gradient(circle at 50% 40%, ${sticker.accentColor}30, ${sticker.bgColor})`,
+                  border: `8px solid ${sticker.accentColor}`,
                   borderRadius: 32,
                   display: 'flex',
                   flexDirection: 'column',
@@ -115,31 +180,17 @@ export default function PetStickerGenerator({ pet, open, onClose, rareMood }: Pe
                   imageRendering: 'pixelated',
                 }}
               >
-                {/* Ambient glow */}
-                <div style={{
-                  position: 'absolute',
-                  inset: 0,
-                  background: `radial-gradient(circle at 50% 35%, ${accentColor}20, transparent 60%)`,
-                  pointerEvents: 'none',
-                }} />
-
-                {/* Sprite */}
+                <div style={{ position: 'absolute', inset: 0, background: `radial-gradient(circle at 50% 35%, ${sticker.accentColor}20, transparent 60%)`, pointerEvents: 'none' }} />
                 <div style={{ marginBottom: 16, imageRendering: 'pixelated' }}>
-                  {sprite ? (
-                    <PixelAnimal sprite={sprite} scale={12} />
-                  ) : (
-                    <span style={{ fontSize: 200 }}>{pet.emoji}</span>
-                  )}
+                  {sprite ? <PixelAnimal sprite={sprite} scale={12} /> : <span style={{ fontSize: 200 }}>{emoji}</span>}
                 </div>
-
-                {/* Caption */}
                 <p style={{
                   fontFamily: "'JetBrains Mono', monospace",
                   fontSize: 28,
                   fontWeight: 700,
                   letterSpacing: '0.08em',
-                  color: accentColor,
-                  textShadow: `0 0 20px ${accentColor}60`,
+                  color: sticker.accentColor,
+                  textShadow: `0 0 20px ${sticker.accentColor}60`,
                   textAlign: 'center',
                   padding: '0 24px',
                   margin: 0,
@@ -147,8 +198,6 @@ export default function PetStickerGenerator({ pet, open, onClose, rareMood }: Pe
                 }}>
                   {caption}
                 </p>
-
-                {/* Branding */}
                 <p style={{
                   position: 'absolute',
                   bottom: 16,
@@ -163,35 +212,22 @@ export default function PetStickerGenerator({ pet, open, onClose, rareMood }: Pe
               </div>
             </div>
 
-            {/* Buttons */}
             <div className="flex gap-3 -mt-16">
               <button
                 onClick={handleShare}
                 disabled={generating}
                 className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-display tracking-wider"
-                style={{
-                  background: 'rgba(255,255,255,0.08)',
-                  border: `1px solid ${accentColor}50`,
-                  color: accentColor,
-                  opacity: generating ? 0.5 : 1,
-                }}
+                style={{ background: 'rgba(255,255,255,0.08)', border: `1px solid ${sticker.accentColor}50`, color: sticker.accentColor, opacity: generating ? 0.5 : 1 }}
               >
-                <Share2 className="w-3.5 h-3.5" />
-                SHARE
+                <Share2 className="w-3.5 h-3.5" /> SHARE
               </button>
               <button
                 onClick={handleDownload}
                 disabled={generating}
                 className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-display tracking-wider"
-                style={{
-                  background: 'rgba(255,255,255,0.08)',
-                  border: `1px solid ${accentColor}50`,
-                  color: accentColor,
-                  opacity: generating ? 0.5 : 1,
-                }}
+                style={{ background: 'rgba(255,255,255,0.08)', border: `1px solid ${sticker.accentColor}50`, color: sticker.accentColor, opacity: generating ? 0.5 : 1 }}
               >
-                <Download className="w-3.5 h-3.5" />
-                SAVE
+                <Download className="w-3.5 h-3.5" /> SAVE
               </button>
             </div>
           </motion.div>
