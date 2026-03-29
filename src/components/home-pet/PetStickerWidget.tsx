@@ -71,7 +71,7 @@ export default function PetStickerWidget() {
           species={pet.species}
           emoji={pet.emoji}
           rarity={pet.rarity}
-          onName={namePet}
+          onNameConfirm={namePet}
         />
       </motion.div>
     );
