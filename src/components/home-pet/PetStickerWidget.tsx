@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { Utensils, Gamepad2, Bath, Moon } from 'lucide-react';
 import { useHomePet } from './useHomePet';
 import { getSpeciesConfig } from './species-config';
-import { getCurrentSticker, ACTIVITY_STICKERS, getAllStickerDefs } from './sticker-config';
+import { getCurrentSticker, ACTIVITY_STICKERS, getAllStickerDefs, getBondRequirements } from './sticker-config';
 import type { StickerDef } from './sticker-config';
 import type { MoodKey } from './mood-config';
 import PetSticker, { StickerViewer } from './PetSticker';
