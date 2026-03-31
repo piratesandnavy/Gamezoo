@@ -1,30 +1,53 @@
 
 
-# Auto-Fullscreen on Play & Play Again
+# Fix Auto-Fullscreen on Mobile (iPhone)
 
 ## Problem
-Users must manually click the fullscreen button after starting a game. The game should automatically enter fullscreen when gameplay begins.
+The auto-fullscreen feature only listens for `Space` keydown events. On iPhone/mobile:
+- Users start games by **tapping** a button (e.g., "SLITHER", "START"), not pressing Space
+- The `autoStart` flow dispatches a synthetic Space keydown, which can be unreliable on iOS
+- The one-shot Space listener for manual starts never fires on touch devices
 
 ## Solution
-Automatically set `isFullscreen = true` in two places:
+Two changes to `src/pages/GamePage.tsx`:
 
-1. **On initial play** — in the existing `autoStart` effect (when navigating with `autoStart: true` from PLAY NOW buttons), also set `isFullscreen(true)`
-2. **On Try Again / Play Again** — pass a callback from GamePage into GameOverScreen so that when the restart button is clicked, fullscreen is also re-engaged
+### 1. Make autoStart fullscreen immediate (not dependent on Space event)
+The `setIsFullscreen(true)` call on line 310 already runs before the synthetic Space dispatch — this part should work. But add a safety `touchstart` listener as a fallback for iOS.
 
-For users who land on the game page directly (no autoStart), the game shows normally in the card. Once they interact with the start screen (press Space / click), we can detect the first game-over and auto-fullscreen on restart. Alternatively, the simplest approach: **auto-fullscreen whenever the game component mounts and the user has access** — since if they're on the page, they intend to play.
-
-### Recommended approach (simplest)
-Auto-enter fullscreen when `canAccess && GameComponent` is true and the game starts. Specifically:
-
-1. **`autoStart` effect** (line ~305): add `setIsFullscreen(true)` alongside the Space key dispatch
-2. **GameOverScreen `onRestart`** (line ~497): the `onRestart` callback already lives in GamePage — wrap it to also call `setIsFullscreen(true)` 
-3. **First manual start**: Add a small effect that listens for the first Space keydown (the universal start trigger) and sets fullscreen — so even without autoStart, pressing Space to begin enters fullscreen
+### 2. Add touch-based fullscreen trigger for manual starts
+Extend the one-shot listener (lines 323-332) to also listen for `touchstart` events on the game container. When the user taps anywhere in the game area for the first time, enter fullscreen — mirroring what Space does on desktop.
 
 ## Changes
 
 | File | Change |
 |---|---|
-| `src/pages/GamePage.tsx` | In `autoStart` effect (~line 310): add `setIsFullscreen(true)`. Wrap the `onRestart` callback passed to game components to also call `setIsFullscreen(true)`. Add a one-shot listener for Space key that sets fullscreen on first game start. |
+| `src/pages/GamePage.tsx` | In the one-shot fullscreen effect (~line 323): add a `touchstart` listener alongside the `keydown` listener. Both set `hasEnteredFullscreenRef.current = true` and call `setIsFullscreen(true)`. The touch listener should be scoped to the game card container (via ref) rather than `window` to avoid triggering on navigation taps. Also add a small delay (~100ms) so the touch doesn't conflict with the game's own start button handler. |
 
-No changes to GameOverScreen or individual game components needed — the restart callback already flows through GamePage.
+### Detail
+```tsx
+// Existing one-shot effect, extended:
+useEffect(() => {
+  const onKey = (e: KeyboardEvent) => {
+    if (e.code === "Space" && !hasEnteredFullscreenRef.current) {
+      hasEnteredFullscreenRef.current = true;
+      setIsFullscreen(true);
+    }
+  };
+  const onTouch = () => {
+    if (!hasEnteredFullscreenRef.current) {
+      hasEnteredFullscreenRef.current = true;
+      setIsFullscreen(true);
+    }
+  };
+  const container = gameCardRef.current; // existing ref for the game card
+  window.addEventListener("keydown", onKey);
+  container?.addEventListener("touchstart", onTouch, { once: true });
+  return () => {
+    window.removeEventListener("keydown", onKey);
+    container?.removeEventListener("touchstart", onTouch);
+  };
+}, [gameId]);
+```
+
+This ensures that on iPhone, the first tap inside the game area triggers fullscreen — matching the desktop Space behavior.
 
