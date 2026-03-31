@@ -492,20 +492,6 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
             className="space-y-2">
             
               <div className="flex items-center justify-center gap-2">
-                {gameData && (
-                  <ResultCard
-                    gameTitle={gameData.title}
-                    gameId={gameId}
-                    emoji={voice.icon}
-                    score={score}
-                    personalBest={personalBest}
-                    isWin={isWin}
-                    statLine={statLine}
-                    petSpecies={petSpecies}
-                    petEmoji={petEmoji}
-                    iconOnly
-                  />
-                )}
 
                 <button
                 onClick={() => {if (isWin) resetDeathStreak(gameId);onRestart();}}
