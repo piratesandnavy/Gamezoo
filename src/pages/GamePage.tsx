@@ -728,7 +728,7 @@ export default function GamePage() {
         {/* Game area — CSS-driven fullscreen / focus mode */}
         {/* Fullscreen overlay backdrop */}
         {isFullscreen && canAccess && GameComponent && (
-          <div className="fixed inset-0 z-40 bg-background/95 backdrop-blur-sm" onClick={() => setIsFullscreen(false)} />
+          <div className="fixed inset-0 z-40 bg-background/95 backdrop-blur-sm" />
         )}
 
         <div
