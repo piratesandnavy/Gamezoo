@@ -8,6 +8,20 @@ export interface StickerDef {
   emoji: string;
   bgColor: string;
   accentColor: string;
+  /** If true, renders with golden border + sparkle */
+  isSpecial?: boolean;
+}
+
+/** Bond sticker unlock requirements for tooltip display */
+export interface BondRequirement {
+  sticker: StickerDef;
+  requirement: string;
+  unlocked: boolean;
+}
+
+/** Check if a sticker ID is seasonal or bond-type */
+export function isSpecialSticker(id: string): boolean {
+  return id.startsWith('seasonal-') || id.startsWith('bond-');
 }
 
 // Activity stickers — species-aware food/toy are injected at render time
