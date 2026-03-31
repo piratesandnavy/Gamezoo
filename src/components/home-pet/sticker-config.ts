@@ -233,6 +233,7 @@ export const BOND_STICKERS: StickerDef[] = [
     emoji: '💎',
     bgColor: '#0a0a2e',
     accentColor: '#818cf8',
+    isSpecial: true,
   },
   {
     id: 'bond-legendary',
@@ -241,6 +242,7 @@ export const BOND_STICKERS: StickerDef[] = [
     emoji: '👑',
     bgColor: '#2e1a0a',
     accentColor: '#fbbf24',
+    isSpecial: true,
   },
   {
     id: 'bond-eternal',
@@ -249,6 +251,7 @@ export const BOND_STICKERS: StickerDef[] = [
     emoji: '🌌',
     bgColor: '#0a0a1a',
     accentColor: '#c084fc',
+    isSpecial: true,
   },
 ];
 
@@ -263,13 +266,31 @@ export function getActiveSeasonalStickers(): SeasonalStickerDef[] {
 /** Get bond stickers unlocked by streak/lifetime stats */
 export function getUnlockedBondStickers(bestStreak: number, totalLifetimeActions: number): StickerDef[] {
   const unlocked: StickerDef[] = [];
-  // Soulmate: 14-day best streak
   if (bestStreak >= 14) unlocked.push(BOND_STICKERS[0]);
-  // Legendary Bond: 30-day streak OR 200 total lifetime actions
   if (bestStreak >= 30 || totalLifetimeActions >= 200) unlocked.push(BOND_STICKERS[1]);
-  // Eternal: 60-day streak AND 500 lifetime actions
   if (bestStreak >= 60 && totalLifetimeActions >= 500) unlocked.push(BOND_STICKERS[2]);
   return unlocked;
+}
+
+/** Get all bond stickers with unlock status and requirement text */
+export function getBondRequirements(bestStreak: number, totalLifetimeActions: number): BondRequirement[] {
+  return [
+    {
+      sticker: BOND_STICKERS[0],
+      requirement: '14-day streak needed',
+      unlocked: bestStreak >= 14,
+    },
+    {
+      sticker: BOND_STICKERS[1],
+      requirement: '30-day streak or 200 games played',
+      unlocked: bestStreak >= 30 || totalLifetimeActions >= 200,
+    },
+    {
+      sticker: BOND_STICKERS[2],
+      requirement: '60-day streak & 500 games played',
+      unlocked: bestStreak >= 60 && totalLifetimeActions >= 500,
+    },
+  ];
 }
 
 /** Get the current "active" sticker based on pet state */
