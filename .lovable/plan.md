@@ -1,70 +1,45 @@
 
 
-# Session Persistence Strategy — Stop Forcing Re-Login
+# Loot Labyrinth — 3-Level Campaign + Monsters + Mobile D-Pad
 
-## The Problem
+## Overview
+Transform the infinite dungeon crawl into a structured 3-level campaign with escalating difficulty, patrolling monsters starting from level 2, and on-screen D-pad controls for mobile play.
 
-Users (especially Google OAuth) are repeatedly forced to log in. Root causes:
+## Changes — Single File: `src/components/games/LootLabyrinthGame.tsx`
 
-1. **Service worker cache eviction**: The PWA service worker may serve stale pages or evict `localStorage` tokens during cache updates, killing the session.
-2. **No `devOptions: { enabled: false }`**: The service worker registers even in dev/preview, potentially interfering with OAuth redirects.
-3. **Token refresh failures are silent**: If `autoRefreshToken` fails (e.g. network blip, SW interference), the user is silently logged out with no recovery attempt.
-4. **No guest/anonymous play**: Every game page currently works without auth, but profile, challenges, admin all hard-redirect to `/login`. Users who just want to *play* get funneled into auth flows unnecessarily.
-5. **`getSession()` race with `onAuthStateChange`**: The current code calls both, and if `getSession()` resolves first with no session (before the token refresh completes), `loading` goes false and the user sees logged-out state momentarily.
+### 1. Add Monster System
+- New `Monster` type: `{ x, y, dir, speed, alive, type }` with two types: **Slime** (slow, random wander) and **Ghost** (faster, chases player through walls)
+- Monsters are spawned during maze generation: 0 on level 1, 2 slimes on level 2, 2 slimes + 2 ghosts on level 3
+- Movement: Slimes move every ~20 ticks in a random valid direction; Ghosts move every ~12 ticks toward the player (Manhattan pathfinding)
+- Collision: Player touching a monster loses 1 HP and the monster despawns (or player is knocked back)
+- Rendering: Slimes = green blob, Ghosts = purple translucent shape
 
-## Proposed Strategies (Ranked by Impact)
+### 2. 3-Level Structure with Victory
+- Cap the game at 3 floors. Reaching the exit on floor 3 triggers a **victory** state
+- Level scaling:
+  - **Floor 1**: 2 keys, 2 chests, 3 spikes, 0 monsters — tutorial floor
+  - **Floor 2**: 3 keys, 3 chests, 5 spikes, 2 slimes — introduce danger
+  - **Floor 3**: 4 keys, 4 chests, 7 spikes, 2 slimes + 2 ghosts — full challenge
+- Add a `won` state alongside `gameOver`; show a victory screen with final score and "PLAY AGAIN" button
+- Between-floor transition: brief "Floor X" text flash before the new maze renders
 
-### Strategy 1: Fix the Auth Listener Race Condition
-**File**: `src/lib/auth-context.tsx`
+### 3. On-Screen D-Pad Controls
+- Add a 3×3 grid D-pad below the canvas (same pattern as Snake game: `max-w-[220px]`, `p-4`, `text-xl` buttons)
+- Each button simulates adding the corresponding arrow key to `keysRef.current` on `pointerdown` and removing on `pointerup`/`pointerleave`
+- Hidden when game is over or not started
+- Canvas gets `touch-none` class to prevent scrolling conflicts
 
-- Remove the separate `getSession()` call. Let `onAuthStateChange` be the single source of truth — it fires `INITIAL_SESSION` on mount, which already covers the initial load.
-- This prevents the race where `getSession()` returns null before a token refresh completes.
+### 4. Use GameOverScreen
+- Import and use the platform-standard `GameOverScreen` component for the death state, with `gameId="loot-labyrinth"` and a stat line showing floor reached and keys collected
 
-### Strategy 2: Add Session Recovery on Failure
-**File**: `src/lib/auth-context.tsx`
+## Technical Details
 
-- When `onAuthStateChange` fires with no session, don't immediately clear the user. Instead, attempt one `getSession()` retry after a short delay (e.g. 1s) to recover from transient network failures.
-- Only clear user state if the retry also returns no session.
-
-### Strategy 3: Harden PWA Service Worker Config
-**File**: `vite.config.ts`
-
-- Add `devOptions: { enabled: false }` to prevent SW in dev/preview.
-- Add `runtimeCaching` rule to **never cache** Supabase auth endpoints (`*/auth/v1/*`), so token refresh calls always hit the network.
-- This prevents the SW from serving stale/cached auth responses.
-
-### Strategy 4: Cache User Profile Locally for Instant Load
-**File**: `src/lib/auth-context.tsx`
-
-- On successful profile fetch, save the profile to `localStorage` (`gamezoo_cached_profile`).
-- On mount, immediately hydrate from the cache so the user sees their logged-in state instantly, while the real session check runs in the background.
-- If the background check fails (expired session), then clear cache and redirect.
-- This eliminates the "flash of logged-out state" that makes users think they're not logged in.
-
-### Strategy 5: Reduce Auth Gates — Let Users Play Without Login
-**Files**: `src/pages/GamePage.tsx`, `src/components/games/GameOverScreen.tsx`
-
-- Games already work without auth. But the game-over screen's score-saving and challenge features silently fail.
-- Instead of blocking: show a subtle "Sign in to save your score" prompt on the game-over screen for unauthenticated users, rather than requiring login upfront.
-- This means users who installed the PWA can just play — auth is optional and additive.
-
-### Strategy 6: Extend Token Lifetime via Auth Settings
-**Backend config**
-
-- Use the `cloud--configure_auth` tool to increase the JWT expiry and refresh token lifetime. Default Supabase JWT expiry is 1 hour. Extending to 7 days (or longer) means fewer refresh cycles and fewer chances for silent logout.
-- Refresh token reuse interval can also be extended.
-
-## Implementation Summary
-
-| # | What | Effort | Impact |
-|---|------|--------|--------|
-| 1 | Fix auth listener race | Small | High — eliminates false logouts |
-| 2 | Retry session on failure | Small | High — recovers from network blips |
-| 3 | Harden SW caching | Small | High — stops SW from killing auth |
-| 4 | Cache profile in localStorage | Medium | Medium — instant perceived login |
-| 5 | Remove auth gates for games | Medium | High — reduces login friction |
-| 6 | Extend token lifetime | Small | Medium — fewer refresh failures |
-
-## Recommended Order
-Implement 1 → 3 → 2 → 4 → 6 → 5. The first three alone should eliminate the majority of complaints.
+| Aspect | Detail |
+|--------|--------|
+| Monster AI tick | Slime: every 20 frames, random adjacent floor cell. Ghost: every 12 frames, picks direction minimizing distance to player, can pass through walls |
+| Monster rendering | Slime: green circle with eyes. Ghost: purple semi-transparent arc + eyes |
+| Monster collision | Checked each frame after player moves; costs 1 HP, monster removed |
+| D-pad input | `onPointerDown` adds key to `keysRef`, `onPointerUp`/`onPointerLeave` removes it — reuses existing key-polling loop |
+| Victory | Floor 3 exit → `won=true`, bonus score `+500`, show victory screen |
+| Floor transition | Set a `flashText` state for 60 frames showing "FLOOR 2" / "FLOOR 3" centered on canvas |
 
