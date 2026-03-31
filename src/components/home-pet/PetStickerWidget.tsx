@@ -293,9 +293,11 @@ export default function PetStickerWidget() {
           </div>
 
           {/* Caption */}
-      <p className="text-center text-xs text-muted-foreground font-display tracking-wider">
-        {activeSticker.caption(name)}
-      </p>
+          <p className="text-center text-xs text-muted-foreground font-display tracking-wider">
+            {activeSticker.caption(name)}
+          </p>
+        </>
+      )}
 
       {/* Four action buttons */}
       <div className="flex justify-center gap-3">
