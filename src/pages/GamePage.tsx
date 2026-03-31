@@ -844,7 +844,7 @@ export default function GamePage() {
 
         {/* Admin Controls */}
         {isAdmin && (
-          <AdminGameSection gameId={gameId!} gameTitle={game.title} isGameHidden={isGameHidden} toggleHideMutation={toggleHideMutation} />
+          <AdminGameSection gameId={gameId!} gameTitle={game.title} isGameHidden={isGameHidden} toggleHideMutation={toggleHideMutation} isGameFeatured={isGameFeatured} toggleFeatureMutation={toggleFeatureMutation} />
         )}
       </div>
 
