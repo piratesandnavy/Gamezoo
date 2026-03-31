@@ -493,14 +493,11 @@ export default function LootLabyrinthGame({ onGameOver }: GameComponentProps) {
       )}
 
       {won && (
-        <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-center space-y-3">
+        <div className="space-y-2 text-center">
           <p className="font-display text-2xl text-neon-green">🏆 LABYRINTH CONQUERED!</p>
-          <p className="text-muted-foreground text-sm">All {MAX_FLOORS} floors cleared</p>
-          <p className="font-display text-lg text-foreground">Score: {score}</p>
-          <button onClick={reset} className="px-6 py-2 bg-primary text-primary-foreground rounded-lg font-display">
-            PLAY AGAIN
-          </button>
-        </motion.div>
+          <p className="text-xs text-muted-foreground">All {MAX_FLOORS} floors cleared</p>
+          <GameOverScreen gameId="loot-labyrinth" score={score} onRestart={reset} />
+        </div>
       )}
 
       {gameOver && !won && (
