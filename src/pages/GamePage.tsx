@@ -294,6 +294,14 @@ export default function GamePage() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
   const [isFullscreen, setIsFullscreen] = useState(false);
+  // Tablets get mobile-style fullscreen (edge-to-edge, no sidebar)
+  const [isMobileFullscreen, setIsMobileFullscreen] = React.useState(false);
+  React.useEffect(() => {
+    const check = () => setIsMobileFullscreen(window.innerWidth < 1024);
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
   const { shakeClass } = useScreenShake();
   const [resolvedChallenge, setResolvedChallenge] = useState<ResolvedChallenge | null>(null);
 
@@ -736,7 +744,7 @@ export default function GamePage() {
                 <button
                   onClick={() => setIsFullscreen(false)}
                   className={`absolute z-[55] pointer-events-auto p-2 rounded-lg bg-muted/80 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors shadow-lg backdrop-blur-sm ${
-                    isMobile ? "top-14 right-3" : "top-0 -right-12"
+                    isMobileFullscreen ? "top-14 right-3" : "top-0 -right-12"
                   }`}
                   title="Exit Fullscreen"
                 >
@@ -748,7 +756,7 @@ export default function GamePage() {
                 animate={{ opacity: 1, y: 0 }}
                 className={`${shakeClass} ${
                   isFullscreen && canAccess && GameComponent
-                    ? isMobile
+                    ? isMobileFullscreen
                       ? "h-full w-full rounded-none overflow-hidden flex flex-col relative bg-background"
                       : "h-[calc(100vh-2rem)] w-auto aspect-square max-w-full rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
                     : "flex-1 min-h-0 rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
@@ -790,7 +798,7 @@ export default function GamePage() {
           </div>
 
           {/* Desktop sidebar in fullscreen mode */}
-          {isFullscreen && !isMobile && canAccess && GameComponent && (
+          {isFullscreen && !isMobileFullscreen && canAccess && GameComponent && (
             <div className="flex-1 min-w-0 flex flex-col gap-3 p-4 items-center justify-center overflow-y-auto pointer-events-auto max-w-sm mx-auto">
               <div className="rounded-xl gradient-card neon-border p-4 pt-8 text-center space-y-3 relative w-full">
                 <span className="text-4xl absolute -top-6 left-1/2 -translate-x-1/2">{game.emoji}</span>
