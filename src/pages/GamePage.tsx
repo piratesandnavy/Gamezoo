@@ -798,7 +798,7 @@ export default function GamePage() {
           </div>
 
           {/* Desktop sidebar in fullscreen mode */}
-          {isFullscreen && !isMobile && canAccess && GameComponent && (
+          {isFullscreen && !isMobileFullscreen && canAccess && GameComponent && (
             <div className="flex-1 min-w-0 flex flex-col gap-3 p-4 items-center justify-center overflow-y-auto pointer-events-auto max-w-sm mx-auto">
               <div className="rounded-xl gradient-card neon-border p-4 pt-8 text-center space-y-3 relative w-full">
                 <span className="text-4xl absolute -top-6 left-1/2 -translate-x-1/2">{game.emoji}</span>
