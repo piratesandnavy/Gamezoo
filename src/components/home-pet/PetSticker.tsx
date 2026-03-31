@@ -1,43 +1,68 @@
 import { useRef, useState, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toPng } from 'html-to-image';
-import { X, Download, Share2 } from 'lucide-react';
+import { X, Download, Share2, Lock } from 'lucide-react';
 import PixelAnimal from '@/components/collectibles/PixelAnimal';
 import { getAnimalById } from '@/lib/pixel-animals';
 import type { StickerDef } from './sticker-config';
+import { isSpecialSticker } from './sticker-config';
 
 interface PetStickerProps {
   sticker: StickerDef;
   species: string;
   emoji: string;
   petName: string;
-  /** Thumbnail mode (e.g. 64px) vs full-size (512px) */
   size?: number;
   onClick?: () => void;
+  /** If true, render as locked/greyed-out with a lock icon */
+  locked?: boolean;
+  /** Tooltip text for locked stickers */
+  lockTooltip?: string;
 }
 
-export default function PetSticker({ sticker, species, emoji, petName, size = 64, onClick }: PetStickerProps) {
+const GOLD = '#fbbf24';
+const GOLD_GLOW = '0 0 8px rgba(251,191,36,0.6), 0 0 16px rgba(251,191,36,0.3)';
+
+export default function PetSticker({ sticker, species, emoji, petName, size = 64, onClick, locked, lockTooltip }: PetStickerProps) {
   const sprite = useMemo(() => getAnimalById(species), [species]);
   const isThumbnail = size <= 80;
   const scale = isThumbnail ? 1.5 : Math.max(1, Math.round((size * 0.6) / 32));
+  const special = sticker.isSpecial || isSpecialSticker(sticker.id);
 
   return (
     <div
-      onClick={onClick}
-      className={`relative overflow-hidden flex-shrink-0 ${onClick ? 'cursor-pointer hover:scale-105 transition-transform' : ''}`}
+      onClick={locked ? undefined : onClick}
+      title={locked ? lockTooltip : undefined}
+      className={`relative overflow-hidden flex-shrink-0 group ${
+        locked ? 'cursor-default' : onClick ? 'cursor-pointer hover:scale-105 transition-transform' : ''
+      }`}
       style={{
         width: size,
         height: size,
         borderRadius: isThumbnail ? 12 : 24,
-        background: `radial-gradient(circle at 50% 40%, ${sticker.accentColor}30, ${sticker.bgColor})`,
-        border: `${isThumbnail ? 2 : 6}px solid ${sticker.accentColor}60`,
+        background: locked
+          ? 'rgba(30,30,40,0.8)'
+          : `radial-gradient(circle at 50% 40%, ${sticker.accentColor}30, ${sticker.bgColor})`,
+        border: special && !locked
+          ? `${isThumbnail ? 2 : 6}px solid ${GOLD}`
+          : `${isThumbnail ? 2 : 6}px solid ${locked ? 'rgba(100,100,120,0.3)' : `${sticker.accentColor}60`}`,
+        boxShadow: special && !locked ? GOLD_GLOW : undefined,
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
         imageRendering: 'pixelated' as any,
+        filter: locked ? 'grayscale(1) brightness(0.4)' : undefined,
+        opacity: locked ? 0.6 : 1,
       }}
     >
+      {/* Sparkle overlay for special stickers */}
+      {special && !locked && (
+        <div className="absolute inset-0 pointer-events-none overflow-hidden" style={{ borderRadius: 'inherit' }}>
+          <div className="sticker-sparkle" />
+        </div>
+      )}
+
       <div style={{ imageRendering: 'pixelated' as any }}>
         {sprite ? (
           <PixelAnimal sprite={sprite} scale={scale} />
@@ -73,6 +98,18 @@ export default function PetSticker({ sticker, species, emoji, petName, size = 64
         >
           {sticker.emoji}
         </span>
+      )}
+      {/* Lock icon overlay */}
+      {locked && (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <Lock className="w-4 h-4 text-muted-foreground/60" />
+        </div>
+      )}
+      {/* Tooltip on hover for locked */}
+      {locked && lockTooltip && (
+        <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-background/90 border border-border/50 text-[9px] text-muted-foreground px-2 py-1 rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10 font-display tracking-wider">
+          {lockTooltip}
+        </div>
       )}
     </div>
   );
