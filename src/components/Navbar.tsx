@@ -158,11 +158,18 @@ export default function Navbar() {
               )}
             </>
           ) : (
-            <Link to="/login">
-              <Button size="sm" className="font-display text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan">
-                SIGN IN
-              </Button>
-            </Link>
+            <>
+              {isGamePage && (
+                <Button variant="ghost" size="icon" onClick={() => window.dispatchEvent(new CustomEvent("navbar-fullscreen-toggle"))} className="h-8 w-8 text-muted-foreground hover:text-foreground" title={gameFullscreen ? "Exit Fullscreen" : "Fullscreen"}>
+                  {gameFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+                </Button>
+              )}
+              <Link to="/login">
+                <Button size="sm" className="font-display text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan">
+                  SIGN IN
+                </Button>
+              </Link>
+            </>
           )}
         </div>
       </div>
