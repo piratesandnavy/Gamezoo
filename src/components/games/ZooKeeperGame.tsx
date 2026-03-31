@@ -443,8 +443,9 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
   };
 
   /* ── Shelter state ── */
-  const [showShelter, setShowShelter] = useState(false);
+   const [showShelter, setShowShelter] = useState(false);
   const [shelterResidents, setShelterResidents] = useState<{ id: string; species: string; emoji: string; name: string | null; rarity: string; reason: string; original_owner_id: string }[]>([]);
+  const [visitingPet, setVisitingPet] = useState<{ id: string; species: string; emoji: string; name: string | null; rarity: string; reason: string; original_owner_id: string } | null>(null);
 
   const loadShelter = useCallback(async () => {
     const { data } = await supabase
