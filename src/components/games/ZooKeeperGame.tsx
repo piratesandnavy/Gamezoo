@@ -560,6 +560,73 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
           </AnimatePresence>
         </div>
 
+        {/* Visit reunion overlay */}
+        <AnimatePresence>
+          {visitingPet && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
+              onClick={() => setVisitingPet(null)}
+            >
+              <motion.div
+                initial={{ scale: 0.7, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.7, opacity: 0 }}
+                transition={{ type: 'spring', stiffness: 260, damping: 20 }}
+                className="relative flex flex-col items-center gap-4 rounded-2xl border border-primary/30 bg-card p-8 shadow-xl max-w-xs mx-4"
+                onClick={e => e.stopPropagation()}
+              >
+                <motion.span
+                  className="text-6xl"
+                  animate={{ y: [0, -14, 0] }}
+                  transition={{ duration: 0.6, repeat: Infinity, repeatDelay: 0.8 }}
+                >
+                  {visitingPet.emoji}
+                </motion.span>
+
+                <div className="absolute top-4 left-1/2 -translate-x-1/2 flex gap-2 pointer-events-none">
+                  {['❤️', '💖', '💕'].map((h, i) => (
+                    <motion.span
+                      key={i}
+                      className="text-lg"
+                      initial={{ opacity: 0, y: 0 }}
+                      animate={{ opacity: [0, 1, 1, 0], y: -30 }}
+                      transition={{ duration: 2, delay: i * 0.4, repeat: Infinity }}
+                    >
+                      {h}
+                    </motion.span>
+                  ))}
+                </div>
+
+                <p className="font-display text-sm tracking-wider text-foreground text-center">
+                  <span className="text-primary font-bold">{visitingPet.name || visitingPet.species}</span>
+                  {' '}recognizes you!
+                </p>
+                <p className="text-xs text-muted-foreground text-center">
+                  Your pet is so happy to see you! 🥹
+                </p>
+
+                <motion.div
+                  className="text-2xl"
+                  animate={{ scale: [1, 1.2, 1] }}
+                  transition={{ duration: 1.5, repeat: Infinity }}
+                >
+                  🤗
+                </motion.div>
+
+                <button
+                  onClick={() => setVisitingPet(null)}
+                  className="mt-2 px-4 py-1.5 rounded-lg bg-primary/10 text-primary text-xs font-display tracking-wider hover:bg-primary/20 transition-colors"
+                >
+                  Say goodbye 👋
+                </button>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         {/* Accessory Shop */}
         {user && (
           <div className="w-full">
