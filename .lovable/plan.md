@@ -1,37 +1,48 @@
 
 
-# Fix Challenge URLs and QR Codes — Use `www.gamezoo.app`
+# Streamline "Share the Fun" → "Challenge a Friend"
 
-## Problems Found
+## Current State
+The `ShareButton` component is an expandable card titled "SHARE THE FUN" containing:
+1. Description text
+2. Copy Link button + Share button + QR code
+3. A "CHALLENGE A FRIEND" button at the bottom
 
-1. **Edge function `challenge-share` hardcodes `gamezoo.lovable.app`** (line 51) — the redirect URL for humans and the `og:url` both point to the old Lovable subdomain instead of `www.gamezoo.app`
-2. **Edge function `challenge-og-image` hardcodes `gamezoo.lovable.app`** (line 138) — the branding text in the SVG scorecard
-3. **Profile.tsx invite links hardcode `gamezoo.lovable.app`** (lines 747, 751, 769, 782, 794, 805) — all invite/referral links use the old domain
-4. **LegalDialog.tsx references `gamezoo.lovable.app`** — legal text mentions the old domain
-5. **`www.gamezoo.app` vs `gamezoo.app`**: Both work (Cloudflare serves both). Using `www.gamezoo.app` is fine since the SSL cert is for `www.gamezoo.app`.
+Clicking "CHALLENGE A FRIEND" opens a **separate fullscreen modal** (`ChallengeButton`) with:
+- Trash talk input + 5 preset chips
+- Fun wager label input + 4 preset chips
+- Gem wager grid (8 options across 2 rows)
+- "How it works" explainer box
+- Create button
 
-**Login issue**: The challenge landing page itself does NOT require login (confirmed via browser test). The "login required" issue was likely caused by sharing the `gamezoo.lovable.app` preview URL, which requires Lovable workspace access. Once all URLs point to `www.gamezoo.app`, this problem goes away.
+**Problem**: Two layers of UI. The expandable card is redundant — its only real purpose is hosting the challenge button. The challenge modal itself is crowded with too many options presented simultaneously.
 
-## Changes
+## Proposed Redesign
 
-### 1. `supabase/functions/challenge-share/index.ts`
-- Line 51: Change `https://gamezoo.lovable.app` → `https://www.gamezoo.app`
+### 1. Replace `ShareButton` card with a single "CHALLENGE A FRIEND" button
+Remove the expandable "SHARE THE FUN" card entirely. Replace it with just the `ChallengeButton` (full-width variant). The copy-link and native-share functionality moves into the post-creation success screen (which already has copy + share + QR).
 
-### 2. `supabase/functions/challenge-og-image/index.ts`
-- Line 138: Change `gamezoo.lovable.app` → `www.gamezoo.app`
+### 2. Simplify the challenge modal — two-step flow
+Instead of showing everything at once, use a streamlined 2-step flow:
 
-### 3. `src/pages/Profile.tsx`
-- Replace all `gamezoo.lovable.app` references with `www.gamezoo.app` (lines 747, 751, 769, 782, 794, 805)
-- QR code on line 805 already uses the URL variable, so fixing the URL string fixes the QR
+**Step 1 — Set the stakes** (primary screen)
+- Header: ⚔️ 1v1 CHALLENGE / game title / your score
+- Gem wager selector (keep the grid, reduce to 6 options: 10, 25, 50, 100, 1K, 10K)
+- Big CTA: "CREATE CHALLENGE ⚔️"
+- Small "Add trash talk or fun wager →" text link to reveal optional fields
 
-### 4. `src/components/LegalDialog.tsx`
-- Replace all `gamezoo.lovable.app` references with `www.gamezoo.app`
+**Step 2 — Share** (after creation, same as current success screen)
+- QR code + copy + share + done
 
-### 5. `src/components/ChallengeButton.tsx`
-- No change needed. It uses `window.location.origin` which correctly returns `https://www.gamezoo.app` on the published site. The QR code on line 340 uses `challengeLink` which is already set from `window.location.origin`.
+The trash talk + wager label fields become an **optional expandable section** in Step 1, collapsed by default. Most users won't use them, and they add visual noise.
 
-### 6. `src/components/ShareButton.tsx`
-- No change needed. QR code uses `shareUrl` which is built from `window.location.origin`.
+### 3. Remove the 1M gem wager option
+Nobody has 1M gems. Keep wagers realistic: 10, 25, 50, 100, 1K, 10K.
 
-All changes are simple string replacements. No logic changes.
+## Files Changed
+
+| File | Change |
+|---|---|
+| `src/components/ShareButton.tsx` | Gut the expandable card. Render only `<ChallengeButton>` with a copy-link fallback for non-authenticated users |
+| `src/components/ChallengeButton.tsx` | Collapse trash talk + wager label into an optional expandable section. Trim wager options from 8 → 6. Remove "HOW IT WORKS" box (the CTA label itself explains enough) |
 
