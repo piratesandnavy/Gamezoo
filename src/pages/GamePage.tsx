@@ -762,7 +762,7 @@ export default function GamePage() {
                   isFullscreen && canAccess && GameComponent
                     ? isMobileFullscreen
                       ? "h-full w-full rounded-none overflow-hidden flex flex-col relative bg-background"
-                      : "h-[calc(100vh-2rem)] w-auto aspect-square max-w-full rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
+                      : "h-[calc(100vh-6rem)] w-auto aspect-square max-w-full rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
                     : "flex-1 min-h-0 rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
                 }`}
               >
