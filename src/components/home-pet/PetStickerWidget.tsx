@@ -91,8 +91,8 @@ export default function PetStickerWidget() {
       );
 
   // Gallery: all seen stickers (include bond/seasonal)
-  const totalLifetime = (pet.feedLifetime || 0) + (pet.playLifetime || 0) + (pet.batheLifetime || 0) + (pet.restLifetime || 0);
-  const allDefs = getAllStickerDefs(pet.bestStreak || 0, totalLifetime);
+  // Use gamesPlayedCount as proxy for total lifetime actions
+  const allDefs = getAllStickerDefs(pet.bestStreak || 0, pet.gamesPlayedCount || 0);
   const galleryStickers = allDefs.filter((s) => seenIds.has(s.id));
 
   const isDormant = pet.stage === 'dormant';
