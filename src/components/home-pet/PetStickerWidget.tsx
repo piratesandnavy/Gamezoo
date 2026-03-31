@@ -74,8 +74,13 @@ export default function PetStickerWidget() {
     setTimeout(() => setActiveActivity(null), 3000);
   }, [pet, interactStat, seenIds]);
 
-  const handleDonate = useCallback(async () => {
+  const handleDonate = useCallback(() => {
     setShowDonateConfirm(false);
+    setShowDonationFarewell(true);
+  }, []);
+
+  const handleFarewellComplete = useCallback(async () => {
+    setShowDonationFarewell(false);
     await donatePet();
   }, [donatePet]);
 
