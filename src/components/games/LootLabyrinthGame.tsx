@@ -6,9 +6,9 @@ import { playGameOver, playHit, playScore } from "@/lib/game-sounds";
 import GameOverScreen from "./GameOverScreen";
 import ControlHint from "./ControlHint";
 
-const W = 480, H = 360;
+const W = 640, H = 480;
 const TILE = 20;
-const COLS = 23, ROWS = 17;
+const COLS = 31, ROWS = 23;
 
 type Cell = "wall" | "floor" | "key" | "door" | "chest" | "spike" | "exit";
 type MonsterType = "slime" | "ghost";
@@ -26,61 +26,151 @@ interface LevelConfig {
 }
 
 const LEVEL_CONFIGS: LevelConfig[] = [
-  { keys: 2, chests: 2, spikes: 3, slimes: 0, ghosts: 0 },  // Floor 1
-  { keys: 3, chests: 3, spikes: 5, slimes: 2, ghosts: 0 },  // Floor 2
-  { keys: 4, chests: 4, spikes: 7, slimes: 2, ghosts: 2 },  // Floor 3
+  { keys: 3, chests: 3, spikes: 4, slimes: 0, ghosts: 0 },
+  { keys: 4, chests: 4, spikes: 6, slimes: 2, ghosts: 0 },
+  { keys: 5, chests: 5, spikes: 9, slimes: 2, ghosts: 2 },
 ];
 
 const MAX_FLOORS = 3;
 
-function generateMaze(levelIdx: number): { grid: Cell[][]; monsters: Monster[] } {
-  const cfg = LEVEL_CONFIGS[Math.min(levelIdx, LEVEL_CONFIGS.length - 1)];
-  const grid: Cell[][] = Array.from({ length: ROWS }, () => Array(COLS).fill("wall"));
+// BFS reachability check from a start position, optionally treating doors as walls
+function bfs(grid: Cell[][], startY: number, startX: number, passDoors: boolean): boolean[][] {
   const visited = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
-
-  function carve(y: number, x: number) {
-    visited[y][x] = true;
-    grid[y][x] = "floor";
-    const dirs = [[0, 2], [0, -2], [2, 0], [-2, 0]].sort(() => Math.random() - 0.5);
-    for (const [dy, dx] of dirs) {
+  const queue: [number, number][] = [[startY, startX]];
+  visited[startY][startX] = true;
+  while (queue.length > 0) {
+    const [y, x] = queue.shift()!;
+    for (const [dy, dx] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
       const ny = y + dy, nx = x + dx;
-      if (ny > 0 && ny < ROWS - 1 && nx > 0 && nx < COLS - 1 && !visited[ny][nx]) {
-        grid[y + dy / 2][x + dx / 2] = "floor";
-        carve(ny, nx);
-      }
+      if (ny < 0 || ny >= ROWS || nx < 0 || nx >= COLS) continue;
+      if (visited[ny][nx]) continue;
+      const cell = grid[ny][nx];
+      if (cell === "wall") continue;
+      if (cell === "door" && !passDoors) continue;
+      visited[ny][nx] = true;
+      queue.push([ny, nx]);
     }
   }
-  carve(1, 1);
+  return visited;
+}
 
-  const floors: [number, number][] = [];
-  for (let y = 0; y < ROWS; y++)
-    for (let x = 0; x < COLS; x++)
-      if (grid[y][x] === "floor" && !(y === 1 && x === 1)) floors.push([y, x]);
-  floors.sort(() => Math.random() - 0.5);
+function generateMaze(levelIdx: number): { grid: Cell[][]; monsters: Monster[] } {
+  const cfg = LEVEL_CONFIGS[Math.min(levelIdx, LEVEL_CONFIGS.length - 1)];
 
-  let placed = 0;
-  for (let i = 0; i < cfg.keys && placed < floors.length; i++) { const [y, x] = floors[placed++]; grid[y][x] = "key"; }
-  for (let i = 0; i < cfg.chests && placed < floors.length; i++) { const [y, x] = floors[placed++]; grid[y][x] = "chest"; }
-  for (let i = 0; i < cfg.spikes && placed < floors.length; i++) { const [y, x] = floors[placed++]; grid[y][x] = "spike"; }
-  for (let i = 0; i < 2 + levelIdx && placed < floors.length; i++) { const [y, x] = floors[placed++]; grid[y][x] = "door"; }
+  for (let attempt = 0; attempt < 50; attempt++) {
+    const grid: Cell[][] = Array.from({ length: ROWS }, () => Array(COLS).fill("wall") as Cell[]);
+    const visited = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
 
-  // exit far from start
-  const far = floors.filter(([y, x]) => Math.abs(y - 1) + Math.abs(x - 1) > ROWS / 2 + COLS / 2);
-  if (far.length > 0) { const [y, x] = far[0]; grid[y][x] = "exit"; }
-  else if (placed < floors.length) { const [y, x] = floors[floors.length - 1]; grid[y][x] = "exit"; }
+    function carve(y: number, x: number) {
+      visited[y][x] = true;
+      grid[y][x] = "floor";
+      const dirs = [[0, 2], [0, -2], [2, 0], [-2, 0]].sort(() => Math.random() - 0.5);
+      for (const [dy, dx] of dirs) {
+        const ny = y + dy, nx = x + dx;
+        if (ny > 0 && ny < ROWS - 1 && nx > 0 && nx < COLS - 1 && !visited[ny][nx]) {
+          grid[y + dy / 2][x + dx / 2] = "floor";
+          carve(ny, nx);
+        }
+      }
+    }
+    carve(1, 1);
 
-  // spawn monsters on remaining floor tiles
-  const monsters: Monster[] = [];
-  const monsterFloors = floors.slice(placed).filter(([y, x]) => grid[y][x] === "floor" && (Math.abs(y - 1) + Math.abs(x - 1)) > 6);
-  let mi = 0;
-  for (let i = 0; i < cfg.slimes && mi < monsterFloors.length; i++, mi++) {
-    monsters.push({ x: monsterFloors[mi][1], y: monsterFloors[mi][0], type: "slime", alive: true, moveTick: 0 });
+    const floors: [number, number][] = [];
+    for (let y = 0; y < ROWS; y++)
+      for (let x = 0; x < COLS; x++)
+        if (grid[y][x] === "floor" && !(y === 1 && x === 1)) floors.push([y, x]);
+    floors.sort(() => Math.random() - 0.5);
+
+    // Place exit far from start first
+    const exitCandidates = floors.filter(([y, x]) => Math.abs(y - 1) + Math.abs(x - 1) > (ROWS + COLS) / 2);
+    let exitPos: [number, number] | null = null;
+    if (exitCandidates.length > 0) {
+      exitPos = exitCandidates[0];
+    } else {
+      // fallback: farthest floor tile
+      let maxDist = 0;
+      for (const [y, x] of floors) {
+        const d = Math.abs(y - 1) + Math.abs(x - 1);
+        if (d > maxDist) { maxDist = d; exitPos = [y, x]; }
+      }
+    }
+    if (!exitPos) continue;
+    grid[exitPos[0]][exitPos[1]] = "exit";
+
+    // Remove exit from floor pool
+    const remaining = floors.filter(([y, x]) => !(y === exitPos![0] && x === exitPos![1]));
+
+    // Smart door placement: prefer corridor bottlenecks
+    const doorCount = 2 + levelIdx;
+    const bottlenecks: [number, number][] = [];
+    for (const [y, x] of remaining) {
+      if (grid[y][x] !== "floor") continue;
+      const h = (grid[y]?.[x - 1] === "floor" || grid[y]?.[x - 1] === "key" || grid[y]?.[x - 1] === "chest") &&
+                (grid[y]?.[x + 1] === "floor" || grid[y]?.[x + 1] === "key" || grid[y]?.[x + 1] === "chest") &&
+                grid[y - 1]?.[x] === "wall" && grid[y + 1]?.[x] === "wall";
+      const v = (grid[y - 1]?.[x] === "floor" || grid[y - 1]?.[x] === "key" || grid[y - 1]?.[x] === "chest") &&
+                (grid[y + 1]?.[x] === "floor" || grid[y + 1]?.[x] === "key" || grid[y + 1]?.[x] === "chest") &&
+                grid[y]?.[x - 1] === "wall" && grid[y]?.[x + 1] === "wall";
+      if (h || v) bottlenecks.push([y, x]);
+    }
+    bottlenecks.sort(() => Math.random() - 0.5);
+
+    let placed = 0;
+    // Place doors from bottlenecks first
+    for (let i = 0; i < Math.min(doorCount, bottlenecks.length); i++) {
+      const [y, x] = bottlenecks[i];
+      if (grid[y][x] === "floor") { grid[y][x] = "door"; placed++; }
+    }
+    // Fallback: random floor tiles for remaining doors
+    let fi = 0;
+    while (placed < doorCount && fi < remaining.length) {
+      const [y, x] = remaining[fi++];
+      if (grid[y][x] === "floor") { grid[y][x] = "door"; placed++; }
+    }
+
+    // Place keys, chests, spikes on remaining floor tiles
+    const itemFloors = remaining.filter(([y, x]) => grid[y][x] === "floor");
+    itemFloors.sort(() => Math.random() - 0.5);
+    let ip = 0;
+    for (let i = 0; i < cfg.keys && ip < itemFloors.length; i++) { const [y, x] = itemFloors[ip++]; grid[y][x] = "key"; }
+    for (let i = 0; i < cfg.chests && ip < itemFloors.length; i++) { const [y, x] = itemFloors[ip++]; grid[y][x] = "chest"; }
+    for (let i = 0; i < cfg.spikes && ip < itemFloors.length; i++) { const [y, x] = itemFloors[ip++]; grid[y][x] = "spike"; }
+
+    // ── Winnability validation ──
+    // Pass 1: BFS ignoring doors — all keys must be reachable
+    const reachNoDoor = bfs(grid, 1, 1, false);
+    // Pass 2: BFS with doors passable — exit must be reachable
+    const reachWithDoor = bfs(grid, 1, 1, true);
+
+    let allKeysReachable = true;
+    for (let y = 0; y < ROWS; y++)
+      for (let x = 0; x < COLS; x++)
+        if (grid[y][x] === "key" && !reachNoDoor[y][x]) allKeysReachable = false;
+
+    if (!allKeysReachable || !reachWithDoor[exitPos[0]][exitPos[1]]) continue; // re-roll
+
+    // Spawn monsters on floor tiles far from start
+    const monsters: Monster[] = [];
+    const monsterFloors = itemFloors.slice(ip).filter(([y, x]) => grid[y][x] === "floor" && (Math.abs(y - 1) + Math.abs(x - 1)) > 8);
+    let mi = 0;
+    for (let i = 0; i < cfg.slimes && mi < monsterFloors.length; i++, mi++) {
+      monsters.push({ x: monsterFloors[mi][1], y: monsterFloors[mi][0], type: "slime", alive: true, moveTick: 0 });
+    }
+    for (let i = 0; i < cfg.ghosts && mi < monsterFloors.length; i++, mi++) {
+      monsters.push({ x: monsterFloors[mi][1], y: monsterFloors[mi][0], type: "ghost", alive: true, moveTick: 0 });
+    }
+
+    return { grid, monsters };
   }
-  for (let i = 0; i < cfg.ghosts && mi < monsterFloors.length; i++, mi++) {
-    monsters.push({ x: monsterFloors[mi][1], y: monsterFloors[mi][0], type: "ghost", alive: true, moveTick: 0 });
-  }
 
-  return { grid, monsters };
+  // Fallback: open room (should never happen)
+  const grid: Cell[][] = Array.from({ length: ROWS }, (_, y) =>
+    Array.from({ length: COLS }, (_, x) =>
+      y === 0 || y === ROWS - 1 || x === 0 || x === COLS - 1 ? "wall" as Cell : "floor" as Cell
+    )
+  );
+  grid[ROWS - 2][COLS - 2] = "exit";
+  return { grid, monsters: [] };
 }
 
 export default function LootLabyrinthGame({ onGameOver }: GameComponentProps) {
@@ -106,7 +196,6 @@ export default function LootLabyrinthGame({ onGameOver }: GameComponentProps) {
     };
   }, []);
 
-  // D-pad helpers
   const dpadDown = useCallback((key: string) => keysRef.current.add(key), []);
   const dpadUp = useCallback((key: string) => keysRef.current.delete(key), []);
 
@@ -131,7 +220,6 @@ export default function LootLabyrinthGame({ onGameOver }: GameComponentProps) {
 
     const nextLevel = () => {
       if (s.level >= MAX_FLOORS) {
-        // Victory!
         s.score += 500;
         s.won = true;
         setScore(s.score);
@@ -166,14 +254,11 @@ export default function LootLabyrinthGame({ onGameOver }: GameComponentProps) {
       tick++;
       const keys = keysRef.current;
 
-      if (s.flashTimer > 0) {
-        s.flashTimer--;
-      }
+      if (s.flashTimer > 0) s.flashTimer--;
 
       if (!s.gameOver && !s.won) {
         revealAround(s.py, s.px, 3);
 
-        // Player movement
         if (s.moveCooldown > 0) s.moveCooldown--;
         if (s.moveCooldown === 0) {
           let dx = 0, dy = 0;
@@ -205,7 +290,6 @@ export default function LootLabyrinthGame({ onGameOver }: GameComponentProps) {
           if (m.moveTick >= speed) {
             m.moveTick = 0;
             if (m.type === "slime") {
-              // Random wander to adjacent floor cell
               const dirs = [[0, 1], [0, -1], [1, 0], [-1, 0]].sort(() => Math.random() - 0.5);
               for (const [dy, dx] of dirs) {
                 const nx = m.x + dx, ny = m.y + dy;
@@ -214,7 +298,6 @@ export default function LootLabyrinthGame({ onGameOver }: GameComponentProps) {
                 }
               }
             } else {
-              // Ghost: chase player, can pass through walls
               const ddx = s.px - m.x, ddy = s.py - m.y;
               if (Math.abs(ddx) >= Math.abs(ddy)) {
                 m.x += ddx > 0 ? 1 : -1;
@@ -225,7 +308,6 @@ export default function LootLabyrinthGame({ onGameOver }: GameComponentProps) {
               m.y = Math.max(0, Math.min(ROWS - 1, m.y));
             }
           }
-          // Collision check
           if (m.x === s.px && m.y === s.py) {
             m.alive = false;
             s.hp--;
@@ -243,7 +325,6 @@ export default function LootLabyrinthGame({ onGameOver }: GameComponentProps) {
       const offX = (W - COLS * TILE) / 2, offY = (H - ROWS * TILE) / 2;
       ctx.save(); ctx.translate(offX, offY);
 
-      // tiles
       for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
         const px = x * TILE, py = y * TILE;
         const cell = s.grid[y][x];
@@ -291,7 +372,6 @@ export default function LootLabyrinthGame({ onGameOver }: GameComponentProps) {
           ctx.arc(mx + TILE / 2, my + TILE / 2 + 2, TILE / 2 - 2, Math.PI, 0);
           ctx.fillRect(mx + 2, my + TILE / 2, TILE - 4, TILE / 2 - 2);
           ctx.fill();
-          // eyes
           ctx.fillStyle = "#fff";
           ctx.fillRect(mx + 5, my + 6, 3, 3);
           ctx.fillRect(mx + 12, my + 6, 3, 3);
@@ -299,20 +379,17 @@ export default function LootLabyrinthGame({ onGameOver }: GameComponentProps) {
           ctx.fillRect(mx + 6, my + 7, 2, 2);
           ctx.fillRect(mx + 13, my + 7, 2, 2);
         } else {
-          // Ghost
           ctx.globalAlpha = 0.7;
           ctx.fillStyle = "#ce93d8";
           ctx.beginPath();
           ctx.arc(mx + TILE / 2, my + TILE / 2 - 1, TILE / 2 - 2, Math.PI, 0);
           ctx.fillRect(mx + 2, my + TILE / 2 - 1, TILE - 4, TILE / 2);
           ctx.fill();
-          // wavy bottom
           for (let w = 0; w < 3; w++) {
             ctx.beginPath();
             ctx.arc(mx + 4 + w * 6, my + TILE - 2, 3, 0, Math.PI);
             ctx.fill();
           }
-          // eyes
           ctx.fillStyle = "#fff";
           ctx.fillRect(mx + 5, my + 6, 4, 4);
           ctx.fillRect(mx + 12, my + 6, 4, 4);
@@ -324,13 +401,13 @@ export default function LootLabyrinthGame({ onGameOver }: GameComponentProps) {
       }
 
       // torch light
-      const tGrad = ctx.createRadialGradient(s.px * TILE + TILE / 2, s.py * TILE + TILE / 2, TILE, s.px * TILE + TILE / 2, s.py * TILE + TILE / 2, TILE * 4);
+      const tGrad = ctx.createRadialGradient(s.px * TILE + TILE / 2, s.py * TILE + TILE / 2, TILE, s.px * TILE + TILE / 2, s.py * TILE + TILE / 2, TILE * 5);
       tGrad.addColorStop(0, "rgba(255,200,100,0.08)");
       tGrad.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = tGrad; ctx.fillRect(0, 0, COLS * TILE, ROWS * TILE);
 
       // darkness overlay
-      const dGrad = ctx.createRadialGradient(s.px * TILE + TILE / 2, s.py * TILE + TILE / 2, TILE * 2.5, s.px * TILE + TILE / 2, s.py * TILE + TILE / 2, TILE * 5);
+      const dGrad = ctx.createRadialGradient(s.px * TILE + TILE / 2, s.py * TILE + TILE / 2, TILE * 3, s.px * TILE + TILE / 2, s.py * TILE + TILE / 2, TILE * 6);
       dGrad.addColorStop(0, "rgba(0,0,0,0)");
       dGrad.addColorStop(1, "rgba(0,0,0,0.7)");
       ctx.fillStyle = dGrad; ctx.fillRect(0, 0, COLS * TILE, ROWS * TILE);
@@ -339,7 +416,6 @@ export default function LootLabyrinthGame({ onGameOver }: GameComponentProps) {
       const ppx = s.px * TILE, ppy = s.py * TILE;
       ctx.fillStyle = "#4fc3f7"; ctx.fillRect(ppx + 3, ppy + 2, TILE - 6, TILE - 4);
       ctx.fillStyle = "#fff"; ctx.fillRect(ppx + 5, ppy + 5, 3, 3); ctx.fillRect(ppx + 12, ppy + 5, 3, 3);
-      // torch glow
       ctx.fillStyle = `rgba(255,180,50,${0.15 + Math.sin(tick * 0.1) * 0.05})`;
       ctx.beginPath(); ctx.arc(ppx + TILE / 2, ppy + TILE / 2, TILE * 1.5, 0, Math.PI * 2); ctx.fill();
 
@@ -354,7 +430,6 @@ export default function LootLabyrinthGame({ onGameOver }: GameComponentProps) {
         ctx.fillStyle = cell === "wall" ? "#3e2723" : cell === "exit" ? "#6af" : cell === "key" ? "#ffd600" : "#2a2018";
         ctx.fillRect(W - COLS * mm - 5 + x * mm, 7 + y * mm, mm - 1, mm - 1);
       }
-      // monsters on minimap
       for (const m of s.monsters) {
         if (!m.alive || !s.revealed[m.y]?.[m.x]) continue;
         ctx.fillStyle = m.type === "slime" ? "#4caf50" : "#ce93d8";
@@ -363,12 +438,12 @@ export default function LootLabyrinthGame({ onGameOver }: GameComponentProps) {
       ctx.fillStyle = "#4fc3f7"; ctx.fillRect(W - COLS * mm - 5 + s.px * mm, 7 + s.py * mm, mm, mm);
 
       // HUD
-      ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fillRect(0, H - 24, W, 24);
-      ctx.font = "bold 11px monospace";
-      ctx.fillStyle = "#ef5350"; ctx.fillText(`♥ ${s.hp}`, 8, H - 8);
-      ctx.fillStyle = "#ffd600"; ctx.fillText(`🔑 ${s.keysHeld}`, 60, H - 8);
-      ctx.fillStyle = "#aaa"; ctx.fillText(`Floor ${s.level}/${MAX_FLOORS}`, 120, H - 8);
-      ctx.fillStyle = "#fff"; ctx.fillText(`${s.score}pts`, W - 80, H - 8);
+      ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fillRect(0, H - 28, W, 28);
+      ctx.font = "bold 13px monospace";
+      ctx.fillStyle = "#ef5350"; ctx.fillText(`♥ ${s.hp}`, 10, H - 9);
+      ctx.fillStyle = "#ffd600"; ctx.fillText(`🔑 ${s.keysHeld}`, 70, H - 9);
+      ctx.fillStyle = "#aaa"; ctx.fillText(`Floor ${s.level}/${MAX_FLOORS}`, 140, H - 9);
+      ctx.fillStyle = "#fff"; ctx.fillText(`${s.score}pts`, W - 100, H - 9);
 
       // Floor transition flash
       if (s.flashTimer > 0) {
@@ -376,7 +451,7 @@ export default function LootLabyrinthGame({ onGameOver }: GameComponentProps) {
         ctx.fillStyle = `rgba(0,0,0,${alpha * 0.7})`;
         ctx.fillRect(0, 0, W, H);
         ctx.fillStyle = `rgba(255,255,255,${alpha})`;
-        ctx.font = "bold 28px monospace";
+        ctx.font = "bold 32px monospace";
         ctx.textAlign = "center";
         ctx.fillText(s.flashText, W / 2, H / 2);
         ctx.textAlign = "start";
@@ -437,42 +512,42 @@ export default function LootLabyrinthGame({ onGameOver }: GameComponentProps) {
 
       {/* Mobile D-Pad */}
       {isPlaying && (
-        <div className="grid grid-cols-3 gap-1 max-w-[180px] p-2 select-none">
+        <div className="grid grid-cols-3 gap-1 max-w-[220px] p-4 select-none">
           <div />
           <button
-            className="bg-muted/60 backdrop-blur rounded-lg p-3 active:bg-primary/40 transition-colors flex items-center justify-center"
+            className="bg-muted/60 backdrop-blur rounded-lg p-4 active:bg-primary/40 transition-colors flex items-center justify-center text-xl"
             onPointerDown={() => dpadDown("ArrowUp")}
             onPointerUp={() => dpadUp("ArrowUp")}
             onPointerLeave={() => dpadUp("ArrowUp")}
           >
-            <ArrowUp className="w-5 h-5 text-foreground" />
+            <ArrowUp className="w-6 h-6 text-foreground" />
           </button>
           <div />
           <button
-            className="bg-muted/60 backdrop-blur rounded-lg p-3 active:bg-primary/40 transition-colors flex items-center justify-center"
+            className="bg-muted/60 backdrop-blur rounded-lg p-4 active:bg-primary/40 transition-colors flex items-center justify-center text-xl"
             onPointerDown={() => dpadDown("ArrowLeft")}
             onPointerUp={() => dpadUp("ArrowLeft")}
             onPointerLeave={() => dpadUp("ArrowLeft")}
           >
-            <ArrowLeft className="w-5 h-5 text-foreground" />
+            <ArrowLeft className="w-6 h-6 text-foreground" />
           </button>
           <div />
           <button
-            className="bg-muted/60 backdrop-blur rounded-lg p-3 active:bg-primary/40 transition-colors flex items-center justify-center"
+            className="bg-muted/60 backdrop-blur rounded-lg p-4 active:bg-primary/40 transition-colors flex items-center justify-center text-xl"
             onPointerDown={() => dpadDown("ArrowRight")}
             onPointerUp={() => dpadUp("ArrowRight")}
             onPointerLeave={() => dpadUp("ArrowRight")}
           >
-            <ArrowRight className="w-5 h-5 text-foreground" />
+            <ArrowRight className="w-6 h-6 text-foreground" />
           </button>
           <div />
           <button
-            className="bg-muted/60 backdrop-blur rounded-lg p-3 active:bg-primary/40 transition-colors flex items-center justify-center"
+            className="bg-muted/60 backdrop-blur rounded-lg p-4 active:bg-primary/40 transition-colors flex items-center justify-center text-xl"
             onPointerDown={() => dpadDown("ArrowDown")}
             onPointerUp={() => dpadUp("ArrowDown")}
             onPointerLeave={() => dpadUp("ArrowDown")}
           >
-            <ArrowDown className="w-5 h-5 text-foreground" />
+            <ArrowDown className="w-6 h-6 text-foreground" />
           </button>
           <div />
         </div>
