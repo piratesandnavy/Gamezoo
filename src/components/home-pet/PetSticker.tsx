@@ -135,6 +135,7 @@ export function StickerViewer({
   const [generating, setGenerating] = useState(false);
   const sprite = useMemo(() => getAnimalById(species), [species]);
   const caption = sticker.caption(petName);
+  const special = sticker.isSpecial || isSpecialSticker(sticker.id);
 
   const exportSticker = useCallback(async () => {
     if (!stickerRef.current) return null;
