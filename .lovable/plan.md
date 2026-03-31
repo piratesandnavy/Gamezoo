@@ -1,53 +1,32 @@
 
 
-# Fix Auto-Fullscreen on Mobile (iPhone)
+# Unify Game Over Button Sizes
 
 ## Problem
-The auto-fullscreen feature only listens for `Space` keydown events. On iPhone/mobile:
-- Users start games by **tapping** a button (e.g., "SLITHER", "START"), not pressing Space
-- The `autoStart` flow dispatches a synthetic Space keydown, which can be unreliable on iOS
-- The one-shot Space listener for manual starts never fires on touch devices
+The REVIVE and SLOW TIME consumable buttons are full-width with `w-full px-4 py-2`, while TRY AGAIN and CHALLENGE are compact inline buttons. This creates an unbalanced, non-gestalt layout.
 
 ## Solution
-Two changes to `src/pages/GamePage.tsx`:
+Make all four buttons the same style — uniform full-width rounded buttons in a vertical stack. The action buttons (TRY AGAIN, CHALLENGE) become full-width to match the consumables, creating a consistent column of equally-sized options.
 
-### 1. Make autoStart fullscreen immediate (not dependent on Space event)
-The `setIsFullscreen(true)` call on line 310 already runs before the synthetic Space dispatch — this part should work. But add a safety `touchstart` listener as a fallback for iOS.
-
-### 2. Add touch-based fullscreen trigger for manual starts
-Extend the one-shot listener (lines 323-332) to also listen for `touchstart` events on the game container. When the user taps anywhere in the game area for the first time, enter fullscreen — mirroring what Space does on desktop.
+```text
+Before:                          After:
+┌─────────────────────────┐      ┌─────────────────────────┐
+│    💚 REVIVE ◇15        │      │    💚 REVIVE ◇15        │
+├─────────────────────────┤      ├─────────────────────────┤
+│    ⏳ SLOW TIME ◇20     │      │    ⏳ SLOW TIME ◇20     │
+├─────────────────────────┤      ├─────────────────────────┤
+│ [TRY AGAIN] [⚔CHALLENGE]│      │      TRY AGAIN          │
+└─────────────────────────┘      ├─────────────────────────┤
+                                 │    ⚔ CHALLENGE          │
+                                 └─────────────────────────┘
+```
 
 ## Changes
 
-| File | Change |
-|---|---|
-| `src/pages/GamePage.tsx` | In the one-shot fullscreen effect (~line 323): add a `touchstart` listener alongside the `keydown` listener. Both set `hasEnteredFullscreenRef.current = true` and call `setIsFullscreen(true)`. The touch listener should be scoped to the game card container (via ref) rather than `window` to avoid triggering on navigation taps. Also add a small delay (~100ms) so the touch doesn't conflict with the game's own start button handler. |
+**`src/components/games/GameOverScreen.tsx`**:
 
-### Detail
-```tsx
-// Existing one-shot effect, extended:
-useEffect(() => {
-  const onKey = (e: KeyboardEvent) => {
-    if (e.code === "Space" && !hasEnteredFullscreenRef.current) {
-      hasEnteredFullscreenRef.current = true;
-      setIsFullscreen(true);
-    }
-  };
-  const onTouch = () => {
-    if (!hasEnteredFullscreenRef.current) {
-      hasEnteredFullscreenRef.current = true;
-      setIsFullscreen(true);
-    }
-  };
-  const container = gameCardRef.current; // existing ref for the game card
-  window.addEventListener("keydown", onKey);
-  container?.addEventListener("touchstart", onTouch, { once: true });
-  return () => {
-    window.removeEventListener("keydown", onKey);
-    container?.removeEventListener("touchstart", onTouch);
-  };
-}, [gameId]);
-```
-
-This ensures that on iPhone, the first tap inside the game area triggers fullscreen — matching the desktop Space behavior.
+1. **TRY AGAIN button** (line ~496-501): Change from inline `px-6 py-2` to `w-full px-4 py-2` matching consumable button height/width
+2. **CHALLENGE button** (line ~503-505): Make it full-width with same border styling as consumables
+3. **Container div** (line ~494): Change from `flex items-center justify-center gap-2` to `space-y-1.5` (vertical stack) to match the consumable section layout
+4. Keep the same color differentiation (TRY AGAIN = primary cyan, CHALLENGE = neon-yellow border outline) so buttons remain visually distinct despite equal sizing
 
