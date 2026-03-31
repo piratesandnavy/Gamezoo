@@ -1,50 +1,56 @@
 
 
-# Add Pixel Pet Game to Platform
+# Fix Challenge Link Previews on Twitter/X
 
-## What It Is
-A Tamagotchi-style virtual pet game rendered on a canvas with pixel art. The pet evolves through 6 stages (Egg → Baby → Child → Teen → Adult → Ghost), has hunger/fun stats that decay over time, generates poop that needs cleaning, and can die from neglect. Three actions: Feed, Play, Clean.
+## The Problem
 
-## Design Approach
-Preserve the retro handheld device aesthetic (red device shell, green LCD screen, round buttons) but adapt colors to use the platform's dark theme palette. The game fits naturally as a standalone arcade entry.
+When a challenge link is shared on X, it shows a broken-looking preview ("GameZoo Central" with a generic icon) because the shared URL points to a **client-side SPA route** (`www.gamezoo.app/challenge/username/gameId`). Twitter's crawler doesn't execute JavaScript, so it only sees the static `index.html` meta tags — which have generic "GameZoo Central" titles and an expiring Google Storage image URL.
 
-### Visual Tweaks for Platform Consistency
-- Swap the external red handheld shell for a dark card container matching the platform's game card style
-- Keep the green LCD canvas and pixel rendering exactly as-is
-- Style the three action buttons (Feed/Play/Clean) using the platform's button component with emoji labels
-- Stat bars use platform's progress bar styling
-- Add the standard start screen (large emoji, title, reward text) before gameplay begins
+You already built a `challenge-share` Edge Function that serves **perfect OG tags** (dynamic title, score, game info) and then JS-redirects humans to the SPA. The problem is that the shared URL bypasses this function entirely.
 
-## Files to Create/Modify
+## The Fix
 
-### 1. `src/components/games/PixelPetGame.tsx` (NEW)
-- Convert the HTML/JS game into a React component implementing `GameComponentProps`
-- Canvas-based rendering loop via `requestAnimationFrame` (matching platform pattern)
-- Three touch/click buttons for Feed, Play, Clean
-- Score = pet age at death/game-end; duration tracked from start
-- Standard start screen → gameplay → GameOverScreen flow
-- Integrate `useSpaceStart`, `useScreenShake` hooks
-- "Game over" triggers when pet becomes a ghost (stage 5) — score is the pet's age
+**Route shared challenge links through the Edge Function.** When a user copies/shares a challenge, the URL should point to the Edge Function instead of the SPA route. The Edge Function serves rich OG meta tags to crawlers, then redirects real users to the vanity SPA URL.
 
-### 2. `src/lib/games-data.ts`
-- Add entry:
+Twitter displays the domain from `og:url`, so the card will still show "gamezoo.app" — users clicking it land on the proper SPA page.
+
+### What Changes
+
+**1. `src/components/ChallengeButton.tsx`**
+- After creating a challenge, set `challengeLink` (the URL that gets shared/copied) to the Edge Function URL:
   ```
-  id: "pixel-pet"
-  title: "Pixel Pet"
-  description: "Raise a pixel pet through 5 life stages. Feed, play, and clean to keep it alive!"
-  genre: "Simulation"
-  tier: "free"
-  emoji: "🐾"
+  https://<supabase-url>/functions/v1/challenge-share?slug={slug}
   ```
+- Keep `vanityLink` as the SPA URL for display purposes within the app
 
-### 3. `src/pages/GamePage.tsx`
-- Import `PixelPetGame` and add `"pixel-pet": PixelPetGame` to `GAME_COMPONENTS`
+**2. `src/components/ActiveChallenges.tsx`**
+- Update `handleForward` to build the share URL via the Edge Function using the challenge slug, instead of the SPA route
 
-## Game Logic (ported from uploaded file)
-- **Stats**: Hunger and Fun (0–100), decay every 3s tick (hunger -2, fun -1)
-- **Poop**: Random chance each tick (15%), max 5. Cleaning resets to 0.
-- **Evolution**: Age increments each tick. Stage changes at age 30/90/180/300.
-- **Death**: When hunger hits 0 or poop reaches 5 (after egg stage), 10% chance per tick to die.
-- **Score**: Pet's age when it dies or when player manually ends.
-- **Speed**: Keep the 3-second tick interval for casual pacing. Canvas renders at 60fps for smooth animations.
+**3. `src/components/games/ResultCard.tsx`**
+- When sharing game results (non-challenge), the URL currently points to `/game/{gameId}`. This also gets generic OG tags. We can leave this as-is for now since it's a lower priority, or create a similar edge function later.
+
+**4. `index.html` — Fix the OG image URL**
+- The current `og:image` uses an **expiring** Google Storage signed URL that will break. Replace with a permanent hosted image (upload a proper OG image to `/public` or use Supabase storage with a public URL).
+
+### How It Works (after fix)
+
+```text
+User shares link on X
+  → URL: supabase-functions/challenge-share?slug=alice-snake-abc123
+  → Twitter crawler hits Edge Function
+  → Gets rich HTML with OG tags (title, score, dynamic image)
+  → Card renders: "🎮 alice scored 420 — can you beat it?"
+
+User clicks card on X
+  → Browser hits Edge Function
+  → JS redirect → www.gamezoo.app/challenge/alice/snake
+  → SPA loads challenge landing page
+```
+
+### Files Modified
+| File | Change |
+|------|--------|
+| `src/components/ChallengeButton.tsx` | Share Edge Function URL instead of vanity URL |
+| `src/components/ActiveChallenges.tsx` | Same fix for forwarding challenges |
+| `index.html` | Replace expiring OG image with permanent URL |
 
