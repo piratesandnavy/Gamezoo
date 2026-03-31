@@ -103,10 +103,11 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
       ) : (
         <Button
           onClick={resetAndOpen}
-          variant="outline"
-          className="w-full font-display text-xs tracking-wider border-neon-yellow/30 text-neon-yellow hover:bg-neon-yellow/10 hover:text-neon-yellow"
+          variant="ghost"
+          size="sm"
+          className="gap-1.5 text-xs font-display tracking-wider text-muted-foreground hover:text-foreground"
         >
-          <Swords className="h-4 w-4 mr-2" /> CHALLENGE A FRIEND
+          <Swords className="h-3.5 w-3.5" /> CHALLENGE A FRIEND
         </Button>
       )}
 
