@@ -171,10 +171,10 @@ export default function PetStickerWidget() {
       )}
 
       {/* Sticker gallery strip */}
-      {galleryStickers.length > 0 && (
+      {(galleryStickers.length > 0 || lockedBonds.length > 0) && (
         <div className="space-y-2">
           <p className="text-[10px] font-display tracking-widest text-muted-foreground uppercase">
-            Stickers ({galleryStickers.length})
+            Stickers ({galleryStickers.length}{lockedBonds.length > 0 ? ` + ${lockedBonds.length} locked` : ''})
           </p>
           <div className="flex gap-2 overflow-x-auto pb-1 themed-scrollbar">
             {galleryStickers.map((s) => (
@@ -186,6 +186,18 @@ export default function PetStickerWidget() {
                 petName={name}
                 size={56}
                 onClick={() => setViewerSticker(s)}
+              />
+            ))}
+            {lockedBonds.map((b) => (
+              <PetSticker
+                key={b.sticker.id}
+                sticker={b.sticker}
+                species={pet.species}
+                emoji={pet.emoji}
+                petName={name}
+                size={56}
+                locked
+                lockTooltip={b.requirement}
               />
             ))}
           </div>
