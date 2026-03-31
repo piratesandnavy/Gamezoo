@@ -62,13 +62,11 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
     setCreating(true);
     const result = await createChallenge(gameId, wager, score ?? undefined, message || undefined, wagerLabel || undefined);
     if (result) {
-      // Share link uses edge function for OG support
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-      const shareLink = `${supabaseUrl}/functions/v1/challenge-share?slug=${encodeURIComponent(result.slug)}`;
-      setChallengeLink(shareLink);
-      // Vanity link for display
+      // Use clean vanity URL as the primary share link
       const username = user?.username || "player";
-      setVanityLink(`${window.location.origin}/challenge/${username}/${gameId}`);
+      const vanityUrl = `${window.location.origin}/challenge/${username}/${gameId}`;
+      setChallengeLink(vanityUrl);
+      setVanityLink(vanityUrl);
     }
     setCreating(false);
   };
