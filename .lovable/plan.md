@@ -1,32 +1,19 @@
 
 
-# Unify Game Over Button Sizes
+# Enlarge On-Screen D-Pad Controls for Snake
 
 ## Problem
-The REVIVE and SLOW TIME consumable buttons are full-width with `w-full px-4 py-2`, while TRY AGAIN and CHALLENGE are compact inline buttons. This creates an unbalanced, non-gestalt layout.
+The arrow buttons are a tiny 3×3 grid capped at `max-w-[160px]` with `p-2` padding — too small for comfortable thumb use on mobile.
 
 ## Solution
-Make all four buttons the same style — uniform full-width rounded buttons in a vertical stack. The action buttons (TRY AGAIN, CHALLENGE) become full-width to match the consumables, creating a consistent column of equally-sized options.
+Increase the D-pad size and touch targets without touching the game board:
 
-```text
-Before:                          After:
-┌─────────────────────────┐      ┌─────────────────────────┐
-│    💚 REVIVE ◇15        │      │    💚 REVIVE ◇15        │
-├─────────────────────────┤      ├─────────────────────────┤
-│    ⏳ SLOW TIME ◇20     │      │    ⏳ SLOW TIME ◇20     │
-├─────────────────────────┤      ├─────────────────────────┤
-│ [TRY AGAIN] [⚔CHALLENGE]│      │      TRY AGAIN          │
-└─────────────────────────┘      ├─────────────────────────┤
-                                 │    ⚔ CHALLENGE          │
-                                 └─────────────────────────┘
-```
+**`src/components/games/SnakeGame.tsx`** (lines 687–698):
 
-## Changes
+1. Widen the grid: `max-w-[160px]` → `max-w-[220px]`
+2. Increase button padding: `p-2` → `p-4`
+3. Increase arrow text size: add `text-xl` to each button
+4. Increase gap: `gap-2` → `gap-1` (tighter spacing keeps the cross shape compact while buttons themselves are bigger)
 
-**`src/components/games/GameOverScreen.tsx`**:
-
-1. **TRY AGAIN button** (line ~496-501): Change from inline `px-6 py-2` to `w-full px-4 py-2` matching consumable button height/width
-2. **CHALLENGE button** (line ~503-505): Make it full-width with same border styling as consumables
-3. **Container div** (line ~494): Change from `flex items-center justify-center gap-2` to `space-y-1.5` (vertical stack) to match the consumable section layout
-4. Keep the same color differentiation (TRY AGAIN = primary cyan, CHALLENGE = neon-yellow border outline) so buttons remain visually distinct despite equal sizing
+This makes each button ~50×50px instead of ~32×32px — a comfortable thumb target — while the grid stays centered below the board.
 
