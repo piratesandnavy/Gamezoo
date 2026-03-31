@@ -746,18 +746,7 @@ export default function GamePage() {
               : ""
           }>
             <div className={isFullscreen && canAccess && GameComponent ? "relative h-full w-full flex items-center justify-center" : "relative flex-1 min-h-0 flex flex-col"}>
-              {/* Exit fullscreen button — floating top-right on mobile, outside board on desktop */}
-              {isFullscreen && canAccess && GameComponent && (
-                <button
-                  onClick={() => setIsFullscreen(false)}
-                  className={`absolute z-[55] pointer-events-auto p-2 rounded-lg bg-muted/80 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors shadow-lg backdrop-blur-sm ${
-                    isMobileFullscreen ? "top-14 right-3" : "top-0 -right-12"
-                  }`}
-                  title="Exit Fullscreen"
-                >
-                  <Minimize2 className="h-5 w-5" />
-                </button>
-              )}
+              {/* Exit fullscreen button removed — navbar handles toggle */}
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
