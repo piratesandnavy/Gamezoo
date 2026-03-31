@@ -1,45 +1,48 @@
 
 
-# Loot Labyrinth — 3-Level Campaign + Monsters + Mobile D-Pad
+# Loot Labyrinth — Fix Maze Scaling, Winnability & Polish
 
-## Overview
-Transform the infinite dungeon crawl into a structured 3-level campaign with escalating difficulty, patrolling monsters starting from level 2, and on-screen D-pad controls for mobile play.
+## Issues Found
 
-## Changes — Single File: `src/components/games/LootLabyrinthGame.tsx`
+1. **Maze appears small**: The 23×17 grid at 20px tiles = 460×340 inside a 480×360 canvas. Combined with fog of war (unrevealed = near-black), the playable area looks like a fraction of the board.
+2. **No winnability guarantee**: The recursive backtracking ensures all floor cells are connected, BUT doors are placed on random floor tiles — a door could block the only path to keys needed to open it, creating a deadlock. No BFS validation exists.
+3. **Exit placement fragile**: The "far from start" filter could fail to find a good spot.
 
-### 1. Add Monster System
-- New `Monster` type: `{ x, y, dir, speed, alive, type }` with two types: **Slime** (slow, random wander) and **Ghost** (faster, chases player through walls)
-- Monsters are spawned during maze generation: 0 on level 1, 2 slimes on level 2, 2 slimes + 2 ghosts on level 3
-- Movement: Slimes move every ~20 ticks in a random valid direction; Ghosts move every ~12 ticks toward the player (Manhattan pathfinding)
-- Collision: Player touching a monster loses 1 HP and the monster despawns (or player is knocked back)
-- Rendering: Slimes = green blob, Ghosts = purple translucent shape
+## Plan
 
-### 2. 3-Level Structure with Victory
-- Cap the game at 3 floors. Reaching the exit on floor 3 triggers a **victory** state
-- Level scaling:
-  - **Floor 1**: 2 keys, 2 chests, 3 spikes, 0 monsters — tutorial floor
-  - **Floor 2**: 3 keys, 3 chests, 5 spikes, 2 slimes — introduce danger
-  - **Floor 3**: 4 keys, 4 chests, 7 spikes, 2 slimes + 2 ghosts — full challenge
-- Add a `won` state alongside `gameOver`; show a victory screen with final score and "PLAY AGAIN" button
-- Between-floor transition: brief "Floor X" text flash before the new maze renders
+### 1. Scale Maze to Fill the Canvas
+- Remove the hardcoded `W=480, H=360` and `TILE=20` constants
+- Compute `TILE` dynamically: `Math.floor(Math.min(W / COLS, H / ROWS))` so the grid fills the full canvas
+- With current 23×17 grid in a 480×360 canvas: tile = `Math.floor(min(20.8, 21.1))` = 20 — same as now. The issue is the canvas is small relative to the viewport.
+- **Increase canvas to 560×420** and bump grid to **27×19** (odd numbers for maze gen). This makes the dungeon feel larger and fills the mobile screen better. Tile stays at 20px.
+- Alternatively: keep 23×17 but render at full canvas width by computing `TILE = Math.floor(W / COLS)` ≈ 20. The real fix is making the canvas use more screen real estate.
 
-### 3. On-Screen D-Pad Controls
-- Add a 3×3 grid D-pad below the canvas (same pattern as Snake game: `max-w-[220px]`, `p-4`, `text-xl` buttons)
-- Each button simulates adding the corresponding arrow key to `keysRef.current` on `pointerdown` and removing on `pointerup`/`pointerleave`
-- Hidden when game is over or not started
-- Canvas gets `touch-none` class to prevent scrolling conflicts
+**Decision**: Increase canvas logical size to **640×480** and grid to **31×23** with TILE=20. This fills the 4:3 aspect ratio canvas completely (31×20=620, 23×20=460, with small centering offset). The `max-w-[560px] aspect-[4/3]` CSS already scales it down for mobile — the maze just renders at higher detail.
 
-### 4. Use GameOverScreen
-- Import and use the platform-standard `GameOverScreen` component for the death state, with `gameId="loot-labyrinth"` and a stat line showing floor reached and keys collected
+### 2. Validate Maze is Winnable (BFS Check)
+- After `generateMaze` places all items, run a BFS from `(1,1)`:
+  - First pass: BFS ignoring doors → verify all keys are reachable
+  - Second pass: BFS with keys collected → verify exit is reachable through doors
+- If validation fails, regenerate (loop with max 50 attempts)
+- This guarantees every maze is completable
 
-## Technical Details
+### 3. Smart Door Placement
+- Instead of placing doors on random floor tiles, place them on corridor bottlenecks (tiles with exactly 2 floor neighbors in opposite directions). This makes doors feel like intentional gates rather than random obstacles.
+- Fallback to random placement if not enough bottleneck tiles found.
 
-| Aspect | Detail |
+### 4. D-Pad Sizing
+- Increase D-pad from `max-w-[180px]` to `max-w-[220px]` with `p-4` buttons (matching platform standard from memory)
+
+## Technical Summary
+
+| Change | Detail |
 |--------|--------|
-| Monster AI tick | Slime: every 20 frames, random adjacent floor cell. Ghost: every 12 frames, picks direction minimizing distance to player, can pass through walls |
-| Monster rendering | Slime: green circle with eyes. Ghost: purple semi-transparent arc + eyes |
-| Monster collision | Checked each frame after player moves; costs 1 HP, monster removed |
-| D-pad input | `onPointerDown` adds key to `keysRef`, `onPointerUp`/`onPointerLeave` removes it — reuses existing key-polling loop |
-| Victory | Floor 3 exit → `won=true`, bonus score `+500`, show victory screen |
-| Floor transition | Set a `flashText` state for 60 frames showing "FLOOR 2" / "FLOOR 3" centered on canvas |
+| Canvas size | 640×480 logical, CSS `aspect-[4/3] max-w-[560px]` unchanged |
+| Grid | 31×23 tiles at TILE=20 |
+| Winnability | BFS validation after generation, re-roll if unsolvable |
+| Door placement | Prefer corridor bottleneck positions |
+| D-pad | `max-w-[220px]`, `p-4` buttons |
+| Level configs | Scale up item counts slightly for bigger grid |
+
+All changes in `src/components/games/LootLabyrinthGame.tsx`.
 
