@@ -626,15 +626,15 @@ export default function GamePage() {
           </div>
         </div>
 
-        {/* Game area — single stable GameComponent, CSS-driven Tesla mode */}
-        {/* Tesla overlay backdrop */}
-        {isFullscreen && !isMobile && canAccess && GameComponent && (
+        {/* Game area — CSS-driven fullscreen / focus mode */}
+        {/* Fullscreen overlay backdrop */}
+        {isFullscreen && canAccess && GameComponent && (
           <div className="fixed inset-0 z-40 bg-background/95 backdrop-blur-sm" onClick={() => setIsFullscreen(false)} />
         )}
 
         <div
           className={`game-canvas ${
-            isFullscreen && !isMobile && canAccess && GameComponent
+            isFullscreen && canAccess && GameComponent
               ? "fixed inset-0 z-50 flex pointer-events-none touch-none"
               : ""
           }`}
@@ -642,17 +642,19 @@ export default function GamePage() {
         >
           {/* Game board container */}
           <div className={
-            isFullscreen && !isMobile && canAccess && GameComponent
+            isFullscreen && canAccess && GameComponent
               ? "flex-1 min-w-0 flex items-center justify-center p-4 pointer-events-auto"
               : ""
           }>
-            <div className={isFullscreen && !isMobile && canAccess && GameComponent ? "relative h-full w-full flex items-center justify-center" : "relative flex-1 min-h-0 flex flex-col"}>
-              {/* Exit Tesla Mode button — top-right outside the board */}
-              {isFullscreen && !isMobile && canAccess && GameComponent && (
+            <div className={isFullscreen && canAccess && GameComponent ? "relative h-full w-full flex items-center justify-center" : "relative flex-1 min-h-0 flex flex-col"}>
+              {/* Exit fullscreen button — floating top-right on mobile, outside board on desktop */}
+              {isFullscreen && canAccess && GameComponent && (
                 <button
                   onClick={() => setIsFullscreen(false)}
-                  className="absolute top-0 -right-12 z-[55] pointer-events-auto p-2 rounded-lg bg-muted/80 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors shadow-lg backdrop-blur-sm"
-                  title="Exit Tesla Mode"
+                  className={`absolute z-[55] pointer-events-auto p-2 rounded-lg bg-muted/80 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors shadow-lg backdrop-blur-sm ${
+                    isMobile ? "top-3 right-3" : "top-0 -right-12"
+                  }`}
+                  title="Exit Fullscreen"
                 >
                   <Minimize2 className="h-5 w-5" />
                 </button>
@@ -661,19 +663,22 @@ export default function GamePage() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 className={`${shakeClass} ${
-                  isFullscreen && !isMobile && canAccess && GameComponent
-                    ? "h-[calc(100vh-2rem)] w-auto aspect-square max-w-full rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
+                  isFullscreen && canAccess && GameComponent
+                    ? isMobile
+                      ? "h-full w-full rounded-none overflow-hidden flex flex-col relative bg-background"
+                      : "h-[calc(100vh-2rem)] w-auto aspect-square max-w-full rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
                     : "flex-1 min-h-0 rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
                 }`}
               >
-                {/* Enter Tesla Mode button (only when not fullscreen) */}
-                {!isMobile && !isFullscreen && canAccess && GameComponent && (
+                {/* Enter fullscreen button (only when not fullscreen) */}
+                {!isFullscreen && canAccess && GameComponent && (
                   <button
                     onClick={() => setIsFullscreen(true)}
-                    className="absolute top-2 right-2 z-10 p-1.5 rounded-md bg-muted/60 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
-                    title="Tesla Mode"
+                    className="absolute top-2 right-2 z-10 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-muted/60 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors font-display text-[10px] tracking-wider"
+                    title="Fullscreen"
                   >
-                    <Maximize2 className="h-4 w-4" />
+                    <Maximize2 className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">FULLSCREEN</span>
                   </button>
                 )}
                 <div className="flex-1 min-h-0 p-3 flex flex-col items-center justify-center">
@@ -700,7 +705,7 @@ export default function GamePage() {
             </div>
           </div>
 
-          {/* Tesla sidebar */}
+          {/* Desktop sidebar in fullscreen mode */}
           {isFullscreen && !isMobile && canAccess && GameComponent && (
             <div className="flex-1 min-w-0 flex flex-col gap-3 p-4 items-center justify-center overflow-y-auto pointer-events-auto max-w-sm mx-auto">
               <div className="rounded-xl gradient-card neon-border p-4 pt-8 text-center space-y-3 relative w-full">
