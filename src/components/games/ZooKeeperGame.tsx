@@ -7,7 +7,7 @@ import DifficultyPicker from "./DifficultyPicker";
 import DifficultyBadge from "./DifficultyBadge";
 import { useScreenShake } from "@/hooks/use-screen-shake";
 import { playCapture, playScore, playGameOver, playLevelUp, playInvalid, playMatch, playCheck, playUIClick } from "@/lib/game-sounds";
-import { Crown, Lock, Diamond, ShoppingBag, RotateCcw, ArrowLeft, Heart } from "lucide-react";
+import { Crown, Lock, Diamond, ShoppingBag, RotateCcw, ArrowLeft, Heart, Home } from "lucide-react";
 import { useSpaceStart } from "@/hooks/use-space-start";
 import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
