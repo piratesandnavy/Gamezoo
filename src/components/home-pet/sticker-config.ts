@@ -259,6 +259,10 @@ export function getCurrentSticker(
   stage: string,
   stats: { nourishment: number; happiness: number; cleanliness: number; rest: number },
 ): StickerDef {
+  // Active seasonal event takes top priority
+  const seasonal = getActiveSeasonalStickers();
+  if (seasonal.length > 0) return seasonal[0];
+
   // Rare mood takes priority
   if (rareMood && RARE_MOOD_VISUALS[rareMood as RareMoodKey]) {
     return getRareMoodSticker(rareMood as RareMoodKey);
