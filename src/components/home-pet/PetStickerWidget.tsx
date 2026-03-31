@@ -29,6 +29,7 @@ export default function PetStickerWidget() {
   const [viewerSticker, setViewerSticker] = useState<StickerDef | null>(null);
   const [showMysteryPrompt, setShowMysteryPrompt] = useState(false);
   const [showDonateConfirm, setShowDonateConfirm] = useState(false);
+  const [showDonationFarewell, setShowDonationFarewell] = useState(false);
   const [showPostcard, setShowPostcard] = useState(false);
   const [activePostcard, setActivePostcard] = useState<typeof postcards[0] | null>(null);
   const [seenIds, setSeenIds] = useState<Set<string>>(() => {
