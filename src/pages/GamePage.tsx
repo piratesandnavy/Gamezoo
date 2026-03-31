@@ -294,6 +294,14 @@ export default function GamePage() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
   const [isFullscreen, setIsFullscreen] = useState(false);
+  // Tablets get mobile-style fullscreen (edge-to-edge, no sidebar)
+  const [isMobileFullscreen, setIsMobileFullscreen] = React.useState(false);
+  React.useEffect(() => {
+    const check = () => setIsMobileFullscreen(window.innerWidth < 1024);
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
   const { shakeClass } = useScreenShake();
   const [resolvedChallenge, setResolvedChallenge] = useState<ResolvedChallenge | null>(null);
 
