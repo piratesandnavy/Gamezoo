@@ -326,6 +326,14 @@ export default function GamePage() {
     return () => window.removeEventListener("navbar-fullscreen-toggle", handler);
   }, []);
 
+  // Broadcast fullscreen state to navbar
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("game-fullscreen-state", { detail: isFullscreen }));
+    return () => {
+      window.dispatchEvent(new CustomEvent("game-fullscreen-state", { detail: false }));
+    };
+  }, [isFullscreen]);
+
   // Lock body scroll in Tesla mode
   useEffect(() => {
     if (isFullscreen) {
