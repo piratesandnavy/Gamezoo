@@ -756,7 +756,7 @@ export default function GamePage() {
                 animate={{ opacity: 1, y: 0 }}
                 className={`${shakeClass} ${
                   isFullscreen && canAccess && GameComponent
-                    ? isMobile
+                    ? isMobileFullscreen
                       ? "h-full w-full rounded-none overflow-hidden flex flex-col relative bg-background"
                       : "h-[calc(100vh-2rem)] w-auto aspect-square max-w-full rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
                     : "flex-1 min-h-0 rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
