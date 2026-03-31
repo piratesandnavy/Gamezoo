@@ -13,6 +13,14 @@ export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
   const [hasOpenChallenges, setHasOpenChallenges] = useState(false);
   const [petData, setPetData] = useState<{ emoji: string; species: string; needsAttention: boolean } | null>(null);
+  const [gameFullscreen, setGameFullscreen] = useState(false);
+  const isGamePage = location.pathname.startsWith("/game/");
+
+  useEffect(() => {
+    const handler = (e: Event) => setGameFullscreen((e as CustomEvent).detail);
+    window.addEventListener("game-fullscreen-state", handler);
+    return () => window.removeEventListener("game-fullscreen-state", handler);
+  }, []);
 
   useEffect(() => {
     if (!user) { setHasOpenChallenges(false); setPetData(null); return; }
