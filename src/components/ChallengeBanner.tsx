@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { Swords, Gem } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
@@ -8,26 +9,42 @@ interface ChallengeInfo {
   id: string;
   wager_gems: number;
   opponent_username: string;
+  scoreToBeat?: number;
 }
 
 export default function ChallengeBanner() {
   const { user } = useAuth();
+  const location = useLocation();
   const [info, setInfo] = useState<ChallengeInfo | null>(null);
 
+  // Check for anonymous challenge mode from navigation state
+  const locationState = location.state as any;
+  const challengeFromState = locationState?.challengeMode;
+
   useEffect(() => {
+    // If we have challenge info from navigation state (anonymous or logged-in)
+    if (challengeFromState && locationState?.challengerName && locationState?.scoreToBeat != null) {
+      setInfo({
+        id: locationState.challengeId || "",
+        wager_gems: 0,
+        opponent_username: locationState.challengerName,
+        scoreToBeat: locationState.scoreToBeat,
+      });
+      return;
+    }
+
     const challengeId = getActiveChallengeId();
     if (!challengeId || !user) return;
 
     (async () => {
       const { data: c } = await supabase
         .from("challenges")
-        .select("id, wager_gems, challenger_id, opponent_id, status")
+        .select("id, wager_gems, challenger_id, opponent_id, status, challenger_score")
         .eq("id", challengeId)
         .single();
 
-      if (!c || c.status !== "accepted") return;
+      if (!c || (c.status !== "accepted" && c.status !== "open")) return;
 
-      // Get opponent's username
       const opponentId = c.challenger_id === user.id ? c.opponent_id : c.challenger_id;
       if (!opponentId) return;
 
@@ -41,21 +58,30 @@ export default function ChallengeBanner() {
         id: c.id,
         wager_gems: c.wager_gems,
         opponent_username: p?.username || "Opponent",
+        scoreToBeat: c.challenger_score ?? undefined,
       });
     })();
-  }, [user]);
+  }, [user, challengeFromState, locationState]);
 
   if (!info) return null;
 
   return (
     <div className="flex items-center gap-2 rounded-lg bg-neon-yellow/10 border border-neon-yellow/30 px-3 py-1.5 text-xs">
       <Swords className="h-3.5 w-3.5 text-neon-yellow shrink-0" />
-      <span className="font-display tracking-wider text-neon-yellow font-bold">
-        CHALLENGE vs @{info.opponent_username}
-      </span>
-      <span className="flex items-center gap-1 text-muted-foreground ml-auto">
-        <Gem className="h-3 w-3" /> {info.wager_gems * 2} at stake
-      </span>
+      {info.scoreToBeat != null ? (
+        <span className="font-display tracking-wider text-neon-yellow font-bold">
+          @{info.opponent_username} scored {info.scoreToBeat} — beat it!
+        </span>
+      ) : (
+        <span className="font-display tracking-wider text-neon-yellow font-bold">
+          CHALLENGE vs @{info.opponent_username}
+        </span>
+      )}
+      {info.wager_gems > 0 && (
+        <span className="flex items-center gap-1 text-muted-foreground ml-auto">
+          <Gem className="h-3 w-3" /> {info.wager_gems * 2} at stake
+        </span>
+      )}
     </div>
   );
 }

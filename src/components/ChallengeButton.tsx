@@ -17,6 +17,13 @@ const TRASH_TALK = [
   "Try your best 😏",
 ];
 
+const WAGER_LABELS = [
+  "Loser buys coffee ☕",
+  "Winner picks the movie 🎬",
+  "Bragging rights only 👑",
+  "Loser does 20 pushups 💪",
+];
+
 const GEM_PACKS = [
   { amount: 100, price: "$0.99", priceId: "price_1T9wRDJ1lLcvh7oPsA0a8729", popular: false },
   { amount: 500, price: "$3.99", priceId: "price_1T9wRlJ1lLcvh7oP8tqB4Dlp", popular: true },
@@ -45,16 +52,23 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
   const [wager, setWager] = useState(25);
   const [creating, setCreating] = useState(false);
   const [challengeLink, setChallengeLink] = useState<string | null>(null);
+  const [vanityLink, setVanityLink] = useState<string | null>(null);
   const [showGemShop, setShowGemShop] = useState(false);
   const [selectedPack, setSelectedPack] = useState<typeof GEM_PACKS[0] | null>(null);
   const [message, setMessage] = useState("");
+  const [wagerLabel, setWagerLabel] = useState("");
 
   const handleCreate = async () => {
     setCreating(true);
-    const id = await createChallenge(gameId, wager, score ?? undefined, message || undefined);
-    if (id) {
-      const link = `${window.location.origin}/challenge/${id}`;
-      setChallengeLink(link);
+    const result = await createChallenge(gameId, wager, score ?? undefined, message || undefined, wagerLabel || undefined);
+    if (result) {
+      // Share link uses edge function for OG support
+      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+      const shareLink = `${supabaseUrl}/functions/v1/challenge-share?slug=${encodeURIComponent(result.slug)}`;
+      setChallengeLink(shareLink);
+      // Vanity link for display
+      const username = user?.username || "player";
+      setVanityLink(`${window.location.origin}/challenge/${username}/${gameId}`);
     }
     setCreating(false);
   };
@@ -72,7 +86,7 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
     <>
       {compact ? (
         <button
-          onClick={() => { setOpen(true); setChallengeLink(null); setMessage(""); }}
+          onClick={() => { setOpen(true); setChallengeLink(null); setVanityLink(null); setMessage(""); setWagerLabel(""); }}
           className="flex items-center gap-1.5 rounded-lg border border-neon-yellow/30 bg-neon-yellow/5 px-3 py-2 text-neon-yellow hover:bg-neon-yellow/10 transition-all"
           title="Challenge a friend"
         >
@@ -81,7 +95,7 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
         </button>
       ) : (
         <Button
-          onClick={() => { setOpen(true); setChallengeLink(null); setMessage(""); }}
+          onClick={() => { setOpen(true); setChallengeLink(null); setVanityLink(null); setMessage(""); setWagerLabel(""); }}
           variant="outline"
           className="w-full font-display text-xs tracking-wider border-neon-yellow/30 text-neon-yellow hover:bg-neon-yellow/10 hover:text-neon-yellow"
         >
@@ -102,7 +116,7 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9 }}
-              className="w-full max-w-sm rounded-2xl gradient-card neon-border p-6 space-y-5 mx-4 relative overflow-hidden"
+              className="w-full max-w-sm rounded-2xl gradient-card neon-border p-6 space-y-5 mx-4 relative overflow-hidden max-h-[90vh] overflow-y-auto"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="text-center space-y-1">
@@ -139,6 +153,34 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
                           }`}
                         >
                           {t}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Wager label */}
+                  <div className="space-y-1">
+                    <p className="font-display text-[10px] tracking-widest text-muted-foreground">FUN WAGER (optional)</p>
+                    <input
+                      type="text"
+                      value={wagerLabel}
+                      onChange={(e) => setWagerLabel(e.target.value.slice(0, 60))}
+                      placeholder="Loser buys coffee ☕"
+                      className="w-full rounded-lg bg-muted/30 border border-border/40 px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-accent/40"
+                      maxLength={60}
+                    />
+                    <div className="flex flex-wrap gap-1">
+                      {WAGER_LABELS.map((l) => (
+                        <button
+                          key={l}
+                          onClick={() => setWagerLabel(l)}
+                          className={`rounded-full px-2 py-0.5 text-[10px] border transition-all ${
+                            wagerLabel === l
+                              ? "border-accent/40 bg-accent/10 text-accent"
+                              : "border-border/30 text-muted-foreground hover:border-accent/20"
+                          }`}
+                        >
+                          {l}
                         </button>
                       ))}
                     </div>
@@ -279,6 +321,7 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
                       {score != null ? " Your opponent plays to beat your score. " : " Play the same game, compare scores. "}
                       Winner takes <span className="text-neon-yellow font-bold">{wager * 2}</span> gems! 
                       Tie = gems returned.
+                      {wagerLabel && <><br /><span className="text-accent">Fun wager: {wagerLabel}</span></>}
                     </p>
                   </div>
 
@@ -300,12 +343,12 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
                       alt="Challenge QR Code"
                       className="mx-auto rounded-lg w-[120px] h-[120px]"
                     />
-                    <p className="text-xs text-muted-foreground">Scan or send this link to your opponent:</p>
+                    <p className="text-xs text-muted-foreground">Share this link — it has a preview card for social media!</p>
                   </div>
 
                   <div className="flex gap-2">
                     <div className="flex-1 rounded-lg bg-background/60 border border-border/40 px-3 py-2 text-xs text-muted-foreground font-mono truncate">
-                      {challengeLink}
+                      {vanityLink || challengeLink}
                     </div>
                     <Button onClick={copyLink} size="sm" className="shrink-0 font-display text-xs tracking-wider">
                       <Copy className="h-3 w-3 mr-1" /> COPY
@@ -331,8 +374,8 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
 
                   <p className="text-xs text-muted-foreground text-center">
                     {score != null
-                      ? `Your score of ${score} is locked in. Your opponent has 24h to accept & play.`
-                      : "Now play the game to set your score! Your opponent has 24h to accept."}
+                      ? `Your score of ${score} is locked in. Share this link — anyone can play!`
+                      : "Now play the game to set your score! Share this link — anyone can play!"}
                   </p>
 
                   <Button
