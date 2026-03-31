@@ -370,7 +370,7 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
                         }
                       }}
                       size="sm"
-                      className="shrink-0 font-display text-xs tracking-wider"
+                      className="shrink-0 font-display text-xs tracking-wider px-[10px]"
                     >
                       <Copy className="h-3 w-3 mr-1" /> COPY
                     </Button>
