@@ -269,19 +269,30 @@ export default function PetStickerWidget() {
         </div>
       </div>
 
-      {/* Active sticker display */}
-      <div className="flex justify-center">
-        <PetSticker
-          sticker={activeSticker}
-          species={pet.species}
-          emoji={pet.emoji}
+      {/* Donation farewell animation */}
+      {showDonationFarewell && (
+        <DonationFarewell
+          petEmoji={pet.emoji}
           petName={name}
-          size={180}
-          onClick={() => setViewerSticker(activeSticker)}
+          onComplete={handleFarewellComplete}
         />
-      </div>
+      )}
 
-      {/* Caption */}
+      {/* Active sticker display */}
+      {!showDonationFarewell && (
+        <>
+          <div className="flex justify-center">
+            <PetSticker
+              sticker={activeSticker}
+              species={pet.species}
+              emoji={pet.emoji}
+              petName={name}
+              size={180}
+              onClick={() => setViewerSticker(activeSticker)}
+            />
+          </div>
+
+          {/* Caption */}
       <p className="text-center text-xs text-muted-foreground font-display tracking-wider">
         {activeSticker.caption(name)}
       </p>
