@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/lib/auth-context";
-import { User, LogOut, Crown, Volume2, VolumeOff, Joystick } from "lucide-react";
+import { User, LogOut, Crown, Volume2, VolumeOff, Joystick, Maximize } from "lucide-react";
 import NotificationToggle from "@/components/NotificationToggle";
 import giraffeLogo from "@/assets/giraffe-logo.png";
 import { Button } from "@/components/ui/button";
@@ -140,9 +140,15 @@ export default function Navbar() {
                   </Link>
                 </>
               )}
-              <Button variant="ghost" size="icon" onClick={logout} className="h-8 w-8 text-muted-foreground hover:text-foreground">
-                <LogOut className="h-4 w-4" />
-              </Button>
+              {location.pathname.startsWith("/game/") ? (
+                <Button variant="ghost" size="icon" onClick={() => window.dispatchEvent(new CustomEvent("navbar-fullscreen-toggle"))} className="h-8 w-8 text-muted-foreground hover:text-foreground" title="Fullscreen">
+                  <Maximize className="h-4 w-4" />
+                </Button>
+              ) : (
+                <Button variant="ghost" size="icon" onClick={logout} className="h-8 w-8 text-muted-foreground hover:text-foreground" title="Log out">
+                  <LogOut className="h-4 w-4" />
+                </Button>
+              )}
             </>
           ) : (
             <Link to="/login">
