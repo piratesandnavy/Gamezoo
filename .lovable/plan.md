@@ -1,48 +1,88 @@
 
 
-# Streamline "Share the Fun" → "Challenge a Friend"
+# Investigation: Making Games Fullscreen During Play
 
-## Current State
-The `ShareButton` component is an expandable card titled "SHARE THE FUN" containing:
-1. Description text
-2. Copy Link button + Share button + QR code
-3. A "CHALLENGE A FRIEND" button at the bottom
+## Current Architecture
 
-Clicking "CHALLENGE A FRIEND" opens a **separate fullscreen modal** (`ChallengeButton`) with:
-- Trash talk input + 5 preset chips
-- Fun wager label input + 4 preset chips
-- Gem wager grid (8 options across 2 rows)
-- "How it works" explainer box
-- Create button
+The game page has this vertical stack:
+```text
+┌─────────────────────────┐
+│ Navbar (4rem)           │
+├─────────────────────────┤
+│ ← Back · Title · Desc  │
+│ Challenge banner        │
+│ Stats bar (plays/PB/★)  │
+├─────────────────────────┤
+│ ┌─────────────────────┐ │
+│ │   Game Card         │ │  ← constrained to max-w-lg/3xl/5xl
+│ │   (gradient-card)   │ │
+│ └─────────────────────┘ │
+├─────────────────────────┤
+│ Challenge / Bug Report  │
+│ Admin controls          │
+├─────────────────────────┤
+│ Footer                  │
+└─────────────────────────┘
+```
 
-**Problem**: Two layers of UI. The expandable card is redundant — its only real purpose is hosting the challenge button. The challenge modal itself is crowded with too many options presented simultaneously.
+Games get roughly **50-65% of viewport height** on most screens. Users are right to feel this is cramped.
 
-## Proposed Redesign
+## What Already Exists
 
-### 1. Replace `ShareButton` card with a single "CHALLENGE A FRIEND" button
-Remove the expandable "SHARE THE FUN" card entirely. Replace it with just the `ChallengeButton` (full-width variant). The copy-link and native-share functionality moves into the post-creation success screen (which already has copy + share + QR).
+**Tesla Mode** — a desktop-only fullscreen (`!isMobile` gated) triggered by a small Maximize icon in the game card corner. It uses `fixed inset-0 z-50` with a sidebar for game info. Mobile users never see this option, which is the majority complaining.
 
-### 2. Simplify the challenge modal — two-step flow
-Instead of showing everything at once, use a streamlined 2-step flow:
+## Proposed Solution: "Focus Mode" — Auto-Expand on Play
 
-**Step 1 — Set the stakes** (primary screen)
-- Header: ⚔️ 1v1 CHALLENGE / game title / your score
-- Gem wager selector (keep the grid, reduce to 6 options: 10, 25, 50, 100, 1K, 10K)
-- Big CTA: "CREATE CHALLENGE ⚔️"
-- Small "Add trash talk or fun wager →" text link to reveal optional fields
+When the game starts (first user interaction), the game card expands to fill the entire viewport. Navbar, stats, footer, and share/bug sections are hidden. A small floating exit button and score overlay remain visible.
 
-**Step 2 — Share** (after creation, same as current success screen)
-- QR code + copy + share + done
+### How It Works
 
-The trash talk + wager label fields become an **optional expandable section** in Step 1, collapsed by default. Most users won't use them, and they add visual noise.
+**Entry**: When game component renders its active state (user clicks PLAY/START), the GamePage detects this and enters focus mode. We add an `isPlaying` state that individual games can signal, OR simpler: add a "tap to focus" expand button that's prominent and obvious, similar to how YouTube goes fullscreen.
 
-### 3. Remove the 1M gem wager option
-Nobody has 1M gems. Keep wagers realistic: 10, 25, 50, 100, 1K, 10K.
+**Simpler approach**: Keep the existing Tesla Mode logic but **remove the `!isMobile` gate** and restyle it for mobile. On mobile, instead of a sidebar, the game fills the full screen with floating overlays.
 
-## Files Changed
+### Layout in Focus Mode
 
-| File | Change |
-|---|---|
-| `src/components/ShareButton.tsx` | Gut the expandable card. Render only `<ChallengeButton>` with a copy-link fallback for non-authenticated users |
-| `src/components/ChallengeButton.tsx` | Collapse trash talk + wager label into an optional expandable section. Trim wager options from 8 → 6. Remove "HOW IT WORKS" box (the CTA label itself explains enough) |
+```text
+Mobile:                          Desktop (existing Tesla style):
+┌─────────────────────┐          ┌──────────────────┬──────────┐
+│ [✕]          [score]│          │                  │ Info     │
+│                     │          │     Game Card    │ sidebar  │
+│                     │          │                  │          │
+│     Game Card       │          │                  │          │
+│     (100vh)         │          │                  │          │
+│                     │          └──────────────────┴──────────┘
+│                     │
+│  [on-screen controls│
+│   floating at bottom]│
+│                     │
+└─────────────────────┘
+```
+
+### On-Screen Controls
+
+Controls already live inside each game component. In focus mode, they naturally expand with the game container since they're children of the game card. No special handling needed — the game card simply gets more vertical space, so controls that are positioned at the bottom of the game component stay at the bottom.
+
+For games using canvas with fixed pixel dimensions (e.g., `width={W} height={H}`), the `boardScale` pattern already handles scaling up. The canvas will scale larger to fill the new space.
+
+### Changes Required
+
+**`src/pages/GamePage.tsx`** (single file):
+1. Remove the `!isMobile` condition from all fullscreen/Tesla mode checks (lines 631, 637, 645, 651, 664, 670, 704)
+2. On mobile fullscreen: skip the sidebar, just render the game card as `fixed inset-0 z-50` filling the screen
+3. Make the expand button more prominent — larger, with text like "FULLSCREEN" instead of just a tiny icon
+4. Add a floating score/exit overlay at the top of the fullscreen view on mobile
+
+No changes needed to individual game components — they already fill their container via `flex-1` or `boardScale`.
+
+### What Won't Change
+- Game start screens (emoji + title + PLAY button) show in the normal card view
+- GameOverScreen shows within the expanded view (already works in Tesla mode)
+- After game over, user can exit fullscreen to see share/bug/leaderboard below
+
+### Risk Assessment
+- **Low risk**: This is mostly CSS changes to an existing pattern (Tesla mode) that already works
+- **On-screen controls**: Already inside game components, will naturally have more room
+- **Canvas games**: `boardScale` caps at 2.5x, preventing distortion on ultra-wide — this is already handled
+- **Browser fullscreen API**: Not needed — we use CSS `fixed inset-0` which is more reliable across browsers and doesn't require user gesture permissions
 
