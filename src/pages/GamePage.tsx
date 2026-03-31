@@ -577,6 +577,43 @@ export default function GamePage() {
     onError: () => toast.error("Failed to update visibility"),
   });
 
+  // Featured status for this game
+  const { data: isGameFeatured } = useQuery({
+    queryKey: ["featured-game", gameId],
+    enabled: !!gameId,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("featured_games")
+        .select("id")
+        .eq("game_id", gameId!)
+        .maybeSingle();
+      return !!data;
+    },
+  });
+
+  const toggleFeatureMutation = useMutation({
+    mutationFn: async () => {
+      if (isGameFeatured) {
+        const { error } = await supabase
+          .from("featured_games")
+          .delete()
+          .eq("game_id", gameId!);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from("featured_games")
+          .insert({ game_id: gameId!, featured_by: user!.id, sort_order: 0 });
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["featured-game", gameId] });
+      queryClient.invalidateQueries({ queryKey: ["featured-games"] });
+      toast.success(isGameFeatured ? "Game unfeatured" : "Game featured!");
+    },
+    onError: () => toast.error("Failed to update featured status"),
+  });
+
   const canAccess =
     game.tier === "free" ||
     (isAuthenticated && user?.isSubscribed && (
