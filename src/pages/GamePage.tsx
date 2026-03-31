@@ -229,9 +229,11 @@ const GAME_COMPONENTS: Record<string, React.ComponentType<GameComponentProps>> =
 };
 
 /* Admin section */
-function AdminGameSection({ gameId, gameTitle, isGameHidden, toggleHideMutation }: {
+function AdminGameSection({ gameId, gameTitle, isGameHidden, toggleHideMutation, isGameFeatured, toggleFeatureMutation }: {
   gameId: string; gameTitle: string; isGameHidden: boolean | undefined;
   toggleHideMutation: { mutate: () => void; isPending: boolean };
+  isGameFeatured: boolean | undefined;
+  toggleFeatureMutation: { mutate: () => void; isPending: boolean };
 }) {
   return (
     <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 flex items-center justify-between gap-3">
@@ -239,20 +241,36 @@ function AdminGameSection({ gameId, gameTitle, isGameHidden, toggleHideMutation 
         <ShieldAlert className="h-4 w-4 text-destructive" />
         <span className="font-display text-xs tracking-wider text-destructive">ADMIN</span>
       </div>
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => toggleHideMutation.mutate()}
-        disabled={toggleHideMutation.isPending}
-        className={`font-display text-xs tracking-wider gap-1.5 ${
-          isGameHidden
-            ? "border-primary/40 text-primary hover:bg-primary/10"
-            : "border-destructive/40 text-destructive hover:bg-destructive/10"
-        }`}
-      >
-        {isGameHidden ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
-        {isGameHidden ? "UNHIDE GAME" : "HIDE GAME"}
-      </Button>
+      <div className="flex items-center gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => toggleFeatureMutation.mutate()}
+          disabled={toggleFeatureMutation.isPending}
+          className={`font-display text-xs tracking-wider gap-1.5 ${
+            isGameFeatured
+              ? "border-primary/40 text-primary hover:bg-primary/10"
+              : "border-muted-foreground/40 text-muted-foreground hover:bg-muted/10"
+          }`}
+        >
+          {isGameFeatured ? <StarOff className="h-3.5 w-3.5" /> : <Star className="h-3.5 w-3.5" />}
+          {isGameFeatured ? "UNFEATURE" : "FEATURE"}
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => toggleHideMutation.mutate()}
+          disabled={toggleHideMutation.isPending}
+          className={`font-display text-xs tracking-wider gap-1.5 ${
+            isGameHidden
+              ? "border-primary/40 text-primary hover:bg-primary/10"
+              : "border-destructive/40 text-destructive hover:bg-destructive/10"
+          }`}
+        >
+          {isGameHidden ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+          {isGameHidden ? "UNHIDE GAME" : "HIDE GAME"}
+        </Button>
+      </div>
     </div>
   );
 }
