@@ -147,9 +147,9 @@ export default function Navbar() {
                   </Link>
                 </>
               )}
-              {location.pathname.startsWith("/game/") ? (
-                <Button variant="ghost" size="icon" onClick={() => window.dispatchEvent(new CustomEvent("navbar-fullscreen-toggle"))} className="h-8 w-8 text-muted-foreground hover:text-foreground" title="Fullscreen">
-                  <Maximize2 className="h-4 w-4" />
+              {isGamePage ? (
+                <Button variant="ghost" size="icon" onClick={() => window.dispatchEvent(new CustomEvent("navbar-fullscreen-toggle"))} className="h-8 w-8 text-muted-foreground hover:text-foreground" title={gameFullscreen ? "Exit Fullscreen" : "Fullscreen"}>
+                  {gameFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
                 </Button>
               ) : (
                 <Button variant="ghost" size="icon" onClick={logout} className="h-8 w-8 text-muted-foreground hover:text-foreground" title="Log out">
