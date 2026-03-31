@@ -99,7 +99,7 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
           title="Challenge a friend"
         >
           <Swords className="h-4 w-4" />
-          <span className="font-display text-[10px] tracking-widest">CHALLENGE</span>
+          <span className="font-display tracking-widest text-sm">CHALLENGE</span>
         </button>
       ) : (
         <div
