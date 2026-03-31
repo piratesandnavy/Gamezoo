@@ -543,24 +543,6 @@ export default function GamePage() {
   const voteCount = ratingData?.count || 0;
   const activeStarValue = hoverStar || ratingData?.userRating || 0;
 
-  // Auto-fullscreen on first manual Space start (one-shot)
-  const hasEnteredFullscreenRef = useRef(false);
-  useEffect(() => {
-    hasEnteredFullscreenRef.current = false;
-  }, [gameId]);
-
-  useEffect(() => {
-    if (!canAccess || !GameComponent) return;
-    const handler = (e: KeyboardEvent) => {
-      if (e.code === "Space" && !hasEnteredFullscreenRef.current) {
-        hasEnteredFullscreenRef.current = true;
-        setIsFullscreen(true);
-      }
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [canAccess, GameComponent]);
-
   return (
     <div ref={scrollContainerRef} className="h-[calc(100vh-4rem)] overflow-y-auto scrollbar-none">
       <div className="container max-w-lg md:max-w-3xl lg:max-w-5xl flex flex-col py-3 gap-3">
