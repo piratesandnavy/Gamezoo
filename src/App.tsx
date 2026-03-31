@@ -77,6 +77,7 @@ function AppShell({ seasonBanner }: { seasonBanner: string | null }) {
           <Route path="/payment-success" element={<PaymentSuccess />} />
           <Route path="/invite/:username" element={<InvitePage />} />
           <Route path="/challenge/:challengeId" element={<ChallengePage />} />
+          <Route path="/challenge/:username/:gameSlug" element={<ChallengePage />} />
           {/* /home-pet route removed — pet widget is on Profile */}
           <Route path="*" element={<NotFound />} />
         </Routes>
