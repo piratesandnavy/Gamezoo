@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
+  const location = useLocation();
   const [hasOpenChallenges, setHasOpenChallenges] = useState(false);
   const [petData, setPetData] = useState<{ emoji: string; species: string; needsAttention: boolean } | null>(null);
   const [gameFullscreen, setGameFullscreen] = useState(false);
@@ -35,7 +36,6 @@ export default function Navbar() {
     check();
     const interval = setInterval(check, 30000);
 
-    // Fetch pet data
     const loadPet = async () => {
       const { data } = await supabase
         .from("home_pets")
@@ -55,7 +55,6 @@ export default function Navbar() {
 
     return () => clearInterval(interval);
   }, [user]);
-  const location = useLocation();
   const [muted, setMutedState] = useState(() => {
     const stored = localStorage.getItem("gamezoo-muted");
     const m = stored === "true";
