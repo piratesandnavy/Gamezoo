@@ -227,6 +227,7 @@ const GAME_COMPONENTS: Record<string, React.ComponentType<GameComponentProps>> =
   "infinite-button": InfiniteButtonGame,
   "dot-connect": DotConnectGame,
   "sudoflow": SudoFlowGame,
+  "pixel-pet": PixelPetGame,
 };
 
 /* Admin section */
