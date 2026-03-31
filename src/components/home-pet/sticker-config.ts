@@ -135,6 +135,123 @@ export const STAGE_STICKERS: Record<string, StickerDef> = {
   },
 };
 
+// ─── Seasonal Event Stickers ───────────────────────────────────────
+export interface SeasonalStickerDef extends StickerDef {
+  season: string;
+  check: (month: number, day: number) => boolean;
+}
+
+export const SEASONAL_STICKERS: SeasonalStickerDef[] = [
+  {
+    id: 'seasonal-halloween',
+    category: 'rare_mood',
+    caption: (n) => `${n} is Spooky! 🎃`,
+    emoji: '🎃',
+    bgColor: '#1a0a00',
+    accentColor: '#ff6600',
+    season: 'Halloween',
+    check: (m, d) => (m === 10 && d >= 15) || (m === 11 && d <= 1),
+  },
+  {
+    id: 'seasonal-christmas',
+    category: 'rare_mood',
+    caption: (n) => `${n} is Festive! 🎄`,
+    emoji: '🎄',
+    bgColor: '#0a1a0a',
+    accentColor: '#22c55e',
+    season: 'Christmas',
+    check: (m, d) => m === 12 && d >= 10,
+  },
+  {
+    id: 'seasonal-valentine',
+    category: 'rare_mood',
+    caption: (n) => `${n} is Lovestruck! 💝`,
+    emoji: '💝',
+    bgColor: '#2e0a1a',
+    accentColor: '#f43f5e',
+    season: "Valentine's",
+    check: (m, d) => m === 2 && d >= 10 && d <= 16,
+  },
+  {
+    id: 'seasonal-stpatrick',
+    category: 'rare_mood',
+    caption: (n) => `${n} Found a Clover! ☘️`,
+    emoji: '☘️',
+    bgColor: '#0a2e0a',
+    accentColor: '#4ade80',
+    season: "St. Patrick's",
+    check: (m, d) => m === 3 && d >= 14 && d <= 18,
+  },
+  {
+    id: 'seasonal-newyear',
+    category: 'rare_mood',
+    caption: (n) => `${n} says Happy New Year! 🎆`,
+    emoji: '🎆',
+    bgColor: '#0a0a2e',
+    accentColor: '#fbbf24',
+    season: 'New Year',
+    check: (m, d) => m === 1 && d <= 3,
+  },
+  {
+    id: 'seasonal-summer',
+    category: 'rare_mood',
+    caption: (n) => `${n} is Chillin! 🏖️`,
+    emoji: '🏖️',
+    bgColor: '#2e2e0a',
+    accentColor: '#f59e0b',
+    season: 'Summer',
+    check: (m) => m >= 6 && m <= 8,
+  },
+];
+
+// ─── High Bond Level Stickers ──────────────────────────────────────
+export const BOND_STICKERS: StickerDef[] = [
+  {
+    id: 'bond-soulmate',
+    category: 'stage',
+    caption: (n) => `${n} — Soulmate 💎`,
+    emoji: '💎',
+    bgColor: '#0a0a2e',
+    accentColor: '#818cf8',
+  },
+  {
+    id: 'bond-legendary',
+    category: 'stage',
+    caption: (n) => `${n} — Legendary Bond 👑`,
+    emoji: '👑',
+    bgColor: '#2e1a0a',
+    accentColor: '#fbbf24',
+  },
+  {
+    id: 'bond-eternal',
+    category: 'stage',
+    caption: (n) => `${n} — Eternal 🌌`,
+    emoji: '🌌',
+    bgColor: '#0a0a1a',
+    accentColor: '#c084fc',
+  },
+];
+
+/** Get currently active seasonal stickers based on date */
+export function getActiveSeasonalStickers(): SeasonalStickerDef[] {
+  const now = new Date();
+  const m = now.getMonth() + 1;
+  const d = now.getDate();
+  return SEASONAL_STICKERS.filter((s) => s.check(m, d));
+}
+
+/** Get bond stickers unlocked by streak/lifetime stats */
+export function getUnlockedBondStickers(bestStreak: number, totalLifetimeActions: number): StickerDef[] {
+  const unlocked: StickerDef[] = [];
+  // Soulmate: 14-day best streak
+  if (bestStreak >= 14) unlocked.push(BOND_STICKERS[0]);
+  // Legendary Bond: 30-day streak OR 200 total lifetime actions
+  if (bestStreak >= 30 || totalLifetimeActions >= 200) unlocked.push(BOND_STICKERS[1]);
+  // Eternal: 60-day streak AND 500 lifetime actions
+  if (bestStreak >= 60 && totalLifetimeActions >= 500) unlocked.push(BOND_STICKERS[2]);
+  return unlocked;
+}
+
 /** Get the current "active" sticker based on pet state */
 export function getCurrentSticker(
   mood: MoodKey | null,
