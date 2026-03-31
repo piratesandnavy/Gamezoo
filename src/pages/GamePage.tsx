@@ -736,13 +736,13 @@ export default function GamePage() {
         {/* Game area — CSS-driven fullscreen / focus mode */}
         {/* Fullscreen overlay backdrop */}
         {isFullscreen && canAccess && GameComponent && (
-          <div className="fixed inset-0 z-40 bg-background/95 backdrop-blur-sm" />
+          <div className="fixed inset-0 top-16 z-40 bg-background/95 backdrop-blur-sm" />
         )}
 
         <div
           className={`game-canvas ${
             isFullscreen && canAccess && GameComponent
-              ? "fixed inset-0 z-50 flex pointer-events-none touch-none"
+              ? "fixed inset-0 top-16 z-50 flex pointer-events-none touch-none"
               : ""
           }`}
           onContextMenu={e => e.preventDefault()}
