@@ -65,8 +65,9 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
     const result = await createChallenge(gameId, wager, score ?? undefined, message || undefined, wagerLabel || undefined);
     if (result) {
       const username = user?.username || "player";
-      const vanityUrl = `${window.location.origin}/challenge/${username}/${gameId}`;
-      setChallengeLink(vanityUrl);
+      const vanityUrl = `https://www.gamezoo.app/challenge/${username}/${gameId}`;
+      const shareUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/challenge-share?slug=${encodeURIComponent(result.slug)}`;
+      setChallengeLink(shareUrl);
       setVanityLink(vanityUrl);
     }
     setCreating(false);
