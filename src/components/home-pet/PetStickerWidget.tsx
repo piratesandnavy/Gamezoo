@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { Utensils, Gamepad2, Bath, Moon } from 'lucide-react';
 import { useHomePet } from './useHomePet';
 import { getSpeciesConfig } from './species-config';
-import { getCurrentSticker, ACTIVITY_STICKERS, getAllStickerDefs } from './sticker-config';
+import { getCurrentSticker, ACTIVITY_STICKERS, getAllStickerDefs, getBondRequirements } from './sticker-config';
 import type { StickerDef } from './sticker-config';
 import type { MoodKey } from './mood-config';
 import PetSticker, { StickerViewer } from './PetSticker';
@@ -91,9 +91,12 @@ export default function PetStickerWidget() {
       );
 
   // Gallery: all seen stickers (include bond/seasonal)
-  // Use gamesPlayedCount as proxy for total lifetime actions
-  const allDefs = getAllStickerDefs(pet.bestStreak || 0, pet.gamesPlayedCount || 0);
+  const totalLifetime = pet.gamesPlayedCount || 0;
+  const bestStreak = pet.bestStreak || 0;
+  const allDefs = getAllStickerDefs(bestStreak, totalLifetime);
   const galleryStickers = allDefs.filter((s) => seenIds.has(s.id));
+  const bondReqs = getBondRequirements(bestStreak, totalLifetime);
+  const lockedBonds = bondReqs.filter((b) => !b.unlocked);
 
   const isDormant = pet.stage === 'dormant';
 
@@ -168,10 +171,10 @@ export default function PetStickerWidget() {
       )}
 
       {/* Sticker gallery strip */}
-      {galleryStickers.length > 0 && (
+      {(galleryStickers.length > 0 || lockedBonds.length > 0) && (
         <div className="space-y-2">
           <p className="text-[10px] font-display tracking-widest text-muted-foreground uppercase">
-            Stickers ({galleryStickers.length})
+            Stickers ({galleryStickers.length}{lockedBonds.length > 0 ? ` + ${lockedBonds.length} locked` : ''})
           </p>
           <div className="flex gap-2 overflow-x-auto pb-1 themed-scrollbar">
             {galleryStickers.map((s) => (
@@ -183,6 +186,18 @@ export default function PetStickerWidget() {
                 petName={name}
                 size={56}
                 onClick={() => setViewerSticker(s)}
+              />
+            ))}
+            {lockedBonds.map((b) => (
+              <PetSticker
+                key={b.sticker.id}
+                sticker={b.sticker}
+                species={pet.species}
+                emoji={pet.emoji}
+                petName={name}
+                size={56}
+                locked
+                lockTooltip={b.requirement}
               />
             ))}
           </div>

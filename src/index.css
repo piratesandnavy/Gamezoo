@@ -313,3 +313,25 @@
   0% { filter: hue-rotate(0deg); }
   100% { filter: hue-rotate(360deg); }
 }
+
+/* Sticker sparkle for seasonal & bond stickers */
+@keyframes sticker-sparkle-sweep {
+  0% { transform: translateX(-100%) rotate(25deg); }
+  100% { transform: translateX(200%) rotate(25deg); }
+}
+.sticker-sparkle {
+  position: absolute;
+  inset: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(251, 191, 36, 0) 35%,
+    rgba(251, 191, 36, 0.25) 50%,
+    rgba(251, 191, 36, 0) 65%,
+    transparent 100%
+  );
+  animation: sticker-sparkle-sweep 2.5s ease-in-out infinite;
+  pointer-events: none;
+}

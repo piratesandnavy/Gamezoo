@@ -8,6 +8,20 @@ export interface StickerDef {
   emoji: string;
   bgColor: string;
   accentColor: string;
+  /** If true, renders with golden border + sparkle */
+  isSpecial?: boolean;
+}
+
+/** Bond sticker unlock requirements for tooltip display */
+export interface BondRequirement {
+  sticker: StickerDef;
+  requirement: string;
+  unlocked: boolean;
+}
+
+/** Check if a sticker ID is seasonal or bond-type */
+export function isSpecialSticker(id: string): boolean {
+  return id.startsWith('seasonal-') || id.startsWith('bond-');
 }
 
 // Activity stickers — species-aware food/toy are injected at render time
@@ -149,6 +163,7 @@ export const SEASONAL_STICKERS: SeasonalStickerDef[] = [
     emoji: '🎃',
     bgColor: '#1a0a00',
     accentColor: '#ff6600',
+    isSpecial: true,
     season: 'Halloween',
     check: (m, d) => (m === 10 && d >= 15) || (m === 11 && d <= 1),
   },
@@ -159,6 +174,7 @@ export const SEASONAL_STICKERS: SeasonalStickerDef[] = [
     emoji: '🎄',
     bgColor: '#0a1a0a',
     accentColor: '#22c55e',
+    isSpecial: true,
     season: 'Christmas',
     check: (m, d) => m === 12 && d >= 10,
   },
@@ -169,6 +185,7 @@ export const SEASONAL_STICKERS: SeasonalStickerDef[] = [
     emoji: '💝',
     bgColor: '#2e0a1a',
     accentColor: '#f43f5e',
+    isSpecial: true,
     season: "Valentine's",
     check: (m, d) => m === 2 && d >= 10 && d <= 16,
   },
@@ -179,6 +196,7 @@ export const SEASONAL_STICKERS: SeasonalStickerDef[] = [
     emoji: '☘️',
     bgColor: '#0a2e0a',
     accentColor: '#4ade80',
+    isSpecial: true,
     season: "St. Patrick's",
     check: (m, d) => m === 3 && d >= 14 && d <= 18,
   },
@@ -189,6 +207,7 @@ export const SEASONAL_STICKERS: SeasonalStickerDef[] = [
     emoji: '🎆',
     bgColor: '#0a0a2e',
     accentColor: '#fbbf24',
+    isSpecial: true,
     season: 'New Year',
     check: (m, d) => m === 1 && d <= 3,
   },
@@ -199,6 +218,7 @@ export const SEASONAL_STICKERS: SeasonalStickerDef[] = [
     emoji: '🏖️',
     bgColor: '#2e2e0a',
     accentColor: '#f59e0b',
+    isSpecial: true,
     season: 'Summer',
     check: (m) => m >= 6 && m <= 8,
   },
@@ -213,6 +233,7 @@ export const BOND_STICKERS: StickerDef[] = [
     emoji: '💎',
     bgColor: '#0a0a2e',
     accentColor: '#818cf8',
+    isSpecial: true,
   },
   {
     id: 'bond-legendary',
@@ -221,6 +242,7 @@ export const BOND_STICKERS: StickerDef[] = [
     emoji: '👑',
     bgColor: '#2e1a0a',
     accentColor: '#fbbf24',
+    isSpecial: true,
   },
   {
     id: 'bond-eternal',
@@ -229,6 +251,7 @@ export const BOND_STICKERS: StickerDef[] = [
     emoji: '🌌',
     bgColor: '#0a0a1a',
     accentColor: '#c084fc',
+    isSpecial: true,
   },
 ];
 
@@ -243,13 +266,31 @@ export function getActiveSeasonalStickers(): SeasonalStickerDef[] {
 /** Get bond stickers unlocked by streak/lifetime stats */
 export function getUnlockedBondStickers(bestStreak: number, totalLifetimeActions: number): StickerDef[] {
   const unlocked: StickerDef[] = [];
-  // Soulmate: 14-day best streak
   if (bestStreak >= 14) unlocked.push(BOND_STICKERS[0]);
-  // Legendary Bond: 30-day streak OR 200 total lifetime actions
   if (bestStreak >= 30 || totalLifetimeActions >= 200) unlocked.push(BOND_STICKERS[1]);
-  // Eternal: 60-day streak AND 500 lifetime actions
   if (bestStreak >= 60 && totalLifetimeActions >= 500) unlocked.push(BOND_STICKERS[2]);
   return unlocked;
+}
+
+/** Get all bond stickers with unlock status and requirement text */
+export function getBondRequirements(bestStreak: number, totalLifetimeActions: number): BondRequirement[] {
+  return [
+    {
+      sticker: BOND_STICKERS[0],
+      requirement: '14-day streak needed',
+      unlocked: bestStreak >= 14,
+    },
+    {
+      sticker: BOND_STICKERS[1],
+      requirement: '30-day streak or 200 games played',
+      unlocked: bestStreak >= 30 || totalLifetimeActions >= 200,
+    },
+    {
+      sticker: BOND_STICKERS[2],
+      requirement: '60-day streak & 500 games played',
+      unlocked: bestStreak >= 60 && totalLifetimeActions >= 500,
+    },
+  ];
 }
 
 /** Get the current "active" sticker based on pet state */
