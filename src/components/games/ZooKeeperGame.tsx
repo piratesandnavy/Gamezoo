@@ -442,6 +442,24 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
     return m > 0 ? `${m}m ${s}s` : `${s}s`;
   };
 
+  /* ── Shelter state ── */
+  const [showShelter, setShowShelter] = useState(false);
+  const [shelterResidents, setShelterResidents] = useState<{ id: string; species: string; emoji: string; name: string | null; rarity: string; reason: string; original_owner_id: string }[]>([]);
+
+  const loadShelter = useCallback(async () => {
+    const { data } = await supabase
+      .from("zoo_residents")
+      .select("*")
+      .is("rescued_at", null)
+      .order("arrived_at", { ascending: false })
+      .limit(20);
+    if (data) setShelterResidents(data as any);
+  }, []);
+
+  useEffect(() => {
+    if (showShelter) loadShelter();
+  }, [showShelter, loadShelter]);
+
   /* ── Selection screen ── */
   if (phase === "select") {
     return (
@@ -480,6 +498,64 @@ export default function ZooKeeperGame({ gameId, onGameOver }: GameComponentProps
               </motion.button>
             );
           })}
+        </div>
+
+        {/* Shelter tab */}
+        <div className="w-full">
+          <button
+            onClick={() => setShowShelter(!showShelter)}
+            className="flex items-center gap-2 text-sm font-display tracking-wider text-muted-foreground hover:text-foreground transition-colors mx-auto"
+          >
+            <Home className="w-4 h-4" />
+            {showShelter ? "Hide Shelter" : "Shelter"}
+            {shelterResidents.length > 0 && !showShelter && (
+              <span className="text-[9px] bg-primary/20 text-primary rounded px-1.5 py-0.5">{shelterResidents.length}</span>
+            )}
+          </button>
+
+          <AnimatePresence>
+            {showShelter && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                className="overflow-hidden mt-3"
+              >
+                {shelterResidents.length === 0 ? (
+                  <p className="text-center text-xs text-muted-foreground py-4">No animals in the shelter right now 🎉</p>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2">
+                    {shelterResidents.map(r => {
+                      const isOwner = user?.id === r.original_owner_id;
+                      return (
+                        <div
+                          key={r.id}
+                          className="flex items-center gap-2 rounded-xl border border-border/40 bg-card/60 p-3"
+                        >
+                          <span className="text-2xl">{r.emoji}</span>
+                          <div className="flex-1 min-w-0">
+                            <p className="font-display text-xs tracking-wider text-foreground truncate">
+                              {r.name || r.species}
+                            </p>
+                            <span className={`text-[8px] font-display tracking-widest uppercase px-1.5 py-0.5 rounded ${
+                              r.reason === 'seized'
+                                ? 'bg-destructive/10 text-destructive'
+                                : 'bg-primary/10 text-primary'
+                            }`}>
+                              {r.reason === 'seized' ? 'Rescued' : 'Donated'}
+                            </span>
+                            {isOwner && (
+                              <span className="ml-1 text-lg" title="Your former pet">💕</span>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         {/* Accessory Shop */}
