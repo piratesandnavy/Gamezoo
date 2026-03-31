@@ -137,7 +137,8 @@ const GAME_VOICES: Record<string, {lose: string[];win: string[];icon: string;}> 
 
   // ── Multiplayer / External (fallback to default) ──
   "push-the-rock": { lose: ["Rock stands.", "Idle too long.", "Bomb went off."], win: ["Rock moved!", "Team player.", "Mountain mover."], icon: "🪨" },
-  "zoo-keeper": { lose: ["Your animal ran away.", "Neglected.", "The zoo is empty."], win: ["Zookeeper of the year!", "Happy animal.", "Perfect care."], icon: "🦁" }
+  "zoo-keeper": { lose: ["Your animal ran away.", "Neglected.", "The zoo is empty."], win: ["Zookeeper of the year!", "Happy animal.", "Perfect care."], icon: "🦁" },
+  "pixel-pet": { lose: ["Your pet became a ghost.", "Neglected pixels.", "The screen went dark."], win: ["Pet legend!", "Raised with love.", "All stages cleared."], icon: "🐾" },
 };
 
 const DEFAULT_VOICE = {

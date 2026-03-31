@@ -109,6 +109,7 @@ import RichOrDeadGame from "@/components/games/RichOrDeadGame";
 import InfiniteButtonGame from "@/components/games/InfiniteButtonGame";
 import DotConnectGame from "@/components/games/DotConnectGame";
 import SudoFlowGame from "@/components/games/SudoFlowGame";
+import PixelPetGame from "@/components/games/PixelPetGame";
 import { useIsMobile } from "@/hooks/use-mobile";
 import BugReportForm from "@/components/BugReportForm";
 import ShareButton from "@/components/ShareButton";
@@ -226,6 +227,7 @@ const GAME_COMPONENTS: Record<string, React.ComponentType<GameComponentProps>> =
   "infinite-button": InfiniteButtonGame,
   "dot-connect": DotConnectGame,
   "sudoflow": SudoFlowGame,
+  "pixel-pet": PixelPetGame,
 };
 
 /* Admin section */
