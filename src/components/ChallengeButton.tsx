@@ -357,22 +357,25 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
                     <div className="flex-1 rounded-lg bg-background/60 border border-border/40 px-3 py-2 text-xs text-muted-foreground font-mono truncate">
                       {vanityLink || challengeLink}
                     </div>
+                    <Button onClick={copyLink} size="sm" className="shrink-0 font-display text-xs tracking-wider">
+                      <Copy className="h-3 w-3 mr-1" /> COPY
+                    </Button>
                     <Button
+                      size="icon"
+                      variant="outline"
+                      className="shrink-0 h-9 w-9"
                       onClick={async () => {
-                        if (challengeLink) {
-                          await navigator.clipboard.writeText(challengeLink);
-                          toast.success("Link copied! ⚔️");
-                        }
-                        if (navigator.share && challengeLink) {
+                        if (navigator.share) {
                           try {
-                            await navigator.share({ title: '🎮 GameZoo Challenge', text: message || '🎮 I challenge you!', url: challengeLink });
+                            await navigator.share({ title: '🎮 GameZoo Challenge', text: message || '🎮 I challenge you!', url: challengeLink! });
                           } catch { /* cancelled */ }
+                        } else {
+                          await navigator.clipboard.writeText(challengeLink!);
+                          toast.success("Link copied!");
                         }
                       }}
-                      size="sm"
-                      className="shrink-0 font-display text-xs tracking-wider px-[10px]"
                     >
-                      <Copy className="h-3 w-3 mr-1" /> COPY
+                      <Share2 className="h-4 w-4" />
                     </Button>
                   </div>
 
