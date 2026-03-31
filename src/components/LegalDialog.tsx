@@ -71,7 +71,7 @@ function TermsOfService() {
 
       <h3 className="text-foreground font-semibold">14. Contact</h3>
       <p>For questions about these Terms, please contact us at:</p>
-      <p>GameZoo Central Inc.<br />Email: nex3info@gmail.com<br />Website: gamezoo.lovable.app</p>
+      <p>GameZoo Central Inc.<br />Email: nex3info@gmail.com<br />Website: www.gamezoo.app</p>
     </div>
   );
 }
@@ -80,7 +80,7 @@ function PrivacyPolicy() {
   return (
     <div className="space-y-4 text-sm text-muted-foreground pr-4">
       <p className="text-xs text-muted-foreground/70">Effective Date: March 13, 2026</p>
-      <p>GameZoo Central Inc. ("GameZoo," "we," "us," or "our") is committed to protecting your personal information. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use the GameZoo Central platform at gamezoo.lovable.app (the "Service"). This policy complies with Canada's Personal Information Protection and Electronic Documents Act (PIPEDA) and applicable British Columbia privacy legislation.</p>
+      <p>GameZoo Central Inc. ("GameZoo," "we," "us," or "our") is committed to protecting your personal information. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use the GameZoo Central platform at www.gamezoo.app (the "Service"). This policy complies with Canada's Personal Information Protection and Electronic Documents Act (PIPEDA) and applicable British Columbia privacy legislation.</p>
 
       <h3 className="text-foreground font-semibold">1. Information We Collect</h3>
       <h4 className="text-foreground/80 font-medium text-xs">1.1 Information You Provide Directly</h4>
@@ -171,7 +171,7 @@ function PrivacyPolicy() {
 
       <h3 className="text-foreground font-semibold">12. Contact and Complaints</h3>
       <p>For privacy-related questions, concerns, or to exercise your rights, contact our Privacy Officer at:</p>
-      <p>GameZoo Central Inc.<br />Email: nex3info@gmail.com<br />Website: gamezoo.lovable.app</p>
+      <p>GameZoo Central Inc.<br />Email: nex3info@gmail.com<br />Website: www.gamezoo.app</p>
       <p>If you are not satisfied with our response, you may contact the Office of the Privacy Commissioner of Canada at www.priv.gc.ca or 1-800-282-1376.</p>
     </div>
   );
@@ -181,7 +181,7 @@ function RefundPolicy() {
   return (
     <div className="space-y-4 text-sm text-muted-foreground pr-4">
       <p className="text-xs text-muted-foreground/70">Effective Date: March 13, 2026</p>
-      <p>This Refund Policy describes how GameZoo Central Inc. ("GameZoo," "we," "us," or "our") handles refund requests for subscriptions and virtual currency (Gems) purchased through the GameZoo Central platform at gamezoo.lovable.app. This policy is designed to be fair, transparent, and compliant with applicable Canadian consumer protection legislation, including the British Columbia Business Practices and Consumer Protection Act.</p>
+      <p>This Refund Policy describes how GameZoo Central Inc. ("GameZoo," "we," "us," or "our") handles refund requests for subscriptions and virtual currency (Gems) purchased through the GameZoo Central platform at www.gamezoo.app. This policy is designed to be fair, transparent, and compliant with applicable Canadian consumer protection legislation, including the British Columbia Business Practices and Consumer Protection Act.</p>
 
       <h3 className="text-foreground font-semibold">1. Subscriptions</h3>
       <h4 className="text-foreground/80 font-medium text-xs">1.1 New Subscriptions — 7-Day Satisfaction Guarantee</h4>
@@ -239,7 +239,7 @@ function RefundPolicy() {
 
       <h3 className="text-foreground font-semibold">9. Contact</h3>
       <p>For all refund-related inquiries:</p>
-      <p>GameZoo Central Inc.<br />Email: nex3info@gmail.com<br />Website: gamezoo.lovable.app<br />Response time: within 7–14 business days</p>
+      <p>GameZoo Central Inc.<br />Email: nex3info@gmail.com<br />Website: www.gamezoo.app<br />Response time: within 7–14 business days</p>
     </div>
   );
 }

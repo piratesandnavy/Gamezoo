@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
 
   // Build the SPA URL from the slug parts
   // slug format: {username}-{gameId}-{shortId}
-  const spaUrl = `https://gamezoo.lovable.app/challenge/${username}/${gameId}`;
+  const spaUrl = `https://www.gamezoo.app/challenge/${username}/${gameId}`;
 
   const ogImageUrl = `${supabaseUrl}/functions/v1/challenge-og-image?slug=${encodeURIComponent(slug)}`;
 

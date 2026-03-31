@@ -135,7 +135,7 @@ function generateFallbackImage(
     
     <text x="600" y="540" text-anchor="middle" fill="#4ade80" font-family="monospace" font-size="32" font-weight="bold">CAN YOU BEAT THIS?</text>
     
-    <text x="1140" y="600" text-anchor="end" fill="#555" font-family="monospace" font-size="14">gamezoo.lovable.app</text>
+    <text x="1140" y="600" text-anchor="end" fill="#555" font-family="monospace" font-size="14">www.gamezoo.app</text>
   </svg>`;
 
   return new Response(svg, {
