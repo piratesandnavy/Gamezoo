@@ -307,12 +307,30 @@ export default function GamePage() {
     if (!autoStart) return;
     // Clear the state so refreshing doesn't re-trigger
     window.history.replaceState({}, "");
+    setIsFullscreen(true);
     const timer = setTimeout(() => {
       window.dispatchEvent(new KeyboardEvent("keydown", { code: "Space", key: " ", bubbles: true }));
     }, 400);
     return () => clearTimeout(timer);
   }, [gameId, location.state]);
-  
+
+  // Auto-fullscreen on first manual Space start (one-shot)
+  const hasEnteredFullscreenRef = useRef(false);
+  useEffect(() => {
+    hasEnteredFullscreenRef.current = false;
+  }, [gameId]);
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.code === "Space" && !hasEnteredFullscreenRef.current) {
+        hasEnteredFullscreenRef.current = true;
+        setIsFullscreen(true);
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [gameId]);
+
   const handleGameOver = useCallback(async (score: number, durationSeconds?: number) => {
     if (!gameId) return;
     saveSession({ gameId, score, durationSeconds, deviceType: getDeviceType() });
