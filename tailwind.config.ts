@@ -99,13 +99,8 @@ export default {
           "0%": { transform: "translateX(-100%)" },
           "100%": { transform: "translateX(0)" },
         },
-        "sparkle-rise": {
-          "0%": { opacity: "1", transform: "translateY(0) translateX(0)" },
-          "100%": { opacity: "0", transform: "translateY(-60px) translateX(var(--drift-x, 0px))" },
-        },
       },
       animation: {
-        "sparkle-rise": "sparkle-rise 1.5s ease-out forwards",
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "pulse-glow": "pulse-glow 2s ease-in-out infinite",

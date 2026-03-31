@@ -12,7 +12,6 @@ import NamingCeremony from './NamingCeremony';
 import AnimalPoliceRaid from './AnimalPoliceRaid';
 import PetRedemption from './PetRedemption';
 import ZooPostcard from './ZooPostcard';
-import DonationFarewell from './DonationFarewell';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/auth-context';
 
@@ -29,7 +28,6 @@ export default function PetStickerWidget() {
   const [viewerSticker, setViewerSticker] = useState<StickerDef | null>(null);
   const [showMysteryPrompt, setShowMysteryPrompt] = useState(false);
   const [showDonateConfirm, setShowDonateConfirm] = useState(false);
-  const [showDonationFarewell, setShowDonationFarewell] = useState(false);
   const [showPostcard, setShowPostcard] = useState(false);
   const [activePostcard, setActivePostcard] = useState<typeof postcards[0] | null>(null);
   const [seenIds, setSeenIds] = useState<Set<string>>(() => {
@@ -74,13 +72,8 @@ export default function PetStickerWidget() {
     setTimeout(() => setActiveActivity(null), 3000);
   }, [pet, interactStat, seenIds]);
 
-  const handleDonate = useCallback(() => {
+  const handleDonate = useCallback(async () => {
     setShowDonateConfirm(false);
-    setShowDonationFarewell(true);
-  }, []);
-
-  const handleFarewellComplete = useCallback(async () => {
-    setShowDonationFarewell(false);
     await donatePet();
   }, [donatePet]);
 
@@ -269,35 +262,22 @@ export default function PetStickerWidget() {
         </div>
       </div>
 
-      {/* Donation farewell animation */}
-      {showDonationFarewell && (
-        <DonationFarewell
-          petEmoji={pet.emoji}
-          petName={name}
-          onComplete={handleFarewellComplete}
-        />
-      )}
-
       {/* Active sticker display */}
-      {!showDonationFarewell && (
-        <>
-          <div className="flex justify-center">
-            <PetSticker
-              sticker={activeSticker}
-              species={pet.species}
-              emoji={pet.emoji}
-              petName={name}
-              size={180}
-              onClick={() => setViewerSticker(activeSticker)}
-            />
-          </div>
+      <div className="flex justify-center">
+        <PetSticker
+          sticker={activeSticker}
+          species={pet.species}
+          emoji={pet.emoji}
+          petName={name}
+          size={180}
+          onClick={() => setViewerSticker(activeSticker)}
+        />
+      </div>
 
-          {/* Caption */}
-          <p className="text-center text-xs text-muted-foreground font-display tracking-wider">
-            {activeSticker.caption(name)}
-          </p>
-        </>
-      )}
+      {/* Caption */}
+      <p className="text-center text-xs text-muted-foreground font-display tracking-wider">
+        {activeSticker.caption(name)}
+      </p>
 
       {/* Four action buttons */}
       <div className="flex justify-center gap-3">
