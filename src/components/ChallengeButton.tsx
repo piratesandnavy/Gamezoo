@@ -101,14 +101,19 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
           <span className="font-display text-[10px] tracking-widest">CHALLENGE</span>
         </button>
       ) : (
-        <Button
+        <div
           onClick={resetAndOpen}
-          variant="ghost"
-          size="sm"
-          className="gap-1.5 text-xs font-display tracking-wider text-muted-foreground hover:text-foreground"
+          className="w-full rounded-xl gradient-card neon-border overflow-hidden cursor-pointer"
         >
-          <Swords className="h-3.5 w-3.5" /> CHALLENGE A FRIEND
-        </Button>
+          <div className="w-full flex items-center justify-between p-6 sm:px-8">
+            <div className="flex items-center gap-3">
+              <Swords className="h-5 w-5 text-neon-yellow" />
+              <h2 className="font-display text-lg font-bold tracking-wide text-neon-yellow whitespace-nowrap">
+                CHALLENGE A FRIEND
+              </h2>
+            </div>
+          </div>
+        </div>
       )}
 
       <AnimatePresence>
