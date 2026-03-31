@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { Utensils, Gamepad2, Bath, Moon } from 'lucide-react';
+import { Utensils, Gamepad2, Bath, Moon, Lock } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useHomePet } from './useHomePet';
 import { getSpeciesConfig } from './species-config';
 import { getCurrentSticker, ACTIVITY_STICKERS, getAllStickerDefs, getBondRequirements } from './sticker-config';
@@ -14,6 +15,7 @@ export default function PetStickerWidget() {
   const { pet, loading, interactStat, checkAwakening, namePet, currentRareMood, dismissRareMood } = useHomePet();
   const [activeActivity, setActiveActivity] = useState<string | null>(null);
   const [viewerSticker, setViewerSticker] = useState<StickerDef | null>(null);
+  const [showMysteryPrompt, setShowMysteryPrompt] = useState(false);
   const [seenIds, setSeenIds] = useState<Set<string>>(() => {
     const stored = localStorage.getItem('gamezoo-seen-stickers');
     return stored ? new Set(JSON.parse(stored)) : new Set();
@@ -162,7 +164,29 @@ export default function PetStickerWidget() {
             {a.label}
           </Button>
         ))}
+        {/* Mystery locked action */}
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={() => setShowMysteryPrompt(true)}
+          className="h-11 w-11 rounded-xl border-dashed border-2 border-muted-foreground/30 text-muted-foreground/50 hover:text-muted-foreground/70 hover:border-muted-foreground/50 transition-all hover:scale-105"
+          title="???"
+        >
+          <Lock className="h-4 w-4" />
+        </Button>
       </div>
+
+      {/* Mystery prompt dialog */}
+      <Dialog open={showMysteryPrompt} onOpenChange={setShowMysteryPrompt}>
+        <DialogContent className="max-w-xs text-center">
+          <DialogHeader>
+            <DialogTitle className="text-base font-display tracking-wider">🔮 ???</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground italic leading-relaxed">
+            You will know when you or your pet has a new skill. Keep playing...
+          </p>
+        </DialogContent>
+      </Dialog>
 
       {isDormant && (
         <p className="text-center text-[10px] text-muted-foreground font-display tracking-wider">
