@@ -43,6 +43,29 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
+const PROFILE_CACHE_KEY = "gamezoo_cached_profile";
+
+function cacheProfile(profile: UserProfile) {
+  try {
+    localStorage.setItem(PROFILE_CACHE_KEY, JSON.stringify(profile));
+  } catch {}
+}
+
+function loadCachedProfile(): UserProfile | null {
+  try {
+    const raw = localStorage.getItem(PROFILE_CACHE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function clearCachedProfile() {
+  try {
+    localStorage.removeItem(PROFILE_CACHE_KEY);
+  } catch {}
+}
+
 async function fetchProfile(authUser: User): Promise<UserProfile> {
   const { data: profile } = await supabase
     .from("profiles")
@@ -79,21 +102,21 @@ async function fetchProfile(authUser: User): Promise<UserProfile> {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<UserProfile | null>(null);
+  // Strategy 4: Hydrate instantly from cached profile
+  const [user, setUser] = useState<UserProfile | null>(() => loadCachedProfile());
   const [loading, setLoading] = useState(true);
   const [pendingReveal, setPendingReveal] = useState<PixelAnimalSprite | null>(null);
 
   const clearReveal = () => setPendingReveal(null);
 
   const grantWelcomeGift = async (userId: string) => {
-    // Check if user already has any collectibles (not a new user)
     const { data: existing } = await supabase
       .from("collectibles")
       .select("id")
       .eq("user_id", userId)
       .limit(1);
 
-    if (existing && existing.length > 0) return; // Already has collectibles
+    if (existing && existing.length > 0) return;
 
     const animal = rollRandomAnimal();
     const { error } = await supabase.from("collectibles").insert({
@@ -110,6 +133,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
+    // Strategy 1: Single source of truth — onAuthStateChange only.
+    // It fires INITIAL_SESSION on mount, covering the initial load.
+    // No separate getSession() call to race against it.
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (session?.user) {
         // Use setTimeout to avoid potential Supabase deadlock during callback
@@ -119,7 +145,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             const referrer = localStorage.getItem("gamezoo_referrer");
             if (referrer) {
               localStorage.removeItem("gamezoo_referrer");
-              // Look up referrer's user_id from profiles
               const { data: referrerProfile } = await supabase
                 .from("profiles")
                 .select("user_id")
@@ -138,20 +163,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
           const profile = await fetchProfile(session.user);
           setUser(profile);
+          cacheProfile(profile); // Strategy 4: persist for instant hydration
           setLoading(false);
         }, 0);
       } else {
-        setUser(null);
-        setLoading(false);
+        // Strategy 2: Session recovery — don't immediately clear user on transient failures.
+        // When onAuthStateChange fires with no session, retry once after 1s.
+        if (event === "SIGNED_OUT") {
+          // Explicit sign-out: clear immediately
+          setUser(null);
+          clearCachedProfile();
+          setLoading(false);
+        } else {
+          // Could be a transient failure (network blip, SW interference).
+          // Retry getSession once after a delay before clearing.
+          setTimeout(async () => {
+            try {
+              const { data: { session: retrySession } } = await supabase.auth.getSession();
+              if (retrySession?.user) {
+                const profile = await fetchProfile(retrySession.user);
+                setUser(profile);
+                cacheProfile(profile);
+              } else {
+                setUser(null);
+                clearCachedProfile();
+              }
+            } catch {
+              setUser(null);
+              clearCachedProfile();
+            }
+            setLoading(false);
+          }, 1000);
+        }
       }
-    });
-
-    supabase.auth.getSession().then(async ({ data: { session } }) => {
-      if (session?.user) {
-        const profile = await fetchProfile(session.user);
-        setUser(profile);
-      }
-      setLoading(false);
     });
 
     return () => subscription.unsubscribe();
@@ -186,6 +230,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = async () => {
     await supabase.auth.signOut();
     setUser(null);
+    clearCachedProfile();
   };
 
   const updateProfile = async (updates: Partial<Pick<UserProfile, "username" | "avatarUrl">>) => {
@@ -195,7 +240,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (updates.avatarUrl !== undefined) dbUpdates.avatar_url = updates.avatarUrl;
 
     await supabase.from("profiles").update(dbUpdates).eq("user_id", user.id);
-    setUser((prev) => prev ? { ...prev, ...updates } : prev);
+    const updated = { ...user, ...updates };
+    setUser(updated);
+    cacheProfile(updated);
   };
 
   const refreshProfile = async () => {
@@ -203,6 +250,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (session?.user) {
       const profile = await fetchProfile(session.user);
       setUser(profile);
+      cacheProfile(profile);
     }
   };
 

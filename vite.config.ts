@@ -18,10 +18,20 @@ export default defineConfig(({ mode }) => ({
     mode === "development" && componentTagger(),
     VitePWA({
       registerType: "autoUpdate",
+      devOptions: {
+        enabled: false, // Strategy 3: Never register SW in dev/preview
+      },
       workbox: {
         navigateFallbackDenylist: [/^\/~oauth/],
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
         importScripts: ["/sw-push.js"],
+        // Strategy 3: Never cache Supabase auth endpoints
+        runtimeCaching: [
+          {
+            urlPattern: /\/auth\/v1\//,
+            handler: "NetworkOnly",
+          },
+        ],
       },
       manifest: {
         name: "GameZoo Central",
