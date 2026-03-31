@@ -365,7 +365,7 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
                       {vanityLink || challengeLink}
                     </div>
                     <Button onClick={copyLink} size="sm" className="shrink-0 font-display text-xs tracking-wider">
-                      <Copy className="h-3 w-3 mr-1" /> COPY
+                      <Copy className="h-3 w-3 sm:mr-1" /> <span className="hidden sm:inline">COPY</span>
                     </Button>
                     <Button
                       size="icon"
