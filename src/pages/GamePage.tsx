@@ -314,7 +314,23 @@ export default function GamePage() {
     return () => clearTimeout(timer);
   }, [gameId, location.state]);
 
-  
+  // Auto-fullscreen on first manual Space start (one-shot)
+  const hasEnteredFullscreenRef = useRef(false);
+  useEffect(() => {
+    hasEnteredFullscreenRef.current = false;
+  }, [gameId]);
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.code === "Space" && !hasEnteredFullscreenRef.current) {
+        hasEnteredFullscreenRef.current = true;
+        setIsFullscreen(true);
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [gameId]);
+
   const handleGameOver = useCallback(async (score: number, durationSeconds?: number) => {
     if (!gameId) return;
     saveSession({ gameId, score, durationSeconds, deviceType: getDeviceType() });
