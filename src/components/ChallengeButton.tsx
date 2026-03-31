@@ -36,9 +36,10 @@ interface ChallengeButtonProps {
   autoOpen?: boolean;
   score?: number;
   compact?: boolean;
+  className?: string;
 }
 
-export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, score, compact = false }: ChallengeButtonProps) {
+export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, score, compact = false, className }: ChallengeButtonProps) {
   const { user, isAuthenticated } = useAuth();
   const { createChallenge } = useChallenge();
   const [open, setOpen] = useState(false);
