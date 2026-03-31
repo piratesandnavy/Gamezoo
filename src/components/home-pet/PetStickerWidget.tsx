@@ -15,6 +15,7 @@ export default function PetStickerWidget() {
   const { pet, loading, interactStat, checkAwakening, namePet, currentRareMood, dismissRareMood } = useHomePet();
   const [activeActivity, setActiveActivity] = useState<string | null>(null);
   const [viewerSticker, setViewerSticker] = useState<StickerDef | null>(null);
+  const [showMysteryPrompt, setShowMysteryPrompt] = useState(false);
   const [seenIds, setSeenIds] = useState<Set<string>>(() => {
     const stored = localStorage.getItem('gamezoo-seen-stickers');
     return stored ? new Set(JSON.parse(stored)) : new Set();
