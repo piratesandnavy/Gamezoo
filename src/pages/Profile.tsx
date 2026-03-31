@@ -744,11 +744,11 @@ export default function Profile() {
               </p>
               <div className="flex gap-2">
                 <div className="flex-1 rounded-lg bg-background/60 border border-border/40 px-4 py-2.5 text-sm text-muted-foreground font-mono truncate">
-                  gamezoo.lovable.app/invite/{user.username}
+                  www.gamezoo.app/invite/{user.username}
                 </div>
                 <Button
                   onClick={() => {
-                    navigator.clipboard.writeText(`https://gamezoo.lovable.app/invite/${user.username}`);
+                    navigator.clipboard.writeText(`https://www.gamezoo.app/invite/${user.username}`);
                     toast.success("Link copied! Share it with friends 🎉");
                   }}
                   className="font-display text-xs tracking-wider shrink-0 bg-accent hover:bg-accent/90 text-accent-foreground">
@@ -766,7 +766,7 @@ export default function Profile() {
                 className="font-display text-[10px] tracking-wider border-border/40"
                 onClick={() => {
                   window.open(
-                    `https://twitter.com/intent/tweet?text=${encodeURIComponent(`🎮 Join me on GameZoo! Play games, earn gems, and collect epic rewards. Use my link: https://gamezoo.lovable.app/invite/${user.username}`)}`,
+                    `https://twitter.com/intent/tweet?text=${encodeURIComponent(`🎮 Join me on GameZoo! Play games, earn gems, and collect epic rewards. Use my link: https://www.gamezoo.app/invite/${user.username}`)}`,
                     "_blank"
                   );
                 }}>
@@ -779,7 +779,7 @@ export default function Profile() {
                 className="font-display text-[10px] tracking-wider border-border/40"
                 onClick={() => {
                   window.open(
-                    `https://wa.me/?text=${encodeURIComponent(`🎮 Join me on GameZoo and we both get FREE gems! https://gamezoo.lovable.app/invite/${user.username}`)}`,
+                    `https://wa.me/?text=${encodeURIComponent(`🎮 Join me on GameZoo and we both get FREE gems! https://www.gamezoo.app/invite/${user.username}`)}`,
                     "_blank"
                   );
                 }}>
@@ -791,7 +791,7 @@ export default function Profile() {
                 size="sm"
                 className="font-display text-[10px] tracking-wider border-border/40"
                 onClick={() => {
-                  navigator.clipboard.writeText(`https://gamezoo.lovable.app/invite/${user.username}`);
+                  navigator.clipboard.writeText(`https://www.gamezoo.app/invite/${user.username}`);
                   toast.success("Link copied!");
                 }}>
                 
@@ -802,7 +802,7 @@ export default function Profile() {
                 size="sm"
                 className="font-display text-[10px] tracking-wider border-border/40"
                 onClick={() => {
-                  const url = `https://gamezoo.lovable.app/invite/${user.username}`;
+                  const url = `https://www.gamezoo.app/invite/${user.username}`;
                   window.open(
                     `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url)}`,
                     "_blank"
