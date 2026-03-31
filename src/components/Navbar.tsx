@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/lib/auth-context";
-import { User, LogOut, Crown, Volume2, VolumeOff, Joystick, Maximize2 } from "lucide-react";
+import { User, LogOut, Crown, Volume2, VolumeOff, Joystick, Maximize2, Minimize2 } from "lucide-react";
 import NotificationToggle from "@/components/NotificationToggle";
 import giraffeLogo from "@/assets/giraffe-logo.png";
 import { Button } from "@/components/ui/button";
@@ -11,8 +11,17 @@ import { supabase } from "@/integrations/supabase/client";
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
+  const location = useLocation();
   const [hasOpenChallenges, setHasOpenChallenges] = useState(false);
   const [petData, setPetData] = useState<{ emoji: string; species: string; needsAttention: boolean } | null>(null);
+  const [gameFullscreen, setGameFullscreen] = useState(false);
+  const isGamePage = location.pathname.startsWith("/game/");
+
+  useEffect(() => {
+    const handler = (e: Event) => setGameFullscreen((e as CustomEvent).detail);
+    window.addEventListener("game-fullscreen-state", handler);
+    return () => window.removeEventListener("game-fullscreen-state", handler);
+  }, []);
 
   useEffect(() => {
     if (!user) { setHasOpenChallenges(false); setPetData(null); return; }
@@ -27,7 +36,6 @@ export default function Navbar() {
     check();
     const interval = setInterval(check, 30000);
 
-    // Fetch pet data
     const loadPet = async () => {
       const { data } = await supabase
         .from("home_pets")
@@ -47,7 +55,6 @@ export default function Navbar() {
 
     return () => clearInterval(interval);
   }, [user]);
-  const location = useLocation();
   const [muted, setMutedState] = useState(() => {
     const stored = localStorage.getItem("gamezoo-muted");
     const m = stored === "true";
@@ -78,7 +85,7 @@ export default function Navbar() {
   ];
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
+    <nav className={`sticky top-0 border-b border-border/50 bg-background/80 backdrop-blur-xl ${gameFullscreen && isGamePage ? "z-[55]" : "z-50"}`}>
       <div className="container flex h-16 items-center justify-between">
         <Link to="/" className="flex items-center gap-2 group shrink-0">
           <img src={giraffeLogo} alt="GameZoo" className="h-10 w-10 object-contain group-hover:drop-shadow-[0_0_8px_hsl(185,100%,50%)] transition-all" />
@@ -140,9 +147,9 @@ export default function Navbar() {
                   </Link>
                 </>
               )}
-              {location.pathname.startsWith("/game/") ? (
-                <Button variant="ghost" size="icon" onClick={() => window.dispatchEvent(new CustomEvent("navbar-fullscreen-toggle"))} className="h-8 w-8 text-muted-foreground hover:text-foreground" title="Fullscreen">
-                  <Maximize2 className="h-4 w-4" />
+              {isGamePage ? (
+                <Button variant="ghost" size="icon" onClick={() => window.dispatchEvent(new CustomEvent("navbar-fullscreen-toggle"))} className="h-8 w-8 text-muted-foreground hover:text-foreground" title={gameFullscreen ? "Exit Fullscreen" : "Fullscreen"}>
+                  {gameFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
                 </Button>
               ) : (
                 <Button variant="ghost" size="icon" onClick={logout} className="h-8 w-8 text-muted-foreground hover:text-foreground" title="Log out">
@@ -151,11 +158,18 @@ export default function Navbar() {
               )}
             </>
           ) : (
-            <Link to="/login">
-              <Button size="sm" className="font-display text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan">
-                SIGN IN
-              </Button>
-            </Link>
+            <>
+              {isGamePage && (
+                <Button variant="ghost" size="icon" onClick={() => window.dispatchEvent(new CustomEvent("navbar-fullscreen-toggle"))} className="h-8 w-8 text-muted-foreground hover:text-foreground" title={gameFullscreen ? "Exit Fullscreen" : "Fullscreen"}>
+                  {gameFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+                </Button>
+              )}
+              <Link to="/login">
+                <Button size="sm" className="font-display text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan">
+                  SIGN IN
+                </Button>
+              </Link>
+            </>
           )}
         </div>
       </div>

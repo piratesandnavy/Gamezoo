@@ -326,6 +326,14 @@ export default function GamePage() {
     return () => window.removeEventListener("navbar-fullscreen-toggle", handler);
   }, []);
 
+  // Broadcast fullscreen state to navbar
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("game-fullscreen-state", { detail: isFullscreen }));
+    return () => {
+      window.dispatchEvent(new CustomEvent("game-fullscreen-state", { detail: false }));
+    };
+  }, [isFullscreen]);
+
   // Lock body scroll in Tesla mode
   useEffect(() => {
     if (isFullscreen) {
@@ -728,13 +736,13 @@ export default function GamePage() {
         {/* Game area — CSS-driven fullscreen / focus mode */}
         {/* Fullscreen overlay backdrop */}
         {isFullscreen && canAccess && GameComponent && (
-          <div className="fixed inset-0 z-40 bg-background/95 backdrop-blur-sm" onClick={() => setIsFullscreen(false)} />
+          <div className="fixed inset-0 top-16 z-40 bg-background/95 backdrop-blur-sm" />
         )}
 
         <div
           className={`game-canvas ${
             isFullscreen && canAccess && GameComponent
-              ? "fixed inset-0 z-50 flex pointer-events-none touch-none"
+              ? "fixed inset-0 top-16 z-50 flex pointer-events-none touch-none"
               : ""
           }`}
           onContextMenu={e => e.preventDefault()}
@@ -746,18 +754,7 @@ export default function GamePage() {
               : ""
           }>
             <div className={isFullscreen && canAccess && GameComponent ? "relative h-full w-full flex items-center justify-center" : "relative flex-1 min-h-0 flex flex-col"}>
-              {/* Exit fullscreen button — floating top-right on mobile, outside board on desktop */}
-              {isFullscreen && canAccess && GameComponent && (
-                <button
-                  onClick={() => setIsFullscreen(false)}
-                  className={`absolute z-[55] pointer-events-auto p-2 rounded-lg bg-muted/80 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors shadow-lg backdrop-blur-sm ${
-                    isMobileFullscreen ? "top-14 right-3" : "top-0 -right-12"
-                  }`}
-                  title="Exit Fullscreen"
-                >
-                  <Minimize2 className="h-5 w-5" />
-                </button>
-              )}
+              {/* Exit fullscreen button removed — navbar handles toggle */}
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -765,7 +762,7 @@ export default function GamePage() {
                   isFullscreen && canAccess && GameComponent
                     ? isMobileFullscreen
                       ? "h-full w-full rounded-none overflow-hidden flex flex-col relative bg-background"
-                      : "h-[calc(100vh-2rem)] w-auto aspect-square max-w-full rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
+                      : "h-[calc(100vh-6rem)] w-auto aspect-square max-w-full rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
                     : "flex-1 min-h-0 rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
                 }`}
               >
