@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
-import { motion } from 'framer-motion';
-import { Utensils, Gamepad2, Bath, Moon, Lock } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Utensils, Gamepad2, Bath, Moon, Lock, DoorOpen, Mail, AlertTriangle } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useHomePet } from './useHomePet';
 import { getSpeciesConfig } from './species-config';
@@ -9,13 +9,27 @@ import type { StickerDef } from './sticker-config';
 import type { MoodKey } from './mood-config';
 import PetSticker, { StickerViewer } from './PetSticker';
 import NamingCeremony from './NamingCeremony';
+import AnimalPoliceRaid from './AnimalPoliceRaid';
+import PetRedemption from './PetRedemption';
+import ZooPostcard from './ZooPostcard';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/lib/auth-context';
 
 export default function PetStickerWidget() {
-  const { pet, loading, interactStat, checkAwakening, namePet, currentRareMood, dismissRareMood } = useHomePet();
+  const { user } = useAuth();
+  const {
+    pet, loading, interactStat, checkAwakening, namePet, currentRareMood, dismissRareMood,
+    neglectTier, showSeizureCutscene, dismissSeizureCutscene,
+    donatePet, startNewEgg, payFineAndStartService, completeRedemption,
+    postcards, unreadPostcardCount, markPostcardRead,
+  } = useHomePet();
+
   const [activeActivity, setActiveActivity] = useState<string | null>(null);
   const [viewerSticker, setViewerSticker] = useState<StickerDef | null>(null);
   const [showMysteryPrompt, setShowMysteryPrompt] = useState(false);
+  const [showDonateConfirm, setShowDonateConfirm] = useState(false);
+  const [showPostcard, setShowPostcard] = useState(false);
+  const [activePostcard, setActivePostcard] = useState<typeof postcards[0] | null>(null);
   const [seenIds, setSeenIds] = useState<Set<string>>(() => {
     const stored = localStorage.getItem('gamezoo-seen-stickers');
     return stored ? new Set(JSON.parse(stored)) : new Set();
@@ -23,14 +37,14 @@ export default function PetStickerWidget() {
 
   // Check awakening on mount
   useEffect(() => {
-    if (pet?.stage === 'dormant') {
+    if (pet?.stage === 'dormant' && !pet.seizedAt && !pet.donatedAt) {
       checkAwakening();
     }
   }, [pet?.stage, checkAwakening]);
 
   // Track seen stickers
   useEffect(() => {
-    if (!pet) return;
+    if (!pet || pet.seizedAt || pet.donatedAt) return;
     const current = getCurrentSticker(
       pet.dominantMood as MoodKey | null,
       currentRareMood,
@@ -48,7 +62,6 @@ export default function PetStickerWidget() {
   const handleAction = useCallback(async (statKey: 'nourishment' | 'cleanliness' | 'happiness' | 'rest', activityId: string) => {
     if (!pet || pet.stage === 'dormant') return;
     setActiveActivity(activityId);
-    // Mark activity sticker as seen
     if (!seenIds.has(activityId)) {
       const next = new Set(seenIds);
       next.add(activityId);
@@ -59,7 +72,73 @@ export default function PetStickerWidget() {
     setTimeout(() => setActiveActivity(null), 3000);
   }, [pet, interactStat, seenIds]);
 
+  const handleDonate = useCallback(async () => {
+    setShowDonateConfirm(false);
+    await donatePet();
+  }, [donatePet]);
+
+  const handleOpenPostcard = useCallback(() => {
+    if (postcards.length > 0) {
+      setActivePostcard(postcards[0]);
+      setShowPostcard(true);
+    }
+  }, [postcards]);
+
   if (loading || !pet) return null;
+
+  // Seizure cutscene overlay
+  if (showSeizureCutscene) {
+    return (
+      <AnimalPoliceRaid
+        petName={pet.name || 'Your pet'}
+        petEmoji={pet.emoji}
+        fineAmount={pet.seizureFine}
+        onDismiss={dismissSeizureCutscene}
+      />
+    );
+  }
+
+  // Empty room state (seized or donated)
+  if (pet.seizedAt || pet.donatedAt) {
+    return (
+      <>
+        <PetRedemption
+          petId={pet.id}
+          petName={pet.name || 'Your pet'}
+          petEmoji={pet.emoji}
+          userId={user?.id || ''}
+          fineAmount={pet.seizureFine}
+          communityServiceRemaining={pet.communityServiceRemaining}
+          userGems={user?.gems || 0}
+          onFinePaid={payFineAndStartService}
+          onServiceComplete={completeRedemption}
+          onNewEgg={startNewEgg}
+        />
+        {/* Postcard notification */}
+        {unreadPostcardCount > 0 && (
+          <motion.button
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            onClick={handleOpenPostcard}
+            className="mt-2 mx-auto flex items-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-4 py-2 text-xs font-display tracking-wider text-primary hover:bg-primary/20 transition-all"
+          >
+            <Mail className="w-4 h-4" />
+            {unreadPostcardCount} postcard{unreadPostcardCount !== 1 ? 's' : ''} from the zoo
+          </motion.button>
+        )}
+        {activePostcard && (
+          <ZooPostcard
+            open={showPostcard}
+            onClose={() => { setShowPostcard(false); setActivePostcard(null); }}
+            petName={activePostcard.residentName}
+            petEmoji={activePostcard.residentEmoji}
+            message={activePostcard.message}
+            onMarkRead={() => markPostcardRead(activePostcard.id)}
+          />
+        )}
+      </>
+    );
+  }
 
   // Show naming ceremony if needed
   if (!pet.namingComplete) {
@@ -92,7 +171,7 @@ export default function PetStickerWidget() {
         { nourishment: pet.nourishmentValue, happiness: pet.happinessValue, cleanliness: pet.cleanlinessValue, rest: pet.restValue },
       );
 
-  // Gallery: all seen stickers (include bond/seasonal)
+  // Gallery
   const totalLifetime = pet.gamesPlayedCount || 0;
   const bestStreak = pet.bestStreak || 0;
   const allDefs = getAllStickerDefs(bestStreak, totalLifetime);
@@ -115,6 +194,34 @@ export default function PetStickerWidget() {
       animate={{ opacity: 1, y: 0 }}
       className="rounded-2xl gradient-card neon-border p-4 space-y-4"
     >
+      {/* Neglect warning banner */}
+      <AnimatePresence>
+        {neglectTier === 'warning' && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="rounded-lg bg-yellow-500/10 border border-yellow-500/30 px-3 py-2 text-center"
+          >
+            <p className="text-[10px] text-yellow-400 font-display tracking-wider animate-pulse">
+              ⚠️ Your pet is getting neglected!
+            </p>
+          </motion.div>
+        )}
+        {neglectTier === 'investigation' && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="rounded-lg bg-destructive/10 border border-destructive/30 px-3 py-2 text-center"
+          >
+            <p className="text-[10px] text-destructive font-display tracking-wider animate-pulse">
+              🚨 Animal welfare investigation! Strike {pet.neglectStrikes}/3 — Take care of {name}!
+            </p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Header */}
       <div className="flex items-center justify-between">
         <h2 className="font-display text-sm font-bold tracking-widest text-foreground">
@@ -125,9 +232,34 @@ export default function PetStickerWidget() {
             </span>
           )}
         </h2>
-        <span className="text-[10px] font-display tracking-widest text-muted-foreground uppercase">
-          {pet.stage}
-        </span>
+        <div className="flex items-center gap-2">
+          {/* Postcard badge */}
+          {unreadPostcardCount > 0 && (
+            <button
+              onClick={handleOpenPostcard}
+              className="relative p-1 text-primary hover:text-primary/80 transition-colors"
+              title="Postcards from the zoo"
+            >
+              <Mail className="w-4 h-4" />
+              <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-destructive text-[8px] text-destructive-foreground flex items-center justify-center font-bold">
+                {unreadPostcardCount}
+              </span>
+            </button>
+          )}
+          {/* Donate button */}
+          {!isDormant && (
+            <button
+              onClick={() => setShowDonateConfirm(true)}
+              className="p-1 text-muted-foreground/40 hover:text-muted-foreground/70 transition-colors"
+              title="Release to Zoo"
+            >
+              <DoorOpen className="w-4 h-4" />
+            </button>
+          )}
+          <span className="text-[10px] font-display tracking-widest text-muted-foreground uppercase">
+            {pet.stage}
+          </span>
+        </div>
       </div>
 
       {/* Active sticker display */}
@@ -188,6 +320,26 @@ export default function PetStickerWidget() {
         </DialogContent>
       </Dialog>
 
+      {/* Donate confirmation dialog */}
+      <Dialog open={showDonateConfirm} onOpenChange={setShowDonateConfirm}>
+        <DialogContent className="max-w-xs text-center">
+          <DialogHeader>
+            <DialogTitle className="text-base font-display tracking-wider">🏡 Release to Zoo</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            Are you sure? <strong>{name}</strong> will live at the GameZoo shelter. You'll receive a new egg.
+          </p>
+          <div className="flex gap-2 mt-2">
+            <Button variant="outline" onClick={() => setShowDonateConfirm(false)} className="flex-1 font-display tracking-wider text-xs">
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={handleDonate} className="flex-1 font-display tracking-wider text-xs">
+              Release {pet.emoji}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       {isDormant && (
         <p className="text-center text-[10px] text-muted-foreground font-display tracking-wider">
           Play 3 games to awaken your pet
@@ -237,6 +389,18 @@ export default function PetStickerWidget() {
           petName={name}
           open={!!viewerSticker}
           onClose={() => setViewerSticker(null)}
+        />
+      )}
+
+      {/* Postcard dialog */}
+      {activePostcard && (
+        <ZooPostcard
+          open={showPostcard}
+          onClose={() => { setShowPostcard(false); setActivePostcard(null); }}
+          petName={activePostcard.residentName}
+          petEmoji={activePostcard.residentEmoji}
+          message={activePostcard.message}
+          onMarkRead={() => markPostcardRead(activePostcard.id)}
         />
       )}
     </motion.div>

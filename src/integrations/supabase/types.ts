@@ -442,9 +442,11 @@ export type Database = {
           cleanliness_updated_at: string | null
           cleanliness_value: number | null
           collectible_id: string | null
+          community_service_remaining: number
           created_at: string | null
           current_streak: number | null
           dominant_mood: string | null
+          donated_at: string | null
           emoji: string
           feed_lifetime: number | null
           feed_today: number | null
@@ -458,6 +460,7 @@ export type Database = {
           mutation_traits: Json | null
           name: string | null
           naming_complete: boolean | null
+          neglect_strikes: number
           next_rare_mood: string | null
           nourishment_updated_at: string | null
           nourishment_value: number | null
@@ -470,6 +473,9 @@ export type Database = {
           rest_updated_at: string | null
           rest_value: number | null
           room_items: string[] | null
+          seized_at: string | null
+          seized_reason: string | null
+          seizure_fine: number
           species: string
           stage: string
           user_id: string
@@ -482,9 +488,11 @@ export type Database = {
           cleanliness_updated_at?: string | null
           cleanliness_value?: number | null
           collectible_id?: string | null
+          community_service_remaining?: number
           created_at?: string | null
           current_streak?: number | null
           dominant_mood?: string | null
+          donated_at?: string | null
           emoji: string
           feed_lifetime?: number | null
           feed_today?: number | null
@@ -498,6 +506,7 @@ export type Database = {
           mutation_traits?: Json | null
           name?: string | null
           naming_complete?: boolean | null
+          neglect_strikes?: number
           next_rare_mood?: string | null
           nourishment_updated_at?: string | null
           nourishment_value?: number | null
@@ -510,6 +519,9 @@ export type Database = {
           rest_updated_at?: string | null
           rest_value?: number | null
           room_items?: string[] | null
+          seized_at?: string | null
+          seized_reason?: string | null
+          seizure_fine?: number
           species: string
           stage?: string
           user_id: string
@@ -522,9 +534,11 @@ export type Database = {
           cleanliness_updated_at?: string | null
           cleanliness_value?: number | null
           collectible_id?: string | null
+          community_service_remaining?: number
           created_at?: string | null
           current_streak?: number | null
           dominant_mood?: string | null
+          donated_at?: string | null
           emoji?: string
           feed_lifetime?: number | null
           feed_today?: number | null
@@ -538,6 +552,7 @@ export type Database = {
           mutation_traits?: Json | null
           name?: string | null
           naming_complete?: boolean | null
+          neglect_strikes?: number
           next_rare_mood?: string | null
           nourishment_updated_at?: string | null
           nourishment_value?: number | null
@@ -550,6 +565,9 @@ export type Database = {
           rest_updated_at?: string | null
           rest_value?: number | null
           room_items?: string[] | null
+          seized_at?: string | null
+          seized_reason?: string | null
+          seizure_fine?: number
           species?: string
           stage?: string
           user_id?: string
@@ -573,6 +591,7 @@ export type Database = {
           is_subscribed: boolean
           last_played_at: string | null
           level: number
+          pet_strikes: number
           points: number
           streak: number
           subscription_tier: string
@@ -588,6 +607,7 @@ export type Database = {
           is_subscribed?: boolean
           last_played_at?: string | null
           level?: number
+          pet_strikes?: number
           points?: number
           streak?: number
           subscription_tier?: string
@@ -603,6 +623,7 @@ export type Database = {
           is_subscribed?: boolean
           last_played_at?: string | null
           level?: number
+          pet_strikes?: number
           points?: number
           streak?: number
           subscription_tier?: string
@@ -802,6 +823,77 @@ export type Database = {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
+        }
+        Relationships: []
+      }
+      zoo_postcards: {
+        Row: {
+          created_at: string
+          id: string
+          message: string
+          owner_id: string
+          read: boolean
+          resident_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          message: string
+          owner_id: string
+          read?: boolean
+          resident_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message?: string
+          owner_id?: string
+          read?: boolean
+          resident_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "zoo_postcards_resident_id_fkey"
+            columns: ["resident_id"]
+            isOneToOne: false
+            referencedRelation: "zoo_residents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      zoo_residents: {
+        Row: {
+          arrived_at: string
+          emoji: string
+          id: string
+          name: string | null
+          original_owner_id: string
+          rarity: string
+          reason: string
+          rescued_at: string | null
+          species: string
+        }
+        Insert: {
+          arrived_at?: string
+          emoji: string
+          id?: string
+          name?: string | null
+          original_owner_id: string
+          rarity?: string
+          reason?: string
+          rescued_at?: string | null
+          species: string
+        }
+        Update: {
+          arrived_at?: string
+          emoji?: string
+          id?: string
+          name?: string | null
+          original_owner_id?: string
+          rarity?: string
+          reason?: string
+          rescued_at?: string | null
+          species?: string
         }
         Relationships: []
       }

@@ -1,0 +1,136 @@
+import { useState, useCallback } from 'react';
+import { motion } from 'framer-motion';
+import { Diamond, Sparkles, Egg } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
+
+interface PetRedemptionProps {
+  petId: string;
+  petName: string;
+  petEmoji: string;
+  userId: string;
+  fineAmount: number;
+  communityServiceRemaining: number;
+  userGems: number;
+  onFinePaid: () => void;
+  onServiceComplete: () => void;
+  onNewEgg: () => void;
+}
+
+export default function PetRedemption({
+  petId, petName, petEmoji, userId, fineAmount,
+  communityServiceRemaining, userGems, onFinePaid, onServiceComplete, onNewEgg,
+}: PetRedemptionProps) {
+  const [paying, setPaying] = useState(false);
+  const canAfford = userGems >= fineAmount;
+  const finePaid = communityServiceRemaining > 0 && communityServiceRemaining <= 10;
+  const serviceProgress = finePaid ? ((10 - communityServiceRemaining) / 10) * 100 : 0;
+
+  const handlePayFine = useCallback(async () => {
+    if (!canAfford) {
+      toast.error(`You need ${fineAmount} gems. You have ${userGems}.`);
+      return;
+    }
+    setPaying(true);
+    try {
+      // Deduct gems
+      const { error: gemErr } = await supabase
+        .from('profiles')
+        .update({ gems: userGems - fineAmount })
+        .eq('user_id', userId);
+      if (gemErr) throw gemErr;
+
+      // Set community service
+      const { error: petErr } = await supabase
+        .from('home_pets')
+        .update({ community_service_remaining: 10 })
+        .eq('id', petId);
+      if (petErr) throw petErr;
+
+      toast.success(`Fine paid! Play 10 games to bring ${petName} home.`);
+      onFinePaid();
+    } catch {
+      toast.error('Payment failed');
+    } finally {
+      setPaying(false);
+    }
+  }, [canAfford, fineAmount, userGems, userId, petId, petName, onFinePaid]);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="rounded-2xl gradient-card neon-border p-6 space-y-5"
+    >
+      {/* Empty room header */}
+      <div className="relative text-center py-6">
+        <span className="absolute top-2 left-3 text-2xl opacity-30">🕸️</span>
+        <span className="absolute top-2 right-3 text-2xl opacity-30">🕸️</span>
+        <span className="absolute bottom-2 left-3 text-2xl opacity-30">🕸️</span>
+        <span className="absolute bottom-2 right-3 text-2xl opacity-30">🕸️</span>
+        <p className="text-3xl mb-2 opacity-40">🏚️</p>
+        <p className="text-sm text-muted-foreground font-display tracking-wider italic">
+          This room is empty...
+        </p>
+      </div>
+
+      {!finePaid ? (
+        /* Step 1: Pay fine */
+        <div className="space-y-3 text-center">
+          <p className="text-xs text-muted-foreground">
+            <strong>{petName}</strong> {petEmoji} is at the GameZoo Shelter.
+          </p>
+          <Button
+            onClick={handlePayFine}
+            disabled={!canAfford || paying}
+            className="w-full font-display tracking-wider gap-2"
+          >
+            <Diamond className="w-4 h-4" />
+            Pay Fine ({fineAmount} gems) & Start Community Service
+          </Button>
+          {!canAfford && (
+            <p className="text-[10px] text-destructive">
+              You need {fineAmount - userGems} more gems
+            </p>
+          )}
+          <div className="pt-2 border-t border-border/30">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onNewEgg}
+              className="text-xs text-muted-foreground font-display tracking-wider gap-1"
+            >
+              <Egg className="w-3.5 h-3.5" />
+              Get a New Egg instead
+            </Button>
+          </div>
+        </div>
+      ) : (
+        /* Step 2: Community service progress */
+        <div className="space-y-3 text-center">
+          <p className="text-xs text-muted-foreground">
+            Play <strong>{communityServiceRemaining}</strong> more game{communityServiceRemaining !== 1 ? 's' : ''} to bring <strong>{petName}</strong> home
+          </p>
+          <Progress value={serviceProgress} className="h-3" />
+          <p className="text-[10px] text-muted-foreground font-display tracking-widest">
+            {10 - communityServiceRemaining} / 10 GAMES COMPLETED
+          </p>
+          {communityServiceRemaining === 0 && (
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              className="pt-2"
+            >
+              <Button onClick={onServiceComplete} className="w-full gap-2 font-display tracking-wider">
+                <Sparkles className="w-4 h-4" />
+                Welcome {petName} Home!
+              </Button>
+            </motion.div>
+          )}
+        </div>
+      )}
+    </motion.div>
+  );
+}

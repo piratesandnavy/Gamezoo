@@ -5,13 +5,14 @@ import { defaultSpeciesForRarity } from './species-config';
 
 export type PetStage = 'dormant' | 'awake' | 'playful' | 'bonded';
 export type DominantMood = 'dark' | 'sharp' | 'fast' | 'soft' | 'fierce' | 'chaotic' | null;
+export type NeglectTier = 'none' | 'warning' | 'investigation' | 'seizure';
 
 // Depletion rates in % per hour
 const DEPLETION_RATES = {
-  nourishment: 100 / 8,   // 8 hours to deplete
-  cleanliness: 100 / 24,  // 24 hours to deplete
-  happiness: 100 / 4,     // 4 hours to deplete (play)
-  rest: 0,                // special: night window
+  nourishment: 100 / 8,
+  cleanliness: 100 / 24,
+  happiness: 100 / 4,
+  rest: 0,
 };
 
 // Recovery amounts per interaction
@@ -37,19 +38,24 @@ export interface HomePetState {
   bestStreak: number;
   roomItems: string[];
   createdAt: string;
-  // New fields
   stage: PetStage;
   dominantMood: DominantMood;
   mutationTraits: Record<string, any>;
   gamesPlayedCount: number;
   hibernationStart: string | null;
   allStatsInteracted: Record<string, boolean>;
-  // Timestamps for client-side decay
   nourishmentUpdatedAt: string;
   happinessUpdatedAt: string;
   cleanlinessUpdatedAt: string;
   restUpdatedAt: string;
   lastVisit: string | null;
+  // Animal welfare fields
+  neglectStrikes: number;
+  seizedAt: string | null;
+  seizureFine: number;
+  communityServiceRemaining: number;
+  donatedAt: string | null;
+  seizedReason: string | null;
 }
 
 // Genre → mood mapping
@@ -70,7 +76,6 @@ function calculateMood(genres: string[]): DominantMood {
   const entries = Object.entries(counts);
   if (entries.length === 0) return 'chaotic';
   entries.sort(([, a], [, b]) => b - a);
-  // If top two are tied, it's chaotic
   if (entries.length >= 2 && entries[0][1] === entries[1][1]) return 'chaotic';
   return entries[0][0] as DominantMood;
 }
@@ -91,16 +96,28 @@ function isNightWindow(): boolean {
 }
 
 function calculateRestStat(storedValue: number, updatedAt: string): number {
-  // Rest depletes if user misses night window (10pm-6am), auto-recovers by morning
   const now = new Date();
   const h = now.getHours();
   if (h >= 6 && h < 22) {
-    // Daytime: rest should be at stored value or recovered
     return Math.min(100, storedValue);
   }
-  // Night window: decay slowly if not interacted
   const elapsed = (Date.now() - new Date(updatedAt).getTime()) / (1000 * 60 * 60);
   return Math.max(0, storedValue - elapsed * (100 / 8));
+}
+
+function getNeglectTier(stats: { nourishment: number; happiness: number; cleanliness: number; rest: number }, strikes: number): NeglectTier {
+  const vals = [stats.nourishment, stats.happiness, stats.cleanliness, stats.rest];
+  const minStat = Math.min(...vals);
+  if (minStat < 5 || strikes >= 3) return 'seizure';
+  if (minStat < 10) return 'investigation';
+  if (minStat < 15) return 'warning';
+  return 'none';
+}
+
+function calculateFine(petStrikes: number): number {
+  if (petStrikes <= 0) return 200;
+  if (petStrikes === 1) return 500;
+  return 1000;
 }
 
 export function useHomePet() {
@@ -109,6 +126,10 @@ export function useHomePet() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeItemAnim, setActiveItemAnim] = useState<string | null>(null);
+  const [neglectTier, setNeglectTier] = useState<NeglectTier>('none');
+  const [showSeizureCutscene, setShowSeizureCutscene] = useState(false);
+  const [postcards, setPostcards] = useState<{ id: string; message: string; residentName: string; residentEmoji: string }[]>([]);
+  const [unreadPostcardCount, setUnreadPostcardCount] = useState(0);
 
   const loadPet = useCallback(async () => {
     if (!user) { setLoading(false); return; }
@@ -122,19 +143,26 @@ export function useHomePet() {
       if (err) throw err;
 
       if (data) {
-        // Check hibernation: if last_visit > 5 days ago
+        // Check if pet is seized or donated — skip decay
+        if (data.seized_at || data.donated_at) {
+          setPet(mapPetData(data));
+          setLoading(false);
+          // Load postcards for seized/donated pets
+          await loadPostcards();
+          return;
+        }
+
+        // Check hibernation
         const lastVisit = data.last_visit ? new Date(data.last_visit) : null;
         const fiveDaysAgo = new Date(Date.now() - 5 * 24 * 60 * 60 * 1000);
         const isHibernating = lastVisit && lastVisit < fiveDaysAgo && !data.hibernation_start;
 
         if (isHibernating) {
-          // Set hibernation start
           await supabase.from('home_pets').update({
             hibernation_start: lastVisit!.toISOString(),
             last_visit: new Date().toISOString(),
           }).eq('id', data.id);
         } else {
-          // Update last visit
           await supabase.from('home_pets').update({
             last_visit: new Date().toISOString(),
             hibernation_start: null,
@@ -162,40 +190,67 @@ export function useHomePet() {
           data.rest_updated_at ?? new Date().toISOString(),
         );
 
-        setPet({
-          id: data.id,
-          name: data.name,
-          species: data.species,
-          emoji: data.emoji,
-          rarity: data.rarity,
-          namingComplete: data.naming_complete ?? false,
-          nourishmentValue: nourishment,
-          happinessValue: happiness,
-          cleanlinessValue: cleanliness,
-          restValue: rest,
-          currentStreak: data.current_streak ?? 0,
-          bestStreak: data.best_streak ?? 0,
-          roomItems: data.room_items ?? [],
-          createdAt: data.created_at ?? new Date().toISOString(),
-          stage: (data as any).stage ?? 'dormant',
-          dominantMood: (data as any).dominant_mood ?? null,
-          mutationTraits: (data as any).mutation_traits ?? {},
-          gamesPlayedCount: (data as any).games_played_count ?? 0,
-          hibernationStart: (data as any).hibernation_start ?? null,
-          allStatsInteracted: (data as any).all_stats_interacted ?? {},
-          nourishmentUpdatedAt: data.nourishment_updated_at ?? new Date().toISOString(),
-          happinessUpdatedAt: data.happiness_updated_at ?? new Date().toISOString(),
-          cleanlinessUpdatedAt: data.cleanliness_updated_at ?? new Date().toISOString(),
-          restUpdatedAt: data.rest_updated_at ?? new Date().toISOString(),
-          lastVisit: data.last_visit,
-        });
+        // Check neglect
+        const strikes = data.neglect_strikes ?? 0;
+        const tier = getNeglectTier({ nourishment, happiness, cleanliness, rest }, strikes);
+        setNeglectTier(tier);
+
+        if (tier === 'seizure') {
+          // Seize the pet!
+          const { data: profile } = await supabase
+            .from('profiles')
+            .select('pet_strikes')
+            .eq('user_id', user.id)
+            .single();
+          const petStrikes = (profile?.pet_strikes ?? 0) + 1;
+          const fine = calculateFine(petStrikes);
+
+          await supabase.from('home_pets').update({
+            seized_at: new Date().toISOString(),
+            seized_reason: 'neglect',
+            seizure_fine: fine,
+            neglect_strikes: 0,
+          }).eq('id', data.id);
+
+          await supabase.from('profiles').update({
+            pet_strikes: petStrikes,
+          }).eq('user_id', user.id);
+
+          // Add to zoo residents
+          await supabase.from('zoo_residents').insert({
+            original_owner_id: user.id,
+            species: data.species,
+            emoji: data.emoji,
+            name: data.name,
+            rarity: data.rarity,
+            reason: 'seized',
+          });
+
+          setShowSeizureCutscene(true);
+
+          // Re-fetch pet with seized state
+          const { data: updatedPet } = await supabase
+            .from('home_pets')
+            .select('*')
+            .eq('id', data.id)
+            .single();
+          if (updatedPet) setPet(mapPetData(updatedPet));
+        } else if (tier === 'investigation') {
+          // Increment strikes
+          const newStrikes = strikes + 1;
+          await supabase.from('home_pets').update({
+            neglect_strikes: newStrikes,
+          }).eq('id', data.id);
+          data.neglect_strikes = newStrikes;
+          setPet(mapPetData(data, { nourishment, happiness, cleanliness, rest }));
+        } else {
+          setPet(mapPetData(data, { nourishment, happiness, cleanliness, rest }));
+        }
       } else {
-        // No pet yet — create one using the shared helper
         const { ensurePetExists } = await import('./create-pet-helper');
         const created = await ensurePetExists(user.id);
         if (!created) throw new Error('Failed to create pet');
 
-        // Re-fetch the full row
         const { data: newPet, error: fetchErr } = await supabase
           .from('home_pets')
           .select('*')
@@ -203,35 +258,11 @@ export function useHomePet() {
           .single();
 
         if (fetchErr || !newPet) throw fetchErr ?? new Error('Pet not found after creation');
-
-        setPet({
-          id: newPet.id,
-          name: null,
-          species: newPet.species,
-          emoji: newPet.emoji,
-          rarity: newPet.rarity,
-          namingComplete: false,
-          nourishmentValue: 100,
-          happinessValue: 100,
-          cleanlinessValue: 100,
-          restValue: 100,
-          currentStreak: 0,
-          bestStreak: 0,
-          roomItems: [],
-          createdAt: newPet.created_at ?? new Date().toISOString(),
-          stage: 'dormant',
-          dominantMood: null,
-          mutationTraits: {},
-          gamesPlayedCount: 0,
-          hibernationStart: null,
-          allStatsInteracted: {},
-          nourishmentUpdatedAt: new Date().toISOString(),
-          happinessUpdatedAt: new Date().toISOString(),
-          cleanlinessUpdatedAt: new Date().toISOString(),
-          restUpdatedAt: new Date().toISOString(),
-          lastVisit: new Date().toISOString(),
-        });
+        setPet(mapPetData(newPet));
       }
+
+      // Load postcards
+      await loadPostcards();
     } catch (e: any) {
       setError(e.message);
     } finally {
@@ -239,25 +270,140 @@ export function useHomePet() {
     }
   }, [user]);
 
+  const loadPostcards = useCallback(async () => {
+    if (!user) return;
+    // Check for zoo residents
+    const { data: residents } = await supabase
+      .from('zoo_residents')
+      .select('*')
+      .eq('original_owner_id', user.id)
+      .is('rescued_at', null);
+
+    if (!residents || residents.length === 0) return;
+
+    // Check for unread postcards
+    const { data: existingCards } = await supabase
+      .from('zoo_postcards')
+      .select('*')
+      .eq('owner_id', user.id)
+      .order('created_at', { ascending: false })
+      .limit(10);
+
+    const unread = (existingCards || []).filter(c => !c.read);
+    setUnreadPostcardCount(unread.length);
+
+    // Generate new postcards for residents that haven't had one in 7 days
+    const { getPostcardMessage } = await import('./postcard-messages');
+    const now = Date.now();
+
+    for (const resident of residents) {
+      const lastCard = (existingCards || []).find(c => c.resident_id === resident.id);
+      const lastCardTime = lastCard ? new Date(lastCard.created_at).getTime() : 0;
+      const daysSinceCard = (now - lastCardTime) / (1000 * 60 * 60 * 24);
+
+      if (daysSinceCard >= 7) {
+        const cardCount = (existingCards || []).filter(c => c.resident_id === resident.id).length;
+        const message = getPostcardMessage(resident.name || 'Your pet', cardCount);
+
+        await supabase.from('zoo_postcards').insert({
+          resident_id: resident.id,
+          owner_id: user.id,
+          message,
+        });
+
+        setUnreadPostcardCount(prev => prev + 1);
+      }
+    }
+
+    // Re-fetch for display
+    const { data: allCards } = await supabase
+      .from('zoo_postcards')
+      .select('id, message, resident_id, read')
+      .eq('owner_id', user.id)
+      .eq('read', false)
+      .order('created_at', { ascending: false })
+      .limit(5);
+
+    if (allCards && allCards.length > 0) {
+      // Map resident info
+      const resMap = new Map(residents.map(r => [r.id, r]));
+      setPostcards(allCards.map(c => {
+        const res = resMap.get(c.resident_id);
+        return {
+          id: c.id,
+          message: c.message,
+          residentName: res?.name || 'Your pet',
+          residentEmoji: res?.emoji || '🐾',
+        };
+      }));
+      setUnreadPostcardCount(allCards.length);
+    }
+  }, [user]);
+
+  function mapPetData(data: any, decayed?: { nourishment: number; happiness: number; cleanliness: number; rest: number }): HomePetState {
+    return {
+      id: data.id,
+      name: data.name,
+      species: data.species,
+      emoji: data.emoji,
+      rarity: data.rarity,
+      namingComplete: data.naming_complete ?? false,
+      nourishmentValue: decayed?.nourishment ?? Number(data.nourishment_value ?? 100),
+      happinessValue: decayed?.happiness ?? Number(data.happiness_value ?? 100),
+      cleanlinessValue: decayed?.cleanliness ?? Number(data.cleanliness_value ?? 100),
+      restValue: decayed?.rest ?? Number(data.rest_value ?? 100),
+      currentStreak: data.current_streak ?? 0,
+      bestStreak: data.best_streak ?? 0,
+      roomItems: data.room_items ?? [],
+      createdAt: data.created_at ?? new Date().toISOString(),
+      stage: data.stage ?? 'dormant',
+      dominantMood: data.dominant_mood ?? null,
+      mutationTraits: data.mutation_traits ?? {},
+      gamesPlayedCount: data.games_played_count ?? 0,
+      hibernationStart: data.hibernation_start ?? null,
+      allStatsInteracted: data.all_stats_interacted ?? {},
+      nourishmentUpdatedAt: data.nourishment_updated_at ?? new Date().toISOString(),
+      happinessUpdatedAt: data.happiness_updated_at ?? new Date().toISOString(),
+      cleanlinessUpdatedAt: data.cleanliness_updated_at ?? new Date().toISOString(),
+      restUpdatedAt: data.rest_updated_at ?? new Date().toISOString(),
+      lastVisit: data.last_visit,
+      neglectStrikes: data.neglect_strikes ?? 0,
+      seizedAt: data.seized_at ?? null,
+      seizureFine: data.seizure_fine ?? 200,
+      communityServiceRemaining: data.community_service_remaining ?? 0,
+      donatedAt: data.donated_at ?? null,
+      seizedReason: data.seized_reason ?? null,
+    };
+  }
+
   useEffect(() => { loadPet(); }, [loadPet]);
 
-  // Client-side stat decay ticker (updates UI every 30s)
+  // Client-side stat decay ticker
   useEffect(() => {
-    if (!pet || pet.stage === 'dormant') return;
+    if (!pet || pet.stage === 'dormant' || pet.seizedAt || pet.donatedAt) return;
     const interval = setInterval(() => {
       setPet(prev => {
         if (!prev) return prev;
-        return {
+        const updated = {
           ...prev,
           nourishmentValue: calculateDecayedStat(prev.nourishmentValue, prev.nourishmentUpdatedAt, DEPLETION_RATES.nourishment),
           happinessValue: calculateDecayedStat(prev.happinessValue, prev.happinessUpdatedAt, DEPLETION_RATES.happiness),
           cleanlinessValue: calculateDecayedStat(prev.cleanlinessValue, prev.cleanlinessUpdatedAt, DEPLETION_RATES.cleanliness),
           restValue: calculateRestStat(prev.restValue, prev.restUpdatedAt),
         };
+        // Update neglect tier on decay
+        const tier = getNeglectTier({
+          nourishment: updated.nourishmentValue,
+          happiness: updated.happinessValue,
+          cleanliness: updated.cleanlinessValue,
+          rest: updated.restValue,
+        }, prev.neglectStrikes);
+        setNeglectTier(tier);
+        return updated;
       });
     }, 30000);
     return () => clearInterval(interval);
-  }, [pet?.stage]);
+  }, [pet?.stage, pet?.seizedAt, pet?.donatedAt]);
 
   const namePet = useCallback(async (name: string) => {
     if (!pet) return;
@@ -270,14 +416,11 @@ export function useHomePet() {
     }
   }, [pet]);
 
-  // Interact with a stat (feed, bathe, play, rest)
   const interactStat = useCallback(async (statKey: 'nourishment' | 'cleanliness' | 'happiness' | 'rest') => {
-    if (!pet || pet.stage === 'dormant') return;
+    if (!pet || pet.stage === 'dormant' || pet.seizedAt || pet.donatedAt) return;
 
-    // Haptic
     navigator.vibrate?.(50);
 
-    // Trigger item animation
     const animMap: Record<string, string> = {
       nourishment: 'food',
       cleanliness: 'bath',
@@ -292,17 +435,14 @@ export function useHomePet() {
     const currentVal = pet[`${statKey}Value` as keyof HomePetState] as number;
     const newVal = Math.min(100, currentVal + RECOVERY_AMOUNTS[statKey]);
 
-    // Track which stats have been interacted with
     const newInteracted = { ...pet.allStatsInteracted, [statKey]: true };
 
-    // Check stage progression
     let newStage = pet.stage;
     if (pet.stage === 'awake') {
       const allFour = ['nourishment', 'cleanliness', 'happiness', 'rest'].every(k => newInteracted[k]);
       if (allFour) newStage = 'playful';
     }
 
-    // DB column mapping
     const colMap: Record<string, string> = {
       nourishment: 'nourishment_value',
       cleanliness: 'cleanliness_value',
@@ -333,11 +473,9 @@ export function useHomePet() {
     return newStage !== pet.stage ? newStage : null;
   }, [pet]);
 
-  // Check awakening after games played
   const checkAwakening = useCallback(async () => {
     if (!pet || pet.stage !== 'dormant') return null;
 
-    // Count user's game sessions
     const { count } = await supabase
       .from('game_sessions')
       .select('id', { count: 'exact', head: true })
@@ -346,7 +484,6 @@ export function useHomePet() {
     const totalGames = count ?? 0;
     if (totalGames < 3) return null;
 
-    // Get last 3 game genres
     const { data: sessions } = await supabase
       .from('game_sessions')
       .select('game_id')
@@ -356,7 +493,6 @@ export function useHomePet() {
 
     if (!sessions || sessions.length < 3) return null;
 
-    // Import games data to map game_id → genre
     const { GAMES } = await import('@/lib/games-data');
     const genres = sessions
       .map(s => GAMES.find(g => g.id === s.game_id)?.genre)
@@ -364,7 +500,6 @@ export function useHomePet() {
 
     const mood = calculateMood(genres);
 
-    // Update pet to awake
     await supabase.from('home_pets').update({
       stage: 'awake',
       dominant_mood: mood,
@@ -381,7 +516,6 @@ export function useHomePet() {
     return 'awake' as PetStage;
   }, [pet, user]);
 
-  // Wake from hibernation
   const wakeFromHibernation = useCallback(async () => {
     if (!pet || !pet.hibernationStart) return;
 
@@ -407,6 +541,159 @@ export function useHomePet() {
     } : null);
   }, [pet]);
 
+  // --- Voluntary donation ---
+  const donatePet = useCallback(async () => {
+    if (!pet || !user) return;
+
+    // Mark as donated
+    await supabase.from('home_pets').update({
+      donated_at: new Date().toISOString(),
+      seized_reason: 'voluntary',
+    }).eq('id', pet.id);
+
+    // Add to zoo
+    await supabase.from('zoo_residents').insert({
+      original_owner_id: user.id,
+      species: pet.species,
+      emoji: pet.emoji,
+      name: pet.name,
+      rarity: pet.rarity,
+      reason: 'donated',
+    });
+
+    setPet(prev => prev ? { ...prev, donatedAt: new Date().toISOString(), seizedReason: 'voluntary' } : null);
+  }, [pet, user]);
+
+  // --- Start new egg (after donation or as alternative to fine) ---
+  const startNewEgg = useCallback(async () => {
+    if (!user) return;
+
+    // Delete old pet
+    // Since we can't delete, we'll update it to mark as gone and create new
+    if (pet) {
+      // Update old pet
+      await supabase.from('home_pets').update({
+        donated_at: pet.donatedAt || new Date().toISOString(),
+        seized_reason: pet.seizedReason || 'voluntary',
+      }).eq('id', pet.id);
+    }
+
+    // Create new pet
+    const { ensurePetExists } = await import('./create-pet-helper');
+    // We need to handle the case where old pet exists — insert a new row
+    const { getSpeciesConfig, defaultSpeciesForRarity } = await import('./species-config');
+    const COMMON_SPECIES_POOL = ['cat', 'dog', 'rabbit', 'penguin', 'parrot'];
+    const species = COMMON_SPECIES_POOL[Math.floor(Math.random() * COMMON_SPECIES_POOL.length)];
+    const config = getSpeciesConfig(species);
+
+    // We need to handle conflict — update the existing row to be a new pet
+    const now = new Date().toISOString();
+    if (pet) {
+      await supabase.from('home_pets').update({
+        species,
+        emoji: config.emoji,
+        rarity: 'common',
+        name: null,
+        naming_complete: false,
+        nourishment_value: 100,
+        happiness_value: 100,
+        cleanliness_value: 100,
+        rest_value: 100,
+        nourishment_updated_at: now,
+        happiness_updated_at: now,
+        cleanliness_updated_at: now,
+        rest_updated_at: now,
+        stage: 'dormant',
+        dominant_mood: null,
+        neglect_strikes: 0,
+        seized_at: null,
+        seizure_fine: 200,
+        community_service_remaining: 0,
+        donated_at: null,
+        seized_reason: null,
+        hibernation_start: null,
+        games_played_count: 0,
+        all_stats_interacted: {},
+        mutation_traits: {},
+      }).eq('id', pet.id);
+    }
+
+    // Reload
+    await loadPet();
+  }, [user, pet, loadPet]);
+
+  // --- Pay fine & start community service ---
+  const payFineAndStartService = useCallback(async () => {
+    if (!pet || !user) return;
+    await loadPet(); // Refresh state
+  }, [pet, user, loadPet]);
+
+  // --- Check community service progress ---
+  const checkCommunityService = useCallback(async () => {
+    if (!pet || !user || !pet.seizedAt || pet.communityServiceRemaining <= 0) return;
+
+    // Count games played since seizure
+    const { count } = await supabase
+      .from('game_sessions')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', user.id)
+      .gte('played_at', pet.seizedAt);
+
+    const gamesPlayed = count ?? 0;
+    const remaining = Math.max(0, 10 - gamesPlayed);
+
+    if (remaining !== pet.communityServiceRemaining) {
+      await supabase.from('home_pets').update({
+        community_service_remaining: remaining,
+      }).eq('id', pet.id);
+
+      setPet(prev => prev ? { ...prev, communityServiceRemaining: remaining } : null);
+    }
+
+    return remaining;
+  }, [pet, user]);
+
+  // --- Complete community service / welcome home ---
+  const completeRedemption = useCallback(async () => {
+    if (!pet || !user) return;
+
+    const now = new Date().toISOString();
+    await supabase.from('home_pets').update({
+      seized_at: null,
+      seized_reason: null,
+      neglect_strikes: 0,
+      community_service_remaining: 0,
+      nourishment_value: 50,
+      happiness_value: 50,
+      cleanliness_value: 50,
+      rest_value: 50,
+      nourishment_updated_at: now,
+      happiness_updated_at: now,
+      cleanliness_updated_at: now,
+      rest_updated_at: now,
+    }).eq('id', pet.id);
+
+    // Mark zoo resident as rescued
+    await supabase.from('zoo_residents').update({
+      rescued_at: now,
+    }).eq('original_owner_id', user.id)
+      .eq('species', pet.species)
+      .is('rescued_at', null);
+
+    await loadPet();
+  }, [pet, user, loadPet]);
+
+  // --- Mark postcard as read ---
+  const markPostcardRead = useCallback(async (postcardId: string) => {
+    await supabase.from('zoo_postcards').update({ read: true }).eq('id', postcardId);
+    setPostcards(prev => prev.filter(p => p.id !== postcardId));
+    setUnreadPostcardCount(prev => Math.max(0, prev - 1));
+  }, []);
+
+  const dismissSeizureCutscene = useCallback(() => {
+    setShowSeizureCutscene(false);
+  }, []);
+
   // --- Rare mood events ---
   const [currentRareMood, setCurrentRareMood] = useState<string | null>(null);
 
@@ -421,7 +708,6 @@ export function useHomePet() {
 
     const now = new Date();
 
-    // If no next_rare_mood scheduled, schedule one 7-12 days out
     if (!data.next_rare_mood) {
       const daysOut = 7 + Math.random() * 5;
       const nextDate = new Date(now.getTime() + daysOut * 24 * 60 * 60 * 1000);
@@ -432,13 +718,11 @@ export function useHomePet() {
     }
 
     const scheduledTime = new Date(data.next_rare_mood);
-    if (now < scheduledTime) return; // not yet
+    if (now < scheduledTime) return;
 
-    // Trigger rare mood!
     const { RARE_MOODS } = await import('./mood-config');
     const rareMood = RARE_MOODS[Math.floor(Math.random() * RARE_MOODS.length)];
 
-    // Schedule next one
     const daysOut = 7 + Math.random() * 5;
     const nextDate = new Date(now.getTime() + daysOut * 24 * 60 * 60 * 1000);
     const newLog = [...(data.rare_mood_log || []), now.toISOString()];
@@ -451,12 +735,18 @@ export function useHomePet() {
     setCurrentRareMood(rareMood);
   }, [pet, user]);
 
-  // Check rare mood on mount (after pet loads)
   useEffect(() => {
-    if (pet && pet.stage !== 'dormant') {
+    if (pet && pet.stage !== 'dormant' && !pet.seizedAt && !pet.donatedAt) {
       checkRareMood();
     }
   }, [pet?.id, pet?.stage]);
+
+  // Check community service on mount
+  useEffect(() => {
+    if (pet?.seizedAt && pet?.communityServiceRemaining > 0) {
+      checkCommunityService();
+    }
+  }, [pet?.id, pet?.seizedAt]);
 
   const dismissRareMood = useCallback(() => setCurrentRareMood(null), []);
 
@@ -472,5 +762,17 @@ export function useHomePet() {
     isAuthenticated,
     currentRareMood,
     dismissRareMood,
+    // Animal welfare
+    neglectTier,
+    showSeizureCutscene,
+    dismissSeizureCutscene,
+    donatePet,
+    startNewEgg,
+    payFineAndStartService,
+    completeRedemption,
+    checkCommunityService,
+    postcards,
+    unreadPostcardCount,
+    markPostcardRead,
   };
 }
