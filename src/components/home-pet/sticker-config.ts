@@ -281,8 +281,8 @@ export function getCurrentSticker(
   return getMoodSticker(mood || 'chaotic');
 }
 
-/** Get all sticker definitions for gallery */
-export function getAllStickerDefs(): StickerDef[] {
+/** Get all sticker definitions for gallery, including seasonal & bond */
+export function getAllStickerDefs(bestStreak = 0, totalLifetimeActions = 0): StickerDef[] {
   const moods: MoodKey[] = ['dark', 'sharp', 'fast', 'soft', 'fierce', 'chaotic'];
   const rares: RareMoodKey[] = ['dreamy', 'playful_frenzy', 'zen', 'mischievous'];
   return [
@@ -291,5 +291,7 @@ export function getAllStickerDefs(): StickerDef[] {
     ...rares.map(getRareMoodSticker),
     ...Object.values(STATE_STICKERS),
     ...Object.values(STAGE_STICKERS),
+    ...getActiveSeasonalStickers(),
+    ...getUnlockedBondStickers(bestStreak, totalLifetimeActions),
   ];
 }
