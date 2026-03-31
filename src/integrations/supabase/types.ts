@@ -53,8 +53,44 @@ export type Database = {
         }
         Relationships: []
       }
+      challenge_attempts: {
+        Row: {
+          challenge_id: string
+          display_name: string | null
+          id: string
+          played_at: string | null
+          score: number
+          user_id: string | null
+        }
+        Insert: {
+          challenge_id: string
+          display_name?: string | null
+          id?: string
+          played_at?: string | null
+          score?: number
+          user_id?: string | null
+        }
+        Update: {
+          challenge_id?: string
+          display_name?: string | null
+          id?: string
+          played_at?: string | null
+          score?: number
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "challenge_attempts_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "challenges"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       challenges: {
         Row: {
+          challenge_slug: string | null
           challenger_id: string
           challenger_message: string | null
           challenger_score: number | null
@@ -66,9 +102,11 @@ export type Database = {
           opponent_score: number | null
           status: string
           wager_gems: number
+          wager_label: string | null
           winner_id: string | null
         }
         Insert: {
+          challenge_slug?: string | null
           challenger_id: string
           challenger_message?: string | null
           challenger_score?: number | null
@@ -80,9 +118,11 @@ export type Database = {
           opponent_score?: number | null
           status?: string
           wager_gems?: number
+          wager_label?: string | null
           winner_id?: string | null
         }
         Update: {
+          challenge_slug?: string | null
           challenger_id?: string
           challenger_message?: string | null
           challenger_score?: number | null
@@ -94,6 +134,7 @@ export type Database = {
           opponent_score?: number | null
           status?: string
           wager_gems?: number
+          wager_label?: string | null
           winner_id?: string | null
         }
         Relationships: []
