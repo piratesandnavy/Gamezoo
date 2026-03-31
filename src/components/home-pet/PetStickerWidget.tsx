@@ -12,6 +12,7 @@ import NamingCeremony from './NamingCeremony';
 import AnimalPoliceRaid from './AnimalPoliceRaid';
 import PetRedemption from './PetRedemption';
 import ZooPostcard from './ZooPostcard';
+import DonationFarewell from './DonationFarewell';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/auth-context';
 
