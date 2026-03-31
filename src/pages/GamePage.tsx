@@ -655,18 +655,6 @@ export default function GamePage() {
           </div>
         </div>
 
-        {/* Enter fullscreen button — below stats bar */}
-        {!isFullscreen && canAccess && GameComponent && (
-          <button
-            onClick={() => setIsFullscreen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-muted/40 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors font-display text-[10px] tracking-wider self-start"
-            title="Fullscreen"
-          >
-            <Maximize2 className="h-3.5 w-3.5" />
-            <span>FULLSCREEN</span>
-          </button>
-        )}
-
         {/* Game area — CSS-driven fullscreen / focus mode */}
         {/* Fullscreen overlay backdrop */}
         {isFullscreen && canAccess && GameComponent && (
@@ -711,6 +699,17 @@ export default function GamePage() {
                     : "flex-1 min-h-0 rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
                 }`}
               >
+                {/* Enter fullscreen button (only when not fullscreen) */}
+                {!isFullscreen && canAccess && GameComponent && (
+                  <button
+                    onClick={() => setIsFullscreen(true)}
+                    className="absolute top-2 right-2 z-10 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-muted/60 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors font-display text-[10px] tracking-wider"
+                    title="Fullscreen"
+                  >
+                    <Maximize2 className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">FULLSCREEN</span>
+                  </button>
+                )}
                 <div className="flex-1 min-h-0 p-3 flex flex-col items-center justify-center">
                   {canAccess ? (
                     GameComponent ? (
