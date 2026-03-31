@@ -90,8 +90,9 @@ export default function PetStickerWidget() {
         { nourishment: pet.nourishmentValue, happiness: pet.happinessValue, cleanliness: pet.cleanlinessValue, rest: pet.restValue },
       );
 
-  // Gallery: all seen stickers
-  const allDefs = getAllStickerDefs();
+  // Gallery: all seen stickers (include bond/seasonal)
+  // Use gamesPlayedCount as proxy for total lifetime actions
+  const allDefs = getAllStickerDefs(pet.bestStreak || 0, pet.gamesPlayedCount || 0);
   const galleryStickers = allDefs.filter((s) => seenIds.has(s.id));
 
   const isDormant = pet.stage === 'dormant';
