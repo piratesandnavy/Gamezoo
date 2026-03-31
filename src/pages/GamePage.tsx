@@ -321,14 +321,25 @@ export default function GamePage() {
   }, [gameId]);
 
   useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
+    const onKey = (e: KeyboardEvent) => {
       if (e.code === "Space" && !hasEnteredFullscreenRef.current) {
         hasEnteredFullscreenRef.current = true;
         setIsFullscreen(true);
       }
     };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
+    const onTouch = () => {
+      if (!hasEnteredFullscreenRef.current) {
+        hasEnteredFullscreenRef.current = true;
+        setIsFullscreen(true);
+      }
+    };
+    const container = scrollContainerRef.current;
+    window.addEventListener("keydown", onKey);
+    container?.addEventListener("touchstart", onTouch, { once: true });
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      container?.removeEventListener("touchstart", onTouch);
+    };
   }, [gameId]);
 
   const handleGameOver = useCallback(async (score: number, durationSeconds?: number) => {
