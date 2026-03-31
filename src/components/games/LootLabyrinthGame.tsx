@@ -429,9 +429,10 @@ export default function LootLabyrinthGame({ onGameOver }: GameComponentProps) {
       )}
 
       {gameOver && !won && (
-        <GameOverScreen gameId="loot-labyrinth" score={score} onRestart={reset}>
+        <div className="space-y-2 text-center">
           <p className="text-xs text-muted-foreground">Reached Floor {floorReached}/{MAX_FLOORS}</p>
-        </GameOverScreen>
+          <GameOverScreen gameId="loot-labyrinth" score={score} onRestart={reset} />
+        </div>
       )}
 
       {/* Mobile D-Pad */}
