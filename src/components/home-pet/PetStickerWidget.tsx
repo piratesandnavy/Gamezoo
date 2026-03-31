@@ -91,9 +91,12 @@ export default function PetStickerWidget() {
       );
 
   // Gallery: all seen stickers (include bond/seasonal)
-  // Use gamesPlayedCount as proxy for total lifetime actions
-  const allDefs = getAllStickerDefs(pet.bestStreak || 0, pet.gamesPlayedCount || 0);
+  const totalLifetime = pet.gamesPlayedCount || 0;
+  const bestStreak = pet.bestStreak || 0;
+  const allDefs = getAllStickerDefs(bestStreak, totalLifetime);
   const galleryStickers = allDefs.filter((s) => seenIds.has(s.id));
+  const bondReqs = getBondRequirements(bestStreak, totalLifetime);
+  const lockedBonds = bondReqs.filter((b) => !b.unlocked);
 
   const isDormant = pet.stage === 'dormant';
 
