@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { Utensils, Gamepad2, Bath, Moon } from 'lucide-react';
+import { Utensils, Gamepad2, Bath, Moon, Lock } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useHomePet } from './useHomePet';
 import { getSpeciesConfig } from './species-config';
 import { getCurrentSticker, ACTIVITY_STICKERS, getAllStickerDefs, getBondRequirements } from './sticker-config';
