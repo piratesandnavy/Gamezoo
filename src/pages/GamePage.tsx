@@ -678,9 +678,9 @@ export default function GamePage() {
   });
 
   const canAccess =
-    game.tier === "free" ||
+    effectiveGame.tier === "free" ||
     (isAuthenticated && user?.isSubscribed && (
-      game.tier === "pro" || (game.tier === "ultra" && user.subscriptionTier === "ultra")
+      effectiveGame.tier === "pro" || (effectiveGame.tier === "ultra" && user.subscriptionTier === "ultra")
     ));
 
   const GameComponent = gameId ? GAME_COMPONENTS[gameId] : null;
@@ -696,14 +696,14 @@ export default function GamePage() {
           <Link to="/#search" className="shrink-0 text-muted-foreground hover:text-foreground transition-colors">
             <ArrowLeft className="h-5 w-5" />
           </Link>
-          <span className="text-2xl">{game.emoji}</span>
+          <span className="text-2xl">{effectiveGame.emoji}</span>
           <div className="min-w-0 flex-1">
-            <h1 className="font-display text-base font-black tracking-wide text-foreground truncate">{game.title}</h1>
+            <h1 className="font-display text-base font-black tracking-wide text-foreground truncate">{effectiveGame.title}</h1>
             <p
               className={`text-xs text-muted-foreground cursor-pointer transition-all ${expandDesc ? '' : 'truncate'}`}
               onClick={() => setExpandDesc(!expandDesc)}
             >
-              {game.description}
+              {effectiveGame.description}
             </p>
           </div>
         </div>
@@ -847,7 +847,7 @@ export default function GamePage() {
                       <Lock className="h-8 w-8 text-destructive" />
                       <p className="font-display text-sm tracking-wider text-destructive">SUBSCRIPTION REQUIRED</p>
                       <p className="text-sm text-muted-foreground text-center">
-                        This game requires a <span className="text-secondary font-medium">{game.tier.toUpperCase()}</span> subscription.
+                        This game requires a <span className="text-secondary font-medium">{effectiveGame.tier.toUpperCase()}</span> subscription.
                       </p>
                       <Button asChild className="bg-secondary text-secondary-foreground hover:bg-secondary/90 font-display text-xs tracking-wider">
                         <Link to="/subscribe">UPGRADE NOW</Link>
@@ -863,7 +863,7 @@ export default function GamePage() {
           {isFullscreen && !isMobileFullscreen && canAccess && GameComponent && (
             <div className="flex-1 min-w-0 flex flex-col gap-3 p-4 items-center justify-center overflow-y-auto pointer-events-auto max-w-sm mx-auto">
               <div className="rounded-xl gradient-card neon-border p-4 pt-8 text-center space-y-3 relative w-full">
-                <span className="text-4xl absolute -top-6 left-1/2 -translate-x-1/2">{game.emoji}</span>
+                <span className="text-4xl absolute -top-6 left-1/2 -translate-x-1/2">{effectiveGame.emoji}</span>
                 <Link
                   to="/#continue-playing"
                   className="absolute top-2 left-2 text-muted-foreground hover:text-foreground transition-colors"
@@ -871,8 +871,8 @@ export default function GamePage() {
                 >
                   <ArrowLeft className="h-4 w-4" />
                 </Link>
-                <p className="font-display text-sm font-bold tracking-wider text-foreground">{game.title}</p>
-                <p className="text-xs text-muted-foreground leading-relaxed">{game.description}</p>
+                <p className="font-display text-sm font-bold tracking-wider text-foreground">{effectiveGame.title}</p>
+                <p className="text-xs text-muted-foreground leading-relaxed">{effectiveGame.description}</p>
                 <div className="flex items-center justify-center gap-3 text-xs text-muted-foreground">
                   <span className="flex items-center gap-1"><Play className="h-3 w-3 text-primary" /> {stats?.totalPlayed?.toLocaleString() ?? "0"} <span className="text-[9px] font-display">played</span></span>
                   <span className="flex items-center gap-1 cursor-pointer hover:text-neon-yellow transition-colors" onClick={() => setShowLeaderboard(true)}><Trophy className="h-3 w-3 text-neon-yellow" /> {leaderboard?.top?.[0]?.score?.toLocaleString() ?? "—"} <span className="text-[9px] font-display">PTS</span></span>
@@ -896,8 +896,8 @@ export default function GamePage() {
                   )}
                 </div>
               </div>
-              <ShareButton gameTitle={game.title} gameId={game.id} autoOpenChallenge={openChallenge} />
-              <BugReportForm defaultGameName={game.title} />
+              <ShareButton gameTitle={effectiveGame.title} gameId={effectiveGame.id} autoOpenChallenge={openChallenge} />
+              <BugReportForm defaultGameName={effectiveGame.title} />
             </div>
           )}
         </div>
@@ -905,16 +905,16 @@ export default function GamePage() {
         {/* Share & Bug Report */}
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="flex-1 min-w-0">
-            <ShareButton gameTitle={game.title} gameId={game.id} autoOpenChallenge={openChallenge} />
+            <ShareButton gameTitle={effectiveGame.title} gameId={effectiveGame.id} autoOpenChallenge={openChallenge} />
           </div>
           <div className="flex-1 min-w-0">
-            <BugReportForm defaultGameName={game.title} />
+            <BugReportForm defaultGameName={effectiveGame.title} />
           </div>
         </div>
 
         {/* Admin Controls */}
         {isAdmin && (
-          <AdminGameSection gameId={gameId!} gameTitle={game.title} isGameHidden={isGameHidden} toggleHideMutation={toggleHideMutation} isGameFeatured={isGameFeatured} toggleFeatureMutation={toggleFeatureMutation} />
+          <AdminGameSection gameId={gameId!} gameTitle={effectiveGame.title} isGameHidden={isGameHidden} toggleHideMutation={toggleHideMutation} isGameFeatured={isGameFeatured} toggleFeatureMutation={toggleFeatureMutation} />
         )}
       </div>
 
