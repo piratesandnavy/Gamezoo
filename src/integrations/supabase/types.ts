@@ -169,6 +169,51 @@ export type Database = {
         }
         Relationships: []
       }
+      community_games: {
+        Row: {
+          admin_notes: string | null
+          created_at: string
+          creator_id: string
+          description: string
+          emoji: string
+          genre: string
+          html_code: string
+          id: string
+          plays: number
+          prompt: string
+          status: string
+          title: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          created_at?: string
+          creator_id: string
+          description?: string
+          emoji?: string
+          genre?: string
+          html_code: string
+          id?: string
+          plays?: number
+          prompt: string
+          status?: string
+          title: string
+        }
+        Update: {
+          admin_notes?: string | null
+          created_at?: string
+          creator_id?: string
+          description?: string
+          emoji?: string
+          genre?: string
+          html_code?: string
+          id?: string
+          plays?: number
+          prompt?: string
+          status?: string
+          title?: string
+        }
+        Relationships: []
+      }
       daily_gift_claims: {
         Row: {
           claimed_at: string

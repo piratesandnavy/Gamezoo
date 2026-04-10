@@ -354,11 +354,41 @@ export default function Index() {
 
   const hiddenSet = hiddenGameIds ?? new Set<string>();
 
+  // Fetch approved community games
+  const { data: communityGames } = useQuery({
+    queryKey: ["community-games-approved"],
+    staleTime: 2 * 60 * 1000,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("community_games")
+        .select("id, title, description, genre, emoji, plays")
+        .eq("status", "approved")
+        .order("created_at", { ascending: false })
+        .limit(50);
+      if (!data) return [];
+      return data.map((g) => ({
+        id: `community-${g.id}`,
+        title: g.title,
+        description: g.description,
+        genre: g.genre,
+        tier: "free" as const,
+        playerCount: String(g.plays),
+        totalPlays: g.plays,
+        rating: 0,
+        color: "cyan",
+        emoji: g.emoji,
+        isCommunity: true,
+      }));
+    },
+  });
+
   // Filter games based on visibility
   const visibleGames = useMemo(() => {
-    if (isAdmin) return GAMES; // Admins see all
-    return GAMES.filter((g) => !hiddenSet.has(g.id));
-  }, [isAdmin, hiddenSet]);
+    const base = isAdmin ? GAMES : GAMES.filter((g) => !hiddenSet.has(g.id));
+    // Append community games
+    const community = (communityGames ?? []) as (Game & { isCommunity?: boolean })[];
+    return [...base, ...community];
+  }, [isAdmin, hiddenSet, communityGames]);
 
   const getPlays = (g: typeof GAMES[0]) => liveStats?.[g.id]?.totalPlays ?? g.totalPlays;
   const getRating = (g: typeof GAMES[0]) => liveStats?.[g.id]?.avgRating ?? g.rating;

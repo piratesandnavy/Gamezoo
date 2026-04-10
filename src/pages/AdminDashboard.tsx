@@ -3,17 +3,19 @@ import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
 import { Navigate, useSearchParams } from "react-router-dom";
-import { LayoutDashboard, Users, Gamepad2, Bug, Shield, Loader2 } from "lucide-react";
+import { LayoutDashboard, Users, Gamepad2, Bug, Shield, Loader2, Wand2 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import OverviewTab from "@/components/admin/OverviewTab";
 import UsersTab from "@/components/admin/UsersTab";
 import GamesTab from "@/components/admin/GamesTab";
 import BugsTab from "@/components/admin/BugsTab";
+import CommunityGamesTab from "@/components/admin/CommunityGamesTab";
 
 const TABS = [
   { value: "overview", label: "Overview", icon: LayoutDashboard },
   { value: "users", label: "Users", icon: Users },
   { value: "games", label: "Games", icon: Gamepad2 },
+  { value: "community", label: "Community", icon: Wand2 },
   { value: "bugs", label: "Bugs", icon: Bug },
 ] as const;
 
@@ -90,6 +92,9 @@ export default function AdminDashboard() {
         </TabsContent>
         <TabsContent value="games">
           <GamesTab />
+        </TabsContent>
+        <TabsContent value="community">
+          <CommunityGamesTab />
         </TabsContent>
         <TabsContent value="bugs">
           <BugsTab />

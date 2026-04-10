@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback, useMemo } from "react";
 import { useTypewriterPhrases } from "@/hooks/use-typewriter";
-import { Lightbulb, Mic, MicOff, Send, Loader2, PartyPopper, Gem } from "lucide-react";
+import { Lightbulb, Mic, MicOff, Send, Loader2, PartyPopper, Gem, Wand2, Lock, Crown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import { toast } from "sonner";
+import { Link } from "react-router-dom";
 
 const SUGGESTION_GEMS_REWARD = 10;
 
@@ -27,6 +28,56 @@ export default function SuggestGameForm() {
   const [gemsClaimed, setGemsClaimed] = useState(false);
   const [claiming, setClaiming] = useState(false);
   const recognitionRef = useRef<any>(null);
+
+  // AI Game Builder state
+  const [buildPrompt, setBuildPrompt] = useState("");
+  const [building, setBuilding] = useState(false);
+  const [builtGame, setBuiltGame] = useState<any>(null);
+
+  const isPro = user?.subscriptionTier === "pro" || user?.subscriptionTier === "ultra";
+
+  const handleBuildGame = async () => {
+    if (!isAuthenticated) {
+      toast("Sign in to build games ✨", {
+        action: { label: "Sign in", onClick: () => { window.location.href = "/login"; } },
+      });
+      return;
+    }
+    if (!isPro) return;
+    if (!buildPrompt.trim() || buildPrompt.trim().length < 10) {
+      toast.error("Describe your game in at least 10 characters");
+      return;
+    }
+
+    setBuilding(true);
+    setBuiltGame(null);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const res = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-game`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${session?.access_token}`,
+            apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          },
+          body: JSON.stringify({ prompt: buildPrompt.trim() }),
+        }
+      );
+      const result = await res.json();
+      if (!res.ok) {
+        toast.error(result.error || "Failed to generate game");
+      } else {
+        setBuiltGame(result.game);
+        toast.success("Game generated! It's been submitted for review.");
+      }
+    } catch {
+      toast.error("Something went wrong. Try again!");
+    } finally {
+      setBuilding(false);
+    }
+  };
 
   const supportsSpeech = typeof window !== "undefined" && ("SpeechRecognition" in window || "webkitSpeechRecognition" in window);
 
@@ -298,6 +349,91 @@ export default function SuggestGameForm() {
             </motion.div>
           )}
         </AnimatePresence>
+
+        {/* BUILD THIS GAME section */}
+        <div className="border-t border-border/30 pt-6 mt-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <Wand2 className="h-5 w-5 text-primary" />
+            <h3 className="font-display text-sm font-bold tracking-wider text-foreground">BUILD THIS GAME ✨</h3>
+            {!isPro && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-display tracking-wider text-primary">
+                <Crown className="h-3 w-3" /> PRO
+              </span>
+            )}
+          </div>
+
+          <p className="text-xs text-muted-foreground">
+            Describe your dream game and our AI will build it for you! Approved games become playable by everyone.
+          </p>
+
+          {isPro ? (
+            <div className="space-y-3">
+              <Textarea
+                placeholder="Describe your game... e.g. 'A space shooter where you dodge asteroids and collect power-ups'"
+                value={buildPrompt}
+                onChange={(e) => setBuildPrompt(e.target.value)}
+                maxLength={1000}
+                rows={3}
+                className="bg-muted/50 border-border font-body resize-none"
+                disabled={building}
+              />
+              <Button
+                onClick={handleBuildGame}
+                disabled={building || buildPrompt.trim().length < 10}
+                className="w-full font-display text-xs tracking-wider bg-gradient-to-r from-primary via-secondary to-primary text-primary-foreground hover:opacity-90"
+              >
+                {building ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                    AI IS BUILDING YOUR GAME...
+                  </>
+                ) : (
+                  <>
+                    <Wand2 className="h-4 w-4 mr-2" />
+                    BUILD THIS GAME
+                  </>
+                )}
+              </Button>
+
+              {builtGame && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="rounded-lg border border-neon-green/30 bg-neon-green/5 p-4 space-y-3"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="text-2xl">{builtGame.emoji}</span>
+                    <div>
+                      <p className="font-display text-sm tracking-wider text-foreground">{builtGame.title}</p>
+                      <p className="text-xs text-muted-foreground">{builtGame.description}</p>
+                    </div>
+                  </div>
+                  <div className="rounded-lg overflow-hidden border border-border/30" style={{ height: 300 }}>
+                    <iframe
+                      srcDoc={builtGame.html_code}
+                      sandbox="allow-scripts"
+                      className="w-full h-full border-0"
+                      title={`Preview: ${builtGame.title}`}
+                    />
+                  </div>
+                  <p className="text-xs text-muted-foreground text-center">
+                    ✅ Submitted for review! Your game will be available to everyone once approved.
+                  </p>
+                </motion.div>
+              )}
+            </div>
+          ) : (
+            <Link to={isAuthenticated ? "/subscribe" : "/login"}>
+              <Button
+                variant="outline"
+                className="w-full font-display text-xs tracking-wider border-primary/30 text-primary hover:bg-primary/10"
+              >
+                <Lock className="h-4 w-4 mr-2" />
+                {isAuthenticated ? "UPGRADE TO PRO TO BUILD GAMES" : "SIGN IN & UPGRADE TO BUILD GAMES"}
+              </Button>
+            </Link>
+          )}
+        </div>
       </div>
   );
 }
