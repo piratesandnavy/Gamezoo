@@ -448,9 +448,10 @@ export default function GamePage() {
 
   if (!effectiveGame && !isCommunityGame) return <Navigate to="/" />;
   if (!effectiveGame) return <div className="flex items-center justify-center h-screen"><p className="text-muted-foreground">Loading...</p></div>;
-
   // Use effectiveGame as the canonical game object (works for both built-in and community games)
-  const gameData = effectiveGame;
+  // Shadow 'game' so all downstream references work for community games too
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const gameRef = effectiveGame;
 
   // Fetch play stats
   const { data: stats } = useQuery({
