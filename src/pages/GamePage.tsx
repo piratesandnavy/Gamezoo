@@ -114,6 +114,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import BugReportForm from "@/components/BugReportForm";
 import ShareButton from "@/components/ShareButton";
 import ChallengeBanner from "@/components/ChallengeBanner";
+import CommunityGameRenderer from "@/components/games/CommunityGameRenderer";
 
 import { useGameSession } from "@/hooks/use-game-session";
 import { getActiveChallengeId, setActiveChallengeId, useChallenge } from "@/hooks/use-challenge";
@@ -287,6 +288,38 @@ export default function GamePage() {
   const { user, isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
   const game = GAMES.find((g) => g.id === gameId);
+  const isCommunityGame = gameId?.startsWith("community-");
+
+  // Fetch community game if needed
+  const { data: communityGame } = useQuery({
+    queryKey: ["community-game", gameId],
+    enabled: isCommunityGame && !!gameId,
+    queryFn: async () => {
+      const realId = gameId!.replace("community-", "");
+      const { data, error } = await supabase
+        .from("community_games")
+        .select("*")
+        .eq("id", realId)
+        .eq("status", "approved")
+        .single();
+      if (error) return null;
+      return data;
+    },
+  });
+
+  // Build a fake game object for community games
+  const effectiveGame = game || (communityGame ? {
+    id: `community-${communityGame.id}`,
+    title: communityGame.title,
+    description: communityGame.description,
+    genre: communityGame.genre,
+    tier: "free" as const,
+    playerCount: String(communityGame.plays),
+    totalPlays: communityGame.plays,
+    rating: 0,
+    color: "cyan",
+    emoji: communityGame.emoji,
+  } : null);
   const [hoverStar, setHoverStar] = useState(0);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
   const [showRatingStars, setShowRatingStars] = useState(false);
