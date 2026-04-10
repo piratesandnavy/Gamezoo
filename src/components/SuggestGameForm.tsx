@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback, useMemo } from "react";
 import { useTypewriterPhrases } from "@/hooks/use-typewriter";
-import { Lightbulb, Mic, MicOff, Send, Loader2, PartyPopper, Gem } from "lucide-react";
+import { Lightbulb, Mic, MicOff, Send, Loader2, PartyPopper, Gem, Wand2, Lock, Crown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import { toast } from "sonner";
+import { Link } from "react-router-dom";
 
 const SUGGESTION_GEMS_REWARD = 10;
 
@@ -27,6 +28,56 @@ export default function SuggestGameForm() {
   const [gemsClaimed, setGemsClaimed] = useState(false);
   const [claiming, setClaiming] = useState(false);
   const recognitionRef = useRef<any>(null);
+
+  // AI Game Builder state
+  const [buildPrompt, setBuildPrompt] = useState("");
+  const [building, setBuilding] = useState(false);
+  const [builtGame, setBuiltGame] = useState<any>(null);
+
+  const isPro = user?.subscription_tier === "pro" || user?.subscription_tier === "ultra";
+
+  const handleBuildGame = async () => {
+    if (!isAuthenticated) {
+      toast("Sign in to build games ✨", {
+        action: { label: "Sign in", onClick: () => { window.location.href = "/login"; } },
+      });
+      return;
+    }
+    if (!isPro) return;
+    if (!buildPrompt.trim() || buildPrompt.trim().length < 10) {
+      toast.error("Describe your game in at least 10 characters");
+      return;
+    }
+
+    setBuilding(true);
+    setBuiltGame(null);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const res = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-game`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${session?.access_token}`,
+            apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          },
+          body: JSON.stringify({ prompt: buildPrompt.trim() }),
+        }
+      );
+      const result = await res.json();
+      if (!res.ok) {
+        toast.error(result.error || "Failed to generate game");
+      } else {
+        setBuiltGame(result.game);
+        toast.success("Game generated! It's been submitted for review.");
+      }
+    } catch {
+      toast.error("Something went wrong. Try again!");
+    } finally {
+      setBuilding(false);
+    }
+  };
 
   const supportsSpeech = typeof window !== "undefined" && ("SpeechRecognition" in window || "webkitSpeechRecognition" in window);
 
