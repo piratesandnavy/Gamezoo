@@ -687,6 +687,10 @@ export default function GamePage() {
                 className="shrink-0 h-7 px-3 text-[10px] font-display tracking-widest border-neon-green/40 text-neon-green hover:bg-neon-green/10"
                 onClick={(e) => {
                   e.preventDefault();
+                  if (!isAuthenticated) {
+                    toast("Sign in to claim your reward 🎁", { action: { label: "Sign in", onClick: () => { window.location.href = "/login"; } } });
+                    return;
+                  }
                   const claimKey = `${dailyInfo.storageKey}_claimed`;
                   if (localStorage.getItem(claimKey)) {
                     toast.info("Already claimed today's reward!");

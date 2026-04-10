@@ -501,13 +501,8 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
                   {isWin ? "PLAY AGAIN" : "TRY AGAIN"}
                 </button>
 
-            {user && gameData && (
+            {gameData && (
                   <ChallengeButton gameId={gameId} gameTitle={gameData.title} score={score} compact className="w-full" />
-                )}
-                {!user && (
-                  <p className="text-[10px] text-muted-foreground/70">
-                    <a href="/login" className="underline hover:text-primary">Sign in</a> to save your score &amp; challenge friends
-                  </p>
                 )}
               </div>
               <p className="text-[10px] text-muted-foreground/50">or press SPACE</p>
