@@ -446,7 +446,8 @@ export default function GamePage() {
     }, 500);
   }, [gameId, saveSession, queryClient, submitChallengeScore, isDaily, dailyInfo]);
 
-  if (!game) return <Navigate to="/" />;
+  if (!effectiveGame && !isCommunityGame) return <Navigate to="/" />;
+  if (!effectiveGame) return <div className="flex items-center justify-center h-screen"><p className="text-muted-foreground">Loading...</p></div>;
 
   // Fetch play stats
   const { data: stats } = useQuery({
