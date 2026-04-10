@@ -831,7 +831,9 @@ export default function GamePage() {
                 {/* Fullscreen enter button removed — use navbar icon instead */}
                 <div className="flex-1 min-h-0 p-3 flex flex-col items-center justify-center">
                   {canAccess ? (
-                    GameComponent ? (
+                    isCommunityGame && communityGame ? (
+                      <CommunityGameRenderer htmlCode={communityGame.html_code} onGameOver={handleGameOver} />
+                    ) : GameComponent ? (
                       <GameComponent gameId={gameId!} onGameOver={handleGameOver} />
                     ) : (
                       <p className="text-muted-foreground text-center py-8">Game loading...</p>
