@@ -34,7 +34,7 @@ export default function SuggestGameForm() {
   const [building, setBuilding] = useState(false);
   const [builtGame, setBuiltGame] = useState<any>(null);
 
-  const isPro = user?.subscription_tier === "pro" || user?.subscription_tier === "ultra";
+  const isPro = user?.subscriptionTier === "pro" || user?.subscriptionTier === "ultra";
 
   const handleBuildGame = async () => {
     if (!isAuthenticated) {
