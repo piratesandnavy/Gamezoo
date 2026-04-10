@@ -61,6 +61,11 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
   const [showExtras, setShowExtras] = useState(false);
 
   const handleCreate = async () => {
+    if (!isAuthenticated) {
+      toast("Sign in to challenge friends ⚔️", { action: { label: "Sign in", onClick: () => window.location.href = "/login" } });
+      setOpen(false);
+      return;
+    }
     setCreating(true);
     const result = await createChallenge(gameId, wager, score ?? undefined, message || undefined, wagerLabel || undefined);
     if (result) {
