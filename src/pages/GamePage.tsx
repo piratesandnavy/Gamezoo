@@ -676,8 +676,30 @@ export default function GamePage() {
         {/* Daily challenge banner */}
         {isDaily && dailyInfo && (
           <div className="flex items-center gap-2 rounded-lg border border-accent/30 bg-accent/10 px-3 py-2">
-            <span className="font-display text-[10px] tracking-[0.2em] text-accent">📅 DAILY CHALLENGE</span>
-            <span className="text-xs text-muted-foreground">Score min {dailyInfo.target} to WIN!</span>
+            <div className="flex items-center gap-2 flex-1 min-w-0">
+              <span className="font-display text-[10px] tracking-[0.2em] text-accent">📅 DAILY CHALLENGE</span>
+              <span className="text-xs text-muted-foreground">Score min {dailyInfo.target} to WIN!</span>
+            </div>
+            {dailyInfo.completed && (
+              <Button
+                size="sm"
+                variant="outline"
+                className="shrink-0 h-7 px-3 text-[10px] font-display tracking-widest border-neon-green/40 text-neon-green hover:bg-neon-green/10"
+                onClick={(e) => {
+                  e.preventDefault();
+                  const claimKey = `${dailyInfo.storageKey}_claimed`;
+                  if (localStorage.getItem(claimKey)) {
+                    toast.info("Already claimed today's reward!");
+                    return;
+                  }
+                  localStorage.setItem(claimKey, "true");
+                  fireConfetti();
+                  toast.success("🎁 +10 Gems! Daily reward claimed!");
+                }}
+              >
+                🎁 CLAIM
+              </Button>
+            )}
           </div>
         )}
 
