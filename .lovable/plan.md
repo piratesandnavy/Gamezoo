@@ -1,45 +1,50 @@
 
 
-# Streamline "Build This Game" into the Existing Form
+# Scaling Pet Penalties — Lighter First Offense, Escalating Repeat Offenses
 
 ## Problem
-The "BUILD THIS GAME" section has its own separate textarea, duplicating the idea input. Users should type their idea once in the existing textarea and then choose: submit as a suggestion, or have AI build it.
-
-The AI generation also takes a long time with no feedback beyond a spinner.
+Currently, every seizure requires 10 games of community service regardless of offense count. First-time offenders get hit too hard; repeat offenders aren't penalized enough.
 
 ## Changes
 
-### 1. `src/components/SuggestGameForm.tsx` — Merge inputs, add waiting experience
+### 1. `src/components/home-pet/useHomePet.ts` — Scaling community service
 
-**Remove** the entire "BUILD THIS GAME" bottom section (lines 353-436) including the separate `buildPrompt` state and its `Textarea`.
+Add a function that scales games required based on `petStrikes`:
 
-**Replace** with a second button next to "SUBMIT IDEA" that reads "BUILD THIS GAME ✨" and uses the existing `idea` state as the prompt.
+| Strike # | Fine (gems) | Games Required |
+|-----------|-------------|----------------|
+| 1st       | 50          | 1              |
+| 2nd       | 200         | 3              |
+| 3rd       | 500         | 5              |
+| 4th+      | 1000        | 10             |
 
-Layout becomes:
-```text
-[Name]  [Email]
-[Idea textarea — shared for both flows]
-[SUBMIT IDEA]  [BUILD THIS GAME ✨ (PRO badge if not pro)]
-```
+Update `calculateFine` to match the new gem tiers. Add a new `calculateServiceGames(petStrikes)` function returning the scaled game count.
 
-- The BUILD button calls `handleBuildGame` using `idea` instead of `buildPrompt`
-- Remove `buildPrompt` / `setBuildPrompt` state entirely
-- Keep the pro/auth gating logic on the BUILD button click handler (not visibility — button always shows, but non-pro click triggers upgrade prompt)
+Where seizure happens (~line 208), store the calculated service games alongside the fine so `PetRedemption` can use the correct target instead of hardcoded 10.
 
-**Waiting experience** — replace the bare spinner with an animated "building" overlay:
-- Fun rotating tips/facts while waiting (e.g. "Laying out pixels…", "Adding power-ups…", "Polishing the fun…", "Teaching the AI to play…") cycling every 2-3 seconds
-- A progress-style animation (indeterminate animated bar or pulsing game controller icon)
-- The preview iframe appears when done, same as now
+### 2. `src/components/home-pet/PetRedemption.tsx` — Use dynamic service target
 
-### 2. No other files change
+- Accept a new prop `serviceTotal` (the target number of games, not always 10)
+- Replace all hardcoded `10` references with `serviceTotal`
+- Progress bar: `((serviceTotal - communityServiceRemaining) / serviceTotal) * 100`
+- Counter text: `X / {serviceTotal} GAMES COMPLETED`
 
-This is purely a UI refactor within `SuggestGameForm.tsx`. The edge function, renderer, and admin dashboard remain untouched.
+Also add an alternative redemption option: **"Watch & Wait"** — user can skip the fine entirely but must play more games (double the normal service). This gives broke players a path back. Shown as a secondary button below "Pay Fine".
 
-## Technical Details
+### 3. `src/components/home-pet/AnimalPoliceRaid.tsx` — Show games required
 
-- `buildPrompt` references replaced with `idea`
-- Validation: `idea.trim().length < 10` check stays on BUILD click
-- The two buttons sit in a flex row: SUBMIT IDEA (left) and BUILD THIS GAME (right)
-- Building state disables both buttons and shows the animated waiting card below the form
-- Waiting messages array: `["Laying out pixels…", "Adding power-ups…", "Teaching enemies to fight…", "Polishing the fun…", "Almost there…"]` — cycle with `setInterval` every 2.5s
+Update the notice card to mention the number of games required alongside the fine, so first-time offenders see it's just 1 game.
+
+### 4. DB migration — Add `service_total` column to `home_pets`
+
+Add `service_total integer NOT NULL DEFAULT 1` to store the target per seizure (since it varies now). This lets `PetRedemption` know the denominator for progress without recalculating.
+
+## Files Changed
+
+| File | Change |
+|------|--------|
+| `src/components/home-pet/useHomePet.ts` | New `calculateServiceGames`, update `calculateFine`, store `service_total` on seizure |
+| `src/components/home-pet/PetRedemption.tsx` | Dynamic service target, add "Watch & Wait" no-fine option |
+| `src/components/home-pet/AnimalPoliceRaid.tsx` | Show games required in notice |
+| DB migration | Add `service_total` column |
 
