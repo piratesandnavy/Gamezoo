@@ -93,6 +93,7 @@ export default function PetStickerWidget() {
         petName={pet.name || 'Your pet'}
         petEmoji={pet.emoji}
         fineAmount={pet.seizureFine}
+        gamesRequired={(pet as any).serviceTotal ?? 1}
         onDismiss={dismissSeizureCutscene}
       />
     );
@@ -108,6 +109,7 @@ export default function PetStickerWidget() {
           petEmoji={pet.emoji}
           userId={user?.id || ''}
           fineAmount={pet.seizureFine}
+          serviceTotal={(pet as any).serviceTotal ?? 1}
           communityServiceRemaining={pet.communityServiceRemaining}
           userGems={user?.gems || 0}
           onFinePaid={payFineAndStartService}
