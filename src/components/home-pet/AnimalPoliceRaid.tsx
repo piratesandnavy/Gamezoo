@@ -103,7 +103,7 @@ export default function AnimalPoliceRaid({ petName, petEmoji, fineAmount, gamesR
                   💎 {fineAmount}
                 </p>
                 <p className="text-[10px] text-muted-foreground">
-                  + {gamesRequired} game{gamesRequired !== 1 ? 's' : ''} of community service
+                  + {gamesRequired} win{gamesRequired !== 1 ? 's' : ''} of community service
                 </p>
               </div>
               <Button
