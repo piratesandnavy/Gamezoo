@@ -333,7 +333,7 @@ export default function SuggestGameForm() {
               <motion.div animate={{ rotate: 360 }} transition={{ duration: 2, repeat: Infinity, ease: "linear" }}>
                 <Wand2 className="h-6 w-6 text-primary" />
               </motion.div>
-              <p className="font-display text-sm tracking-wider text-foreground">AI IS BUILDING YOUR GAME</p>
+              <p className="font-display text-sm tracking-wider text-foreground">WE ARE COOKING...</p>
             </div>
             <Progress value={undefined} className="h-2 w-full [&>div]:animate-pulse [&>div]:bg-primary" />
             <AnimatePresence mode="wait">
