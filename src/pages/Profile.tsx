@@ -1,4 +1,6 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, useMemo } from "react";
+import { getRecentGamesFromStorage } from "@/hooks/use-game-session";
+import GameCard from "@/components/GameCard";
 import { SPECIES } from "@/components/home-pet/species-config";
 import PetStickerWidget from "@/components/home-pet/PetStickerWidget";
 
