@@ -286,7 +286,8 @@ export default function Index() {
   const [sortBy, setSortBy] = useState<SortOption>("popular");
   const [visibleCount, setVisibleCount] = useState(6);
   const [searchQuery, setSearchQuery] = useState("");
-  const [searchOpen, setSearchOpen] = useState(false);
+   const [searchOpen, setSearchOpen] = useState(false);
+   const [gamesCollapsed, setGamesCollapsed] = useState(false);
   const [bugReportOpen, setBugReportOpen] = useState(false);
 
 
