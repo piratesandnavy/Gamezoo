@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
@@ -6,9 +6,47 @@ import { useChallenge, setActiveChallengeId, type Challenge } from "@/hooks/use-
 import { GAMES } from "@/lib/games-data";
 import { Swords, Gem, Loader2, Trophy, RotateCcw, Share2, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { motion, AnimatePresence } from "framer-motion";
 import { fireConfetti } from "@/lib/confetti";
 import { toast } from "sonner";
+
+function TypewriterLoop({ text, speed = 50, pause = 2000 }: { text: string; speed?: number; pause?: number }) {
+  const [displayed, setDisplayed] = useState("");
+  const [phase, setPhase] = useState<"typing" | "paused" | "deleting">("typing");
+  const idx = useRef(0);
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    if (phase === "typing") {
+      if (idx.current <= text.length) {
+        timer = setTimeout(() => {
+          setDisplayed(text.slice(0, idx.current));
+          idx.current++;
+          if (idx.current > text.length) setPhase("paused");
+        }, speed);
+      }
+    } else if (phase === "paused") {
+      timer = setTimeout(() => setPhase("deleting"), pause);
+    } else {
+      if (idx.current > 0) {
+        timer = setTimeout(() => {
+          idx.current--;
+          setDisplayed(text.slice(0, idx.current));
+          if (idx.current === 0) setPhase("typing");
+        }, speed / 2);
+      }
+    }
+    return () => clearTimeout(timer);
+  }, [phase, displayed, text, speed, pause]);
+
+  return (
+    <span>
+      {displayed}
+      <span className="animate-pulse">|</span>
+    </span>
+  );
+}
 
 // We need access to game components — import the map from GamePage
 // To avoid circular deps, we duplicate the lazy approach
@@ -180,20 +218,23 @@ export default function ChallengePage() {
         {/* Challenge Card */}
         <div className="rounded-2xl gradient-card neon-border p-6 text-center space-y-4">
           {/* Challenger info */}
-          <div className="flex items-center justify-center gap-3">
-            {challengerPet && (
-              <span className="text-4xl">{challengerPet.emoji}</span>
-            )}
-            <div>
+          <div className="flex flex-col items-center gap-2">
+            <Avatar className="h-14 w-14 border-2 border-neon-yellow/30">
+              <AvatarImage src={challengerProfile?.avatar_url || undefined} alt={challengerName} />
+              <AvatarFallback className="bg-muted text-lg font-display">
+                {challengerPet?.emoji || challengerName.charAt(0).toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+            <div className="text-center">
               <p className="font-display text-sm tracking-wider text-foreground font-bold">@{challengerName}</p>
               <p className="text-[10px] text-muted-foreground">challenges you!</p>
             </div>
           </div>
 
-          {/* Trash talk */}
+          {/* Trash talk — typewriter loop */}
           {challenge.challenger_message && (
             <p className="text-sm italic text-muted-foreground border-l-2 border-neon-yellow/30 pl-3">
-              "{challenge.challenger_message}"
+              "<TypewriterLoop text={challenge.challenger_message} />"
             </p>
           )}
 
@@ -227,7 +268,9 @@ export default function ChallengePage() {
           </div>
 
           {challenge.wager_gems > 0 && (
-            <p className="text-[10px] text-muted-foreground">Winner takes {challenge.wager_gems * 2} 💎</p>
+            <span className="flex items-center justify-center gap-1 text-neon-yellow font-display text-sm font-bold">
+              <Trophy className="h-4 w-4" /> Winner takes {challenge.wager_gems * 2} 💎
+            </span>
           )}
 
           {/* CTA */}
