@@ -56,6 +56,7 @@ export interface HomePetState {
   communityServiceRemaining: number;
   donatedAt: string | null;
   seizedReason: string | null;
+  serviceTotal: number;
 }
 
 // Genre → mood mapping
@@ -384,6 +385,7 @@ export function useHomePet() {
       communityServiceRemaining: data.community_service_remaining ?? 0,
       donatedAt: data.donated_at ?? null,
       seizedReason: data.seized_reason ?? null,
+      serviceTotal: (data as any).service_total ?? 1,
     };
   }
 
