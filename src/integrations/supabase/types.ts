@@ -521,6 +521,7 @@ export type Database = {
           seized_at: string | null
           seized_reason: string | null
           seizure_fine: number
+          service_total: number
           species: string
           stage: string
           user_id: string
@@ -567,6 +568,7 @@ export type Database = {
           seized_at?: string | null
           seized_reason?: string | null
           seizure_fine?: number
+          service_total?: number
           species: string
           stage?: string
           user_id: string
@@ -613,6 +615,7 @@ export type Database = {
           seized_at?: string | null
           seized_reason?: string | null
           seizure_fine?: number
+          service_total?: number
           species?: string
           stage?: string
           user_id?: string
