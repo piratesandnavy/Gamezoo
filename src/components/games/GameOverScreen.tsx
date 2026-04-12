@@ -275,18 +275,77 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
   const [seizedPet, setSeizedPet] = useState<{ name: string; emoji: string; serviceRemaining: number; serviceTotal: number } | null>(null);
   const [showHomecoming, setShowHomecoming] = useState(false);
 
-  // Fetch pet data
+  // Fetch pet data + check seized status
   useEffect(() => {
     if (!user?.id) return;
     supabase
       .from("home_pets")
-      .select("emoji, species")
+      .select("emoji, species, name, seized_at, community_service_remaining, service_total")
       .eq("user_id", user.id)
       .maybeSingle()
       .then(({ data }) => {
         if (data?.emoji) setPetEmoji(data.emoji);
         if (data?.species) setPetSpecies(data.species);
+        if (data?.seized_at && (data as any).community_service_remaining > 0) {
+          setSeizedPet({
+            name: data.name || 'Your pet',
+            emoji: data.emoji,
+            serviceRemaining: (data as any).community_service_remaining,
+            serviceTotal: (data as any).service_total ?? 1,
+          });
+        }
       });
+  }, [user?.id]);
+
+  // Save session once on mount
+  useEffect(() => {
+    if (hasSavedSession.current) return;
+    hasSavedSession.current = true;
+    saveSession({ gameId, score, isWin, durationSeconds }).then(async () => {
+      // After saving, re-check seized pet community service if this was a win
+      if (isWin && user?.id && seizedPet) {
+        const { count } = await supabase
+          .from('game_sessions')
+          .select('id', { count: 'exact', head: true })
+          .eq('user_id', user.id)
+          .eq('is_win', true)
+          .gte('played_at', (await supabase.from('home_pets').select('seized_at').eq('user_id', user.id).single()).data?.seized_at || '');
+        const wins = count ?? 0;
+        const remaining = Math.max(0, seizedPet.serviceTotal - wins);
+        setSeizedPet(prev => prev ? { ...prev, serviceRemaining: remaining } : null);
+        if (remaining <= 0) {
+          setShowHomecoming(true);
+        }
+      }
+    });
+  }, []);
+
+  // Handle homecoming placement
+  const handlePlaceHome = useCallback(async () => {
+    if (!user?.id) return;
+    const now = new Date().toISOString();
+    await supabase.from('home_pets').update({
+      seized_at: null,
+      seized_reason: null,
+      neglect_strikes: 0,
+      community_service_remaining: 0,
+      nourishment_value: 50,
+      happiness_value: 50,
+      cleanliness_value: 50,
+      rest_value: 50,
+      nourishment_updated_at: now,
+      happiness_updated_at: now,
+      cleanliness_updated_at: now,
+      rest_updated_at: now,
+    }).eq('user_id', user.id);
+
+    // Mark zoo resident as rescued
+    await supabase.from('zoo_residents').update({
+      rescued_at: now,
+    }).eq('original_owner_id', user.id).is('rescued_at', null);
+
+    setShowHomecoming(false);
+    setSeizedPet(null);
   }, [user?.id]);
 
   // Available consumables for this game
