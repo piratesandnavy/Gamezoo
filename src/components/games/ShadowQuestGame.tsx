@@ -306,7 +306,7 @@ export default function ShadowQuestGame({ gameId, onGameOver }: GameComponentPro
       )}
 
       {/* Log */}
-      <div className="rounded-lg bg-muted/20 border border-accent/10 p-3 space-y-1 max-h-24 overflow-y-auto">
+      <div className="rounded-lg bg-muted/20 border border-accent/10 p-3 space-y-1 max-h-24 overflow-y-auto scrollbar-hide">
         {log.map((msg, i) => (
           <p key={i} className={`text-xs ${i === 0 ? "text-foreground" : "text-muted-foreground/60"}`}>{msg}</p>
         ))}

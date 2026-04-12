@@ -78,7 +78,7 @@ export default function LegendaryRewardsShop() {
         </p>
       </div>
 
-      <div className="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
+      <div className="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-hide">
         {REWARDS.map((item, i) => {
           const style = rarityStyles[item.rarity];
           const isLocked = item.cost === null;

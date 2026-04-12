@@ -306,7 +306,7 @@ export default function ChallengePage() {
             <h3 className="font-display text-xs tracking-widest text-muted-foreground text-center">
               WHO'S TRIED THIS CHALLENGE
             </h3>
-            <div className="space-y-1.5 max-h-48 overflow-y-auto">
+            <div className="space-y-1.5 max-h-48 overflow-y-auto scrollbar-hide">
               {attempts.map((a, i) => (
                 <div
                   key={a.id}

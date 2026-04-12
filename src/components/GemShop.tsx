@@ -98,7 +98,7 @@ export function GemShopContent({ sharedData }: { sharedData?: ReturnType<typeof 
   return (
     <div className="space-y-3">
       {/* Category tabs */}
-      <div className="flex gap-1 overflow-x-auto scrollbar-thin scrollbar-thumb-border">
+      <div className="flex gap-1 overflow-x-auto scrollbar-hide">
         {CATEGORY_TABS.map(tab => (
           <button
             key={tab.key}

@@ -354,7 +354,7 @@ export default function PetStickerWidget() {
           <p className="text-[10px] font-display tracking-widest text-muted-foreground uppercase">
             Stickers ({galleryStickers.length}{lockedBonds.length > 0 ? ` + ${lockedBonds.length} locked` : ''})
           </p>
-          <div className="flex gap-2 overflow-x-auto pb-1 themed-scrollbar">
+          <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
             {galleryStickers.map((s) => (
               <PetSticker
                 key={s.id}

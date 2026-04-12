@@ -71,7 +71,7 @@ export default function AdminDashboard() {
         onValueChange={val => setSearchParams({ tab: val })}
         className="space-y-4"
       >
-        <TabsList className="bg-muted/30 border border-border/30 w-full overflow-x-auto justify-start">
+        <TabsList className="bg-muted/30 border border-border/30 w-full overflow-x-auto scrollbar-hide justify-start">
           {TABS.map(tab => (
             <TabsTrigger
               key={tab.value}

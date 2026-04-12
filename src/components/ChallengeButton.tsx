@@ -136,7 +136,7 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9 }}
-              className="w-full max-w-sm rounded-2xl gradient-card neon-border p-6 space-y-4 mx-4 relative overflow-hidden max-h-[90vh] overflow-y-auto"
+              className="w-full max-w-sm rounded-2xl gradient-card neon-border p-6 space-y-4 mx-4 relative overflow-hidden max-h-[90vh] overflow-y-auto scrollbar-hide"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Header */}
