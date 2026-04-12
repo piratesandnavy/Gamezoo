@@ -155,6 +155,17 @@ export default function PetRedemption({
           <p className="text-[10px] text-muted-foreground font-display tracking-widest">
             {serviceTotal - communityServiceRemaining} / {serviceTotal} WINS
           </p>
+          {communityServiceRemaining > 0 && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={playRandomGame}
+              className="w-full gap-2 font-display tracking-wider text-xs"
+            >
+              <Shuffle className="w-3.5 h-3.5" />
+              Play Random Game
+            </Button>
+          )}
           {communityServiceRemaining === 0 && (
             <motion.div
               initial={{ scale: 0.8, opacity: 0 }}
