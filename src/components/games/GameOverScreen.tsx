@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import { Diamond, Swords } from "lucide-react";
@@ -7,9 +7,12 @@ import { useAuth } from "@/lib/auth-context";
 import { GAMES } from "@/lib/games-data";
 import { checkAchievements, type AchievementDef } from "@/lib/achievements";
 import { CONSUMABLES, spendGemsOnConsumable, type ConsumableKey } from "@/lib/gem-store";
+import { useGameSession } from "@/hooks/use-game-session";
+import { Progress } from "@/components/ui/progress";
 import ResultCard from "./ResultCard";
 import AchievementPopup from "./AchievementPopup";
 import ChallengeButton from "@/components/ChallengeButton";
+import PetHomecoming from "@/components/home-pet/PetHomecoming";
 
 /* ── Per-game personality — ALL games ── */
 const GAME_VOICES: Record<string, {lose: string[];win: string[];icon: string;}> = {
@@ -257,6 +260,7 @@ interface GameOverScreenProps {
 
 export default function GameOverScreen({ gameId, score, isWin = false, statLine, onRestart, onRevive, durationSeconds }: GameOverScreenProps) {
   const { user, refreshProfile } = useAuth();
+  const { saveSession } = useGameSession();
   const gameData = GAMES.find((g) => g.id === gameId);
   const [phase, setPhase] = useState<"freeze" | "reveal">("freeze");
   const [personalBest, setPersonalBest] = useState<number | null>(null);
@@ -265,8 +269,11 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
   const [reviveUsed, setReviveUsed] = useState(false);
   const [consumableBuying, setConsumableBuying] = useState<string | null>(null);
   const hasPlayedSound = useRef(false);
+  const hasSavedSession = useRef(false);
   const [petEmoji, setPetEmoji] = useState<string | undefined>(undefined);
   const [petSpecies, setPetSpecies] = useState<string | undefined>(undefined);
+  const [seizedPet, setSeizedPet] = useState<{ name: string; emoji: string; serviceRemaining: number; serviceTotal: number } | null>(null);
+  const [showHomecoming, setShowHomecoming] = useState(false);
 
   // Fetch pet data
   useEffect(() => {
