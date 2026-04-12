@@ -89,8 +89,8 @@ serve(async (req) => {
       .gte("created_at", todayStart.toISOString());
 
     if ((count ?? 0) >= 3) {
-      return new Response(JSON.stringify({ error: "Daily limit reached (3 games per day)" }), {
-        status: 429,
+      return new Response(JSON.stringify({ error: "Daily limit reached (3 games per day)", fallback: true }), {
+        status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
