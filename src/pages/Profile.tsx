@@ -387,7 +387,7 @@ export default function Profile() {
                    }
                     {isAdmin &&
                       <Link to="/admin">
-                        <Button size="sm" variant="outline" className="font-display text-[10px] tracking-widest h-7 border-destructive/40 text-destructive hover:bg-destructive/10 gap-1">
+                        <Button size="sm" variant="outline" className={`font-display text-[10px] tracking-widest h-7 gap-1 ${hasPendingAdmin ? "animate-[admin-blink_1s_ease-in-out_infinite] border-destructive text-destructive" : "border-destructive/40 text-destructive hover:bg-destructive/10"}`}>
                           <ShieldCheck className="h-3 w-3" /> <span className="hidden min-[400px]:inline">ADMIN</span>
                         </Button>
                       </Link>
