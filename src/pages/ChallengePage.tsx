@@ -233,7 +233,7 @@ export default function ChallengePage() {
 
           {/* Trash talk — typewriter loop */}
           {challenge.challenger_message && (
-            <p className="text-sm italic text-muted-foreground border-l-2 border-neon-yellow/30 pl-3">
+            <p className="text-sm italic text-muted-foreground border-l-2 border-neon-yellow/30 pl-3 glow-border-travel rounded-md py-1 pr-2">
               "<TypewriterLoop text={challenge.challenger_message} />"
             </p>
           )}
