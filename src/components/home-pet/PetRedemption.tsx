@@ -49,7 +49,7 @@ export default function PetRedemption({
         .eq('id', petId);
       if (petErr) throw petErr;
 
-      toast.success(`Fine paid! Play ${serviceTotal} game${serviceTotal !== 1 ? 's' : ''} to bring ${petName} home.`);
+      toast.success(`Fine paid! Win ${serviceTotal} game${serviceTotal !== 1 ? 's' : ''} to bring ${petName} home.`);
       onFinePaid();
     } catch {
       toast.error('Payment failed');
@@ -70,7 +70,7 @@ export default function PetRedemption({
         .eq('id', petId);
       if (petErr) throw petErr;
 
-      toast.success(`Play ${watchWaitTotal} games to bring ${petName} home — no gems needed!`);
+      toast.success(`Win ${watchWaitTotal} games to bring ${petName} home — no gems needed!`);
       onFinePaid();
     } catch {
       toast.error('Something went wrong');
@@ -109,7 +109,7 @@ export default function PetRedemption({
             className="w-full font-display tracking-wider gap-2"
           >
             <Diamond className="w-4 h-4" />
-            Pay Fine ({fineAmount} gems) + {serviceTotal} game{serviceTotal !== 1 ? 's' : ''}
+            Pay Fine ({fineAmount} gems) + {serviceTotal} win{serviceTotal !== 1 ? 's' : ''}
           </Button>
           {!canAfford && (
             <p className="text-[10px] text-destructive">
@@ -123,7 +123,7 @@ export default function PetRedemption({
             className="w-full font-display tracking-wider gap-2 text-xs"
           >
             <Clock className="w-4 h-4" />
-            Skip fine — play {watchWaitTotal} games instead
+            Skip fine — win {watchWaitTotal} games instead
           </Button>
           <div className="pt-2 border-t border-border/30">
             <Button
@@ -141,11 +141,11 @@ export default function PetRedemption({
         /* Step 2: Community service progress */
         <div className="space-y-3 text-center">
           <p className="text-xs text-muted-foreground">
-            Play <strong>{communityServiceRemaining}</strong> more game{communityServiceRemaining !== 1 ? 's' : ''} to bring <strong>{petName}</strong> home
+            Win <strong>{communityServiceRemaining}</strong> more game{communityServiceRemaining !== 1 ? 's' : ''} to bring <strong>{petName}</strong> home
           </p>
           <Progress value={serviceProgress} className="h-3" />
           <p className="text-[10px] text-muted-foreground font-display tracking-widest">
-            {serviceTotal - communityServiceRemaining} / {serviceTotal} GAMES COMPLETED
+            {serviceTotal - communityServiceRemaining} / {serviceTotal} WINS
           </p>
           {communityServiceRemaining === 0 && (
             <motion.div

@@ -10,6 +10,7 @@ const MAX_RECENT = 6;
 interface SaveSessionParams {
   gameId: string;
   score: number;
+  isWin?: boolean;
   durationSeconds?: number;
   metadata?: Record<string, Json>;
   deviceType?: string;
@@ -28,7 +29,7 @@ export function useGameSession() {
   const queryClient = useQueryClient();
 
   const saveSession = useCallback(
-    async ({ gameId, score, durationSeconds, metadata, deviceType }: SaveSessionParams) => {
+    async ({ gameId, score, isWin, durationSeconds, metadata, deviceType }: SaveSessionParams) => {
       // 1. Update localStorage immediately (free, no DB call)
       try {
         const raw = localStorage.getItem(RECENT_GAMES_KEY);
@@ -46,6 +47,7 @@ export function useGameSession() {
         user_id: user.id,
         game_id: gameId,
         score,
+        is_win: isWin ?? false,
         duration_seconds: durationSeconds ?? 0,
         metadata: metadata ?? {},
         device_type: deviceType ?? null,

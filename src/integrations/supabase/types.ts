@@ -313,6 +313,7 @@ export type Database = {
           duration_seconds: number | null
           game_id: string
           id: string
+          is_win: boolean
           metadata: Json | null
           played_at: string
           score: number
@@ -323,6 +324,7 @@ export type Database = {
           duration_seconds?: number | null
           game_id: string
           id?: string
+          is_win?: boolean
           metadata?: Json | null
           played_at?: string
           score?: number
@@ -333,6 +335,7 @@ export type Database = {
           duration_seconds?: number | null
           game_id?: string
           id?: string
+          is_win?: boolean
           metadata?: Json | null
           played_at?: string
           score?: number
