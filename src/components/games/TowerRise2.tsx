@@ -638,7 +638,8 @@ export default function TowerRise2({ onGameOver }: GameComponentProps) {
 
       {phase === "menu" && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center space-y-3">
-          <p className="font-display text-lg text-foreground">🏗️ Tower Rise 2</p>
+          <img src={towerRise2Logo} alt="Tower Rise 2" className="mx-auto h-28 w-auto drop-shadow-lg" />
+          <p className="font-display text-lg text-foreground">Tower Rise 2</p>
           <p className="text-muted-foreground text-sm">4 levels. Escalating challenge. Can you reach orbit?</p>
           <p className="text-muted-foreground text-xs">Tap to drop blocks and build your tower!</p>
           <button onClick={startGame} className="px-6 py-2 bg-primary text-primary-foreground rounded-lg font-display">START CAMPAIGN</button>
