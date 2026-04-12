@@ -1,0 +1,149 @@
+import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Button } from '@/components/ui/button';
+import { fireConfetti } from '@/lib/confetti';
+
+const REUNION_LINES = [
+  "Tadaima! 🏠",
+  "I knew you'd come back for me! 💕",
+  "Home sweet home!",
+  "You won me back fair and square! 🏆",
+  "I missed my room so much!",
+  "Promise we'll stay together? 🥺",
+  "My hero! ✨",
+  "Let's never do that again, okay? 😤💕",
+];
+
+interface PetHomecomingProps {
+  petName: string;
+  petEmoji: string;
+  onPlaceHome: () => void;
+}
+
+export default function PetHomecoming({ petName, petEmoji, onPlaceHome }: PetHomecomingProps) {
+  const [phase, setPhase] = useState<'glow' | 'drop' | 'speak' | 'button'>('glow');
+  const [line] = useState(() => REUNION_LINES[Math.floor(Math.random() * REUNION_LINES.length)]);
+
+  useEffect(() => {
+    const t1 = setTimeout(() => setPhase('drop'), 1000);
+    const t2 = setTimeout(() => {
+      setPhase('speak');
+      fireConfetti();
+    }, 2500);
+    const t3 = setTimeout(() => setPhase('button'), 4000);
+    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
+  }, []);
+
+  // Play triumphant sound
+  useEffect(() => {
+    if (phase !== 'drop') return;
+    try {
+      const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      [523, 659, 784, 1047, 1319].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.1, ctx.currentTime + i * 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + i * 0.12 + 0.25);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.12);
+        osc.stop(ctx.currentTime + i * 0.12 + 0.25);
+      });
+      setTimeout(() => ctx.close(), 1500);
+    } catch {}
+  }, [phase]);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="fixed inset-0 z-[100] flex items-center justify-center"
+    >
+      {/* Dark backdrop */}
+      <div className="absolute inset-0 bg-background/90" />
+
+      <div className="relative z-10 flex flex-col items-center gap-4 max-w-xs mx-auto text-center">
+        {/* Phase 1: Golden glow particles */}
+        <AnimatePresence>
+          {phase === 'glow' && (
+            <motion.div
+              className="flex items-center justify-center"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            >
+              {[...Array(8)].map((_, i) => (
+                <motion.span
+                  key={i}
+                  className="absolute text-lg"
+                  initial={{
+                    x: (Math.random() - 0.5) * 200,
+                    y: (Math.random() - 0.5) * 200,
+                    opacity: 0,
+                    scale: 0,
+                  }}
+                  animate={{
+                    x: 0,
+                    y: 0,
+                    opacity: [0, 1, 0.5],
+                    scale: [0, 1.5, 1],
+                  }}
+                  transition={{ duration: 0.8, delay: i * 0.08 }}
+                >
+                  ✨
+                </motion.span>
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Phase 2: Pet drops in */}
+        {(phase === 'drop' || phase === 'speak' || phase === 'button') && (
+          <motion.div
+            initial={{ y: -200, scale: 0.3, opacity: 0 }}
+            animate={{ y: 0, scale: 1, opacity: 1 }}
+            transition={{ type: 'spring', damping: 8, stiffness: 100 }}
+            className="text-7xl"
+          >
+            {petEmoji}
+          </motion.div>
+        )}
+
+        {/* Phase 3: Speech bubble */}
+        {(phase === 'speak' || phase === 'button') && (
+          <motion.div
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: 'spring', damping: 12 }}
+            className="rounded-2xl bg-card border border-primary/30 px-5 py-3 shadow-lg"
+          >
+            <p className="text-sm font-display tracking-wide">{line}</p>
+          </motion.div>
+        )}
+
+        {/* Phase 4: Welcome Home + Place button */}
+        {phase === 'button' && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="space-y-3"
+          >
+            <h2 className="font-display text-2xl tracking-widest text-primary">
+              WELCOME HOME
+            </h2>
+            <Button
+              onClick={() => {
+                fireConfetti();
+                onPlaceHome();
+              }}
+              className="w-full font-display tracking-wider gap-2 text-base py-3"
+            >
+              🏠 Place {petName} Home
+            </Button>
+          </motion.div>
+        )}
+      </div>
+    </motion.div>
+  );
+}
