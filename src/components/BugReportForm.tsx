@@ -275,8 +275,8 @@ export default function BugReportForm({ externalOpen, defaultGameName }: {extern
               exit={{ opacity: 0 }}
               className="px-6 sm:px-8 pb-6 sm:pb-8 space-y-4">
               
-                    <p className="text-sm text-muted-foreground leading-relaxed">
-                      Found something broken? Let us know and we'll squash it! 🐛
+                    <p className="text-sm text-muted-foreground leading-relaxed h-6">
+                      <BugTypewriter />
                     </p>
 
                     <form onSubmit={handleSubmit} className="space-y-4">
