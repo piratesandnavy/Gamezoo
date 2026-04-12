@@ -1,3 +1,5 @@
+import towerRise2Logo from "@/assets/tower-rise-2-logo.png";
+
 export interface Game {
   id: string;
   title: string;
@@ -829,6 +831,7 @@ const _GAMES: Game[] = [
     rating: 4.9,
     color: "purple",
     emoji: "🚀",
+    heroImage: towerRise2Logo,
     keywords: ["stack", "tower", "build", "campaign", "levels", "tower rise"],
   },
   {

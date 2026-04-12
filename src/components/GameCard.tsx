@@ -95,7 +95,11 @@ export default function GameCard({ game, index, showRank = false, isHidden = fal
             #{index + 1}
           </span>
         )}
-        {game.emoji}
+        {game.heroImage ? (
+          <img src={game.heroImage} alt={game.title} loading="lazy" className="h-16 sm:h-28 w-auto object-contain drop-shadow-lg" />
+        ) : (
+          game.emoji
+        )}
       </div>
 
       <div className="p-3 sm:p-5 space-y-2 sm:space-y-3">
