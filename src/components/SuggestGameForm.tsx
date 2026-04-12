@@ -290,7 +290,7 @@ export default function SuggestGameForm() {
                 )}
               </div>
 
-              <div className="flex gap-3">
+              <div className="flex flex-col sm:flex-row gap-3">
                 <Button
                   type="submit"
                   disabled={loading || building}
