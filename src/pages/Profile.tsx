@@ -412,6 +412,28 @@ export default function Profile() {
           </div>
         </motion.div>
 
+        {/* Continue Playing */}
+        {recentGames.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.18 }}
+            className="space-y-3"
+          >
+            <h2 className="font-display text-lg font-bold tracking-wide text-foreground flex items-center gap-2">
+              <Rocket className="h-5 w-5 text-neon-yellow" /> CONTINUE PLAYING
+            </h2>
+            <div className="flex gap-4 overflow-x-auto pb-2 snap-x snap-mandatory scrollbar-hide">
+              {recentGames.map((game, i) => (
+                <div key={game.id} className="w-[260px] sm:w-[280px] snap-start shrink-0">
+                  <GameCard game={game} index={i} />
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        )}
+
+
         {/* Collectibles & Shop */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
