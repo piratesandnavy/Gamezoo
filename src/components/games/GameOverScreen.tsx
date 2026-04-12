@@ -415,6 +415,15 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
 
   return (
     <div className="relative">
+      {/* Pet Homecoming celebration overlay */}
+      {showHomecoming && seizedPet && (
+        <PetHomecoming
+          petName={seizedPet.name}
+          petEmoji={seizedPet.emoji}
+          onPlaceHome={handlePlaceHome}
+        />
+      )}
+
       {/* Achievement popups */}
       <AchievementPopup achievements={newAchievements} />
 
