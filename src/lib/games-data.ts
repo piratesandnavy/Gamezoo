@@ -9,6 +9,8 @@ export interface Game {
   rating: number;
   color: string;
   emoji: string;
+  /** Optional card hero image (import path) — replaces emoji when set */
+  heroImage?: string;
   /** If set, the game lives at an external URL (another Lovable project) */
   externalUrl?: string;
   /** Search aliases — original game names, alternate spellings, etc. */
