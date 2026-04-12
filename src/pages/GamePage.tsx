@@ -259,7 +259,7 @@ function AdminGameSection({ gameId, gameTitle, isGameHidden, toggleHideMutation,
           }`}
         >
           {isGameFeatured ? <StarOff className="h-3.5 w-3.5" /> : <Star className="h-3.5 w-3.5" />}
-          {isGameFeatured ? "UNFEATURE" : "FEATURE"}
+          <span className="hidden sm:inline">{isGameFeatured ? "UNFEATURE" : "FEATURE"}</span>
         </Button>
         <Button
           variant="outline"
