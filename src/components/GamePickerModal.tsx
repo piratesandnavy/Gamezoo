@@ -52,7 +52,7 @@ export default function GamePickerModal({ open, onOpenChange, mode = "play" }: G
         </div>
 
         {/* Scrollable game grid */}
-        <div className="overflow-y-auto max-h-[50vh] px-4 pb-4">
+        <div className="overflow-y-auto scrollbar-hide max-h-[50vh] px-4 pb-4">
           {filtered.length === 0 ? (
             <p className="text-sm text-muted-foreground text-center py-6">No games found</p>
           ) : (
