@@ -1,4 +1,6 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, useMemo } from "react";
+import { getRecentGamesFromStorage } from "@/hooks/use-game-session";
+import GameCard from "@/components/GameCard";
 import { SPECIES } from "@/components/home-pet/species-config";
 import PetStickerWidget from "@/components/home-pet/PetStickerWidget";
 
@@ -68,6 +70,15 @@ export default function Profile() {
   const [claimingMilestone, setClaimingMilestone] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [activeChallengeCount, setActiveChallengeCount] = useState(0);
+
+  const recentGames = useMemo(() => {
+    const ids = getRecentGamesFromStorage();
+    if (!ids || ids.length === 0) return [];
+    return ids
+      .slice(0, 6)
+      .map((id) => GAMES.find((g) => g.id === id))
+      .filter(Boolean) as typeof GAMES;
+  }, []);
   const [userAchievements, setUserAchievements] = useState<any[]>([]);
   const [collectibleVisibleCount, setCollectibleVisibleCount] = useState(6);
   const gemShopData = useGemShopData();
@@ -411,6 +422,28 @@ export default function Profile() {
             <ActiveChallenges />
           </div>
         </motion.div>
+
+        {/* Continue Playing */}
+        {recentGames.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.18 }}
+            className="space-y-3"
+          >
+            <h2 className="font-display text-lg font-bold tracking-wide text-foreground flex items-center gap-2">
+              <Rocket className="h-5 w-5 text-neon-yellow" /> CONTINUE PLAYING
+            </h2>
+            <div className="flex gap-4 overflow-x-auto pb-2 snap-x snap-mandatory scrollbar-hide">
+              {recentGames.map((game, i) => (
+                <div key={game.id} className="w-[260px] sm:w-[280px] snap-start shrink-0">
+                  <GameCard game={game} index={i} />
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        )}
+
 
         {/* Collectibles & Shop */}
         <motion.div
