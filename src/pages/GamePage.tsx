@@ -66,6 +66,7 @@ import SpiralDrop from "@/components/games/SpiralDrop";
 import RingFall from "@/components/games/RingFall";
 import StackSnap from "@/components/games/StackSnap";
 import TowerRise from "@/components/games/TowerRise";
+import TowerRise2 from "@/components/games/TowerRise2";
 import BladeSpin from "@/components/games/BladeSpin";
 import StarStick from "@/components/games/StarStick";
 import ColorGate from "@/components/games/ColorGate";
@@ -185,6 +186,7 @@ const GAME_COMPONENTS: Record<string, React.ComponentType<GameComponentProps>> =
   "ring-fall": RingFall,
   "stack-snap": StackSnap,
   "tower-rise": TowerRise,
+  "tower-rise-2": TowerRise2,
   "blade-spin": BladeSpin,
   "star-stick": StarStick,
   "color-gate": ColorGate,
