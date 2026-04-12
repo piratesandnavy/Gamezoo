@@ -87,7 +87,7 @@ export default function SuggestGameForm() {
         }
       );
       const result = await res.json();
-      if (!res.ok) {
+      if (!res.ok || result.error) {
         toast.error(result.error || "Failed to generate game");
       } else {
         setBuiltGame(result.game);
