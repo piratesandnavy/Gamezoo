@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useMemo } from "react";
 import ChallengeButton from "@/components/ChallengeButton";
 import { useTypewriterPhrases } from "@/hooks/use-typewriter";
-import { Lightbulb, Mic, MicOff, Send, Loader2, PartyPopper, Gem, Wand2, Crown } from "lucide-react";
+import { Lightbulb, Mic, MicOff, Send, Loader2, PartyPopper, Gem, Wand2, Crown, RefreshCw } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -288,6 +288,14 @@ export default function SuggestGameForm() {
                     {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
                   </button>
                 )}
+                <button
+                  type="button"
+                  onClick={() => setIdea("")}
+                  className="absolute right-3 bottom-3 rounded-full p-1.5 transition-colors bg-muted text-muted-foreground hover:text-foreground"
+                  title="Clear text"
+                >
+                  <RefreshCw className="h-4 w-4" />
+                </button>
               </div>
 
               <div className="flex flex-col sm:flex-row gap-3">
