@@ -628,22 +628,26 @@ export default function Index() {
             </DropdownMenu>
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
-          {sortedGames.slice(0, visibleCount).map((game, i) => (
-            <GameCard key={game.id} game={game} index={i} isHidden={hiddenSet.has(game.id)} />
-          ))}
-        </div>
+        {!gamesCollapsed && (
+          <>
+            <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
+              {sortedGames.slice(0, visibleCount).map((game, i) => (
+                <GameCard key={game.id} game={game} index={i} isHidden={hiddenSet.has(game.id)} />
+              ))}
+            </div>
 
-        {visibleCount < sortedGames.length && (
-          <div className="mt-8 flex justify-center">
-            <Button
-              variant="outline"
-              onClick={() => setVisibleCount((c) => Math.min(c + (isMobile ? 4 : 3), sortedGames.length))}
-              className="font-display text-xs tracking-wider border-border hover:bg-muted gap-2"
-            >
-              SHOW MORE GAMES
-            </Button>
-          </div>
+            {visibleCount < sortedGames.length && (
+              <div className="mt-8 flex justify-center">
+                <Button
+                  variant="outline"
+                  onClick={() => setVisibleCount((c) => Math.min(c + (isMobile ? 4 : 3), sortedGames.length))}
+                  className="font-display text-xs tracking-wider border-border hover:bg-muted gap-2"
+                >
+                  SHOW MORE GAMES
+                </Button>
+              </div>
+            )}
+          </>
         )}
       </section>
       )}
