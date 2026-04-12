@@ -371,10 +371,8 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
             gridTemplateColumns: `repeat(${COLS},1fr)`,
             gridTemplateRows: `repeat(${ROWS},1fr)`,
             aspectRatio: `${COLS}/${ROWS}`,
-            maxHeight: '100%',
+            height: '100%',
             maxWidth: '100%',
-            width: COLS >= ROWS ? '100%' : 'auto',
-            height: ROWS >= COLS ? '100%' : 'auto',
           }}
         >
           {grid.map((row, y) => row.split("").map((cell, x) => {
