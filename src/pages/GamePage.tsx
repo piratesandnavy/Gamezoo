@@ -329,6 +329,7 @@ export default function GamePage() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isCommunityFullscreen, setIsCommunityFullscreen] = useState(false);
   // Tablets get mobile-style fullscreen (edge-to-edge, no sidebar)
   const [isMobileFullscreen, setIsMobileFullscreen] = React.useState(false);
   React.useEffect(() => {
@@ -896,7 +897,14 @@ export default function GamePage() {
                   )}
                 </div>
               </div>
-              <ShareButton gameTitle={effectiveGame.title} gameId={effectiveGame.id} autoOpenChallenge={openChallenge} />
+              <div className="flex gap-2">
+                <ShareButton gameTitle={effectiveGame.title} gameId={effectiveGame.id} autoOpenChallenge={openChallenge} />
+                {isCommunityGame && communityGame && (
+                  <Button variant="outline" size="icon" onClick={() => setIsCommunityFullscreen(true)} title="Full Screen">
+                    <Maximize2 className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
               <BugReportForm defaultGameName={effectiveGame.title} />
             </div>
           )}
@@ -904,13 +912,34 @@ export default function GamePage() {
 
         {/* Share & Bug Report */}
         <div className="flex flex-col sm:flex-row gap-3">
-          <div className="flex-1 min-w-0">
-            <ShareButton gameTitle={effectiveGame.title} gameId={effectiveGame.id} autoOpenChallenge={openChallenge} />
+          <div className="flex-1 min-w-0 flex gap-2">
+            <div className="flex-1 min-w-0">
+              <ShareButton gameTitle={effectiveGame.title} gameId={effectiveGame.id} autoOpenChallenge={openChallenge} />
+            </div>
+            {isCommunityGame && communityGame && (
+              <Button variant="outline" size="icon" className="shrink-0" onClick={() => setIsCommunityFullscreen(true)} title="Full Screen">
+                <Maximize2 className="h-4 w-4" />
+              </Button>
+            )}
           </div>
           <div className="flex-1 min-w-0">
             <BugReportForm defaultGameName={effectiveGame.title} />
           </div>
         </div>
+
+        {/* Community game fullscreen overlay */}
+        {isCommunityFullscreen && isCommunityGame && communityGame && (
+          <div className="fixed inset-0 z-[60] bg-background flex flex-col">
+            <div className="flex items-center justify-end p-4">
+              <Button variant="ghost" size="icon" onClick={() => setIsCommunityFullscreen(false)} title="Exit Full Screen">
+                <X className="h-6 w-6" />
+              </Button>
+            </div>
+            <div className="flex-1 min-h-0 px-4 pb-4">
+              <CommunityGameRenderer htmlCode={communityGame.html_code} onGameOver={handleGameOver} />
+            </div>
+          </div>
+        )}
 
         {/* Admin Controls */}
         {isAdmin && (
