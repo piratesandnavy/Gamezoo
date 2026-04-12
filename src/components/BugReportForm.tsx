@@ -1,4 +1,10 @@
 import { useState, useRef, useCallback, useEffect } from "react";
+import { useTypewriterPhrases } from "@/hooks/use-typewriter";
+
+function BugTypewriter() {
+  const text = useTypewriterPhrases(["Found something broken?", "Let us know & we'll squash it! 🪱"], 40, 2000);
+  return <>{text}<span className="animate-pulse text-accent">|</span></>;
+}
 import { fireConfetti } from "@/lib/confetti";
 import { Bug, Send, Loader2, ChevronDown, ImagePlus, X, CheckCircle, Gem, Mic } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
