@@ -6,10 +6,11 @@ interface AnimalPoliceRaidProps {
   petName: string;
   petEmoji: string;
   fineAmount: number;
+  gamesRequired: number;
   onDismiss: () => void;
 }
 
-export default function AnimalPoliceRaid({ petName, petEmoji, fineAmount, onDismiss }: AnimalPoliceRaidProps) {
+export default function AnimalPoliceRaid({ petName, petEmoji, fineAmount, gamesRequired, onDismiss }: AnimalPoliceRaidProps) {
   const [phase, setPhase] = useState<'flash' | 'officers' | 'seize' | 'notice'>('flash');
 
   // Auto-progress through phases
@@ -96,10 +97,13 @@ export default function AnimalPoliceRaid({ petName, petEmoji, fineAmount, onDism
               <p className="text-sm text-muted-foreground leading-relaxed">
                 <strong>{petName}</strong> has been removed from your care due to severe neglect and taken to the <span className="text-primary">GameZoo Shelter</span>.
               </p>
-              <div className="rounded-xl bg-destructive/10 border border-destructive/20 p-3">
+              <div className="rounded-xl bg-destructive/10 border border-destructive/20 p-3 space-y-1">
                 <p className="text-xs text-muted-foreground">Redemption fine</p>
                 <p className="font-display text-xl tracking-wider text-destructive">
                   💎 {fineAmount}
+                </p>
+                <p className="text-[10px] text-muted-foreground">
+                  + {gamesRequired} game{gamesRequired !== 1 ? 's' : ''} of community service
                 </p>
               </div>
               <Button

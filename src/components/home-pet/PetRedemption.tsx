@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { Diamond, Sparkles, Egg } from 'lucide-react';
+import { Diamond, Sparkles, Egg, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { supabase } from '@/integrations/supabase/client';
@@ -12,6 +12,7 @@ interface PetRedemptionProps {
   petEmoji: string;
   userId: string;
   fineAmount: number;
+  serviceTotal: number;
   communityServiceRemaining: number;
   userGems: number;
   onFinePaid: () => void;
@@ -20,13 +21,14 @@ interface PetRedemptionProps {
 }
 
 export default function PetRedemption({
-  petId, petName, petEmoji, userId, fineAmount,
+  petId, petName, petEmoji, userId, fineAmount, serviceTotal,
   communityServiceRemaining, userGems, onFinePaid, onServiceComplete, onNewEgg,
 }: PetRedemptionProps) {
   const [paying, setPaying] = useState(false);
   const canAfford = userGems >= fineAmount;
-  const finePaid = communityServiceRemaining > 0 && communityServiceRemaining <= 10;
-  const serviceProgress = finePaid ? ((10 - communityServiceRemaining) / 10) * 100 : 0;
+  const finePaid = communityServiceRemaining > 0 && communityServiceRemaining <= serviceTotal;
+  const serviceProgress = finePaid ? ((serviceTotal - communityServiceRemaining) / serviceTotal) * 100 : 0;
+  const watchWaitTotal = serviceTotal * 2;
 
   const handlePayFine = useCallback(async () => {
     if (!canAfford) {
@@ -35,28 +37,47 @@ export default function PetRedemption({
     }
     setPaying(true);
     try {
-      // Deduct gems
       const { error: gemErr } = await supabase
         .from('profiles')
         .update({ gems: userGems - fineAmount })
         .eq('user_id', userId);
       if (gemErr) throw gemErr;
 
-      // Set community service
       const { error: petErr } = await supabase
         .from('home_pets')
-        .update({ community_service_remaining: 10 })
+        .update({ community_service_remaining: serviceTotal })
         .eq('id', petId);
       if (petErr) throw petErr;
 
-      toast.success(`Fine paid! Play 10 games to bring ${petName} home.`);
+      toast.success(`Fine paid! Play ${serviceTotal} game${serviceTotal !== 1 ? 's' : ''} to bring ${petName} home.`);
       onFinePaid();
     } catch {
       toast.error('Payment failed');
     } finally {
       setPaying(false);
     }
-  }, [canAfford, fineAmount, userGems, userId, petId, petName, onFinePaid]);
+  }, [canAfford, fineAmount, userGems, userId, petId, petName, serviceTotal, onFinePaid]);
+
+  const handleWatchAndWait = useCallback(async () => {
+    setPaying(true);
+    try {
+      const { error: petErr } = await supabase
+        .from('home_pets')
+        .update({
+          community_service_remaining: watchWaitTotal,
+          service_total: watchWaitTotal,
+        } as any)
+        .eq('id', petId);
+      if (petErr) throw petErr;
+
+      toast.success(`Play ${watchWaitTotal} games to bring ${petName} home — no gems needed!`);
+      onFinePaid();
+    } catch {
+      toast.error('Something went wrong');
+    } finally {
+      setPaying(false);
+    }
+  }, [petId, petName, watchWaitTotal, onFinePaid]);
 
   return (
     <motion.div
@@ -77,7 +98,7 @@ export default function PetRedemption({
       </div>
 
       {!finePaid ? (
-        /* Step 1: Pay fine */
+        /* Step 1: Pay fine or Watch & Wait */
         <div className="space-y-3 text-center">
           <p className="text-xs text-muted-foreground">
             <strong>{petName}</strong> {petEmoji} is at the GameZoo Shelter.
@@ -88,13 +109,22 @@ export default function PetRedemption({
             className="w-full font-display tracking-wider gap-2"
           >
             <Diamond className="w-4 h-4" />
-            Pay Fine ({fineAmount} gems) & Start Community Service
+            Pay Fine ({fineAmount} gems) + {serviceTotal} game{serviceTotal !== 1 ? 's' : ''}
           </Button>
           {!canAfford && (
             <p className="text-[10px] text-destructive">
               You need {fineAmount - userGems} more gems
             </p>
           )}
+          <Button
+            variant="secondary"
+            onClick={handleWatchAndWait}
+            disabled={paying}
+            className="w-full font-display tracking-wider gap-2 text-xs"
+          >
+            <Clock className="w-4 h-4" />
+            Skip fine — play {watchWaitTotal} games instead
+          </Button>
           <div className="pt-2 border-t border-border/30">
             <Button
               variant="ghost"
@@ -115,7 +145,7 @@ export default function PetRedemption({
           </p>
           <Progress value={serviceProgress} className="h-3" />
           <p className="text-[10px] text-muted-foreground font-display tracking-widest">
-            {10 - communityServiceRemaining} / 10 GAMES COMPLETED
+            {serviceTotal - communityServiceRemaining} / {serviceTotal} GAMES COMPLETED
           </p>
           {communityServiceRemaining === 0 && (
             <motion.div

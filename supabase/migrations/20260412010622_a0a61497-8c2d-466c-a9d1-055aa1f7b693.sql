@@ -1,0 +1,1 @@
+ALTER TABLE public.home_pets ADD COLUMN service_total integer NOT NULL DEFAULT 1;
