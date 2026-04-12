@@ -1,10 +1,4 @@
 import { useState, useRef, useCallback, useEffect } from "react";
-import { useTypewriterPhrases } from "@/hooks/use-typewriter";
-
-function BugTypewriter() {
-  const text = useTypewriterPhrases(["Found something broken?", "Let us know & we'll squash it! 🪱"], 40, 2000);
-  return <>{text}<span className="animate-pulse text-accent">|</span></>;
-}
 import { fireConfetti } from "@/lib/confetti";
 import { Bug, Send, Loader2, ChevronDown, ImagePlus, X, CheckCircle, Gem, Mic } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -281,8 +275,8 @@ export default function BugReportForm({ externalOpen, defaultGameName }: {extern
               exit={{ opacity: 0 }}
               className="px-6 sm:px-8 pb-6 sm:pb-8 space-y-4">
               
-                    <p className="text-sm text-muted-foreground leading-relaxed h-6">
-                      <BugTypewriter />
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      Found something broken? Let us know and we'll squash it! 🐛
                     </p>
 
                     <form onSubmit={handleSubmit} className="space-y-4">
