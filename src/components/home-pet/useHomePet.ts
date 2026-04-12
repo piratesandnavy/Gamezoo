@@ -115,9 +115,17 @@ function getNeglectTier(stats: { nourishment: number; happiness: number; cleanli
 }
 
 function calculateFine(petStrikes: number): number {
-  if (petStrikes <= 0) return 200;
-  if (petStrikes === 1) return 500;
+  if (petStrikes <= 1) return 50;
+  if (petStrikes === 2) return 200;
+  if (petStrikes === 3) return 500;
   return 1000;
+}
+
+function calculateServiceGames(petStrikes: number): number {
+  if (petStrikes <= 1) return 1;
+  if (petStrikes === 2) return 3;
+  if (petStrikes === 3) return 5;
+  return 10;
 }
 
 export function useHomePet() {
@@ -205,10 +213,13 @@ export function useHomePet() {
           const petStrikes = (profile?.pet_strikes ?? 0) + 1;
           const fine = calculateFine(petStrikes);
 
+          const serviceGames = calculateServiceGames(petStrikes);
+
           await supabase.from('home_pets').update({
             seized_at: new Date().toISOString(),
             seized_reason: 'neglect',
             seizure_fine: fine,
+            service_total: serviceGames,
             neglect_strikes: 0,
           }).eq('id', data.id);
 
@@ -640,7 +651,14 @@ export function useHomePet() {
       .gte('played_at', pet.seizedAt);
 
     const gamesPlayed = count ?? 0;
-    const remaining = Math.max(0, 10 - gamesPlayed);
+    // Use dynamic service_total from DB
+    const { data: petData } = await supabase
+      .from('home_pets')
+      .select('service_total')
+      .eq('id', pet.id)
+      .single();
+    const serviceTotal = (petData as any)?.service_total ?? 1;
+    const remaining = Math.max(0, serviceTotal - gamesPlayed);
 
     if (remaining !== pet.communityServiceRemaining) {
       await supabase.from('home_pets').update({
