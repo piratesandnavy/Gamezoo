@@ -1,10 +1,12 @@
 import { useState, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Diamond, Sparkles, Egg, Clock } from 'lucide-react';
+import { Diamond, Sparkles, Egg, Clock, Shuffle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { GAMES } from '@/lib/games-data';
 
 interface PetRedemptionProps {
   petId: string;
@@ -24,11 +26,17 @@ export default function PetRedemption({
   petId, petName, petEmoji, userId, fineAmount, serviceTotal,
   communityServiceRemaining, userGems, onFinePaid, onServiceComplete, onNewEgg,
 }: PetRedemptionProps) {
+  const navigate = useNavigate();
   const [paying, setPaying] = useState(false);
   const canAfford = userGems >= fineAmount;
   const finePaid = communityServiceRemaining > 0 && communityServiceRemaining <= serviceTotal;
   const serviceProgress = finePaid ? ((serviceTotal - communityServiceRemaining) / serviceTotal) * 100 : 0;
   const watchWaitTotal = serviceTotal * 2;
+
+  const playRandomGame = useCallback(() => {
+    const game = GAMES[Math.floor(Math.random() * GAMES.length)];
+    navigate(`/game/${game.id}`);
+  }, [navigate]);
 
   const handlePayFine = useCallback(async () => {
     if (!canAfford) {
@@ -147,6 +155,17 @@ export default function PetRedemption({
           <p className="text-[10px] text-muted-foreground font-display tracking-widest">
             {serviceTotal - communityServiceRemaining} / {serviceTotal} WINS
           </p>
+          {communityServiceRemaining > 0 && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={playRandomGame}
+              className="w-full gap-2 font-display tracking-wider text-xs"
+            >
+              <Shuffle className="w-3.5 h-3.5" />
+              Play Random Game
+            </Button>
+          )}
           {communityServiceRemaining === 0 && (
             <motion.div
               initial={{ scale: 0.8, opacity: 0 }}
