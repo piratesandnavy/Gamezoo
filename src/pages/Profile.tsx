@@ -126,6 +126,20 @@ export default function Profile() {
     }
   });
 
+  // Check for pending admin actions (new bugs + pending community games)
+  const { data: hasPendingAdmin } = useQuery({
+    queryKey: ["admin-pending", user?.id],
+    enabled: !!isAdmin,
+    refetchInterval: 60_000,
+    queryFn: async () => {
+      const [bugs, games] = await Promise.all([
+        supabase.from("bug_reports").select("id", { count: "exact", head: true }).eq("status", "new"),
+        supabase.from("community_games").select("id", { count: "exact", head: true }).eq("status", "pending"),
+      ]);
+      return ((bugs.count ?? 0) + (games.count ?? 0)) > 0;
+    }
+  });
+
   useEffect(() => {
     if (!user) return;
     const loadOrCreatePet = async () => {
