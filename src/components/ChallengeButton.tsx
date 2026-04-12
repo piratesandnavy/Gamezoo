@@ -395,7 +395,7 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
                   <p className="text-xs text-muted-foreground text-center">
                     {score != null
                       ? `Your score of ${score} is locked in. Share this link — anyone can play!`
-                      : "Now play the game to set your score! Share this link — anyone can play!"}
+                      : "Time to set your score! Share this link — and PLAY NOW!"}
                   </p>
 
                   <Button
