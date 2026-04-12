@@ -363,7 +363,7 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
                       alt="Challenge QR Code"
                       className="mx-auto rounded-lg w-[120px] h-[120px]"
                     />
-                    <p className="text-xs text-muted-foreground">Share this link — it has a preview card for social media!</p>
+                    <p className="text-xs text-muted-foreground font-display tracking-widest uppercase">SCAN TO PLAY</p>
                   </div>
 
                   <div className="flex gap-2">
