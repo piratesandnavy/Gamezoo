@@ -266,7 +266,7 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
                   <div>
                     <button
                       onClick={() => setShowExtras(!showExtras)}
-                      className="flex items-center gap-1.5 text-[10px] font-display tracking-widest text-muted-foreground hover:text-foreground transition-colors"
+                      className="glow-border-travel flex items-center gap-1.5 text-[10px] font-display tracking-widest text-muted-foreground hover:text-foreground transition-colors px-2.5 py-1.5"
                     >
                       <motion.div animate={{ rotate: showExtras ? 180 : 0 }} transition={{ duration: 0.2 }}>
                         <ChevronDown className="h-3 w-3" />
