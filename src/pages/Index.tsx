@@ -588,7 +588,7 @@ export default function Index() {
       {!searchQuery && (
       <section className="container pb-20">
         <div className="mb-8 flex items-center justify-between gap-2">
-          <h2 className={`font-display text-xl font-bold tracking-wide text-foreground shrink-0 ${searchOpen ? "hidden sm:block" : ""}`}>ALL {sortedGames.length} GAMES</h2>
+          <h2 onClick={() => setGamesCollapsed(c => !c)} className={`font-display text-xl font-bold tracking-wide text-foreground shrink-0 cursor-pointer select-none ${searchOpen ? "hidden sm:block" : ""}`}>ALL {sortedGames.length} GAMES</h2>
           {searchOpen && (
             <input
               autoFocus
