@@ -1,5 +1,4 @@
-import { useState, useRef, useCallback, useEffect, useMemo } from "react";
-import { useTypewriterPhrases } from "@/hooks/use-typewriter";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { fireConfetti } from "@/lib/confetti";
 import { Bug, Send, Loader2, ChevronDown, ImagePlus, X, CheckCircle, Gem, Mic } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -14,11 +13,6 @@ import { GAMES } from "@/lib/games-data";
 const BUG_REPORT_GEMS_REWARD = 5;
 
 export default function BugReportForm({ externalOpen, defaultGameName }: {externalOpen?: boolean;defaultGameName?: string;}) {
-  const bugPhrases = useMemo(() => [
-    "Found something broken? Let us know and we'll squash it! 🐛",
-    "Help us improve — report bugs and we'll fix them fast! 🔧",
-  ], []);
-  const bugSubtitle = useTypewriterPhrases(bugPhrases, 60, 2500);
   const { user, isAuthenticated, refreshProfile } = useAuth();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -282,7 +276,7 @@ export default function BugReportForm({ externalOpen, defaultGameName }: {extern
               className="px-6 sm:px-8 pb-6 sm:pb-8 space-y-4">
               
                     <p className="text-sm text-muted-foreground leading-relaxed">
-                      {bugSubtitle}
+                      Found something broken? Let us know and we'll squash it! 🐛
                     </p>
 
                     <form onSubmit={handleSubmit} className="space-y-4">
