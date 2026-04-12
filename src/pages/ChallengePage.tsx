@@ -254,10 +254,15 @@ export default function ChallengePage() {
           )}
 
           {/* Wager info */}
-          <div className="flex items-center justify-center gap-4 flex-wrap">
+          <div className="flex flex-col items-center gap-1.5">
             {challenge.wager_gems > 0 && (
               <span className="flex items-center gap-1 text-neon-yellow font-display text-sm font-bold">
                 <Gem className="h-4 w-4" /> {challenge.wager_gems} gems each
+              </span>
+            )}
+            {challenge.wager_gems > 0 && (
+              <span className="flex items-center gap-1 text-neon-yellow font-display text-sm font-bold">
+                <Trophy className="h-4 w-4" /> Winner takes {challenge.wager_gems * 2} 💎
               </span>
             )}
             {challenge.wager_label && (
@@ -266,12 +271,6 @@ export default function ChallengePage() {
               </span>
             )}
           </div>
-
-          {challenge.wager_gems > 0 && (
-            <span className="flex items-center justify-center gap-1 text-neon-yellow font-display text-sm font-bold">
-              <Trophy className="h-4 w-4" /> Winner takes {challenge.wager_gems * 2} 💎
-            </span>
-          )}
 
           {/* CTA */}
           {isOwn ? (
