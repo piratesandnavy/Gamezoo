@@ -1,3 +1,5 @@
+import towerRise2Logo from "@/assets/tower-rise-2-logo.png";
+
 export interface Game {
   id: string;
   title: string;
@@ -9,6 +11,8 @@ export interface Game {
   rating: number;
   color: string;
   emoji: string;
+  /** Optional card hero image (import path) — replaces emoji when set */
+  heroImage?: string;
   /** If set, the game lives at an external URL (another Lovable project) */
   externalUrl?: string;
   /** Search aliases — original game names, alternate spellings, etc. */
@@ -827,6 +831,7 @@ const _GAMES: Game[] = [
     rating: 4.9,
     color: "purple",
     emoji: "🚀",
+    heroImage: towerRise2Logo,
     keywords: ["stack", "tower", "build", "campaign", "levels", "tower rise"],
   },
   {
