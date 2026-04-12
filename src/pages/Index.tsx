@@ -664,7 +664,6 @@ export default function Index() {
               { title: "Void Arena", emoji: "🕳️", genre: "Battle Royale", status: "Early Access — April 2026" },
               { title: "Chrono Drift", emoji: "⏳", genre: "Puzzle RPG", status: "Early Access — May 2026" },
               { title: "Neon Siege", emoji: "⚡", genre: "Tower Defense", status: "Early Access — June 2026" },
-              { title: "Phantom Circuit", emoji: "👻", genre: "Stealth Racer", status: "Early Access — July 2026" },
             ].map((g) => (
               <div key={g.title} className="w-[260px] shrink-0 rounded-xl gradient-card border border-accent/20 p-5 relative overflow-hidden group">
                 <div className="absolute top-2 right-2 z-10 flex items-center justify-center w-7 h-7 rounded-full bg-accent/10 border border-accent/20">
