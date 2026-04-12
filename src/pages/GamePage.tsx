@@ -281,6 +281,7 @@ function AdminGameSection({ gameId, gameTitle, isGameHidden, toggleHideMutation,
 export default function GamePage() {
   const { gameId } = useParams();
   const location = useLocation();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const isDaily = searchParams.get("daily") === "true";
   const dailyInfo = useMemo(() => isDaily ? getDailyChallengeInfo() : null, [isDaily]);
@@ -693,9 +694,9 @@ export default function GamePage() {
       <div className="container max-w-lg md:max-w-3xl lg:max-w-5xl flex flex-col py-3 gap-3">
         {/* Compact header row */}
         <div className="flex items-center gap-3">
-          <Link to="/#search" className="shrink-0 text-muted-foreground hover:text-foreground transition-colors">
+          <button onClick={() => window.history.length > 2 ? navigate(-1) : navigate('/')} className="shrink-0 text-muted-foreground hover:text-foreground transition-colors">
             <ArrowLeft className="h-5 w-5" />
-          </Link>
+          </button>
           <span className="text-2xl">{effectiveGame.emoji}</span>
           <div className="min-w-0 flex-1">
             <h1 className="font-display text-base font-black tracking-wide text-foreground truncate">{effectiveGame.title}</h1>
