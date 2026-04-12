@@ -115,7 +115,7 @@ export default function CommunityGamesTab() {
               )}
 
               {filter === "pending" && (
-                <div className="flex items-end gap-3">
+                <div className="flex flex-col sm:flex-row sm:items-end gap-3">
                   <div className="flex-1">
                     <Textarea
                       placeholder="Admin notes (optional)"
