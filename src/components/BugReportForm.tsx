@@ -14,6 +14,11 @@ import { GAMES } from "@/lib/games-data";
 const BUG_REPORT_GEMS_REWARD = 5;
 
 export default function BugReportForm({ externalOpen, defaultGameName }: {externalOpen?: boolean;defaultGameName?: string;}) {
+  const bugPhrases = useMemo(() => [
+    "Found something broken? Let us know and we'll squash it! 🐛",
+    "Help us improve — report bugs and we'll fix them fast! 🔧",
+  ], []);
+  const bugSubtitle = useTypewriterPhrases(bugPhrases, 60, 2500);
   const { user, isAuthenticated, refreshProfile } = useAuth();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
