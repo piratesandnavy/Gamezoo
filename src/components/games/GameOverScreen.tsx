@@ -495,16 +495,27 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
           }
 
 
-          
+            {/* Pet seizure progress bar */}
+            {seizedPet && !showHomecoming && (
+              <motion.div
+                initial={{ opacity: 0, y: 5 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.45 }}
+                className="rounded-lg border border-border/40 bg-muted/20 px-3 py-2 space-y-1"
+              >
+                {isWin && seizedPet.serviceRemaining > 0 ? (
+                  <p className="text-xs text-primary font-display tracking-wide">
+                    🎉 One step closer! ({seizedPet.serviceTotal - seizedPet.serviceRemaining}/{seizedPet.serviceTotal} wins)
+                  </p>
+                ) : !isWin ? (
+                  <p className="text-xs text-muted-foreground">
+                    💔 {seizedPet.name} is still waiting… ({seizedPet.serviceTotal - seizedPet.serviceRemaining}/{seizedPet.serviceTotal} wins needed)
+                  </p>
+                ) : null}
+                <Progress value={((seizedPet.serviceTotal - seizedPet.serviceRemaining) / seizedPet.serviceTotal) * 100} className="h-2" />
+              </motion.div>
+            )}
 
-
-
-
-
-
-
-
-          
 
             {/* Consumable prompts (revive, etc.) */}
             {!isWin && !reviveUsed && user && availableConsumables.length > 0 &&
