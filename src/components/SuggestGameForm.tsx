@@ -377,6 +377,13 @@ export default function SuggestGameForm() {
             <p className="text-xs text-muted-foreground text-center">
               ✅ Submitted for review! Your game will be available to everyone once approved.
             </p>
+            <div className="flex justify-center pt-1">
+              <ChallengeButton
+                gameId={`community-${builtGame.id}`}
+                gameTitle={builtGame.title}
+                compact
+              />
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
