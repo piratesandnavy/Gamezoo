@@ -364,17 +364,17 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
         <DifficultyBadge difficulty={difficulty} />
         <span className="font-display text-neon-yellow">🏆 {score}</span>
       </div>
-      <div className="flex-1 min-h-0 flex items-center justify-center py-2" ref={gameAreaRef}>
+      <div className="flex-1 min-h-0 flex items-center justify-center p-1" ref={gameAreaRef}>
         <div
           className={`grid rounded-lg overflow-hidden transition-all duration-300 ${powered ? "ring-2 ring-primary/60" : ""}`}
           style={{
             gridTemplateColumns: `repeat(${COLS},1fr)`,
             gridTemplateRows: `repeat(${ROWS},1fr)`,
             aspectRatio: `${COLS}/${ROWS}`,
-            height: '100%',
-            width: '100%',
             maxHeight: '100%',
             maxWidth: '100%',
+            width: COLS >= ROWS ? '100%' : 'auto',
+            height: ROWS >= COLS ? '100%' : 'auto',
           }}
         >
           {grid.map((row, y) => row.split("").map((cell, x) => {
