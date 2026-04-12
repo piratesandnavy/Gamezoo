@@ -4,6 +4,7 @@ import type { GameComponentProps } from "@/pages/GamePage";
 import { playGameOver, playHit, playScore } from "@/lib/game-sounds";
 import { useScreenShake } from "@/hooks/use-screen-shake";
 import { fireConfetti } from "@/lib/confetti";
+import towerRise2Logo from "@/assets/tower-rise-2-logo.png";
 
 const W = 300, H = 500;
 
