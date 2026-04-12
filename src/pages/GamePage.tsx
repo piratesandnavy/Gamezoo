@@ -699,7 +699,11 @@ export default function GamePage() {
           <button onClick={() => window.history.length > 2 ? navigate(-1) : navigate('/')} className="shrink-0 text-muted-foreground hover:text-foreground transition-colors">
             <ArrowLeft className="h-5 w-5" />
           </button>
-          <span className="text-2xl">{effectiveGame.emoji}</span>
+          {effectiveGame.heroImage ? (
+            <img src={effectiveGame.heroImage} alt="" className="h-8 w-8 object-contain" />
+          ) : (
+            <span className="text-2xl">{effectiveGame.emoji}</span>
+          )}
           <div className="min-w-0 flex-1">
             <h1 className="font-display text-base font-black tracking-wide text-foreground truncate">{effectiveGame.title}</h1>
             <p
