@@ -26,11 +26,17 @@ export default function PetRedemption({
   petId, petName, petEmoji, userId, fineAmount, serviceTotal,
   communityServiceRemaining, userGems, onFinePaid, onServiceComplete, onNewEgg,
 }: PetRedemptionProps) {
+  const navigate = useNavigate();
   const [paying, setPaying] = useState(false);
   const canAfford = userGems >= fineAmount;
   const finePaid = communityServiceRemaining > 0 && communityServiceRemaining <= serviceTotal;
   const serviceProgress = finePaid ? ((serviceTotal - communityServiceRemaining) / serviceTotal) * 100 : 0;
   const watchWaitTotal = serviceTotal * 2;
+
+  const playRandomGame = useCallback(() => {
+    const game = GAMES[Math.floor(Math.random() * GAMES.length)];
+    navigate(`/game/${game.id}`);
+  }, [navigate]);
 
   const handlePayFine = useCallback(async () => {
     if (!canAfford) {
