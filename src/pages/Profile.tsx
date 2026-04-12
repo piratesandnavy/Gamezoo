@@ -126,6 +126,20 @@ export default function Profile() {
     }
   });
 
+  // Check for pending admin actions (new bugs + pending community games)
+  const { data: hasPendingAdmin } = useQuery({
+    queryKey: ["admin-pending", user?.id],
+    enabled: !!isAdmin,
+    refetchInterval: 60_000,
+    queryFn: async () => {
+      const [bugs, games] = await Promise.all([
+        supabase.from("bug_reports").select("id", { count: "exact", head: true }).eq("status", "new"),
+        supabase.from("community_games").select("id", { count: "exact", head: true }).eq("status", "pending"),
+      ]);
+      return ((bugs.count ?? 0) + (games.count ?? 0)) > 0;
+    }
+  });
+
   useEffect(() => {
     if (!user) return;
     const loadOrCreatePet = async () => {
@@ -387,7 +401,7 @@ export default function Profile() {
                    }
                     {isAdmin &&
                       <Link to="/admin">
-                        <Button size="sm" variant="outline" className="font-display text-[10px] tracking-widest h-7 border-destructive/40 text-destructive hover:bg-destructive/10 gap-1">
+                        <Button size="sm" variant="outline" className={`font-display text-[10px] tracking-widest h-7 gap-1 ${hasPendingAdmin ? "animate-[admin-blink_1s_ease-in-out_infinite] border-destructive text-destructive" : "border-destructive/40 text-destructive hover:bg-destructive/10"}`}>
                           <ShieldCheck className="h-3 w-3" /> <span className="hidden min-[400px]:inline">ADMIN</span>
                         </Button>
                       </Link>

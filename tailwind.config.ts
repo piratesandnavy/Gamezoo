@@ -99,6 +99,10 @@ export default {
           "0%": { transform: "translateX(-100%)" },
           "100%": { transform: "translateX(0)" },
         },
+        "admin-blink": {
+          "0%, 100%": { backgroundColor: "hsl(var(--destructive))", color: "hsl(var(--destructive-foreground))", borderColor: "hsl(var(--destructive))" },
+          "50%": { backgroundColor: "transparent", color: "hsl(var(--destructive))", borderColor: "hsl(var(--destructive))" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -107,6 +111,7 @@ export default {
         float: "float 3s ease-in-out infinite",
         marquee: "marquee 30s linear infinite",
         "marquee-reverse": "marquee-reverse 35s linear infinite",
+        "admin-blink": "admin-blink 1s ease-in-out infinite",
       },
     },
   },
