@@ -286,7 +286,8 @@ export default function Index() {
   const [sortBy, setSortBy] = useState<SortOption>("popular");
   const [visibleCount, setVisibleCount] = useState(6);
   const [searchQuery, setSearchQuery] = useState("");
-  const [searchOpen, setSearchOpen] = useState(false);
+   const [searchOpen, setSearchOpen] = useState(false);
+   const [gamesCollapsed, setGamesCollapsed] = useState(false);
   const [bugReportOpen, setBugReportOpen] = useState(false);
 
 
@@ -587,7 +588,7 @@ export default function Index() {
       {!searchQuery && (
       <section className="container pb-20">
         <div className="mb-8 flex items-center justify-between gap-2">
-          <h2 className={`font-display text-xl font-bold tracking-wide text-foreground shrink-0 ${searchOpen ? "hidden sm:block" : ""}`}>ALL {sortedGames.length} GAMES</h2>
+          <h2 onClick={() => setGamesCollapsed(c => !c)} className={`font-display text-xl font-bold tracking-wide text-foreground shrink-0 cursor-pointer select-none ${searchOpen ? "hidden sm:block" : ""}`}>ALL {sortedGames.length} GAMES</h2>
           {searchOpen && (
             <input
               autoFocus
@@ -627,22 +628,26 @@ export default function Index() {
             </DropdownMenu>
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
-          {sortedGames.slice(0, visibleCount).map((game, i) => (
-            <GameCard key={game.id} game={game} index={i} isHidden={hiddenSet.has(game.id)} />
-          ))}
-        </div>
+        {!gamesCollapsed && (
+          <>
+            <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
+              {sortedGames.slice(0, visibleCount).map((game, i) => (
+                <GameCard key={game.id} game={game} index={i} isHidden={hiddenSet.has(game.id)} />
+              ))}
+            </div>
 
-        {visibleCount < sortedGames.length && (
-          <div className="mt-8 flex justify-center">
-            <Button
-              variant="outline"
-              onClick={() => setVisibleCount((c) => Math.min(c + (isMobile ? 4 : 3), sortedGames.length))}
-              className="font-display text-xs tracking-wider border-border hover:bg-muted gap-2"
-            >
-              SHOW MORE GAMES
-            </Button>
-          </div>
+            {visibleCount < sortedGames.length && (
+              <div className="mt-8 flex justify-center">
+                <Button
+                  variant="outline"
+                  onClick={() => setVisibleCount((c) => Math.min(c + (isMobile ? 4 : 3), sortedGames.length))}
+                  className="font-display text-xs tracking-wider border-border hover:bg-muted gap-2"
+                >
+                  SHOW MORE GAMES
+                </Button>
+              </div>
+            )}
+          </>
         )}
       </section>
       )}
