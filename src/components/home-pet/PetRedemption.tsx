@@ -1,10 +1,12 @@
 import { useState, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Diamond, Sparkles, Egg, Clock } from 'lucide-react';
+import { Diamond, Sparkles, Egg, Clock, Shuffle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { GAMES } from '@/lib/games-data';
 
 interface PetRedemptionProps {
   petId: string;
