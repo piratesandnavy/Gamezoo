@@ -634,7 +634,7 @@ export default function TowerRise2({ onGameOver }: GameComponentProps) {
 
   return (
     <div className={`flex flex-col items-center gap-3 ${shakeClass}`}>
-      <canvas ref={canvasRef} width={W} height={H} className="rounded-lg border border-border w-full max-h-[70vh]" style={{ aspectRatio: `${W}/${H}` }} />
+      <canvas ref={canvasRef} width={W} height={H} className={`rounded-lg border border-border w-full max-h-[70vh] ${phase !== "playing" ? "hidden" : ""}`} style={{ aspectRatio: `${W}/${H}` }} />
 
       {phase === "menu" && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center space-y-3">
