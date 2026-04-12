@@ -80,7 +80,7 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
 
   const copyLink = () => {
     if (challengeLink) {
-      navigator.clipboard.writeText(challengeLink);
+      navigator.clipboard.writeText(vanityLink || challengeLink);
       toast.success("Challenge link copied! Send it to a friend ⚔️");
     }
   };
@@ -359,7 +359,7 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
                   <div className="rounded-lg bg-neon-green/10 border border-neon-green/30 p-3 text-center space-y-3">
                     <p className="font-display text-xs tracking-widest text-neon-green">CHALLENGE CREATED!</p>
                     <img
-                      src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(challengeLink!)}&bgcolor=0a0a0a&color=4ade80&format=png`}
+                      src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(vanityLink || challengeLink!)}&bgcolor=0a0a0a&color=4ade80&format=png`}
                       alt="Challenge QR Code"
                       className="mx-auto rounded-lg w-[120px] h-[120px]"
                     />
