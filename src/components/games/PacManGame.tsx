@@ -353,16 +353,16 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
 
   return (
     <div className="flex flex-col h-full w-full">
-      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm flex-shrink-0">
-        <span className="flex items-center gap-1">
+      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-3 py-1 text-xs flex-shrink-0">
+        <span className="flex items-center gap-0.5">
           {"❤️".repeat(lives)}
-          {powered && <span className="ml-1 animate-pulse text-xs">⚡</span>}
+          {powered && <span className="ml-1 animate-pulse">⚡</span>}
         </span>
-        <span className="font-display text-xs text-muted-foreground">
+        <span className="font-display text-[10px] text-muted-foreground">
           LVL {level + 1}
         </span>
         <DifficultyBadge difficulty={difficulty} />
-        <span className="font-display text-neon-yellow">🏆 {score}</span>
+        <span className="font-display text-neon-yellow text-xs">🏆 {score}</span>
       </div>
       <div className="flex-1 min-h-0 flex items-center justify-center p-1" ref={gameAreaRef}>
         <div
@@ -404,11 +404,11 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
         </div>
       </div>
       {!gameOver && (
-        <div className="grid grid-cols-3 gap-2 max-w-[160px] mx-auto flex-shrink-0">
-          <div /><button onClick={() => movePlayer(0, -1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↑</button><div />
-          <button onClick={() => movePlayer(-1, 0)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">←</button>
-          <button onClick={() => movePlayer(0, 1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↓</button>
-          <button onClick={() => movePlayer(1, 0)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">→</button>
+        <div className="grid grid-cols-3 gap-1 max-w-[120px] sm:max-w-[160px] mx-auto flex-shrink-0 pb-1">
+          <div /><button onClick={() => movePlayer(0, -1)} className="rounded bg-muted p-1.5 sm:p-2 text-center text-sm font-bold active:bg-primary/20">↑</button><div />
+          <button onClick={() => movePlayer(-1, 0)} className="rounded bg-muted p-1.5 sm:p-2 text-center text-sm font-bold active:bg-primary/20">←</button>
+          <button onClick={() => movePlayer(0, 1)} className="rounded bg-muted p-1.5 sm:p-2 text-center text-sm font-bold active:bg-primary/20">↓</button>
+          <button onClick={() => movePlayer(1, 0)} className="rounded bg-muted p-1.5 sm:p-2 text-center text-sm font-bold active:bg-primary/20">→</button>
         </div>
       )}
       {gameOver && (
