@@ -70,6 +70,15 @@ export default function Profile() {
   const [claimingMilestone, setClaimingMilestone] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [activeChallengeCount, setActiveChallengeCount] = useState(0);
+
+  const recentGames = useMemo(() => {
+    const ids = getRecentGamesFromStorage();
+    if (!ids || ids.length === 0) return [];
+    return ids
+      .slice(0, 6)
+      .map((id) => GAMES.find((g) => g.id === id))
+      .filter(Boolean) as typeof GAMES;
+  }, []);
   const [userAchievements, setUserAchievements] = useState<any[]>([]);
   const [collectibleVisibleCount, setCollectibleVisibleCount] = useState(6);
   const gemShopData = useGemShopData();
