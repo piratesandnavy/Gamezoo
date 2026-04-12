@@ -298,7 +298,7 @@ export default function BugReportForm({ externalOpen, defaultGameName }: {extern
 
                       <div className="relative">
                         <Textarea
-                    placeholder="Describe the bug... What happened? What did you expect?"
+                    placeholder="Describe the bug and we'll squash it! 🐛 ... Okay, What happened?"
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     maxLength={2000}
