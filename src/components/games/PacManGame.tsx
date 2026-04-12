@@ -352,7 +352,7 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
   }
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full w-full">
       <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm flex-shrink-0">
         <span className="flex items-center gap-1">
           {"❤️".repeat(lives)}
