@@ -97,12 +97,21 @@ const LINE_STYLES: React.CSSProperties[] = [
 ];
 
 function GlitchHero() {
+  // 6 steps: 0-2 = lines flip to chinese one by one, 3-5 = lines flip back to english one by one
   const [step, setStep] = useState(0);
 
   useEffect(() => {
-    const id = setInterval(() => setStep(s => (s + 1) % 3), 2500);
+    const id = setInterval(() => setStep(s => (s + 1) % 6), 2500);
     return () => clearInterval(id);
   }, []);
+
+  // Determine which lines are chinese based on step
+  // Steps 0-2: sequentially flip lines to chinese
+  // Steps 3-5: sequentially flip lines back to english
+  const getIsChinese = (lineIndex: number) => {
+    if (step <= 2) return lineIndex <= step;       // accumulate chinese
+    return lineIndex > step - 3;                    // accumulate english (remove chinese)
+  };
 
   return (
     <motion.h1
@@ -112,18 +121,18 @@ function GlitchHero() {
       className="font-display text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-black tracking-tight relative"
     >
       {GLITCH_LINES.map((line, i) => {
-        const isChinese = step === i;
+        const isChinese = getIsChinese(i);
         const text = isChinese ? line.zh : line.en;
         return (
-          <span key={i} className="block">
+          <span key={i} className="block overflow-hidden">
             <AnimatePresence mode="wait">
               <motion.span
                 key={text}
-                initial={{ opacity: 0.3, x: -3 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0.3, x: 3 }}
-                transition={{ duration: 0.2, ease: "easeInOut" }}
-                className={`inline-block ${isChinese ? "font-display-zh animate-glitch-text" : ""}`}
+                initial={{ opacity: 0, y: "100%", filter: "blur(2px)" }}
+                animate={{ opacity: 1, y: "0%", filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: "-100%", filter: "blur(2px)" }}
+                transition={{ duration: 0.25, ease: [0.33, 1, 0.68, 1] }}
+                className={`inline-block animate-glitch-text ${isChinese ? "font-display-zh" : ""}`}
                 style={LINE_STYLES[i] || {}}
               >
                 {text}
