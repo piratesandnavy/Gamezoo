@@ -768,10 +768,11 @@ export function useHomePet() {
 
   // Check community service on mount
   useEffect(() => {
-    if (pet?.seizedAt && pet?.communityServiceRemaining > 0) {
+    const referenceDate = pet?.seizedAt || pet?.donatedAt;
+    if (referenceDate && pet?.communityServiceRemaining && pet.communityServiceRemaining > 0) {
       checkCommunityService();
     }
-  }, [pet?.id, pet?.seizedAt]);
+  }, [pet?.id, pet?.seizedAt, pet?.donatedAt]);
 
   const dismissRareMood = useCallback(() => setCurrentRareMood(null), []);
 
