@@ -381,8 +381,8 @@ export default function Index() {
   const { scrollY } = useScroll();
   const dailyY = useTransform(scrollY, [0, 150], [-20, 0]);
   const dailyOpacity = useTransform(scrollY, [0, 120], [0.5, 1]);
-  const ctaY = useTransform(scrollY, [80, 280], [0, 50]);
-  const ctaOpacity = useTransform(scrollY, [80, 200], [0.4, 1]);
+  const ctaY = useTransform(scrollY, [0, 200], [-20, 8]);
+  const ctaOpacity = useTransform(scrollY, [30, 150], [0.2, 1]);
   const [sortBy, setSortBy] = useState<SortOption>("popular");
   const [visibleCount, setVisibleCount] = useState(6);
   const [searchQuery, setSearchQuery] = useState("");
@@ -646,7 +646,7 @@ export default function Index() {
           {!searchQuery && (
             <motion.div
               style={{ y: ctaY, opacity: ctaOpacity }}
-              className="max-w-md mx-auto w-full -mt-8 relative z-0"
+              className="max-w-md mx-auto w-full -mt-4 mb-4 relative z-0"
             >
               <Link
                 to="/suggest"
