@@ -124,7 +124,7 @@ function GlitchHero() {
                 exit={{ opacity: 0.3, x: 3 }}
                 transition={{ duration: 0.2, ease: "easeInOut" }}
                 className={`inline-block ${isChinese ? "font-display-zh animate-glitch-text" : ""}`}
-                style={isChinese ? {} : (i === 0 ? {} : LINE_STYLES[i])}
+                style={LINE_STYLES[i] || {}}
               >
                 {text}
               </motion.span>
