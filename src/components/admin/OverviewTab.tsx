@@ -47,7 +47,8 @@ export default function OverviewTab() { // v2
     queryFn: async () => {
       const { data, error } = await supabase.rpc("get_game_stats");
       if (error) throw error;
-      return (data ?? [])
+      const arr = Array.isArray(data) ? data : [];
+      return arr
         .sort((a, b) => Number(b.total_plays) - Number(a.total_plays))
         .slice(0, 5);
     },
