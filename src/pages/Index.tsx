@@ -163,22 +163,7 @@ function HeroCarousel({ isAuthenticated }: {
     return () => el.removeEventListener("scroll", handler);
   }, []);
 
-  // Auto-rotate with 3s interval, loop back to start
-  useEffect(() => {
-    if (totalSlides <= 1) return;
-    const id = setInterval(() => {
-      if (isPaused.current) return;
-      setActiveSlide((prev) => {
-        const next = (prev + 1) % totalSlides;
-        scrollToSlide(next);
-        return next;
-      });
-    }, 5000);
-    return () => clearInterval(id);
-  }, [totalSlides, scrollToSlide]);
-
-  const handlePause = useCallback(() => { isPaused.current = true; }, []);
-  const handleResume = useCallback(() => { isPaused.current = false; }, []);
+  // Auto-rotate removed — manual swipe only
 
   return (
     <div
