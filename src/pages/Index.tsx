@@ -371,6 +371,24 @@ function HeroCarousel({ isAuthenticated }: { isAuthenticated: boolean }) {
           </div>
         ))}
       </div>
+
+      {/* Scroll indicator dots */}
+      {totalSlides > 1 && (
+        <div className="flex justify-center gap-1.5 pt-3">
+          {Array.from({ length: totalSlides }).map((_, i) => (
+            <button
+              key={i}
+              onClick={() => scrollToSlide(i)}
+              className={`h-1.5 rounded-full transition-all duration-300 ${
+                i === activeSlide
+                  ? "w-5 bg-primary"
+                  : "w-1.5 bg-muted-foreground/30 hover:bg-muted-foreground/50"
+              }`}
+              aria-label={`Go to slide ${i + 1}`}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
