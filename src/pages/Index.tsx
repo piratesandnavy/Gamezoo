@@ -243,7 +243,11 @@ function HeroCarousel({ isAuthenticated }: {
               state={{ autoStart: true }}
               className="w-full max-w-sm md:max-w-xl rounded-2xl gradient-card neon-border p-8 md:p-11 text-center space-y-4 md:space-y-5 hover:scale-[0.98] transition-transform"
             >
-              <span className="text-7xl md:text-8xl block">{game.emoji}</span>
+              {game.heroImage ? (
+                <img src={game.heroImage} alt={game.title} className="h-24 md:h-32 w-auto object-contain drop-shadow-lg mx-auto" />
+              ) : (
+                <span className="text-7xl md:text-8xl block">{game.emoji}</span>
+              )}
               <div className="space-y-2 md:space-y-2.5">
                 <span className="rounded-full bg-primary/10 px-3 py-1 text-[10px] md:text-[11px] font-display tracking-widest text-primary">⭐ FEATURED</span>
                 <h3 className="font-display text-2xl md:text-3xl font-black tracking-wide text-foreground">{game.title}</h3>
