@@ -358,7 +358,7 @@ export default function Profile() {
                   to="/vip-club"
                   className="flex items-center gap-1 rounded-full bg-secondary/10 neon-border-magenta px-3 py-0.5 text-[10px] font-display text-secondary tracking-widest hover:bg-secondary/20 transition-colors">
                   
-                        <Crown className="h-3 w-3" /> ULTRA VIP ACCESS
+                        <Crown className="h-3 w-3" /> VIP LOUNGE
                       </Link> :
 
                 <span className="flex items-center gap-1 rounded-full bg-secondary/10 neon-border-magenta px-3 py-0.5 text-[10px] font-display text-secondary tracking-widest">
