@@ -177,20 +177,7 @@ function HeroCarousel({ isAuthenticated }: {
         <div className="w-full shrink-0 snap-start text-center space-y-6 px-2">
           <BannerPill />
 
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1, duration: 0.5 }}
-            className="font-display text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-black tracking-tight relative"
-          >
-            <span className="text-foreground">ONE PORTAL.</span>
-            <br />
-            <span style={{ background: "linear-gradient(135deg, hsl(185 100% 50%), hsl(270 100% 65%), hsl(320 100% 60%))", WebkitBackgroundClip: "text", backgroundClip: "text", WebkitTextFillColor: "transparent", color: "transparent" }}>INFINITE GAMES.</span>
-            <br />
-            <span style={{ WebkitBackgroundClip: "text", backgroundClip: "text", WebkitTextFillColor: "transparent", color: "transparent", backgroundImage: "linear-gradient(135deg, hsl(230 25% 12%), hsl(230 25% 25%), hsl(230 25% 8%))", WebkitTextStroke: "1px hsl(43 70% 50% / 0.35)", filter: "drop-shadow(0 0 6px hsl(43 80% 50% / 0.25)) drop-shadow(0 1px 2px hsl(0 0% 100% / 0.1))" }}>
-              ALL THE FUN!
-            </span>
-          </motion.h1>
+          <GlitchHero />
 
           <HeroSubtitle />
 
@@ -241,22 +228,6 @@ function HeroCarousel({ isAuthenticated }: {
         ))}
       </div>
 
-      {/* Dot indicators */}
-      {totalSlides > 1 && (
-        <div className="flex items-center justify-center gap-1.5 mt-4">
-          {Array.from({ length: totalSlides }).map((_, i) => (
-            <button
-              key={i}
-              onClick={() => scrollToSlide(i)}
-              className={`h-1.5 rounded-full transition-all ${
-                i === activeSlide
-                  ? "w-6 bg-primary"
-                  : "w-1.5 bg-muted-foreground/30 hover:bg-muted-foreground/50"
-              }`}
-            />
-          ))}
-        </div>
-      )}
     </div>
   );
 }
