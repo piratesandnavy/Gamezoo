@@ -10,13 +10,42 @@ import BugReportForm from "@/components/BugReportForm";
 import DailyChallenge from "@/components/DailyChallenge";
 import { useTypewriterPhrases } from "@/hooks/use-typewriter";
 
-
 import {
-  Gamepad2, Sparkles, Clock, TrendingUp, Toilet,
-  Sword, Shield, Trophy, Target, Zap, Flame, Crown, Dice1,
-  Crosshair, Heart, Star, Rocket, Ghost, Skull, Gem, Bug,
-  Puzzle, Joystick, Timer, Bomb, Wand2, Swords, CircleDot, Hexagon,
-  ArrowUpDown, Search, X as XIcon, EyeOff, Lock, CircleDot as WheelIcon,
+  Gamepad2,
+  Sparkles,
+  Clock,
+  TrendingUp,
+  Toilet,
+  Sword,
+  Shield,
+  Trophy,
+  Target,
+  Zap,
+  Flame,
+  Crown,
+  Dice1,
+  Crosshair,
+  Heart,
+  Star,
+  Rocket,
+  Ghost,
+  Skull,
+  Gem,
+  Bug,
+  Puzzle,
+  Joystick,
+  Timer,
+  Bomb,
+  Wand2,
+  Swords,
+  CircleDot,
+  Hexagon,
+  ArrowUpDown,
+  Search,
+  X as XIcon,
+  EyeOff,
+  Lock,
+  CircleDot as WheelIcon,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -32,9 +61,31 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 const ICON_LIST = [
-  Sword, Shield, Trophy, Target, Zap, Flame, Crown, Dice1,
-  Crosshair, Heart, Star, Rocket, Ghost, Skull, Gem, Bug,
-  Puzzle, Joystick, Timer, Bomb, Wand2, Swords, CircleDot, Hexagon, Gamepad2,
+  Sword,
+  Shield,
+  Trophy,
+  Target,
+  Zap,
+  Flame,
+  Crown,
+  Dice1,
+  Crosshair,
+  Heart,
+  Star,
+  Rocket,
+  Ghost,
+  Skull,
+  Gem,
+  Bug,
+  Puzzle,
+  Joystick,
+  Timer,
+  Bomb,
+  Wand2,
+  Swords,
+  CircleDot,
+  Hexagon,
+  Gamepad2,
 ];
 
 type SortOption = "popular" | "rating" | "name-asc" | "name-desc" | "newest";
@@ -54,11 +105,13 @@ function BannerPill() {
     try {
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
       return /^Asia\//.test(tz);
-    } catch { return false; }
+    } catch {
+      return false;
+    }
   }, []);
   const [idx, setIdx] = useState(isAsianTz ? 1 : 0);
   useEffect(() => {
-    const id = setInterval(() => setIdx(i => (i + 1) % 2), 5000);
+    const id = setInterval(() => setIdx((i) => (i + 1) % 2), 5000);
     return () => clearInterval(id);
   }, []);
   return (
@@ -85,15 +138,29 @@ function BannerPill() {
 }
 
 const GLITCH_LINES = [
-  { en: "ONE PORTAL.", zh: "一個入口" },
-  { en: "INFINITE GAMES.", zh: "無限遊戲" },
-  { en: "ALL THE FUN!", zh: "火力全開" },
+  { en: "ONE PORTAL.", zh: "一 個 入 口" },
+  { en: "INFINITE GAMES.", zh: "無 限 遊 戲" },
+  { en: "ALL THE FUN!", zh: "火 力 全 開" },
 ];
 
 const LINE_STYLES: React.CSSProperties[] = [
   {}, // line 1: plain foreground
-  { background: "linear-gradient(135deg, hsl(185 100% 50%), hsl(270 100% 65%), hsl(320 100% 60%))", WebkitBackgroundClip: "text", backgroundClip: "text", WebkitTextFillColor: "transparent", color: "transparent" },
-  { WebkitBackgroundClip: "text", backgroundClip: "text", WebkitTextFillColor: "transparent", color: "transparent", backgroundImage: "linear-gradient(135deg, hsl(230 25% 12%), hsl(230 25% 25%), hsl(230 25% 8%))", WebkitTextStroke: "1px hsl(43 70% 50% / 0.35)", filter: "drop-shadow(0 0 6px hsl(43 80% 50% / 0.25)) drop-shadow(0 1px 2px hsl(0 0% 100% / 0.1))" },
+  {
+    background: "linear-gradient(135deg, hsl(185 100% 50%), hsl(270 100% 65%), hsl(320 100% 60%))",
+    WebkitBackgroundClip: "text",
+    backgroundClip: "text",
+    WebkitTextFillColor: "transparent",
+    color: "transparent",
+  },
+  {
+    WebkitBackgroundClip: "text",
+    backgroundClip: "text",
+    WebkitTextFillColor: "transparent",
+    color: "transparent",
+    backgroundImage: "linear-gradient(135deg, hsl(230 25% 12%), hsl(230 25% 25%), hsl(230 25% 8%))",
+    WebkitTextStroke: "1px hsl(43 70% 50% / 0.35)",
+    filter: "drop-shadow(0 0 6px hsl(43 80% 50% / 0.25)) drop-shadow(0 1px 2px hsl(0 0% 100% / 0.1))",
+  },
 ];
 
 function GlitchHero() {
@@ -101,7 +168,7 @@ function GlitchHero() {
   const [step, setStep] = useState(0);
 
   useEffect(() => {
-    const id = setInterval(() => setStep(s => (s + 1) % 6), 2500);
+    const id = setInterval(() => setStep((s) => (s + 1) % 6), 2500);
     return () => clearInterval(id);
   }, []);
 
@@ -109,8 +176,8 @@ function GlitchHero() {
   // Steps 0-2: sequentially flip lines to chinese
   // Steps 3-5: sequentially flip lines back to english
   const getIsChinese = (lineIndex: number) => {
-    if (step <= 2) return lineIndex <= step;       // accumulate chinese
-    return lineIndex > step - 3;                    // accumulate english (remove chinese)
+    if (step <= 2) return lineIndex <= step; // accumulate chinese
+    return lineIndex > step - 3; // accumulate english (remove chinese)
   };
 
   return (
@@ -168,7 +235,8 @@ const HERO_PHRASES = [
 
 function HeroSubtitle() {
   const [isChinese, setIsChinese] = useState(false);
-  const en = "Welcome to the internet's weirdest games! Track your progress across all games you play--One subscription, endless fun!";
+  const en =
+    "Welcome to the internet's weirdest games! Track your progress across all games you play--One subscription, endless fun!";
   const zh = "欢迎来到全网最怪趣的游戏世界！追踪你在所有游玩游戏中的进度——一次订阅，无限欢乐！";
   return (
     <motion.p
@@ -176,16 +244,14 @@ function HeroSubtitle() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.2, duration: 0.5 }}
       className={`mx-auto max-w-md text-muted-foreground text-sm text-center cursor-pointer select-none ${isChinese ? "font-display-zh" : ""}`}
-      onClick={() => setIsChinese(c => !c)}
+      onClick={() => setIsChinese((c) => !c)}
     >
       {isChinese ? zh : en}
     </motion.p>
   );
 }
 
-function HeroCarousel({ isAuthenticated }: {
-  isAuthenticated: boolean;
-}) {
+function HeroCarousel({ isAuthenticated }: { isAuthenticated: boolean }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [activeSlide, setActiveSlide] = useState(0);
   const isPaused = useRef(false);
@@ -200,9 +266,7 @@ function HeroCarousel({ isAuthenticated }: {
         .select("game_id, sort_order")
         .order("sort_order", { ascending: true });
       if (!data) return [];
-      return data
-        .map((fg) => GAMES.find((g) => g.id === fg.game_id))
-        .filter(Boolean) as typeof GAMES;
+      return data.map((fg) => GAMES.find((g) => g.id === fg.game_id)).filter(Boolean) as typeof GAMES;
     },
   });
 
@@ -232,7 +296,6 @@ function HeroCarousel({ isAuthenticated }: {
 
   return (
     <div className="relative">
-
       <div
         ref={scrollRef}
         className="flex overflow-x-auto overflow-y-hidden snap-x snap-mandatory scrollbar-hide gap-0"
@@ -254,12 +317,19 @@ function HeroCarousel({ isAuthenticated }: {
               className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full max-w-md mx-auto"
             >
               <Link to="/login?mode=signup" className="w-full sm:w-auto">
-                <Button size="lg" className="w-full font-display text-sm tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan">
+                <Button
+                  size="lg"
+                  className="w-full font-display text-sm tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan"
+                >
                   <Gamepad2 className="mr-2 h-4 w-4" /> GET STARTED
                 </Button>
               </Link>
               <Link to="/subscribe" className="w-full sm:w-auto">
-                <Button size="lg" variant="outline" className="w-full font-display text-sm tracking-wider border-secondary/40 text-secondary hover:bg-secondary/10">
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="w-full font-display text-sm tracking-wider border-secondary/40 text-secondary hover:bg-secondary/10"
+                >
                   VIEW PLANS
                 </Button>
               </Link>
@@ -276,13 +346,21 @@ function HeroCarousel({ isAuthenticated }: {
               className="w-full max-w-sm md:max-w-xl rounded-2xl gradient-card neon-border p-8 md:p-11 text-center space-y-4 md:space-y-5 hover:scale-[0.98] transition-transform"
             >
               {game.heroImage ? (
-                <img src={game.heroImage} alt={game.title} className="h-24 md:h-32 w-auto object-contain drop-shadow-lg mx-auto" />
+                <img
+                  src={game.heroImage}
+                  alt={game.title}
+                  className="h-24 md:h-32 w-auto object-contain drop-shadow-lg mx-auto"
+                />
               ) : (
                 <span className="text-7xl md:text-8xl block">{game.emoji}</span>
               )}
               <div className="space-y-2 md:space-y-2.5">
-                <span className="rounded-full bg-primary/10 px-3 py-1 text-[10px] md:text-[11px] font-display tracking-widest text-primary">⭐ FEATURED</span>
-                <h3 className="font-display text-2xl md:text-3xl font-black tracking-wide text-foreground">{game.title}</h3>
+                <span className="rounded-full bg-primary/10 px-3 py-1 text-[10px] md:text-[11px] font-display tracking-widest text-primary">
+                  ⭐ FEATURED
+                </span>
+                <h3 className="font-display text-2xl md:text-3xl font-black tracking-wide text-foreground">
+                  {game.title}
+                </h3>
                 <p className="text-sm md:text-[15px] text-muted-foreground line-clamp-2">{game.description}</p>
               </div>
               <div className="inline-flex items-center gap-2 rounded-full bg-neon-green/10 border border-neon-green/30 px-6 md:px-7 py-2 md:py-2.5 font-display text-sm md:text-[15px] tracking-wider text-neon-green">
@@ -292,7 +370,6 @@ function HeroCarousel({ isAuthenticated }: {
           </div>
         ))}
       </div>
-
     </div>
   );
 }
@@ -306,10 +383,9 @@ export default function Index() {
   const [sortBy, setSortBy] = useState<SortOption>("popular");
   const [visibleCount, setVisibleCount] = useState(6);
   const [searchQuery, setSearchQuery] = useState("");
-   const [searchOpen, setSearchOpen] = useState(false);
-   const [gamesCollapsed, setGamesCollapsed] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [gamesCollapsed, setGamesCollapsed] = useState(false);
   const [bugReportOpen, setBugReportOpen] = useState(false);
-
 
   // "Continue Playing" — read from localStorage first (zero DB calls)
   const localRecent = useMemo(() => getRecentGamesFromStorage(), []);
@@ -366,9 +442,7 @@ export default function Index() {
     enabled: isAuthenticated,
     staleTime: 2 * 60 * 1000,
     queryFn: async () => {
-      const { data } = await supabase
-        .from("hidden_games")
-        .select("game_id");
+      const { data } = await supabase.from("hidden_games").select("game_id");
       return new Set((data ?? []).map((d) => d.game_id));
     },
   });
@@ -411,13 +485,13 @@ export default function Index() {
     return [...base, ...community];
   }, [isAdmin, hiddenSet, communityGames]);
 
-  const getPlays = (g: typeof GAMES[0]) => liveStats?.[g.id]?.totalPlays ?? g.totalPlays;
-  const getRating = (g: typeof GAMES[0]) => liveStats?.[g.id]?.avgRating ?? g.rating;
+  const getPlays = (g: (typeof GAMES)[0]) => liveStats?.[g.id]?.totalPlays ?? g.totalPlays;
+  const getRating = (g: (typeof GAMES)[0]) => liveStats?.[g.id]?.avgRating ?? g.rating;
 
   const isTesla = useMemo(() => isTeslaBrowser(), []);
 
   const topChartOptions = useMemo(() => {
-    const categories = [...new Set(GAMES.map(g => getCategory(g)))].slice(0, 8);
+    const categories = [...new Set(GAMES.map((g) => getCategory(g)))].slice(0, 8);
     const base = ["rating", "plays", ...categories] as string[];
     return isTesla ? ["tesla", ...base] : base;
   }, [isTesla]);
@@ -425,14 +499,24 @@ export default function Index() {
   const [popularSortIndex, setPopularSortIndex] = useState(0);
 
   const popularSortKey = topChartOptions[popularSortIndex % topChartOptions.length];
-  const cyclePopularSort = () => setPopularSortIndex(i => (i + 1) % topChartOptions.length);
+  const cyclePopularSort = () => setPopularSortIndex((i) => (i + 1) % topChartOptions.length);
 
-  const popularSortLabel = popularSortKey === "plays" ? "TOTAL PLAYS" : popularSortKey === "rating" ? "RATING" : popularSortKey === "tesla" ? "TESLA PICKS" : popularSortKey.toUpperCase();
+  const popularSortLabel =
+    popularSortKey === "plays"
+      ? "TOTAL PLAYS"
+      : popularSortKey === "rating"
+        ? "RATING"
+        : popularSortKey === "tesla"
+          ? "TESLA PICKS"
+          : popularSortKey.toUpperCase();
 
   const popularGames = useMemo(() => {
     const key = topChartOptions[popularSortIndex % topChartOptions.length];
     if (key === "tesla") {
-      return [...visibleGames].filter(g => g.teslaOptimized).sort((a, b) => getRating(b) - getRating(a)).slice(0, 10);
+      return [...visibleGames]
+        .filter((g) => g.teslaOptimized)
+        .sort((a, b) => getRating(b) - getRating(a))
+        .slice(0, 10);
     }
     if (key === "plays") {
       return [...visibleGames].sort((a, b) => getPlays(b) - getPlays(a)).slice(0, 10);
@@ -442,7 +526,7 @@ export default function Index() {
     }
     // Filter by broad category, sort by rating
     return [...visibleGames]
-      .filter(g => getCategory(g) === key)
+      .filter((g) => getCategory(g) === key)
       .sort((a, b) => getRating(b) - getRating(a))
       .slice(0, 10);
   }, [popularSortIndex, topChartOptions, liveStats, visibleGames]);
@@ -462,7 +546,13 @@ export default function Index() {
     let list = [...visibleGames];
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
-      list = list.filter(g => g.title.toLowerCase().includes(q) || g.genre.toLowerCase().includes(q) || g.description.toLowerCase().includes(q) || (g.keywords?.some(k => k.toLowerCase().includes(q)) ?? false));
+      list = list.filter(
+        (g) =>
+          g.title.toLowerCase().includes(q) ||
+          g.genre.toLowerCase().includes(q) ||
+          g.description.toLowerCase().includes(q) ||
+          (g.keywords?.some((k) => k.toLowerCase().includes(q)) ?? false),
+      );
     }
     switch (sortBy) {
       case "popular":
@@ -494,13 +584,22 @@ export default function Index() {
         {/* Infinite scrolling icon marquee rows */}
         <div className="pointer-events-none absolute inset-0 flex flex-col justify-between overflow-hidden opacity-[0.07]">
           {[0, 1, 2].map((row) => (
-            <div key={row} className="flex whitespace-nowrap" style={{ animationDirection: row % 2 === 0 ? 'normal' : 'reverse' }}>
-              <div className={`flex shrink-0 items-center gap-10 py-4 ${row % 2 === 0 ? 'animate-marquee' : 'animate-marquee-reverse'}`}>
+            <div
+              key={row}
+              className="flex whitespace-nowrap"
+              style={{ animationDirection: row % 2 === 0 ? "normal" : "reverse" }}
+            >
+              <div
+                className={`flex shrink-0 items-center gap-10 py-4 ${row % 2 === 0 ? "animate-marquee" : "animate-marquee-reverse"}`}
+              >
                 {[...ICON_LIST, ...ICON_LIST].map((Icon, i) => (
                   <Icon key={`${row}-a-${i}`} className="h-10 w-10 stroke-foreground stroke-[1.2]" fill="none" />
                 ))}
               </div>
-              <div className={`flex shrink-0 items-center gap-10 py-4 ${row % 2 === 0 ? 'animate-marquee' : 'animate-marquee-reverse'}`} aria-hidden>
+              <div
+                className={`flex shrink-0 items-center gap-10 py-4 ${row % 2 === 0 ? "animate-marquee" : "animate-marquee-reverse"}`}
+                aria-hidden
+              >
                 {[...ICON_LIST, ...ICON_LIST].map((Icon, i) => (
                   <Icon key={`${row}-b-${i}`} className="h-10 w-10 stroke-foreground stroke-[1.2]" fill="none" />
                 ))}
@@ -511,9 +610,7 @@ export default function Index() {
 
         <div className="container relative">
           {/* Manga-style horizontal carousel */}
-          <HeroCarousel
-            isAuthenticated={isAuthenticated}
-          />
+          <HeroCarousel isAuthenticated={isAuthenticated} />
 
           {/* Search bar below carousel */}
           <div className="max-w-md mx-auto w-full mt-6 relative z-10">
@@ -522,7 +619,10 @@ export default function Index() {
               <input
                 type="text"
                 value={searchQuery}
-                onChange={(e) => { setSearchQuery(e.target.value); setVisibleCount(() => 6); }}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setVisibleCount(() => 6);
+                }}
                 placeholder="Search games..."
                 className="w-full h-11 rounded-lg border border-primary/40 bg-muted/50 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary glow-cyan font-display tracking-wider"
               />
@@ -568,108 +668,123 @@ export default function Index() {
         </section>
       )}
 
-
       {/* Popular Games */}
       {!searchQuery && (
-      <section className="container pt-4 pb-12">
-        <div className="mb-6 flex items-center gap-2 flex-nowrap">
-          <TrendingUp className="h-5 w-5 text-secondary" />
-          <h2 className="font-display text-base sm:text-xl font-bold tracking-wide text-foreground whitespace-nowrap">TOP 10 CHARTS</h2>
-          <button
-            onClick={cyclePopularSort}
-            className="ml-auto text-xs text-muted-foreground font-display tracking-wider hover:text-primary transition-colors cursor-pointer"
-          >
-            {popularSortKey === "plays" || popularSortKey === "rating" ? `BY ${popularSortLabel}` : `IN ${popularSortLabel}`}
-          </button>
-        </div>
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={popularSortKey}
-            initial={{ opacity: 0, x: 30 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -30 }}
-            transition={{ duration: 0.3, ease: "easeInOut" }}
-            className="flex gap-6 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-hide"
-          >
-            {popularGames.map((game, i) => (
-              <div key={game.id} className="w-[280px] sm:w-[300px] snap-start shrink-0">
-                <GameCard game={game} index={i} showRank isHidden={hiddenSet.has(game.id)} />
-              </div>
-            ))}
-          </motion.div>
-        </AnimatePresence>
-      </section>
+        <section className="container pt-4 pb-12">
+          <div className="mb-6 flex items-center gap-2 flex-nowrap">
+            <TrendingUp className="h-5 w-5 text-secondary" />
+            <h2 className="font-display text-base sm:text-xl font-bold tracking-wide text-foreground whitespace-nowrap">
+              TOP 10 CHARTS
+            </h2>
+            <button
+              onClick={cyclePopularSort}
+              className="ml-auto text-xs text-muted-foreground font-display tracking-wider hover:text-primary transition-colors cursor-pointer"
+            >
+              {popularSortKey === "plays" || popularSortKey === "rating"
+                ? `BY ${popularSortLabel}`
+                : `IN ${popularSortLabel}`}
+            </button>
+          </div>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={popularSortKey}
+              initial={{ opacity: 0, x: 30 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -30 }}
+              transition={{ duration: 0.3, ease: "easeInOut" }}
+              className="flex gap-6 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-hide"
+            >
+              {popularGames.map((game, i) => (
+                <div key={game.id} className="w-[280px] sm:w-[300px] snap-start shrink-0">
+                  <GameCard game={game} index={i} showRank isHidden={hiddenSet.has(game.id)} />
+                </div>
+              ))}
+            </motion.div>
+          </AnimatePresence>
+        </section>
       )}
-
-
-
 
       {/* All Games Grid */}
       {!searchQuery && (
-      <section className="container pb-20">
-        <div className="mb-8 flex items-center justify-between gap-2">
-          <h2 onClick={() => setGamesCollapsed(c => !c)} className={`font-display text-xl font-bold tracking-wide text-foreground shrink-0 cursor-pointer select-none ${searchOpen ? "hidden sm:block" : ""}`}>ALL {sortedGames.length} GAMES</h2>
-          {searchOpen && (
-            <input
-              autoFocus
-              type="text"
-              value={searchQuery}
-              onChange={(e) => { setSearchQuery(e.target.value); setVisibleCount(6); }}
-              placeholder="Search games..."
-              className="h-8 min-w-0 flex-1 rounded-md border border-border bg-muted/50 px-3 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary font-display tracking-wider"
-            />
-          )}
-          <div className="flex items-center gap-2 shrink-0">
-            <Button
-              variant={searchOpen ? "ghost" : "outline"}
-              size="icon"
-              className="h-8 w-8 border-border hover:bg-muted"
-              onClick={() => { if (searchOpen) { setSearchOpen(false); setSearchQuery(""); } else { setSearchOpen(true); } }}
+        <section className="container pb-20">
+          <div className="mb-8 flex items-center justify-between gap-2">
+            <h2
+              onClick={() => setGamesCollapsed((c) => !c)}
+              className={`font-display text-xl font-bold tracking-wide text-foreground shrink-0 cursor-pointer select-none ${searchOpen ? "hidden sm:block" : ""}`}
             >
-              {searchOpen ? <XIcon className="h-3.5 w-3.5" /> : <Search className="h-3.5 w-3.5" />}
-            </Button>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="icon" className="h-8 w-8 border-border hover:bg-muted">
-                  <ArrowUpDown className="h-3.5 w-3.5" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="font-display text-xs tracking-wider">
-                {(Object.keys(SORT_LABELS) as SortOption[]).map((key) => (
-                  <DropdownMenuItem
-                    key={key}
-                    onClick={() => setSortBy(key)}
-                    className={sortBy === key ? "bg-muted text-foreground" : ""}
-                  >
-                    {SORT_LABELS[key]}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        </div>
-        {!gamesCollapsed && (
-          <>
-            <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
-              {sortedGames.slice(0, visibleCount).map((game, i) => (
-                <GameCard key={game.id} game={game} index={i} isHidden={hiddenSet.has(game.id)} />
-              ))}
-            </div>
-
-            {visibleCount < sortedGames.length && (
-              <div className="mt-8 flex justify-center">
-                <Button
-                  variant="outline"
-                  onClick={() => setVisibleCount((c) => Math.min(c + (isMobile ? 4 : 3), sortedGames.length))}
-                  className="font-display text-xs tracking-wider border-border hover:bg-muted gap-2"
-                >
-                  SHOW MORE GAMES
-                </Button>
-              </div>
+              ALL {sortedGames.length} GAMES
+            </h2>
+            {searchOpen && (
+              <input
+                autoFocus
+                type="text"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setVisibleCount(6);
+                }}
+                placeholder="Search games..."
+                className="h-8 min-w-0 flex-1 rounded-md border border-border bg-muted/50 px-3 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary font-display tracking-wider"
+              />
             )}
-          </>
-        )}
-      </section>
+            <div className="flex items-center gap-2 shrink-0">
+              <Button
+                variant={searchOpen ? "ghost" : "outline"}
+                size="icon"
+                className="h-8 w-8 border-border hover:bg-muted"
+                onClick={() => {
+                  if (searchOpen) {
+                    setSearchOpen(false);
+                    setSearchQuery("");
+                  } else {
+                    setSearchOpen(true);
+                  }
+                }}
+              >
+                {searchOpen ? <XIcon className="h-3.5 w-3.5" /> : <Search className="h-3.5 w-3.5" />}
+              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="icon" className="h-8 w-8 border-border hover:bg-muted">
+                    <ArrowUpDown className="h-3.5 w-3.5" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="font-display text-xs tracking-wider">
+                  {(Object.keys(SORT_LABELS) as SortOption[]).map((key) => (
+                    <DropdownMenuItem
+                      key={key}
+                      onClick={() => setSortBy(key)}
+                      className={sortBy === key ? "bg-muted text-foreground" : ""}
+                    >
+                      {SORT_LABELS[key]}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          </div>
+          {!gamesCollapsed && (
+            <>
+              <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
+                {sortedGames.slice(0, visibleCount).map((game, i) => (
+                  <GameCard key={game.id} game={game} index={i} isHidden={hiddenSet.has(game.id)} />
+                ))}
+              </div>
+
+              {visibleCount < sortedGames.length && (
+                <div className="mt-8 flex justify-center">
+                  <Button
+                    variant="outline"
+                    onClick={() => setVisibleCount((c) => Math.min(c + (isMobile ? 4 : 3), sortedGames.length))}
+                    className="font-display text-xs tracking-wider border-border hover:bg-muted gap-2"
+                  >
+                    SHOW MORE GAMES
+                  </Button>
+                </div>
+              )}
+            </>
+          )}
+        </section>
       )}
 
       {/* Ultra Early Access Teaser */}
@@ -677,7 +792,9 @@ export default function Index() {
         <section className="container pb-12">
           <div className="mb-4 flex items-center gap-2">
             <Crown className="h-5 w-5 text-accent" />
-            <h2 className="font-display text-base sm:text-xl font-bold tracking-wide text-foreground">COMING SOON TO ULTRA</h2>
+            <h2 className="font-display text-base sm:text-xl font-bold tracking-wide text-foreground">
+              COMING SOON TO ULTRA
+            </h2>
           </div>
           <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-hide">
             {[
@@ -685,7 +802,10 @@ export default function Index() {
               { title: "Chrono Drift", emoji: "⏳", genre: "Puzzle RPG", status: "Early Access — May 2026" },
               { title: "Neon Siege", emoji: "⚡", genre: "Tower Defense", status: "Early Access — June 2026" },
             ].map((g) => (
-              <div key={g.title} className="w-[260px] shrink-0 rounded-xl gradient-card border border-accent/20 p-5 relative overflow-hidden group">
+              <div
+                key={g.title}
+                className="w-[260px] shrink-0 rounded-xl gradient-card border border-accent/20 p-5 relative overflow-hidden group"
+              >
                 <div className="absolute top-2 right-2 z-10 flex items-center justify-center w-7 h-7 rounded-full bg-accent/10 border border-accent/20">
                   <Lock className="h-3.5 w-3.5 text-accent/60" />
                 </div>
@@ -693,15 +813,24 @@ export default function Index() {
                   <span className="text-4xl">{g.emoji}</span>
                   <div className="flex items-center gap-2">
                     <h3 className="font-display text-sm font-bold tracking-wide text-foreground">{g.title}</h3>
-                    <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[8px] font-display tracking-widest text-accent">ULTRA</span>
+                    <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[8px] font-display tracking-widest text-accent">
+                      ULTRA
+                    </span>
                   </div>
-                  <p className="text-[10px] text-muted-foreground">{g.genre} • {g.status}</p>
+                  <p className="text-[10px] text-muted-foreground">
+                    {g.genre} • {g.status}
+                  </p>
                 </div>
               </div>
             ))}
-            <Link to={user?.subscriptionTier === "ultra" ? "/vip-club" : "/subscribe"} className="w-[180px] shrink-0 rounded-xl border border-dashed border-accent/30 flex flex-col items-center justify-center gap-2 p-5 hover:bg-accent/5 transition-colors">
+            <Link
+              to={user?.subscriptionTier === "ultra" ? "/vip-club" : "/subscribe"}
+              className="w-[180px] shrink-0 rounded-xl border border-dashed border-accent/30 flex flex-col items-center justify-center gap-2 p-5 hover:bg-accent/5 transition-colors"
+            >
               <Crown className="h-8 w-8 text-accent/50" />
-              <span className="font-display text-xs tracking-widest text-accent/70">{user?.subscriptionTier === "ultra" ? "ENTER VIP CLUB" : "GO ULTRA"}</span>
+              <span className="font-display text-xs tracking-widest text-accent/70">
+                {user?.subscriptionTier === "ultra" ? "ENTER VIP CLUB" : "GO ULTRA"}
+              </span>
             </Link>
           </div>
         </section>
@@ -711,8 +840,6 @@ export default function Index() {
         <SuggestGameForm />
         <BugReportForm externalOpen={bugReportOpen} />
       </section>
-
-      
     </div>
   );
 }
