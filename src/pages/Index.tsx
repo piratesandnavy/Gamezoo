@@ -41,6 +41,7 @@ import {
   CircleDot,
   Hexagon,
   ArrowUpDown,
+  ArrowRight,
   Search,
   X as XIcon,
   EyeOff,
@@ -380,6 +381,8 @@ export default function Index() {
   const { scrollY } = useScroll();
   const dailyY = useTransform(scrollY, [0, 150], [-20, 0]);
   const dailyOpacity = useTransform(scrollY, [0, 120], [0.5, 1]);
+  const ctaY = useTransform(scrollY, [50, 250], [-20, 0]);
+  const ctaOpacity = useTransform(scrollY, [50, 200], [0.3, 1]);
   const [sortBy, setSortBy] = useState<SortOption>("popular");
   const [visibleCount, setVisibleCount] = useState(6);
   const [searchQuery, setSearchQuery] = useState("");
@@ -636,6 +639,37 @@ export default function Index() {
               className="max-w-md mx-auto w-full mt-4 relative z-0"
             >
               <DailyChallenge />
+            </motion.div>
+          )}
+
+          {/* Build Your Own CTA */}
+          {!searchQuery && (
+            <motion.div
+              style={{ y: ctaY, opacity: ctaOpacity }}
+              className="max-w-md mx-auto w-full mt-3 relative z-0"
+            >
+              <Link
+                to="/suggest"
+                className="block rounded-xl border border-primary/30 bg-gradient-to-r from-primary/10 via-accent/5 to-secondary/10 p-4 hover:border-primary/50 transition-colors group"
+              >
+                <div className="flex items-center gap-4">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/20 border border-primary/30 shrink-0">
+                    <Wand2 className="h-6 w-6 text-primary" />
+                  </div>
+                  <div className="flex-1 min-w-0 space-y-0.5">
+                    <p className="font-display text-sm font-bold tracking-wide text-foreground">
+                      Create & Challenge Friends
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Build your own games on GameZoo and challenge your friends
+                    </p>
+                    <p className="text-[10px] text-muted-foreground/70 font-display tracking-wider">
+                      No coding needed · Share instantly · Earn gems
+                    </p>
+                  </div>
+                  <ArrowRight className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
+                </div>
+              </Link>
             </motion.div>
           )}
         </div>
