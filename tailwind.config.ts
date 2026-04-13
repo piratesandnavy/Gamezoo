@@ -121,6 +121,7 @@ export default {
         marquee: "marquee 30s linear infinite",
         "marquee-reverse": "marquee-reverse 35s linear infinite",
         "admin-blink": "admin-blink 1s ease-in-out infinite",
+        "glitch-text": "glitch-text 0.2s ease-in-out",
       },
     },
   },
