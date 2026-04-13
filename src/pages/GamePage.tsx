@@ -675,20 +675,29 @@ export default function GamePage() {
     onError: () => toast.error("Failed to update featured status"),
   });
 
-  // Early returns — placed after all hooks to satisfy Rules of Hooks
+  // No early returns — keep hook count stable across renders
   if (!effectiveGame && !isCommunityGame) return <Navigate to="/" />;
-  if (!effectiveGame) return <div className="flex items-center justify-center h-screen"><p className="text-muted-foreground">Loading...</p></div>;
 
-  const canAccess =
-    effectiveGame.tier === "free" ||
-    (isAuthenticated && user?.isSubscribed && (
-      effectiveGame.tier === "pro" || (effectiveGame.tier === "ultra" && user.subscriptionTier === "ultra")
-    ));
+  const canAccess = effectiveGame
+    ? effectiveGame.tier === "free" ||
+      (isAuthenticated && user?.isSubscribed && (
+        effectiveGame.tier === "pro" || (effectiveGame.tier === "ultra" && user.subscriptionTier === "ultra")
+      ))
+    : false;
 
   const GameComponent = gameId ? GAME_COMPONENTS[gameId] : null;
   const displayRating = ratingData?.avg || 0;
   const voteCount = ratingData?.count || 0;
   const activeStarValue = hoverStar || ratingData?.userRating || 0;
+
+  // Loading state for community games while data is being fetched
+  if (!effectiveGame) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <p className="text-muted-foreground">Loading...</p>
+      </div>
+    );
+  }
 
   return (
     <div ref={scrollContainerRef} className="h-[calc(100vh-4rem)] overflow-y-auto scrollbar-none">
