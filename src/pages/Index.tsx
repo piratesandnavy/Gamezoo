@@ -648,9 +648,10 @@ export default function Index() {
               style={{ y: ctaY, opacity: ctaOpacity }}
               className="max-w-md mx-auto w-full -mt-4 mb-4 relative z-0"
             >
-              <Link
-                to="/suggest"
-                className="block rounded-xl border border-primary/30 bg-gradient-to-r from-primary/10 via-accent/5 to-secondary/10 p-4 hover:border-primary/50 transition-colors group"
+              <a
+                href="#suggest-game"
+                onClick={(e) => { e.preventDefault(); document.getElementById('suggest-game')?.scrollIntoView({ behavior: 'smooth' }); }}
+                className="block rounded-xl border border-primary/30 bg-gradient-to-r from-primary/10 via-accent/5 to-secondary/10 p-4 hover:border-primary/50 transition-colors group cursor-pointer"
               >
                 <div className="flex items-center gap-4">
                   <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/20 border border-primary/30 shrink-0">
@@ -666,7 +667,7 @@ export default function Index() {
                   </div>
                   <ArrowRight className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
                 </div>
-              </Link>
+              </a>
             </motion.div>
           )}
         </div>
@@ -867,7 +868,7 @@ export default function Index() {
         </section>
       )}
 
-      <section className="container pb-16 space-y-4 max-w-2xl mx-auto">
+      <section id="suggest-game" className="container pb-16 space-y-4 max-w-2xl mx-auto">
         <SuggestGameForm />
         <BugReportForm externalOpen={bugReportOpen} />
       </section>
