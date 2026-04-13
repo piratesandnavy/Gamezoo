@@ -289,7 +289,7 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
       // 2. Fetch pet data AFTER session is saved (so the win is already in DB)
       const { data } = await supabase
         .from("home_pets")
-        .select("emoji, species, name, seized_at, community_service_remaining, service_total")
+        .select("emoji, species, name, seized_at, donated_at, community_service_remaining, service_total")
         .eq("user_id", user.id)
         .maybeSingle();
 
@@ -297,17 +297,19 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
       if (data.emoji) setPetEmoji(data.emoji);
       if (data.species) setPetSpecies(data.species);
 
-      // 3. Check seized status and count wins since seizure
-      if (data.seized_at && (data as any).community_service_remaining > 0) {
-        const sTotal = (data as any).service_total ?? 1;
+      const serviceRemaining = (data as any).community_service_remaining ?? 0;
+      const sTotal = (data as any).service_total ?? 1;
+      const referenceDate = data.seized_at || (data as any).donated_at;
 
-        // Count wins since seizure (the just-saved session is already in DB)
+      // 3. Check if pet needs community service (seized OR donated with active redemption)
+      if (referenceDate && serviceRemaining > 0) {
+        // Count wins since seizure/donation (the just-saved session is already in DB)
         const { count } = await supabase
           .from('game_sessions')
           .select('id', { count: 'exact', head: true })
           .eq('user_id', user.id)
           .eq('is_win', true)
-          .gte('played_at', data.seized_at);
+          .gte('played_at', referenceDate);
         const wins = count ?? 0;
         const remaining = Math.max(0, sTotal - wins);
 
@@ -317,8 +319,8 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
         } else {
           setSeizedPet({ name: data.name || 'Your pet', emoji: data.emoji, serviceRemaining: remaining, serviceTotal: sTotal });
         }
-      } else if (data.seized_at && (data as any).community_service_remaining === 0 && isWin) {
-        // Edge case: fine not paid yet but seized — just show pet info
+      } else if (referenceDate && serviceRemaining === 0 && isWin) {
+        // Edge case: fine not paid yet but seized/donated — just show pet info
         setSeizedPet(null);
       }
     };
@@ -333,6 +335,7 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
     await supabase.from('home_pets').update({
       seized_at: null,
       seized_reason: null,
+      donated_at: null,
       neglect_strikes: 0,
       community_service_remaining: 0,
       nourishment_value: 50,
@@ -343,7 +346,7 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
       happiness_updated_at: now,
       cleanliness_updated_at: now,
       rest_updated_at: now,
-    }).eq('user_id', user.id);
+    } as any).eq('user_id', user.id);
 
     // Mark zoo resident as rescued
     await supabase.from('zoo_residents').update({
