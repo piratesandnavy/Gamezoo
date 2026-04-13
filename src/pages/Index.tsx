@@ -660,9 +660,6 @@ export default function Index() {
                     <p className="font-display text-sm font-bold tracking-wide text-foreground">
                       Create & Challenge Friends
                     </p>
-                    <p className="text-xs text-muted-foreground">
-                      Build your own games on GameZoo and challenge your friends
-                    </p>
                     <p className="text-[10px] text-muted-foreground/70 font-display tracking-wider">
                       No coding needed · Share instantly · Earn gems
                     </p>
