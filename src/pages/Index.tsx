@@ -41,6 +41,7 @@ import {
   CircleDot,
   Hexagon,
   ArrowUpDown,
+  ArrowRight,
   Search,
   X as XIcon,
   EyeOff,
