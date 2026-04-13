@@ -390,6 +390,7 @@ function HeroCarousel({ isAuthenticated }: { isAuthenticated: boolean }) {
         </div>
       )}
     </div>
+  );
 }
 
 export default function Index() {
