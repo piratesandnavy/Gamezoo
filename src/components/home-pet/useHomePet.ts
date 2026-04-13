@@ -591,12 +591,39 @@ export function useHomePet() {
       }).eq('id', pet.id);
     }
 
-    // Create new pet
-    const { ensurePetExists } = await import('./create-pet-helper');
-    // We need to handle the case where old pet exists — insert a new row
-    const { getSpeciesConfig, defaultSpeciesForRarity } = await import('./species-config');
-    const COMMON_SPECIES_POOL = ['cat', 'dog', 'rabbit', 'penguin', 'parrot'];
-    const species = COMMON_SPECIES_POOL[Math.floor(Math.random() * COMMON_SPECIES_POOL.length)];
+    // Try to find an unused collectible animal to hatch from the egg
+    const { getSpeciesConfig } = await import('./species-config');
+    let species = '';
+    let rarity = 'common';
+
+    // Fetch all collectibles and check which species aren't already the current pet
+    const { data: collectibles } = await supabase
+      .from('collectibles')
+      .select('id, game_id, rarity')
+      .eq('user_id', user.id)
+      .order('rarity', { ascending: false }); // prioritise rarer cards
+
+    if (collectibles && collectibles.length > 0) {
+      const currentSpecies = pet?.species;
+      for (const col of collectibles) {
+        const parts = col.game_id.split('-');
+        const animalName = parts[parts.length - 1];
+        const testConfig = getSpeciesConfig(animalName);
+        // Valid species that isn't the pet they just lost
+        if (testConfig.id === animalName && animalName !== currentSpecies) {
+          species = animalName;
+          rarity = col.rarity || 'common';
+          break;
+        }
+      }
+    }
+
+    // Fallback: random common species
+    if (!species) {
+      const COMMON_SPECIES_POOL = ['cat', 'dog', 'rabbit', 'penguin', 'parrot'];
+      species = COMMON_SPECIES_POOL[Math.floor(Math.random() * COMMON_SPECIES_POOL.length)];
+    }
+
     const config = getSpeciesConfig(species);
 
     // We need to handle conflict — update the existing row to be a new pet
