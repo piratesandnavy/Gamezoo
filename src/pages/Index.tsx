@@ -167,14 +167,18 @@ const HERO_PHRASES = [
 // }
 
 function HeroSubtitle() {
+  const [isChinese, setIsChinese] = useState(false);
+  const en = "Welcome to the internet's weirdest games! Track your progress across all games you play--One subscription, endless fun!";
+  const zh = "欢迎来到全网最怪趣的游戏世界！追踪你在所有游玩游戏中的进度——一次订阅，无限欢乐！";
   return (
     <motion.p
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.2, duration: 0.5 }}
-      className="mx-auto max-w-md text-muted-foreground text-sm text-center"
+      className={`mx-auto max-w-md text-muted-foreground text-sm text-center cursor-pointer select-none ${isChinese ? "font-display-zh" : ""}`}
+      onClick={() => setIsChinese(c => !c)}
     >
-      Welcome to the internet's weirdest games! Track your progress across all games you play--One subscription, endless fun!
+      {isChinese ? zh : en}
     </motion.p>
   );
 }
