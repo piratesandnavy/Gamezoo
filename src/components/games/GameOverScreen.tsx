@@ -275,49 +275,55 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
   const [seizedPet, setSeizedPet] = useState<{ name: string; emoji: string; serviceRemaining: number; serviceTotal: number } | null>(null);
   const [showHomecoming, setShowHomecoming] = useState(false);
 
-  // Fetch pet data + check seized status
-  useEffect(() => {
-    if (!user?.id) return;
-    supabase
-      .from("home_pets")
-      .select("emoji, species, name, seized_at, community_service_remaining, service_total")
-      .eq("user_id", user.id)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (data?.emoji) setPetEmoji(data.emoji);
-        if (data?.species) setPetSpecies(data.species);
-        if (data?.seized_at && (data as any).community_service_remaining > 0) {
-          setSeizedPet({
-            name: data.name || 'Your pet',
-            emoji: data.emoji,
-            serviceRemaining: (data as any).community_service_remaining,
-            serviceTotal: (data as any).service_total ?? 1,
-          });
-        }
-      });
-  }, [user?.id]);
-
-  // Save session once on mount
+  // Save session + fetch pet data once on mount (sequential to avoid race condition)
   useEffect(() => {
     if (hasSavedSession.current) return;
     hasSavedSession.current = true;
-    saveSession({ gameId, score, isWin, durationSeconds }).then(async () => {
-      // After saving, re-check seized pet community service if this was a win
-      if (isWin && user?.id && seizedPet) {
+
+    const run = async () => {
+      // 1. Save game session first
+      await saveSession({ gameId, score, isWin, durationSeconds });
+
+      if (!user?.id) return;
+
+      // 2. Fetch pet data AFTER session is saved (so the win is already in DB)
+      const { data } = await supabase
+        .from("home_pets")
+        .select("emoji, species, name, seized_at, community_service_remaining, service_total")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (!data) return;
+      if (data.emoji) setPetEmoji(data.emoji);
+      if (data.species) setPetSpecies(data.species);
+
+      // 3. Check seized status and count wins since seizure
+      if (data.seized_at && (data as any).community_service_remaining > 0) {
+        const sTotal = (data as any).service_total ?? 1;
+
+        // Count wins since seizure (the just-saved session is already in DB)
         const { count } = await supabase
           .from('game_sessions')
           .select('id', { count: 'exact', head: true })
           .eq('user_id', user.id)
           .eq('is_win', true)
-          .gte('played_at', (await supabase.from('home_pets').select('seized_at').eq('user_id', user.id).single()).data?.seized_at || '');
+          .gte('played_at', data.seized_at);
         const wins = count ?? 0;
-        const remaining = Math.max(0, seizedPet.serviceTotal - wins);
-        setSeizedPet(prev => prev ? { ...prev, serviceRemaining: remaining } : null);
+        const remaining = Math.max(0, sTotal - wins);
+
         if (remaining <= 0) {
+          setSeizedPet({ name: data.name || 'Your pet', emoji: data.emoji, serviceRemaining: 0, serviceTotal: sTotal });
           setShowHomecoming(true);
+        } else {
+          setSeizedPet({ name: data.name || 'Your pet', emoji: data.emoji, serviceRemaining: remaining, serviceTotal: sTotal });
         }
+      } else if (data.seized_at && (data as any).community_service_remaining === 0 && isWin) {
+        // Edge case: fine not paid yet but seized — just show pet info
+        setSeizedPet(null);
       }
-    });
+    };
+
+    run();
   }, []);
 
   // Handle homecoming placement
