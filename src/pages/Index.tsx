@@ -166,13 +166,8 @@ function HeroCarousel({ isAuthenticated }: {
   // Auto-rotate removed — manual swipe only
 
   return (
-    <div
-      className="relative"
-      onMouseEnter={handlePause}
-      onMouseLeave={handleResume}
-      onTouchStart={handlePause}
-      onTouchEnd={handleResume}
-    >
+    <div className="relative">
+
       <div
         ref={scrollRef}
         className="flex overflow-x-auto overflow-y-hidden snap-x snap-mandatory scrollbar-hide gap-0"
