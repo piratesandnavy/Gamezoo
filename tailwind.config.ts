@@ -16,6 +16,7 @@ export default {
       fontFamily: {
         display: ["Orbitron", "sans-serif"],
         body: ["Inter", "sans-serif"],
+        "display-zh": ["Noto Sans TC", "Microsoft YaHei", "PingFang SC", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",
