@@ -104,6 +104,14 @@ export default {
           "0%, 100%": { backgroundColor: "hsl(var(--destructive))", color: "hsl(var(--destructive-foreground))", borderColor: "hsl(var(--destructive))" },
           "50%": { backgroundColor: "transparent", color: "hsl(var(--destructive))", borderColor: "hsl(var(--destructive))" },
         },
+        "glitch-text": {
+          "0%": { opacity: "1", transform: "translateX(0)" },
+          "20%": { opacity: "0.4", transform: "translateX(-3px)" },
+          "40%": { opacity: "0.8", transform: "translateX(2px)" },
+          "60%": { opacity: "0.3", transform: "translateX(-1px)" },
+          "80%": { opacity: "0.9", transform: "translateX(1px)" },
+          "100%": { opacity: "1", transform: "translateX(0)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
