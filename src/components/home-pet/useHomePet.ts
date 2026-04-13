@@ -644,15 +644,17 @@ export function useHomePet() {
 
   // --- Check community service progress ---
   const checkCommunityService = useCallback(async () => {
-    if (!pet || !user || !pet.seizedAt || pet.communityServiceRemaining <= 0) return;
+    if (!pet || !user || pet.communityServiceRemaining <= 0) return;
+    const referenceDate = pet.seizedAt || pet.donatedAt;
+    if (!referenceDate) return;
 
-    // Count WINS since seizure (only wins count toward community service)
+    // Count WINS since seizure/donation (only wins count toward community service)
     const { count } = await supabase
       .from('game_sessions')
       .select('id', { count: 'exact', head: true })
       .eq('user_id', user.id)
       .eq('is_win', true)
-      .gte('played_at', pet.seizedAt);
+      .gte('played_at', referenceDate);
 
     const winsPlayed = count ?? 0;
     // Use dynamic service_total from DB
