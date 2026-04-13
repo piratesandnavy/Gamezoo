@@ -632,7 +632,7 @@ export function useHomePet() {
       await supabase.from('home_pets').update({
         species,
         emoji: config.emoji,
-        rarity: 'common',
+        rarity,
         name: null,
         naming_complete: false,
         nourishment_value: 100,
