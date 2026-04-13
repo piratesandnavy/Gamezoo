@@ -84,6 +84,58 @@ function BannerPill() {
   );
 }
 
+const GLITCH_LINES = [
+  { en: "ONE PORTAL.", zh: "一個入口" },
+  { en: "INFINITE GAMES.", zh: "無限遊戲" },
+  { en: "ALL THE FUN!", zh: "火力全開" },
+];
+
+const LINE_STYLES: React.CSSProperties[] = [
+  {}, // line 1: plain foreground
+  { background: "linear-gradient(135deg, hsl(185 100% 50%), hsl(270 100% 65%), hsl(320 100% 60%))", WebkitBackgroundClip: "text", backgroundClip: "text", WebkitTextFillColor: "transparent", color: "transparent" },
+  { WebkitBackgroundClip: "text", backgroundClip: "text", WebkitTextFillColor: "transparent", color: "transparent", backgroundImage: "linear-gradient(135deg, hsl(230 25% 12%), hsl(230 25% 25%), hsl(230 25% 8%))", WebkitTextStroke: "1px hsl(43 70% 50% / 0.35)", filter: "drop-shadow(0 0 6px hsl(43 80% 50% / 0.25)) drop-shadow(0 1px 2px hsl(0 0% 100% / 0.1))" },
+];
+
+function GlitchHero() {
+  const [step, setStep] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => setStep(s => (s + 1) % 3), 2500);
+    return () => clearInterval(id);
+  }, []);
+
+  return (
+    <motion.h1
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.1, duration: 0.5 }}
+      className="font-display text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-black tracking-tight relative"
+    >
+      {GLITCH_LINES.map((line, i) => {
+        const isChinese = step === i;
+        const text = isChinese ? line.zh : line.en;
+        return (
+          <span key={i} className="block">
+            <AnimatePresence mode="wait">
+              <motion.span
+                key={text}
+                initial={{ opacity: 0.3, x: -3 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0.3, x: 3 }}
+                transition={{ duration: 0.2, ease: "easeInOut" }}
+                className={`inline-block ${isChinese ? "font-display-zh animate-glitch-text" : ""}`}
+                style={isChinese ? {} : (i === 0 ? {} : LINE_STYLES[i])}
+              >
+                {text}
+              </motion.span>
+            </AnimatePresence>
+          </span>
+        );
+      })}
+    </motion.h1>
+  );
+}
+
 const HERO_PHRASES = [
   "The internet's weirdest games.",
   "One subscription. Endless fun!",
@@ -163,31 +215,11 @@ function HeroCarousel({ isAuthenticated }: {
     return () => el.removeEventListener("scroll", handler);
   }, []);
 
-  // Auto-rotate with 3s interval, loop back to start
-  useEffect(() => {
-    if (totalSlides <= 1) return;
-    const id = setInterval(() => {
-      if (isPaused.current) return;
-      setActiveSlide((prev) => {
-        const next = (prev + 1) % totalSlides;
-        scrollToSlide(next);
-        return next;
-      });
-    }, 5000);
-    return () => clearInterval(id);
-  }, [totalSlides, scrollToSlide]);
-
-  const handlePause = useCallback(() => { isPaused.current = true; }, []);
-  const handleResume = useCallback(() => { isPaused.current = false; }, []);
+  // Auto-rotate removed — manual swipe only
 
   return (
-    <div
-      className="relative"
-      onMouseEnter={handlePause}
-      onMouseLeave={handleResume}
-      onTouchStart={handlePause}
-      onTouchEnd={handleResume}
-    >
+    <div className="relative">
+
       <div
         ref={scrollRef}
         className="flex overflow-x-auto overflow-y-hidden snap-x snap-mandatory scrollbar-hide gap-0"
@@ -197,20 +229,7 @@ function HeroCarousel({ isAuthenticated }: {
         <div className="w-full shrink-0 snap-start text-center space-y-6 px-2">
           <BannerPill />
 
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1, duration: 0.5 }}
-            className="font-display text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-black tracking-tight relative"
-          >
-            <span className="text-foreground">ONE PORTAL.</span>
-            <br />
-            <span style={{ background: "linear-gradient(135deg, hsl(185 100% 50%), hsl(270 100% 65%), hsl(320 100% 60%))", WebkitBackgroundClip: "text", backgroundClip: "text", WebkitTextFillColor: "transparent", color: "transparent" }}>INFINITE GAMES.</span>
-            <br />
-            <span style={{ WebkitBackgroundClip: "text", backgroundClip: "text", WebkitTextFillColor: "transparent", color: "transparent", backgroundImage: "linear-gradient(135deg, hsl(230 25% 12%), hsl(230 25% 25%), hsl(230 25% 8%))", WebkitTextStroke: "1px hsl(43 70% 50% / 0.35)", filter: "drop-shadow(0 0 6px hsl(43 80% 50% / 0.25)) drop-shadow(0 1px 2px hsl(0 0% 100% / 0.1))" }}>
-              ALL THE FUN!
-            </span>
-          </motion.h1>
+          <GlitchHero />
 
           <HeroSubtitle />
 
@@ -261,22 +280,6 @@ function HeroCarousel({ isAuthenticated }: {
         ))}
       </div>
 
-      {/* Dot indicators */}
-      {totalSlides > 1 && (
-        <div className="flex items-center justify-center gap-1.5 mt-4">
-          {Array.from({ length: totalSlides }).map((_, i) => (
-            <button
-              key={i}
-              onClick={() => scrollToSlide(i)}
-              className={`h-1.5 rounded-full transition-all ${
-                i === activeSlide
-                  ? "w-6 bg-primary"
-                  : "w-1.5 bg-muted-foreground/30 hover:bg-muted-foreground/50"
-              }`}
-            />
-          ))}
-        </div>
-      )}
     </div>
   );
 }
