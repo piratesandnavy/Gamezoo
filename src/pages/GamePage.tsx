@@ -333,8 +333,8 @@ export default function GamePage() {
   const isMobile = useIsMobile();
   const [isFullscreen, setIsFullscreen] = useState(false);
   // Tablets get mobile-style fullscreen (edge-to-edge, no sidebar)
-  const [isMobileFullscreen, setIsMobileFullscreen] = React.useState(false);
-  React.useEffect(() => {
+  const [isMobileFullscreen, setIsMobileFullscreen] = useState(false);
+  useEffect(() => {
     const check = () => setIsMobileFullscreen(window.innerWidth < 1024);
     check();
     window.addEventListener("resize", check);
