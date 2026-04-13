@@ -675,6 +675,10 @@ export default function GamePage() {
     onError: () => toast.error("Failed to update featured status"),
   });
 
+  // Early returns — placed after all hooks to satisfy Rules of Hooks
+  if (!effectiveGame && !isCommunityGame) return <Navigate to="/" />;
+  if (!effectiveGame) return <div className="flex items-center justify-center h-screen"><p className="text-muted-foreground">Loading...</p></div>;
+
   const canAccess =
     effectiveGame.tier === "free" ||
     (isAuthenticated && user?.isSubscribed && (
