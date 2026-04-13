@@ -146,7 +146,7 @@ export default function OverviewTab() { // v2
           {statsLoading ? (
             Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-8 w-full" />)
           ) : (
-            (gameStats ?? []).map((g, i) => {
+            (Array.isArray(gameStats) ? gameStats : []).map((g, i) => {
               const game = GAMES.find(gm => gm.id === g.game_id);
               const pct = (Number(g.total_plays) / maxPlays) * 100;
               return (
