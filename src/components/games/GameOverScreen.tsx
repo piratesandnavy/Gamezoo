@@ -335,6 +335,7 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
     await supabase.from('home_pets').update({
       seized_at: null,
       seized_reason: null,
+      donated_at: null,
       neglect_strikes: 0,
       community_service_remaining: 0,
       nourishment_value: 50,
@@ -345,7 +346,7 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
       happiness_updated_at: now,
       cleanliness_updated_at: now,
       rest_updated_at: now,
-    }).eq('user_id', user.id);
+    } as any).eq('user_id', user.id);
 
     // Mark zoo resident as rescued
     await supabase.from('zoo_residents').update({
