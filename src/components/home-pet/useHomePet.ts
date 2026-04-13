@@ -685,6 +685,7 @@ export function useHomePet() {
     await supabase.from('home_pets').update({
       seized_at: null,
       seized_reason: null,
+      donated_at: null,
       neglect_strikes: 0,
       community_service_remaining: 0,
       nourishment_value: 50,
