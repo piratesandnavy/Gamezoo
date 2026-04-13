@@ -234,13 +234,13 @@ export default function PixelDungeonGame({ gameId, onGameOver }: GameComponentPr
 
       {(() => {
         const controls = (
-          <div className="shrink-0 grid grid-cols-3 gap-2 max-w-[160px] mx-auto">
+          <div className="shrink-0 grid grid-cols-3 gap-1 max-w-[220px] mx-auto">
             <div />
-            <button onClick={() => handleMove(0, -1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↑</button>
+            <button onClick={() => handleMove(0, -1)} className="rounded bg-muted p-4 text-xl text-center font-bold active:scale-90 active:bg-primary/20 transition-transform">↑</button>
             <div />
-            <button onClick={() => handleMove(-1, 0)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">←</button>
-            <button onClick={() => handleMove(0, 1)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">↓</button>
-            <button onClick={() => handleMove(1, 0)} className="rounded bg-muted p-2 text-center font-bold active:bg-primary/20">→</button>
+            <button onClick={() => handleMove(-1, 0)} className="rounded bg-muted p-4 text-xl text-center font-bold active:scale-90 active:bg-primary/20 transition-transform">←</button>
+            <button onClick={() => handleMove(0, 1)} className="rounded bg-muted p-4 text-xl text-center font-bold active:scale-90 active:bg-primary/20 transition-transform">↓</button>
+            <button onClick={() => handleMove(1, 0)} className="rounded bg-muted p-4 text-xl text-center font-bold active:scale-90 active:bg-primary/20 transition-transform">→</button>
           </div>
         );
         return controls;
