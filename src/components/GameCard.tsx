@@ -96,7 +96,7 @@ export default function GameCard({ game, index, showRank = false, isHidden = fal
           </span>
         )}
         {game.heroImage ? (
-          <img src={game.heroImage} alt={game.title} loading="lazy" className="h-16 sm:h-28 w-auto object-contain drop-shadow-lg" />
+          <img src={game.heroImage} alt={game.title} loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
         ) : (
           game.emoji
         )}
