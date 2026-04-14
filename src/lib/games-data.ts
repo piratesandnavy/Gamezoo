@@ -2,6 +2,7 @@ import towerRise2Logo from "@/assets/tower-rise-2-logo.png";
 import pixelSnakeHero from "@/assets/pixel-snake-hero.jpeg";
 import chomperHero from "@/assets/chomper-hero.jpeg";
 import pushTheRockHero from "@/assets/push-the-rock-hero.jpeg";
+import lootLabyrinthHero from "@/assets/loot-labyrinth-hero.jpeg";
 
 export interface Game {
   id: string;
@@ -1242,6 +1243,7 @@ const _GAMES: Game[] = [
     rating: 4.5,
     color: "orange",
     emoji: "🔑",
+    heroImage: lootLabyrinthHero,
     keywords: ["maze", "labyrinth", "dungeon", "torch", "keys", "traps", "exploration"],
   },
   // ── Racing ──
