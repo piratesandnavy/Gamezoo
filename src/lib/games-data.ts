@@ -1,4 +1,5 @@
 import towerRise2Logo from "@/assets/tower-rise-2-logo.png";
+import pixelSnakeHero from "@/assets/pixel-snake-hero.jpeg";
 
 export interface Game {
   id: string;
@@ -322,6 +323,7 @@ const _GAMES: Game[] = [
     rating: 4.5,
     color: "green",
     emoji: "🐍",
+    heroImage: pixelSnakeHero,
     keywords: ["snake", "nokia snake"],
   },
   {
