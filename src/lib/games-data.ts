@@ -1,5 +1,6 @@
 import towerRise2Logo from "@/assets/tower-rise-2-logo.png";
 import pixelSnakeHero from "@/assets/pixel-snake-hero.jpeg";
+import chomperHero from "@/assets/chomper-hero.jpeg";
 
 export interface Game {
   id: string;
@@ -154,6 +155,7 @@ const _GAMES: Game[] = [
     rating: 4.9,
     color: "yellow",
     emoji: "😋",
+    heroImage: chomperHero,
     keywords: ["pac-man", "pacman", "pac man"],
   },
   {
