@@ -3,6 +3,7 @@ import pixelSnakeHero from "@/assets/pixel-snake-hero.jpeg";
 import chomperHero from "@/assets/chomper-hero.jpeg";
 import pushTheRockHero from "@/assets/push-the-rock-hero.jpeg";
 import lootLabyrinthHero from "@/assets/loot-labyrinth-hero.jpeg";
+import solitaireHero from "@/assets/solitaire-hero.jpeg";
 
 export interface Game {
   id: string;
@@ -393,6 +394,7 @@ const _GAMES: Game[] = [
     rating: 4.5,
     color: "green",
     emoji: "🃏",
+    heroImage: solitaireHero,
     keywords: ["solitaire", "klondike", "patience"],
   },
   {
