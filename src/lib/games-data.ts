@@ -1,6 +1,7 @@
 import towerRise2Logo from "@/assets/tower-rise-2-logo.png";
 import pixelSnakeHero from "@/assets/pixel-snake-hero.jpeg";
 import chomperHero from "@/assets/chomper-hero.jpeg";
+import pushTheRockHero from "@/assets/push-the-rock-hero.jpeg";
 
 export interface Game {
   id: string;
@@ -536,6 +537,7 @@ const _GAMES: Game[] = [
     rating: 4.8,
     color: "amber",
     emoji: "🪨",
+    heroImage: pushTheRockHero,
   },
   // ── Era 1: 2009–2010 Mobile Classics ──────────────────────
   {
