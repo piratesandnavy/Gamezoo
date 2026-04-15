@@ -369,7 +369,7 @@ export default function SuggestGameForm() {
                   disabled={loading || building || crazifying}
                   className="flex-1 font-display text-xs tracking-wider bg-gradient-to-r from-primary via-secondary to-primary text-primary-foreground hover:opacity-90"
                 >
-                  {crazifying ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2" />}
+                  {crazifying ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Sparkles className="h-4 w-4 mr-2" />}
                   {crazifyLevel === 0 ? "CRAZIFY IT" : `CRAZIFY x${crazifyLevel + 1}`} 🤪
                 </Button>
               </div>
