@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 import ChallengeButton from "@/components/ChallengeButton";
 import { useTypewriterPhrases } from "@/hooks/use-typewriter";
 import { Lightbulb, Mic, MicOff, Send, Loader2, PartyPopper, Gem, Wand2, Crown, RefreshCw } from "lucide-react";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -132,14 +133,22 @@ export default function SuggestGameForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || !idea.trim()) {
+    const submitName = isAuthenticated ? (user?.username || "Anonymous") : name.trim();
+    const submitEmail = isAuthenticated ? (user?.email || "no-email") : email.trim();
+    if (!isAuthenticated && (!name.trim() || !email.trim())) {
       toast.error("Please fill in all fields");
       return;
     }
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email.trim())) {
-      toast.error("Please enter a valid email address");
+    if (!idea.trim()) {
+      toast.error("Please fill in all fields");
       return;
+    }
+    if (!isAuthenticated) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email.trim())) {
+        toast.error("Please enter a valid email address");
+        return;
+      }
     }
     if (idea.trim().length > 2000) {
       toast.error("Idea must be less than 2000 characters");
@@ -147,8 +156,8 @@ export default function SuggestGameForm() {
     }
     setLoading(true);
     const { error } = await supabase.from("game_suggestions").insert({
-      name: name.trim().slice(0, 100),
-      email: email.trim().slice(0, 255),
+      name: submitName.slice(0, 100),
+      email: submitEmail.slice(0, 255),
       idea: idea.trim().slice(0, 2000),
     });
     setLoading(false);
@@ -261,10 +270,22 @@ export default function SuggestGameForm() {
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Input placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} className="bg-muted/50 border-border font-body" disabled={building} />
-                <Input type="email" placeholder="Your email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} className="bg-muted/50 border-border font-body" disabled={building} />
-              </div>
+              {isAuthenticated ? (
+                <div className="flex items-center gap-3 py-2">
+                  <Avatar className="h-8 w-8 border border-primary/30">
+                    <AvatarImage src={user?.avatarUrl || undefined} />
+                    <AvatarFallback className="text-xs font-bold">{(user?.username || "?")[0].toUpperCase()}</AvatarFallback>
+                  </Avatar>
+                  <span className="text-sm text-muted-foreground">
+                    Submitting as <span className="font-medium text-foreground">{user?.username || "User"}</span>
+                  </span>
+                </div>
+              ) : (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Input placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} className="bg-muted/50 border-border font-body" disabled={building} />
+                  <Input type="email" placeholder="Your email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} className="bg-muted/50 border-border font-body" disabled={building} />
+                </div>
+              )}
 
               <div className="relative">
                 <Textarea
