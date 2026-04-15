@@ -636,6 +636,27 @@ export type Database = {
           },
         ]
       }
+      nsfw_games: {
+        Row: {
+          flagged_at: string
+          flagged_by: string
+          game_id: string
+          id: string
+        }
+        Insert: {
+          flagged_at?: string
+          flagged_by: string
+          game_id: string
+          id?: string
+        }
+        Update: {
+          flagged_at?: string
+          flagged_by?: string
+          game_id?: string
+          id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
