@@ -257,7 +257,7 @@ export default function SuggestGameForm() {
         ) : (
           <motion.div key="form" initial={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <p className="text-sm text-muted-foreground leading-relaxed mb-4">
-              Got a game idea? Share it below and we'll credit you when it pops into the Zoo!
+              Got a game idea? SHARE it below and we'll make it for you. Also, we'll credit you when it pops into the Zoo! Or bettre yet, why don't you BUILD IT YOURSELF using our ZOO AI game engine!?
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-4">
