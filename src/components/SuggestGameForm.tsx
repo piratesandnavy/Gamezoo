@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useMemo } from "react";
 import ChallengeButton from "@/components/ChallengeButton";
 import { useTypewriterPhrases } from "@/hooks/use-typewriter";
-import { Lightbulb, Mic, MicOff, Send, Loader2, PartyPopper, Gem, Wand2, Crown, RefreshCw } from "lucide-react";
+import { Lightbulb, Mic, MicOff, Send, Loader2, PartyPopper, Gem, Wand2, Crown, Sparkles } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -41,6 +41,9 @@ export default function SuggestGameForm() {
   const [building, setBuilding] = useState(false);
   const [builtGame, setBuiltGame] = useState<any>(null);
   const [loadingMsgIdx, setLoadingMsgIdx] = useState(0);
+  const [sparkCount, setSparkCount] = useState(0);
+  const [sparking, setSparking] = useState(false);
+  const [sparkGlow, setSparkGlow] = useState(false);
 
   const isPro = user?.subscriptionTier === "pro" || user?.subscriptionTier === "ultra";
 
@@ -311,11 +314,14 @@ export default function SuggestGameForm() {
                 )}
                 <button
                   type="button"
-                  onClick={() => setIdea("")}
-                  className="absolute right-3 bottom-3 rounded-full p-1.5 transition-colors bg-muted text-muted-foreground hover:text-foreground"
-                  title="Clear text"
+                  onClick={handleSpark}
+                  disabled={sparking || !idea.trim()}
+                  className={`absolute right-3 bottom-3 rounded-full p-1.5 transition-all ${
+                    sparking ? "text-yellow-400 animate-spin" : "bg-muted text-yellow-500 hover:text-yellow-300 hover:bg-yellow-500/10"
+                  } disabled:opacity-30`}
+                  title="✨ Spark — AI twist injection"
                 >
-                  <RefreshCw className="h-4 w-4" />
+                  <Sparkles className="h-4 w-4" />
                 </button>
               </div>
 
