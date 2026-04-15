@@ -88,6 +88,10 @@ export default {
           "0%, 100%": { opacity: "1" },
           "50%": { opacity: "0.5" },
         },
+        "signin-flash": {
+          "0%, 100%": { transform: "scale(1)", boxShadow: "0 0 8px hsl(var(--primary))" },
+          "50%": { transform: "scale(1.12)", boxShadow: "0 0 20px hsl(var(--primary))" },
+        },
         float: {
           "0%, 100%": { transform: "translateY(0px)" },
           "50%": { transform: "translateY(-10px)" },
@@ -117,6 +121,7 @@ export default {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "pulse-glow": "pulse-glow 2s ease-in-out infinite",
+        "signin-flash": "signin-flash 0.5s ease-in-out infinite",
         float: "float 3s ease-in-out infinite",
         marquee: "marquee 30s linear infinite",
         "marquee-reverse": "marquee-reverse 35s linear infinite",

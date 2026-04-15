@@ -55,6 +55,17 @@ export default function Navbar() {
 
     return () => clearInterval(interval);
   }, [user]);
+  const [signinFlashing, setSigninFlashing] = useState(false);
+  useEffect(() => {
+    const handler = () => {
+      setSigninFlashing(true);
+      const t = setTimeout(() => setSigninFlashing(false), 3000);
+      return () => clearTimeout(t);
+    };
+    window.addEventListener("flash-signin", handler);
+    return () => window.removeEventListener("flash-signin", handler);
+  }, []);
+
   const [muted, setMutedState] = useState(() => {
     const stored = localStorage.getItem("gamezoo-muted");
     const m = stored === "true";
@@ -165,7 +176,7 @@ export default function Navbar() {
                 </Button>
               )}
               <Link to="/login">
-                <Button size="sm" className="font-display text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan">
+                <Button size="sm" className={`font-display text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan ${signinFlashing ? "animate-signin-flash" : ""}`}>
                   SIGN IN
                 </Button>
               </Link>

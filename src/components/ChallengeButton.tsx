@@ -63,6 +63,7 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
   const handleCreate = async () => {
     if (!isAuthenticated) {
       toast("Sign in to challenge friends ⚔️", { action: { label: "Sign in", onClick: () => window.location.href = "/login" } });
+      window.dispatchEvent(new Event("flash-signin"));
       setOpen(false);
       return;
     }
@@ -88,6 +89,7 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
   const resetAndOpen = () => {
     if (!isAuthenticated) {
       toast("Sign in to challenge friends ⚔️", { action: { label: "Sign in", onClick: () => window.location.href = "/login" } });
+      window.dispatchEvent(new Event("flash-signin"));
       return;
     }
     setOpen(true);
