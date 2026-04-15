@@ -312,6 +312,20 @@ export default function GamePage() {
     },
   });
 
+  // Fetch creator profile for community games
+  const { data: creatorProfile } = useQuery({
+    queryKey: ["community-game-creator", communityGame?.creator_id],
+    enabled: !!communityGame?.creator_id,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("profiles")
+        .select("username, avatar_url")
+        .eq("user_id", communityGame!.creator_id)
+        .single();
+      return data;
+    },
+  });
+
   // Build a fake game object for community games
   const effectiveGame = game || (communityGame ? {
     id: `community-${communityGame.id}`,
@@ -853,7 +867,7 @@ export default function GamePage() {
                 <div className="flex-1 min-h-0 p-3 flex flex-col items-center justify-center">
                   {canAccess ? (
                     isCommunityGame && communityGame ? (
-                      <CommunityGameRenderer htmlCode={communityGame.html_code} onGameOver={handleGameOver} />
+                      <CommunityGameRenderer htmlCode={communityGame.html_code} onGameOver={handleGameOver} creatorUsername={creatorProfile?.username} title={communityGame.title} />
                     ) : GameComponent ? (
                       <GameComponent gameId={gameId!} onGameOver={handleGameOver} />
                     ) : (

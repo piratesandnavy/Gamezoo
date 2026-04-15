@@ -44,6 +44,7 @@ export default function SuggestGameForm() {
   const [sparkCount, setSparkCount] = useState(0);
   const [sparking, setSparking] = useState(false);
   const [sparkGlow, setSparkGlow] = useState(false);
+  const [notifyMe, setNotifyMe] = useState(true);
 
   const isPro = user?.subscriptionTier === "pro" || user?.subscriptionTier === "ultra";
 
@@ -96,6 +97,13 @@ export default function SuggestGameForm() {
       } else {
         setBuiltGame(result.game);
         toast.success("Game generated! It's been submitted for review.");
+        // Set notify flag if checked
+        if (notifyMe && result.game?.id) {
+          await supabase
+            .from("community_games")
+            .update({ notify_on_approve: true } as any)
+            .eq("id", result.game.id);
+        }
       }
     } catch {
       toast.error("Something went wrong. Try again!");
@@ -414,6 +422,17 @@ export default function SuggestGameForm() {
                 {BUILDING_MESSAGES[loadingMsgIdx]}
               </motion.p>
             </AnimatePresence>
+            {isAuthenticated && (
+              <label className="flex items-center justify-center gap-2 cursor-pointer pt-1">
+                <input
+                  type="checkbox"
+                  checked={notifyMe}
+                  onChange={(e) => setNotifyMe(e.target.checked)}
+                  className="h-4 w-4 rounded border-primary accent-primary"
+                />
+                <span className="text-xs text-muted-foreground">🔔 Notify me on my Profile when it's ready</span>
+              </label>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
@@ -444,6 +463,25 @@ export default function SuggestGameForm() {
             <p className="text-xs text-muted-foreground text-center">
               ✅ Submitted for review! Your game will be available to everyone once approved.
             </p>
+            {isAuthenticated && (
+              <label className="flex items-center justify-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={notifyMe}
+                  onChange={async (e) => {
+                    setNotifyMe(e.target.checked);
+                    if (builtGame?.id) {
+                      await supabase
+                        .from("community_games")
+                        .update({ notify_on_approve: e.target.checked } as any)
+                        .eq("id", builtGame.id);
+                    }
+                  }}
+                  className="h-4 w-4 rounded border-primary accent-primary"
+                />
+                <span className="text-xs text-muted-foreground">🔔 Notify me on my Profile when it's ready</span>
+              </label>
+            )}
             <div className="flex justify-center pt-1">
               <ChallengeButton
                 gameId={`community-${builtGame.id}`}

@@ -88,6 +88,7 @@ export default function Profile() {
   const [showLeaderboard, setShowLeaderboard] = useState(false);
   const [leaderboard, setLeaderboard] = useState<{username: string;points: number;level: number;avatar_url: string | null;user_id: string;}[]>([]);
   const [myRank, setMyRank] = useState<number | null>(null);
+  const [approvedGames, setApprovedGames] = useState<{id: string; title: string; emoji: string}[]>([]);
 
   const fetchLeaderboard = async () => {
     const { data } = await supabase.
@@ -207,6 +208,19 @@ export default function Profile() {
     then(({ count }) => setReferralCount(count ?? 0));
     fetchMilestones();
     fetchUserAchievements(user.id).then(setUserAchievements);
+
+    // Check for approved games with notify flag
+    supabase
+      .from("community_games")
+      .select("id, title, emoji")
+      .eq("creator_id", user.id)
+      .eq("status", "approved")
+      .eq("notify_on_approve", true)
+      .then(({ data }) => {
+        if (data && data.length > 0) {
+          setApprovedGames(data as any);
+        }
+      });
   }, [user, fetchMilestones]);
 
   const handleClaimMilestone = async (milestoneCount: number, reward: string, gemAmount: number) => {
@@ -270,7 +284,47 @@ export default function Profile() {
   return (
     <div className="min-h-[calc(100vh-4rem)] py-12">
       <div className="container max-w-3xl space-y-8">
-        {/* Header */}
+        {/* Approved game notifications */}
+        {approvedGames.length > 0 && (
+          <div className="space-y-2">
+            {approvedGames.map((g) => (
+              <motion.div
+                key={g.id}
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="rounded-lg border border-primary/30 bg-primary/5 p-3 flex items-center justify-between gap-3"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="text-lg">{g.emoji}</span>
+                  <p className="text-sm text-foreground truncate">
+                    Your game <span className="font-semibold text-primary">{g.title}</span> is now live!
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <Link to={`/game/community-${g.id}`}>
+                    <Button size="sm" variant="outline" className="font-display text-xs tracking-wider gap-1">
+                      <Rocket className="h-3 w-3" /> PLAY
+                    </Button>
+                  </Link>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="h-7 w-7 p-0"
+                    onClick={async () => {
+                      await supabase
+                        .from("community_games")
+                        .update({ notify_on_approve: false } as any)
+                        .eq("id", g.id);
+                      setApprovedGames((prev) => prev.filter((a) => a.id !== g.id));
+                    }}
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        )}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
