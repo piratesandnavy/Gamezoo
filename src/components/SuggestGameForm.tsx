@@ -313,7 +313,7 @@ export default function SuggestGameForm() {
                 )}
                 <button
                   type="button"
-                  onClick={() => setIdea("")}
+                  onClick={() => { setIdea(""); setCrazifyLevel(0); }}
                   className="absolute right-3 bottom-3 rounded-full p-1.5 transition-colors bg-muted text-muted-foreground hover:text-foreground"
                   title="Clear text"
                 >
