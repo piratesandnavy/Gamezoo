@@ -993,7 +993,7 @@ export default function GamePage() {
 
         {/* Admin Controls */}
         {isAdmin && (
-          <AdminGameSection gameId={gameId!} gameTitle={effectiveGame.title} isGameHidden={isGameHidden} toggleHideMutation={toggleHideMutation} isGameFeatured={isGameFeatured} toggleFeatureMutation={toggleFeatureMutation} />
+          <AdminGameSection gameId={gameId!} gameTitle={effectiveGame.title} isGameHidden={isGameHidden} toggleHideMutation={toggleHideMutation} isGameFeatured={isGameFeatured} toggleFeatureMutation={toggleFeatureMutation} isGameNsfw={isGameNsfw} toggleNsfwMutation={toggleNsfwMutation} />
         )}
       </div>
 
