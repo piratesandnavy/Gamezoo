@@ -775,6 +775,7 @@ const _GAMES: Game[] = [
     rating: 4.6,
     color: "orange",
     emoji: "🟠",
+    heroImage: pegPopHero,
     keywords: ["peggle", "pachinko", "pegs", "ball", "bounce"],
   },
   {
