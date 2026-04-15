@@ -1,22 +1,18 @@
 
 
-# Flash the "SIGN IN" button on auth-wall toast
+# Show signed-in user credit instead of name/email inputs
 
 ## What changes
 
-1. **Add a custom event dispatch** — When any auth-wall toast fires (e.g., from `ChallengeButton`, `DailyChallenge`, or any guest-gated action), dispatch a `window` custom event like `"flash-signin"`.
+When the user is authenticated, replace the two input fields (name and email) with a compact profile badge showing their avatar and a credit line like "Submitting as **username**". The name/email inputs remain for anonymous visitors.
 
-2. **Listen in Navbar** — Add a `useEffect` in `Navbar.tsx` that listens for the `"flash-signin"` event. When received, set a `signinFlashing` state to `true`, then auto-clear it after 3 seconds.
+## Technical details
 
-3. **Apply flash animation** — When `signinFlashing` is true, add an animation class to the SIGN IN button (pulsing glow or scale throb using the existing `pulse-glow` keyframe or a new rapid `signin-flash` keyframe that toggles opacity/scale).
+**File: `src/components/SuggestGameForm.tsx`**
 
-4. **Update ChallengeButton** — After the `toast(...)` call in the guest gate, add `window.dispatchEvent(new Event("flash-signin"))`.
-
-5. **Reusable pattern** — Any future auth-wall toast just needs to fire `window.dispatchEvent(new Event("flash-signin"))` to trigger the same effect.
-
-## Files to edit
-
-- `src/components/Navbar.tsx` — Add flash state + listener + conditional class on the SIGN IN button
-- `src/components/ChallengeButton.tsx` — Dispatch `flash-signin` event alongside the toast
-- `tailwind.config.ts` — Optionally add a `signin-flash` keyframe if the existing `pulse-glow` isn't punchy enough (rapid border/bg throb)
+1. Import `Avatar`, `AvatarImage`, `AvatarFallback` from `@/components/ui/avatar`
+2. Replace the `<div className="grid gap-4 sm:grid-cols-2">` block (lines 264-267) with a conditional:
+   - **If authenticated**: Show a flex row with the user's avatar (small, ~h-8 w-8) and text "Submitting as **{username}**" styled with muted foreground. Auto-populate `name` and `email` from `user` context so the form submission still works.
+   - **If not authenticated**: Keep the existing name and email `<Input>` fields as-is.
+3. Update `handleSubmit` to use `user.username` and `user.email` when authenticated, bypassing the empty-field check for those two fields.
 
