@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useMemo } from "react";
 import ChallengeButton from "@/components/ChallengeButton";
 import { useTypewriterPhrases } from "@/hooks/use-typewriter";
-import { Lightbulb, Mic, MicOff, Send, Loader2, PartyPopper, Gem, Wand2, Crown, RefreshCw } from "lucide-react";
+import { Lightbulb, Mic, MicOff, Send, Loader2, PartyPopper, Gem, Wand2, Crown, Sparkles } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -41,6 +41,9 @@ export default function SuggestGameForm() {
   const [building, setBuilding] = useState(false);
   const [builtGame, setBuiltGame] = useState<any>(null);
   const [loadingMsgIdx, setLoadingMsgIdx] = useState(0);
+  const [sparkCount, setSparkCount] = useState(0);
+  const [sparking, setSparking] = useState(false);
+  const [sparkGlow, setSparkGlow] = useState(false);
 
   const isPro = user?.subscriptionTier === "pro" || user?.subscriptionTier === "ultra";
 
@@ -98,6 +101,36 @@ export default function SuggestGameForm() {
       toast.error("Something went wrong. Try again!");
     } finally {
       setBuilding(false);
+    }
+  };
+
+  const handleSpark = async () => {
+    if (idea.trim().length < 5) {
+      toast("Write a game idea first ✏️");
+      return;
+    }
+    if (!isPro && sparkCount >= 1) {
+      toast("Upgrade to Pro for unlimited Sparks ✨", {
+        action: { label: "Upgrade", onClick: () => { window.location.href = "/subscribe"; } },
+      });
+      return;
+    }
+    setSparking(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("spark-idea", {
+        body: { idea: idea.trim(), iteration: sparkCount },
+      });
+      if (error) throw error;
+      if (data?.idea) {
+        setIdea(data.idea);
+        setSparkCount(prev => prev + 1);
+        setSparkGlow(true);
+        setTimeout(() => setSparkGlow(false), 1200);
+      }
+    } catch {
+      toast.error("Spark failed — try again!");
+    } finally {
+      setSparking(false);
     }
   };
 
@@ -167,6 +200,7 @@ export default function SuggestGameForm() {
       setName("");
       setEmail("");
       setIdea("");
+      setSparkCount(0);
       setShowConfetti(true);
       setSubmitted(true);
       setGemsClaimed(false);
@@ -294,7 +328,7 @@ export default function SuggestGameForm() {
                   onChange={(e) => setIdea(e.target.value)}
                   maxLength={2000}
                   rows={4}
-                  className="bg-muted/50 border-border font-body pr-12 resize-none"
+                  className={`bg-muted/50 border-border font-body pr-12 resize-none transition-shadow duration-700 ${sparkGlow ? "shadow-[0_0_15px_hsl(45,100%,50%,0.4)] border-yellow-500/50" : ""}`}
                   disabled={building}
                 />
                 {supportsSpeech && (
@@ -311,11 +345,14 @@ export default function SuggestGameForm() {
                 )}
                 <button
                   type="button"
-                  onClick={() => setIdea("")}
-                  className="absolute right-3 bottom-3 rounded-full p-1.5 transition-colors bg-muted text-muted-foreground hover:text-foreground"
-                  title="Clear text"
+                  onClick={handleSpark}
+                  disabled={sparking || !idea.trim()}
+                  className={`absolute right-3 bottom-3 rounded-full p-1.5 transition-all ${
+                    sparking ? "text-yellow-400 animate-spin" : "bg-muted text-yellow-500 hover:text-yellow-300 hover:bg-yellow-500/10"
+                  } disabled:opacity-30`}
+                  title="✨ Spark — AI twist injection"
                 >
-                  <RefreshCw className="h-4 w-4" />
+                  <Sparkles className="h-4 w-4" />
                 </button>
               </div>
 
