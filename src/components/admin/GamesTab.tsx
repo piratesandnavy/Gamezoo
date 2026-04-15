@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import { GAMES } from "@/lib/games-data";
-import { Eye, EyeOff, Star, StarOff, Gamepad2 } from "lucide-react";
+import { Eye, EyeOff, Star, StarOff, Gamepad2, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -28,6 +28,14 @@ export default function GamesTab() {
     queryFn: async () => {
       const { data } = await supabase.from("featured_games").select("game_id, sort_order").order("sort_order");
       return new Set((data ?? []).map(f => f.game_id));
+    },
+  });
+
+  const { data: nsfwGames, isLoading: nsfwLoading } = useQuery({
+    queryKey: ["nsfw-games"],
+    queryFn: async () => {
+      const { data } = await supabase.from("nsfw_games").select("game_id");
+      return new Set((data ?? []).map(n => n.game_id));
     },
   });
 
@@ -73,7 +81,22 @@ export default function GamesTab() {
     onError: () => toast.error("Failed to update"),
   });
 
-  const loading = hiddenLoading || featuredLoading;
+  const toggleNsfw = useMutation({
+    mutationFn: async ({ gameId, nsfw }: { gameId: string; nsfw: boolean }) => {
+      if (nsfw) {
+        await supabase.from("nsfw_games").delete().eq("game_id", gameId);
+      } else {
+        await supabase.from("nsfw_games").insert({ game_id: gameId, flagged_by: user!.id });
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["nsfw-games"] });
+      toast.success("NSFW status updated");
+    },
+    onError: () => toast.error("Failed to update"),
+  });
+
+  const loading = hiddenLoading || featuredLoading || nsfwLoading;
 
   const filteredGames = GAMES.filter(g =>
     g.title.toLowerCase().includes(search.toLowerCase()) ||
