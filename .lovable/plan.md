@@ -1,43 +1,22 @@
 
 
-## Plan: Fix CTA card spacing, clipping, and parallax physics
+# Flash the "SIGN IN" button on auth-wall toast
 
-### Problems identified
-1. **Too much gap** between Daily Challenge and CTA card — the `-mt-8` negative margin plus the `ctaY` moving from 0→50 creates an awkward gap
-2. **CTA card clipped** by elements below — it needs bottom margin/padding so it doesn't get masked by the next section
-3. **Unnatural parallax** — both cards animate independently with different scroll ranges, creating a disconnected feel
+## What changes
 
-### Approach: Coupled spring-like parallax
+1. **Add a custom event dispatch** — When any auth-wall toast fires (e.g., from `ChallengeButton`, `DailyChallenge`, or any guest-gated action), dispatch a `window` custom event like `"flash-signin"`.
 
-Instead of two independent scroll ranges, tie both cards to the same scroll progress but with a slight offset — like two cards on the same rail, with the CTA card lagging behind. This creates a natural "stacked deck" feel.
+2. **Listen in Navbar** — Add a `useEffect` in `Navbar.tsx` that listens for the `"flash-signin"` event. When received, set a `signinFlashing` state to `true`, then auto-clear it after 3 seconds.
 
-### Changes to `src/pages/Index.tsx`
+3. **Apply flash animation** — When `signinFlashing` is true, add an animation class to the SIGN IN button (pulsing glow or scale throb using the existing `pulse-glow` keyframe or a new rapid `signin-flash` keyframe that toggles opacity/scale).
 
-**1. Update motion transforms (line 382-385)**
+4. **Update ChallengeButton** — After the `toast(...)` call in the guest gate, add `window.dispatchEvent(new Event("flash-signin"))`.
 
-```tsx
-const dailyY = useTransform(scrollY, [0, 150], [-20, 0]);
-const dailyOpacity = useTransform(scrollY, [0, 120], [0.5, 1]);
-// CTA starts tucked behind (-24px up) and slides to its natural position (20px gap)
-const ctaY = useTransform(scrollY, [0, 200], [-20, 8]);
-const ctaOpacity = useTransform(scrollY, [30, 150], [0.2, 1]);
-```
+5. **Reusable pattern** — Any future auth-wall toast just needs to fire `window.dispatchEvent(new Event("flash-signin"))` to trigger the same effect.
 
-Key physics change: CTA now starts at `-20` (tucked up behind daily card) and eases to `8` (slight downward settle). Same scroll origin as Daily but slower range (0→200 vs 0→150), creating a natural lag.
+## Files to edit
 
-**2. Fix spacing on CTA wrapper (line 649)**
-
-Change `-mt-8` to `-mt-4` to reduce the gap between cards by half.
-
-**3. Add bottom margin to CTA container (line 649)**
-
-Add `mb-4` so the CTA card has breathing room and isn't clipped by the TOP 10 CHARTS section below.
-
-**4. Final class for CTA motion.div:**
-```tsx
-className="max-w-md mx-auto w-full -mt-4 mb-4 relative z-0"
-```
-
-### Files to edit
-- `src/pages/Index.tsx` — lines 384-385 (transforms) and line 649 (classes)
+- `src/components/Navbar.tsx` — Add flash state + listener + conditional class on the SIGN IN button
+- `src/components/ChallengeButton.tsx` — Dispatch `flash-signin` event alongside the toast
+- `tailwind.config.ts` — Optionally add a `signin-flash` keyframe if the existing `pulse-glow` isn't punchy enough (rapid border/bg throb)
 
