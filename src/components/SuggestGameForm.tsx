@@ -327,7 +327,7 @@ export default function SuggestGameForm() {
                   onChange={(e) => setIdea(e.target.value)}
                   maxLength={2000}
                   rows={4}
-                  className="bg-muted/50 border-border font-body pr-12 resize-none"
+                  className={`bg-muted/50 border-border font-body pr-12 resize-none transition-shadow duration-700 ${sparkGlow ? "shadow-[0_0_15px_hsl(45,100%,50%,0.4)] border-yellow-500/50" : ""}`}
                   disabled={building}
                 />
                 {supportsSpeech && (
