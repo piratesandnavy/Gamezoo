@@ -236,11 +236,13 @@ const GAME_COMPONENTS: Record<string, React.ComponentType<GameComponentProps>> =
 };
 
 /* Admin section */
-function AdminGameSection({ gameId, gameTitle, isGameHidden, toggleHideMutation, isGameFeatured, toggleFeatureMutation }: {
+function AdminGameSection({ gameId, gameTitle, isGameHidden, toggleHideMutation, isGameFeatured, toggleFeatureMutation, isGameNsfw, toggleNsfwMutation }: {
   gameId: string; gameTitle: string; isGameHidden: boolean | undefined;
   toggleHideMutation: { mutate: () => void; isPending: boolean };
   isGameFeatured: boolean | undefined;
   toggleFeatureMutation: { mutate: () => void; isPending: boolean };
+  isGameNsfw: boolean | undefined;
+  toggleNsfwMutation: { mutate: () => void; isPending: boolean };
 }) {
   return (
     <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 flex items-center justify-between gap-3">
@@ -275,7 +277,21 @@ function AdminGameSection({ gameId, gameTitle, isGameHidden, toggleHideMutation,
           }`}
         >
           {isGameHidden ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
-          {isGameHidden ? "UNHIDE GAME" : "HIDE GAME"}
+          <span className="hidden sm:inline">{isGameHidden ? "UNHIDE" : "HIDE"}</span>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => toggleNsfwMutation.mutate()}
+          disabled={toggleNsfwMutation.isPending}
+          className={`font-display text-xs tracking-wider gap-1.5 ${
+            isGameNsfw
+              ? "border-orange-500/40 text-orange-500 hover:bg-orange-500/10"
+              : "border-muted-foreground/40 text-muted-foreground hover:bg-muted/10"
+          }`}
+        >
+          <ShieldAlert className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">{isGameNsfw ? "REMOVE +18" : "+18"}</span>
         </Button>
       </div>
     </div>
