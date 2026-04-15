@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useMemo } from "react";
 import ChallengeButton from "@/components/ChallengeButton";
 import { useTypewriterPhrases } from "@/hooks/use-typewriter";
-import { Lightbulb, Mic, MicOff, Send, Loader2, PartyPopper, Gem, Wand2, Crown, RefreshCw } from "lucide-react";
+import { Lightbulb, Mic, MicOff, Send, Loader2, PartyPopper, Gem, Wand2, Crown, RefreshCw, Zap } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -41,6 +41,8 @@ export default function SuggestGameForm() {
   const [building, setBuilding] = useState(false);
   const [builtGame, setBuiltGame] = useState<any>(null);
   const [loadingMsgIdx, setLoadingMsgIdx] = useState(0);
+  const [crazifyLevel, setCrazifyLevel] = useState(0);
+  const [crazifying, setCrazifying] = useState(false);
 
   const isPro = user?.subscriptionTier === "pro" || user?.subscriptionTier === "ultra";
 
@@ -331,17 +333,44 @@ export default function SuggestGameForm() {
 
                 <Button
                   type="button"
-                  onClick={handleBuildGame}
-                  disabled={loading || building}
+                  onClick={async () => {
+                    if (!idea.trim() || idea.trim().length < 5) {
+                      toast.error("Write a game idea first!");
+                      return;
+                    }
+                    setCrazifying(true);
+                    const nextLevel = crazifyLevel + 1;
+                    try {
+                      const res = await fetch(
+                        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/crazify-prompt`,
+                        {
+                          method: "POST",
+                          headers: {
+                            "Content-Type": "application/json",
+                            apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+                          },
+                          body: JSON.stringify({ prompt: idea.trim(), level: nextLevel }),
+                        }
+                      );
+                      const data = await res.json();
+                      if (data.prompt) {
+                        setIdea(data.prompt);
+                        setCrazifyLevel(nextLevel);
+                        toast.success(nextLevel <= 3 ? "Spiced up! 🌶️" : nextLevel <= 7 ? "Getting wild! 🔥" : nextLevel <= 12 ? "UNHINGED! 🤯" : "MAXIMUM CHAOS! 💀");
+                      } else {
+                        toast.error("Couldn't crazify — try again!");
+                      }
+                    } catch {
+                      toast.error("Something went wrong!");
+                    } finally {
+                      setCrazifying(false);
+                    }
+                  }}
+                  disabled={loading || building || crazifying}
                   className="flex-1 font-display text-xs tracking-wider bg-gradient-to-r from-primary via-secondary to-primary text-primary-foreground hover:opacity-90"
                 >
-                  <Wand2 className="h-4 w-4 mr-2" />
-                  BUILD IT YOURSELF{isAuthenticated ? " ✨" : ""}
-                  {!isPro && (
-                    <span className="ml-1 inline-flex items-center gap-0.5 rounded-full bg-background/20 px-1.5 py-0.5 text-[9px]">
-                      <Crown className="h-2.5 w-2.5" /> PRO
-                    </span>
-                  )}
+                  {crazifying ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2" />}
+                  {crazifyLevel === 0 ? "CRAZIFY IT" : `CRAZIFY x${crazifyLevel + 1}`} 🤪
                 </Button>
               </div>
             </form>
