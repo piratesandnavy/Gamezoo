@@ -707,6 +707,38 @@ export default function GamePage() {
     onError: () => toast.error("Failed to update featured status"),
   });
 
+  // NSFW status for this game
+  const { data: isGameNsfw } = useQuery({
+    queryKey: ["nsfw-game", gameId],
+    enabled: !!gameId,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("nsfw_games")
+        .select("id")
+        .eq("game_id", gameId!)
+        .maybeSingle();
+      return !!data;
+    },
+  });
+
+  const toggleNsfwMutation = useMutation({
+    mutationFn: async () => {
+      if (isGameNsfw) {
+        const { error } = await supabase.from("nsfw_games").delete().eq("game_id", gameId!);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase.from("nsfw_games").insert({ game_id: gameId!, flagged_by: user!.id });
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["nsfw-game", gameId] });
+      queryClient.invalidateQueries({ queryKey: ["nsfw-games"] });
+      toast.success(isGameNsfw ? "+18 flag removed" : "Marked as +18");
+    },
+    onError: () => toast.error("Failed to update +18 status"),
+  });
+
   // No early returns — keep hook count stable across renders
   if (!effectiveGame && !isCommunityGame) return <Navigate to="/" />;
 
