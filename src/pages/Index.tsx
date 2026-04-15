@@ -677,7 +677,7 @@ export default function Index() {
                   </div>
                   <div className="flex-1 min-w-0 space-y-0.5">
                     <p className="font-display text-sm font-bold tracking-wide text-foreground">
-                      Create & Challenge Friends
+                      Build a Game. Challenge Friends.
                     </p>
                     <p className="text-[10px] text-muted-foreground/70 font-display tracking-wider">
                       No coding needed · Share instantly · Earn gems
