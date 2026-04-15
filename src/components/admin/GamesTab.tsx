@@ -119,13 +119,14 @@ export default function GamesTab() {
           {filteredGames.map(game => {
             const isHidden = hiddenGames?.has(game.id) ?? false;
             const isFeatured = featuredGames?.has(game.id) ?? false;
+            const isNsfw = nsfwGames?.has(game.id) ?? false;
             const stats = gameStats?.[game.id];
             return (
               <Card key={game.id} className={`gradient-card neon-border ${isHidden ? "opacity-50" : ""}`}>
                 <CardContent className="p-3 flex items-center gap-3">
                   <span className="text-xl">{game.emoji}</span>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-display text-sm font-bold text-foreground truncate">{game.title}</span>
                       <span className={`text-[10px] font-display tracking-wider px-1.5 py-0.5 rounded border ${
                         game.tier === "ultra" ? "bg-primary/10 border-primary/20 text-primary" :
@@ -142,6 +143,11 @@ export default function GamesTab() {
                       {isFeatured && (
                         <span className="text-[10px] font-display tracking-wider px-1.5 py-0.5 rounded border bg-primary/10 border-primary/20 text-primary">
                           ⭐ FEATURED
+                        </span>
+                      )}
+                      {isNsfw && (
+                        <span className="text-[10px] font-display tracking-wider px-1.5 py-0.5 rounded border bg-orange-500/10 border-orange-500/20 text-orange-500">
+                          🔞 +18
                         </span>
                       )}
                     </div>
@@ -171,6 +177,16 @@ export default function GamesTab() {
                       disabled={toggleHide.isPending}
                     >
                       {isHidden ? <Eye className="h-4 w-4 text-muted-foreground" /> : <EyeOff className="h-4 w-4 text-muted-foreground" />}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8"
+                      title={isNsfw ? "Remove +18" : "Mark +18"}
+                      onClick={() => toggleNsfw.mutate({ gameId: game.id, nsfw: isNsfw })}
+                      disabled={toggleNsfw.isPending}
+                    >
+                      <ShieldAlert className={`h-4 w-4 ${isNsfw ? "text-orange-500" : "text-muted-foreground"}`} />
                     </Button>
                   </div>
                 </CardContent>
