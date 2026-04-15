@@ -4,6 +4,7 @@ import chomperHero from "@/assets/chomper-hero.jpeg";
 import pushTheRockHero from "@/assets/push-the-rock-hero.jpeg";
 import lootLabyrinthHero from "@/assets/loot-labyrinth-hero.jpeg";
 import solitaireHero from "@/assets/solitaire-hero.jpeg";
+import pegPopHero from "@/assets/peg-pop-hero.png";
 
 export interface Game {
   id: string;
@@ -775,6 +776,7 @@ const _GAMES: Game[] = [
     rating: 4.6,
     color: "orange",
     emoji: "🟠",
+    heroImage: pegPopHero,
     keywords: ["peggle", "pachinko", "pegs", "ball", "bounce"],
   },
   {
