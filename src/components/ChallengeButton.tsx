@@ -86,6 +86,10 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
   };
 
   const resetAndOpen = () => {
+    if (!isAuthenticated) {
+      toast("Sign in to challenge friends ⚔️", { action: { label: "Sign in", onClick: () => window.location.href = "/login" } });
+      return;
+    }
     setOpen(true);
     setChallengeLink(null);
     setVanityLink(null);
@@ -93,8 +97,6 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
     setWagerLabel("");
     setShowExtras(false);
   };
-
-  if (!isAuthenticated) return null;
 
   return (
     <>
