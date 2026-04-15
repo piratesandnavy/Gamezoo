@@ -179,6 +179,7 @@ export type Database = {
           genre: string
           html_code: string
           id: string
+          notify_on_approve: boolean
           plays: number
           prompt: string
           status: string
@@ -193,6 +194,7 @@ export type Database = {
           genre?: string
           html_code: string
           id?: string
+          notify_on_approve?: boolean
           plays?: number
           prompt: string
           status?: string
@@ -207,6 +209,7 @@ export type Database = {
           genre?: string
           html_code?: string
           id?: string
+          notify_on_approve?: boolean
           plays?: number
           prompt?: string
           status?: string
