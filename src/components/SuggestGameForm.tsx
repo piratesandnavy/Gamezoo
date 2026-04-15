@@ -200,6 +200,7 @@ export default function SuggestGameForm() {
       setName("");
       setEmail("");
       setIdea("");
+      setSparkCount(0);
       setShowConfetti(true);
       setSubmitted(true);
       setGemsClaimed(false);
