@@ -104,6 +104,36 @@ export default function SuggestGameForm() {
     }
   };
 
+  const handleSpark = async () => {
+    if (idea.trim().length < 5) {
+      toast("Write a game idea first ✏️");
+      return;
+    }
+    if (!isPro && sparkCount >= 1) {
+      toast("Upgrade to Pro for unlimited Sparks ✨", {
+        action: { label: "Upgrade", onClick: () => { window.location.href = "/subscribe"; } },
+      });
+      return;
+    }
+    setSparking(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("spark-idea", {
+        body: { idea: idea.trim(), iteration: sparkCount },
+      });
+      if (error) throw error;
+      if (data?.idea) {
+        setIdea(data.idea);
+        setSparkCount(prev => prev + 1);
+        setSparkGlow(true);
+        setTimeout(() => setSparkGlow(false), 1200);
+      }
+    } catch {
+      toast.error("Spark failed — try again!");
+    } finally {
+      setSparking(false);
+    }
+  };
+
   const supportsSpeech = typeof window !== "undefined" && ("SpeechRecognition" in window || "webkitSpeechRecognition" in window);
 
   const toggleDictation = () => {
