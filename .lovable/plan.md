@@ -1,38 +1,45 @@
 
 
-# Spark Button — AI Twist Injector for Game Ideas
+# "Notify Me" + Creator Credit for Community Games
 
 ## What it does
-Replace the RefreshCw (clear) button at the bottom-right of the textarea with a Sparkles icon that calls AI to inject a fun twist into the current game idea. Each subsequent press elevates the idea further. Free users get 1 press, then see an upgrade prompt.
+1. **Cooking screen**: Adds a "Notify me when ready" checkbox/toggle on the "WE ARE COOKING..." overlay. When checked, the user's profile page will show a notification when the game gets approved.
+2. **Creator credit**: Injects a "Created by {username}" credit line into the community game start screen, visible before gameplay begins.
 
 ## Technical details
 
+### 1. Notification flag — Database
+Add a `notify_on_approve` boolean column (default `false`) to the `community_games` table via migration. When the admin approves a game, a check can be done to send a notification (future enhancement) or the profile page can query for newly-approved games the user created.
+
+### 2. "Notify me" toggle on cooking screen
 **File: `src/components/SuggestGameForm.tsx`**
+- Add state: `notifyMe` (boolean, default `true`)
+- After the game is built (success response from generate-game), update the community game row to set `notify_on_approve = true` if checked — via a simple `supabase.from("community_games").update(...)`.
+- UI: Add a small checkbox row below the progress bar on the building overlay (lines 389-418) with text like "🔔 Notify me on my Profile when it's ready"
+- Also show the same toggle on the post-build success card (lines 421-455).
 
-1. **Replace icon import**: Swap `RefreshCw` for `Sparkles` from lucide-react.
+### 3. Profile notification for approved games
+**File: `src/pages/Profile.tsx`**
+- Query `community_games` where `creator_id = user.id AND status = 'approved' AND notify_on_approve = true`.
+- Show a dismissible banner/toast: "🎮 Your game '{title}' is now live!" with a link to play it.
+- After displaying, update `notify_on_approve = false` so it only shows once.
 
-2. **Add state**: `sparkCount` (number, starts at 0), `sparking` (boolean for loading).
+### 4. Creator credit baked into game
+**File: `src/components/games/CommunityGameRenderer.tsx`**
+- Before loading the game HTML, show a 3-second splash/credit screen: "🎮 {game title}" + "Created by {creatorUsername}" + "Tap to play"
+- Props: add `creatorUsername` and `title` to `CommunityGameRendererProps`
 
-3. **Replace the clear button** (lines 312-319) with a Spark button:
-   - Icon: `Sparkles` with a glow animation when sparking
-   - Disabled when `idea` is empty or `sparking` is true
-   - On click: calls the AI to twist the idea
+**File: `src/pages/GamePage.tsx`**
+- When fetching community game data, also fetch the creator's profile (username, avatar) by joining or doing a second query on `profiles` using `creator_id`.
+- Pass `creatorUsername` to `CommunityGameRenderer`.
 
-4. **On click logic** (`handleSpark`):
-   - If `idea.trim().length < 5`, toast "Write a game idea first"
-   - If `!isPro && sparkCount >= 1`, toast upgrade prompt with link to `/subscribe`
-   - Otherwise: set `sparking = true`, call the Lovable AI gateway (Gemini Flash) via the existing edge function pattern or inline `supabase.functions.invoke` with a short system prompt like:
-     > "You are a game designer. Take this game idea and add ONE fun, surprising twist. Keep the original concept but elevate it. Return ONLY the improved idea text, nothing else."
-   - On success: replace `idea` with the AI response, increment `sparkCount`
-   - On failure: toast error
-
-5. **Edge function**: Create `supabase/functions/spark-idea/index.ts` — a lightweight function that takes `{ idea: string, iteration: number }`, calls Lovable AI with a prompt that considers the iteration count (higher = wilder twists), and returns `{ idea: string }`.
-
-6. **Visual feedback**: While sparking, the Sparkles icon animates with `animate-spin`. After success, brief yellow glow on the textarea border.
-
-7. **Reset**: `sparkCount` resets when the user manually clears or submits the idea.
+### 5. RLS update
+- Add an UPDATE policy on `community_games` for authenticated users: `auth.uid() = creator_id` limited to the `notify_on_approve` column. Since RLS can't restrict columns, the existing "Creators can view own games" SELECT policy is fine, and we'll add a restricted UPDATE policy: `Using: auth.uid() = creator_id`.
 
 ## Files to create/edit
-- `src/components/SuggestGameForm.tsx` — New spark button, state, and handler
-- `supabase/functions/spark-idea/index.ts` — Edge function for AI twist generation
+- **Migration**: Add `notify_on_approve` column + creator UPDATE RLS policy
+- `src/components/SuggestGameForm.tsx` — Notify toggle on cooking + success screens
+- `src/components/games/CommunityGameRenderer.tsx` — Credit splash screen
+- `src/pages/GamePage.tsx` — Fetch creator profile, pass to renderer
+- `src/pages/Profile.tsx` — Approved game notification banner
 
