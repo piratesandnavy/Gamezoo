@@ -21,7 +21,7 @@ serve(async (req) => {
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 
     const wildness = Math.min((iteration || 0) + 1, 5);
-    const systemPrompt = `You are a wildly creative game designer. Take this game idea and add ONE fun, surprising twist that elevates it. Wildness level: ${wildness}/5 (1=subtle polish, 5=absolutely bonkers). Keep the original concept recognizable but make it more exciting. Return ONLY the improved idea text — no quotes, no labels, no explanation. Keep it under 280 characters.`;
+    const systemPrompt = `You are a wildly creative game designer. You MUST change EXACTLY 3 words in the given game idea — you can add up to 3 new words, replace up to 3 existing words, or any combo totaling 3 word changes. No more, no less. Wildness level: ${wildness}/5 (1=subtle polish, 5=absolutely bonkers). Keep everything else identical. Return ONLY the modified idea text — no quotes, no labels, no explanation.`;
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
