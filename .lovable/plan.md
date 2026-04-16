@@ -1,51 +1,61 @@
 
 
-# Add "+18" Adult Content Flag for Games
+# Fix Auth Experience: Branding + Session Persistence
 
-## What it does
-Adds an admin toggle to mark games as "+18" (adult content). The flag appears as a badge in the admin games list, and as a toggle button in the mini admin panel on each game page. On mobile, all admin buttons show icons only (no text labels).
+## Problem 1: Lovable Branding During Google Sign-In
 
-## Technical details
+This is a **configuration change**, not a code change. You need to set up your own Google OAuth credentials:
 
-### 1. Database — New `nsfw_games` table
-Create a table following the exact same pattern as `hidden_games` and `featured_games`:
+1. Go to [Google Cloud Console](https://console.cloud.google.com/) → APIs & Credentials
+2. Create an OAuth 2.0 Client ID (Web application)
+3. Add authorized redirect URL from Lovable Cloud's Auth Settings for Google
+4. Add `gamezoo.app` and `lovable.app` as authorized domains on the consent screen
+5. Copy the Client ID and Secret into Lovable Cloud → Users → Auth Settings → Google
 
-```sql
-CREATE TABLE public.nsfw_games (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  game_id text NOT NULL UNIQUE,
-  flagged_by uuid NOT NULL,
-  flagged_at timestamptz NOT NULL DEFAULT now()
-);
-ALTER TABLE public.nsfw_games ENABLE ROW LEVEL SECURITY;
+This replaces the Lovable-branded consent screen with your own GameZoo branding. Users will see "GameZoo wants to access your Google account" instead of "Lovable".
 
-CREATE POLICY "Admins can manage nsfw games" ON public.nsfw_games
-  FOR ALL TO authenticated
-  USING (has_role(auth.uid(), 'admin')) WITH CHECK (has_role(auth.uid(), 'admin'));
+<lov-actions>
+  <lov-open-backend>Open Cloud Settings</lov-open-backend>
+</lov-actions>
 
-CREATE POLICY "Anyone can view nsfw games list" ON public.nsfw_games
-  FOR SELECT TO authenticated USING (true);
+## Problem 2: Session Persistence — Code Fixes
+
+### Root causes
+- Service worker may cache navigation requests that interfere with OAuth redirects
+- Refresh tokens getting invalidated (seen in auth logs: `refresh_token_not_found`)
+- No proactive token refresh on app visibility change (user returns to tab/app after hours)
+
+### Changes
+
+**File: `vite.config.ts`** — Harden service worker config
+- Add `skipWaiting: true` and `clientsClaim: true` to workbox so stale SWs don't serve old auth state
+- Expand `runtimeCaching` NetworkOnly rule to cover all Supabase API calls (`/rest/v1/`, `/realtime/`, etc.), not just `/auth/v1/`
+
+**File: `src/lib/auth-context.tsx`** — Add visibility-based session refresh
+- Add a `visibilitychange` listener: when the user returns to the app (tab becomes visible), call `supabase.auth.getSession()` to proactively refresh the token before it expires
+- This prevents the "come back after hours and session is dead" scenario
+- Throttle to max once per 5 minutes to avoid unnecessary calls
+
+**File: `src/integrations/supabase/client.ts`** — *Cannot edit (auto-generated)*, but the current config already has `persistSession: true` and `autoRefreshToken: true`, which is correct.
+
+### Technical detail
+
+```text
+User returns to app after 2 hours
+  ↓
+visibilitychange fires (hidden → visible)
+  ↓
+getSession() triggers token refresh
+  ↓
+If refresh_token valid → new access_token, user stays logged in
+If refresh_token expired → onAuthStateChange fires SIGNED_OUT → clean logout
 ```
 
-### 2. Admin Games List — `src/components/admin/GamesTab.tsx`
-- Import `ShieldAlert` icon from lucide-react
-- Add query for `nsfw_games` (same pattern as `hidden_games` / `featured_games`)
-- Add `toggleNsfw` mutation (insert/delete from `nsfw_games`)
-- Add a `ShieldAlert` icon button next to the existing Feature/Hide buttons
-- Show a red "+18" badge on flagged games (like the "HIDDEN" badge)
-- All three buttons are already icon-only at small sizes via the existing pattern
+## Files to edit
+- `vite.config.ts` — Workbox hardening (skipWaiting, clientsClaim, broader NetworkOnly)
+- `src/lib/auth-context.tsx` — Visibility-based proactive session refresh
 
-### 3. Mini Admin Panel — `src/pages/GamePage.tsx`
-- Add `nsfw_games` query and `toggleNsfwMutation` (same pattern as hidden/featured)
-- Pass `isGameNsfw` and `toggleNsfwMutation` to `AdminGameSection`
-- Add a third button with `ShieldAlert` icon, styled in orange/amber for the "+18" state
-- Mobile: update existing Feature and Hide buttons to be icon-only on mobile (hide `<span>` text below `sm`), matching the new +18 button pattern — this is already partially done for the Feature button but not for the Hide button
-
-### 4. Mobile icon-only treatment
-The existing Feature button already hides text on mobile (`hidden sm:inline`). The Hide button currently always shows text. Both the Hide button text and the new +18 button text will use the same `hidden sm:inline` pattern so all three buttons become icon-only on mobile.
-
-## Files to create/edit
-- **Migration**: Create `nsfw_games` table with admin-only RLS
-- `src/components/admin/GamesTab.tsx` — Add +18 toggle button and badge
-- `src/pages/GamePage.tsx` — Add +18 to `AdminGameSection` and queries
+## What you need to do (non-code)
+- Set up your own Google OAuth credentials in Google Cloud Console
+- Enter them in Lovable Cloud → Users → Auth Settings → Google
 
