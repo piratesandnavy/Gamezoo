@@ -22,13 +22,30 @@ export default defineConfig(({ mode }) => ({
         enabled: false, // Strategy 3: Never register SW in dev/preview
       },
       workbox: {
+        skipWaiting: true,
+        clientsClaim: true,
         navigateFallbackDenylist: [/^\/~oauth/],
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
         importScripts: ["/sw-push.js"],
-        // Strategy 3: Never cache Supabase auth endpoints
         runtimeCaching: [
           {
             urlPattern: /\/auth\/v1\//,
+            handler: "NetworkOnly",
+          },
+          {
+            urlPattern: /\/rest\/v1\//,
+            handler: "NetworkOnly",
+          },
+          {
+            urlPattern: /\/realtime\/v1\//,
+            handler: "NetworkOnly",
+          },
+          {
+            urlPattern: /\/storage\/v1\//,
+            handler: "NetworkOnly",
+          },
+          {
+            urlPattern: /\/functions\/v1\//,
             handler: "NetworkOnly",
           },
         ],
