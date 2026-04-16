@@ -34,10 +34,25 @@ export default function PetRedemption({
   const serviceProgress = finePaid ? ((serviceTotal - communityServiceRemaining) / serviceTotal) * 100 : 0;
   const watchWaitTotal = serviceTotal * 2;
 
+  const { data: hiddenIds } = useQuery({
+    queryKey: ["hidden-games-list"],
+    staleTime: 2 * 60 * 1000,
+    queryFn: async () => {
+      const { data } = await supabase.from("hidden_games").select("game_id");
+      return new Set((data ?? []).map((d) => d.game_id));
+    },
+  });
+
+  const playableGames = useMemo(() => {
+    const hidden = hiddenIds ?? new Set<string>();
+    return GAMES.filter((g) => !g.externalUrl && !hidden.has(g.id));
+  }, [hiddenIds]);
+
   const playRandomGame = useCallback(() => {
-    const game = GAMES[Math.floor(Math.random() * GAMES.length)];
+    const pool = playableGames.length > 0 ? playableGames : GAMES;
+    const game = pool[Math.floor(Math.random() * pool.length)];
     navigate(`/game/${game.id}`);
-  }, [navigate]);
+  }, [navigate, playableGames]);
 
   const handlePayFine = useCallback(async () => {
     if (!canAfford) {
