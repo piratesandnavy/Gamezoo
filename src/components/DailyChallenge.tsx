@@ -2,10 +2,12 @@ import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Calendar, Target, CheckCircle, ArrowRight } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import { GAMES } from "@/lib/games-data";
 
-/** Deterministic daily game selection using date as seed */
-function getDailyChallenge() {
+/** Deterministic daily game selection using date as seed, excluding hidden games */
+function getDailyChallenge(hiddenIds: Set<string>) {
   const today = new Date();
   const dateStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   const storageKey = `daily_${dateStr}`;
@@ -16,8 +18,14 @@ function getDailyChallenge() {
     hash = (hash * 31 + dateStr.charCodeAt(i)) | 0;
   }
 
-  // Filter to playable (non-external) games only
-  const playable = GAMES.filter((g) => !g.externalUrl);
+  // Filter to playable (non-external, non-hidden) games only
+  const playable = GAMES.filter((g) => !g.externalUrl && !hiddenIds.has(g.id));
+  if (playable.length === 0) {
+    // Fallback: use all non-external games if everything is hidden
+    const fallback = GAMES.filter((g) => !g.externalUrl);
+    const index = Math.abs(hash) % fallback.length;
+    return { game: fallback[index], target: 50 + (Math.abs(hash >> 4) % 451), dateStr, storageKey, completed: false };
+  }
   const index = Math.abs(hash) % playable.length;
   const game = playable[index];
 
@@ -39,12 +47,25 @@ export function markDailyComplete(storageKey: string) {
   } catch {}
 }
 
-export function getDailyChallengeInfo() {
-  return getDailyChallenge();
+export function getDailyChallengeInfo(hiddenIds?: Set<string>) {
+  return getDailyChallenge(hiddenIds ?? new Set());
+}
+
+function useHiddenGames() {
+  return useQuery({
+    queryKey: ["hidden-games-list"],
+    staleTime: 2 * 60 * 1000,
+    queryFn: async () => {
+      const { data } = await supabase.from("hidden_games").select("game_id");
+      return new Set((data ?? []).map((d) => d.game_id));
+    },
+  });
 }
 
 export default function DailyChallenge() {
-  const { game, target, completed } = useMemo(() => getDailyChallenge(), []);
+  const { data: hiddenIds } = useHiddenGames();
+  const hiddenSet = hiddenIds ?? new Set<string>();
+  const { game, target, completed } = useMemo(() => getDailyChallenge(hiddenSet), [hiddenSet]);
 
   return (
     <motion.div

@@ -304,7 +304,7 @@ export default function GamePage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const isDaily = searchParams.get("daily") === "true";
-  const dailyInfo = useMemo(() => isDaily ? getDailyChallengeInfo() : null, [isDaily]);
+  const dailyInfo = useMemo(() => isDaily ? getDailyChallengeInfo() : null, [isDaily]); // hidden filter applied at selection time in DailyChallenge component
   const openChallenge = location.state?.openChallenge === true;
   const { user, isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
