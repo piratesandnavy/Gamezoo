@@ -201,6 +201,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => subscription.unsubscribe();
   }, []);
 
+  // Proactive session refresh when user returns to the app (tab/PWA)
+  const lastRefreshRef = useRef(0);
+  useEffect(() => {
+    const THROTTLE_MS = 5 * 60 * 1000; // 5 minutes
+    const handleVisibilityChange = () => {
+      if (document.visibilityState !== "visible") return;
+      const now = Date.now();
+      if (now - lastRefreshRef.current < THROTTLE_MS) return;
+      lastRefreshRef.current = now;
+      supabase.auth.getSession(); // triggers token refresh → onAuthStateChange handles result
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
+  }, []);
+
   const login = async (email: string, password: string): Promise<string | null> => {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     return error ? error.message : null;
