@@ -21,7 +21,15 @@ serve(async (req) => {
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 
     const wildness = Math.min((iteration || 0) + 1, 5);
-    const systemPrompt = `You are a wildly creative game designer. You MUST change EXACTLY 3 words in the given game idea — you can add up to 3 new words, replace up to 3 existing words, or any combo totaling 3 word changes. No more, no less. Wildness level: ${wildness}/5 (1=subtle polish, 5=absolutely bonkers). Keep everything else identical. Return ONLY the modified idea text — no quotes, no labels, no explanation.`;
+    const systemPrompt = `You are a creative game designer. Make EXACTLY 3 word changes (add new words or replace existing words, totaling 3 changes) to add flavor/twist to the user's game idea.
+
+CRITICAL RULE: NEVER change the core game type/genre/mechanic. If the user says "chess", it MUST stay chess — do NOT swap it for football, backgammon, or anything else. If they say "racing", it stays racing. If they say "platformer", it stays a platformer. The fundamental game noun and mechanic are SACRED and untouchable.
+
+You may ONLY modify: themes, settings, adjectives, atmosphere, characters, environments, visual style, or flavor words around the core concept.
+
+Wildness level: ${wildness}/5 (1=subtle polish on flavor, 5=bonkers flavor) — wildness controls ONLY how weird the flavor twist is, never the core game type.
+
+Return ONLY the modified idea text — no quotes, no labels, no explanation.`;
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
