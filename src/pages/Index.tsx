@@ -10,6 +10,10 @@ import BugReportForm from "@/components/BugReportForm";
 import DailyChallenge from "@/components/DailyChallenge";
 import { useTypewriterPhrases } from "@/hooks/use-typewriter";
 
+import { Textarea } from "@/components/ui/textarea";
+import { Progress } from "@/components/ui/progress";
+import ChallengeButton from "@/components/ChallengeButton";
+import { toast } from "sonner";
 import {
   Gamepad2,
   Sparkles,
@@ -17,6 +21,7 @@ import {
   TrendingUp,
   Toilet,
   Sword,
+  Loader2,
   Shield,
   Trophy,
   Target,
@@ -252,10 +257,208 @@ function HeroSubtitle() {
   );
 }
 
+const BUILDING_MESSAGES = [
+  "Laying out pixels…",
+  "Adding power-ups…",
+  "Teaching enemies to fight…",
+  "Wiring up the controls…",
+  "Polishing the fun…",
+  "Almost there…",
+];
+
+function HeroAIBuilderSlide() {
+  const { user, isAuthenticated } = useAuth();
+  const [idea, setIdea] = useState("");
+  const [building, setBuilding] = useState(false);
+  const [builtGame, setBuiltGame] = useState<any>(null);
+  const [loadingMsgIdx, setLoadingMsgIdx] = useState(0);
+
+  const isPro = user?.subscriptionTier === "pro" || user?.subscriptionTier === "ultra";
+
+  useEffect(() => {
+    if (!building) return;
+    setLoadingMsgIdx(0);
+    const interval = setInterval(() => {
+      setLoadingMsgIdx((prev) => (prev + 1) % BUILDING_MESSAGES.length);
+    }, 2500);
+    return () => clearInterval(interval);
+  }, [building]);
+
+  const handleBuild = async () => {
+    if (!isAuthenticated) {
+      toast("Sign in to build games ✨", {
+        action: { label: "Sign in", onClick: () => { window.location.href = "/login"; } },
+      });
+      return;
+    }
+    if (!isPro) {
+      toast("Upgrade to Pro to build games ✨", {
+        action: { label: "Upgrade", onClick: () => { window.location.href = "/subscribe"; } },
+      });
+      return;
+    }
+    if (!idea.trim() || idea.trim().length < 10) {
+      toast.error("Describe your game in at least 10 characters");
+      return;
+    }
+    setBuilding(true);
+    setBuiltGame(null);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const res = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-game`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${session?.access_token}`,
+            apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          },
+          body: JSON.stringify({ prompt: idea.trim() }),
+        }
+      );
+      const result = await res.json();
+      if (!res.ok) {
+        toast.error(result.error || "Failed to generate game");
+      } else {
+        setBuiltGame(result.game);
+        toast.success("Game generated! Submitted for review.");
+      }
+    } catch {
+      toast.error("Something went wrong. Try again!");
+    } finally {
+      setBuilding(false);
+    }
+  };
+
+  const reset = () => {
+    setBuiltGame(null);
+    setIdea("");
+  };
+
+  return (
+    <div className="w-full shrink-0 snap-start px-2">
+      <div className="relative mx-auto w-full max-w-md min-h-[420px] rounded-2xl gradient-card neon-border p-6 overflow-hidden">
+        {/* Layer 1: Input (base) */}
+        <div className="space-y-4">
+          <div className="flex items-center justify-center gap-2">
+            <Wand2 className="h-5 w-5 text-primary" />
+            <h3 className="font-display text-lg font-black tracking-wider text-foreground">
+              BUILD IT YOURSELF
+            </h3>
+            <Sparkles className="h-5 w-5 text-neon-yellow" />
+          </div>
+          <p className="text-xs text-muted-foreground text-center">
+            Tell our AI what to make. Playable in seconds.
+          </p>
+          <Textarea
+            placeholder="A neon snake in space that…"
+            value={idea}
+            onChange={(e) => setIdea(e.target.value)}
+            maxLength={1000}
+            rows={4}
+            className="bg-muted/50 border-border font-body resize-none text-sm"
+            disabled={building}
+          />
+          <Button
+            onClick={handleBuild}
+            disabled={building}
+            className="w-full font-display text-xs tracking-wider bg-gradient-to-r from-primary via-secondary to-primary text-primary-foreground hover:opacity-90"
+          >
+            <Wand2 className="h-4 w-4 mr-2" />
+            BUILD
+            {!isPro && (
+              <span className="ml-2 inline-flex items-center gap-0.5 rounded-full bg-background/20 px-1.5 py-0.5 text-[9px]">
+                <Crown className="h-2.5 w-2.5" /> PRO
+              </span>
+            )}
+          </Button>
+        </div>
+
+        {/* Layer 2: Cooking overlay */}
+        <AnimatePresence>
+          {building && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="absolute inset-0 flex flex-col items-center justify-center gap-4 rounded-2xl bg-background/95 backdrop-blur-sm p-6 z-10"
+            >
+              <motion.div animate={{ rotate: 360 }} transition={{ duration: 2, repeat: Infinity, ease: "linear" }}>
+                <Wand2 className="h-10 w-10 text-primary" />
+              </motion.div>
+              <p className="font-display text-sm tracking-wider text-foreground">WE ARE COOKING...</p>
+              <Progress value={undefined} className="h-2 w-full max-w-[240px] [&>div]:animate-pulse [&>div]:bg-primary" />
+              <AnimatePresence mode="wait">
+                <motion.p
+                  key={loadingMsgIdx}
+                  initial={{ opacity: 0, y: 5 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -5 }}
+                  transition={{ duration: 0.3 }}
+                  className="text-center text-xs text-muted-foreground"
+                >
+                  {BUILDING_MESSAGES[loadingMsgIdx]}
+                </motion.p>
+              </AnimatePresence>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Layer 3: Built game preview */}
+        <AnimatePresence>
+          {builtGame && !building && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="absolute inset-0 flex flex-col gap-2 rounded-2xl bg-background/95 backdrop-blur-sm p-4 z-20"
+            >
+              <div className="flex items-center gap-2">
+                <span className="text-xl">{builtGame.emoji}</span>
+                <div className="flex-1 min-w-0">
+                  <p className="font-display text-xs tracking-wider text-foreground truncate">{builtGame.title}</p>
+                  <p className="text-[10px] text-muted-foreground truncate">{builtGame.description}</p>
+                </div>
+                <button
+                  onClick={reset}
+                  className="text-muted-foreground hover:text-foreground"
+                  aria-label="Close preview"
+                >
+                  <XIcon className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="flex-1 rounded-lg overflow-hidden border border-border/30 min-h-[200px]">
+                <iframe
+                  srcDoc={builtGame.html_code}
+                  sandbox="allow-scripts"
+                  className="w-full h-full border-0"
+                  title={`Preview: ${builtGame.title}`}
+                />
+              </div>
+              <p className="text-[10px] text-muted-foreground text-center">
+                ✅ Submitted for review!
+              </p>
+              <div className="flex justify-center">
+                <ChallengeButton
+                  gameId={`community-${builtGame.id}`}
+                  gameTitle={builtGame.title}
+                  compact
+                />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+
 function HeroCarousel({ isAuthenticated }: { isAuthenticated: boolean }) {
   const scrollRef = useRef<HTMLDivElement>(null);
-  const [activeSlide, setActiveSlide] = useState(0);
-  const isPaused = useRef(false);
+  const [activeSlide, setActiveSlide] = useState(0); // logical index 0..realCount-1
+  const isAdjusting = useRef(false);
+  const scrollIdleTimer = useRef<number | null>(null);
 
   // Fetch featured games
   const { data: featuredGames } = useQuery({
@@ -271,45 +474,91 @@ function HeroCarousel({ isAuthenticated }: { isAuthenticated: boolean }) {
     },
   });
 
-  const totalSlides = 1 + (featuredGames?.length ?? 0);
+  // Logical slide list: hero, ...featured, ai-builder
+  const logicalSlides = useMemo(() => {
+    const list: Array<{ key: string; type: "hero" | "game" | "ai"; game?: typeof GAMES[number] }> = [
+      { key: "hero", type: "hero" },
+    ];
+    (featuredGames ?? []).forEach((g) => list.push({ key: `game-${g.id}`, type: "game", game: g }));
+    list.push({ key: "ai-builder", type: "ai" });
+    return list;
+  }, [featuredGames]);
 
-  const scrollToSlide = useCallback((index: number) => {
+  const realCount = logicalSlides.length;
+
+  const scrollToLogical = useCallback((logicalIdx: number) => {
     const el = scrollRef.current;
     if (!el) return;
     const slideWidth = el.children[0]?.clientWidth ?? el.clientWidth;
-    el.scrollTo({ left: slideWidth * index, behavior: "smooth" });
+    el.scrollTo({ left: slideWidth * (logicalIdx + 1), behavior: "smooth" });
   }, []);
+
+  // Initialize scroll position to first real slide (index 1, after the leading clone)
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || realCount <= 1) return;
+    const slideWidth = el.children[0]?.clientWidth ?? el.clientWidth;
+    if (slideWidth > 0 && el.scrollLeft === 0) {
+      isAdjusting.current = true;
+      el.scrollLeft = slideWidth;
+      requestAnimationFrame(() => { isAdjusting.current = false; });
+    }
+  }, [realCount]);
 
   useEffect(() => {
     const el = scrollRef.current;
-    if (!el) return;
+    if (!el || realCount <= 1) return;
+
     const handler = () => {
       const slideWidth = el.children[0]?.clientWidth ?? el.clientWidth;
-      if (slideWidth > 0) {
-        setActiveSlide(Math.round(el.scrollLeft / slideWidth));
-      }
+      if (slideWidth <= 0) return;
+
+      const rawIdx = Math.round(el.scrollLeft / slideWidth);
+      let logical = rawIdx - 1;
+      if (logical < 0) logical = realCount - 1;
+      if (logical >= realCount) logical = 0;
+      setActiveSlide(logical);
+
+      if (isAdjusting.current) return;
+
+      if (scrollIdleTimer.current) window.clearTimeout(scrollIdleTimer.current);
+      scrollIdleTimer.current = window.setTimeout(() => {
+        const currentSlideWidth = el.children[0]?.clientWidth ?? el.clientWidth;
+        const currentRaw = Math.round(el.scrollLeft / currentSlideWidth);
+        if (currentRaw === 0) {
+          isAdjusting.current = true;
+          el.style.scrollBehavior = "auto";
+          el.scrollLeft = currentSlideWidth * realCount;
+          requestAnimationFrame(() => {
+            el.style.scrollBehavior = "smooth";
+            isAdjusting.current = false;
+          });
+        } else if (currentRaw === realCount + 1) {
+          isAdjusting.current = true;
+          el.style.scrollBehavior = "auto";
+          el.scrollLeft = currentSlideWidth;
+          requestAnimationFrame(() => {
+            el.style.scrollBehavior = "smooth";
+            isAdjusting.current = false;
+          });
+        }
+      }, 140);
     };
+
     el.addEventListener("scroll", handler, { passive: true });
-    return () => el.removeEventListener("scroll", handler);
-  }, []);
+    return () => {
+      el.removeEventListener("scroll", handler);
+      if (scrollIdleTimer.current) window.clearTimeout(scrollIdleTimer.current);
+    };
+  }, [realCount]);
 
-  // Auto-rotate removed — manual swipe only
-
-  return (
-    <div className="relative">
-      <div
-        ref={scrollRef}
-        className="flex overflow-x-auto overflow-y-hidden snap-x snap-mandatory scrollbar-hide gap-0"
-        style={{ scrollBehavior: "smooth" }}
-      >
-        {/* Slide 1: Hero */}
-        <div className="w-full shrink-0 snap-start text-center space-y-6 px-2">
+  const renderSlide = (slide: typeof logicalSlides[number], keySuffix: string) => {
+    if (slide.type === "hero") {
+      return (
+        <div key={`hero-${keySuffix}`} className="w-full shrink-0 snap-start text-center space-y-6 px-2">
           <BannerPill />
-
           <GlitchHero />
-
           <HeroSubtitle />
-
           {!isAuthenticated && (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -337,58 +586,87 @@ function HeroCarousel({ isAuthenticated }: { isAuthenticated: boolean }) {
             </motion.div>
           )}
         </div>
+      );
+    }
+    if (slide.type === "game" && slide.game) {
+      const game = slide.game;
+      return (
+        <div key={`${slide.key}-${keySuffix}`} className="w-full shrink-0 snap-start flex items-center justify-center px-4">
+          <Link
+            to={`/game/${game.id}`}
+            state={{ autoStart: true }}
+            className="w-full max-w-sm md:max-w-xl rounded-2xl gradient-card neon-border p-8 md:p-11 text-center space-y-4 md:space-y-5 hover:scale-[0.98] transition-transform"
+          >
+            {game.heroImage ? (
+              <img
+                src={game.heroImage}
+                alt={game.title}
+                className="h-24 md:h-32 w-auto object-contain drop-shadow-lg mx-auto"
+              />
+            ) : (
+              <span className="text-7xl md:text-8xl block">{game.emoji}</span>
+            )}
+            <div className="space-y-2 md:space-y-2.5">
+              <span className="rounded-full bg-primary/10 px-3 py-1 text-[10px] md:text-[11px] font-display tracking-widest text-primary">
+                ⭐ FEATURED
+              </span>
+              <h3 className="font-display text-2xl md:text-3xl font-black tracking-wide text-foreground">
+                {game.title}
+              </h3>
+              <p className="text-sm md:text-[15px] text-muted-foreground line-clamp-2">{game.description}</p>
+            </div>
+            <div className="inline-flex items-center gap-2 rounded-full bg-neon-green/10 border border-neon-green/30 px-6 md:px-7 py-2 md:py-2.5 font-display text-sm md:text-[15px] tracking-wider text-neon-green">
+              <Gamepad2 className="h-4 w-4 md:h-[18px] md:w-[18px]" /> PLAY NOW
+            </div>
+          </Link>
+        </div>
+      );
+    }
+    return <HeroAIBuilderSlide key={`ai-${keySuffix}`} />;
+  };
 
-        {/* Featured game slides — 2x size on desktop */}
-        {featuredGames?.map((game) => (
-          <div key={game.id} className="w-full shrink-0 snap-start flex items-center justify-center px-4">
-            <Link
-              to={`/game/${game.id}`}
-              state={{ autoStart: true }}
-              className="w-full max-w-sm md:max-w-xl rounded-2xl gradient-card neon-border p-8 md:p-11 text-center space-y-4 md:space-y-5 hover:scale-[0.98] transition-transform"
-            >
-              {game.heroImage ? (
-                <img
-                  src={game.heroImage}
-                  alt={game.title}
-                  className="h-24 md:h-32 w-auto object-contain drop-shadow-lg mx-auto"
-                />
-              ) : (
-                <span className="text-7xl md:text-8xl block">{game.emoji}</span>
-              )}
-              <div className="space-y-2 md:space-y-2.5">
-                <span className="rounded-full bg-primary/10 px-3 py-1 text-[10px] md:text-[11px] font-display tracking-widest text-primary">
-                  ⭐ FEATURED
-                </span>
-                <h3 className="font-display text-2xl md:text-3xl font-black tracking-wide text-foreground">
-                  {game.title}
-                </h3>
-                <p className="text-sm md:text-[15px] text-muted-foreground line-clamp-2">{game.description}</p>
-              </div>
-              <div className="inline-flex items-center gap-2 rounded-full bg-neon-green/10 border border-neon-green/30 px-6 md:px-7 py-2 md:py-2.5 font-display text-sm md:text-[15px] tracking-wider text-neon-green">
-                <Gamepad2 className="h-4 w-4 md:h-[18px] md:w-[18px]" /> PLAY NOW
-              </div>
-            </Link>
-          </div>
-        ))}
+  if (realCount <= 1) {
+    return (
+      <div className="relative">
+        <div className="flex overflow-x-auto overflow-y-hidden snap-x snap-mandatory scrollbar-hide gap-0">
+          {logicalSlides.map((s) => renderSlide(s, "single"))}
+        </div>
+      </div>
+    );
+  }
+
+  const lastSlide = logicalSlides[realCount - 1];
+  const firstSlide = logicalSlides[0];
+
+  return (
+    <div className="relative">
+      <div
+        ref={scrollRef}
+        className="flex overflow-x-auto overflow-y-hidden snap-x snap-mandatory scrollbar-hide gap-0"
+        style={{ scrollBehavior: "smooth" }}
+      >
+        {/* Leading clone of last real slide */}
+        {renderSlide(lastSlide, "clone-lead")}
+        {/* Real slides */}
+        {logicalSlides.map((s) => renderSlide(s, "real"))}
+        {/* Trailing clone of first real slide */}
+        {renderSlide(firstSlide, "clone-trail")}
       </div>
 
-      {/* Scroll indicator dots */}
-      {totalSlides > 1 && (
-        <div className="flex justify-center gap-1.5 pt-3">
-          {Array.from({ length: totalSlides }).map((_, i) => (
-            <button
-              key={i}
-              onClick={() => scrollToSlide(i)}
-              className={`h-1.5 rounded-full transition-all duration-300 ${
-                i === activeSlide
-                  ? "w-5 bg-primary"
-                  : "w-1.5 bg-muted-foreground/30 hover:bg-muted-foreground/50"
-              }`}
-              aria-label={`Go to slide ${i + 1}`}
-            />
-          ))}
-        </div>
-      )}
+      <div className="flex justify-center gap-1.5 pt-3">
+        {Array.from({ length: realCount }).map((_, i) => (
+          <button
+            key={i}
+            onClick={() => scrollToLogical(i)}
+            className={`h-1.5 rounded-full transition-all duration-300 ${
+              i === activeSlide
+                ? "w-5 bg-primary"
+                : "w-1.5 bg-muted-foreground/30 hover:bg-muted-foreground/50"
+            }`}
+            aria-label={`Go to slide ${i + 1}`}
+          />
+        ))}
+      </div>
     </div>
   );
 }
