@@ -10,6 +10,10 @@ import BugReportForm from "@/components/BugReportForm";
 import DailyChallenge from "@/components/DailyChallenge";
 import { useTypewriterPhrases } from "@/hooks/use-typewriter";
 
+import { Textarea } from "@/components/ui/textarea";
+import { Progress } from "@/components/ui/progress";
+import ChallengeButton from "@/components/ChallengeButton";
+import { toast } from "sonner";
 import {
   Gamepad2,
   Sparkles,
@@ -17,6 +21,7 @@ import {
   TrendingUp,
   Toilet,
   Sword,
+  Loader2,
   Shield,
   Trophy,
   Target,
