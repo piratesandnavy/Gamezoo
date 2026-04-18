@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 
 const VIP_PHRASES = [
   "The VIP Club is an exclusive experience for Ultra subscribers. Daily spins, legendary collectibles, and Ultra-only games await.",
@@ -11,11 +11,17 @@ export function useTypewriter(speed = 40, pause = 2000) {
 }
 
 export function useTypewriterPhrases(phrases: string[], speed = 40, pause = 2000) {
+  // Stabilize phrases by their content so callers can pass an inline array
+  // without retriggering the effect every render (which would reset the typewriter).
+  const phrasesKey = phrases.join("\u0001");
+  const stablePhrases = useMemo(() => phrases, [phrasesKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const [display, setDisplay] = useState("");
   const [phraseIndex, setPhraseIndex] = useState(0);
 
   useEffect(() => {
-    const phrase = phrases[phraseIndex];
+    const phrase = stablePhrases[phraseIndex];
+    if (!phrase) return;
     let charIndex = 0;
     let deleting = false;
     let timeout: ReturnType<typeof setTimeout>;
@@ -34,7 +40,7 @@ export function useTypewriterPhrases(phrases: string[], speed = 40, pause = 2000
         setDisplay(phrase.slice(0, charIndex));
         if (charIndex === 0) {
           deleting = false;
-          setPhraseIndex((prev) => (prev + 1) % phrases.length);
+          setPhraseIndex((prev) => (prev + 1) % stablePhrases.length);
           return;
         }
         timeout = setTimeout(tick, speed / 2);
@@ -43,7 +49,7 @@ export function useTypewriterPhrases(phrases: string[], speed = 40, pause = 2000
 
     tick();
     return () => clearTimeout(timeout);
-  }, [phraseIndex, speed, pause, phrases]);
+  }, [phraseIndex, speed, pause, stablePhrases]);
 
   return display;
 }
