@@ -450,10 +450,11 @@ function HeroAIBuilderSlide() {
       <div className="relative mx-auto w-full max-w-md min-h-[420px] rounded-xl gradient-card neon-border p-6 overflow-hidden">
         {/* Layer 1: Input form (matches SuggestGameForm) */}
         <div className="space-y-4">
-          <div className="flex items-center gap-3">
-            <Lightbulb className="h-5 w-5 text-neon-yellow" />
+          <div className="flex items-center gap-3 min-h-[28px]">
+            <Lightbulb className="h-5 w-5 text-neon-yellow shrink-0" />
             <h2 className="font-display text-base font-bold tracking-wide text-foreground">
-              GOT AN IDEA?
+              {useTypewriterPhrases(["Got an idea?", "Challenge Your Friends with Games You Invent!"], 45, 2200)}
+              <span className="ml-0.5 inline-block w-[2px] h-4 bg-neon-yellow align-middle animate-pulse" />
             </h2>
           </div>
 
@@ -494,12 +495,12 @@ function HeroAIBuilderSlide() {
 
             <div className="relative">
               <Textarea
-                placeholder="Describe your game idea… tap the mic to dictate!"
+                placeholder="Describe your game idea… tap the mic to dictate! Hit the CRAZY button to take your idea to next level!"
                 value={idea}
                 onChange={(e) => setIdea(e.target.value)}
                 maxLength={2000}
-                rows={3}
-                className={`bg-muted/50 border-border font-body pr-12 resize-none text-sm transition-shadow duration-700 ${
+                rows={6}
+                className={`bg-muted/50 border-border font-body pr-12 resize-none text-sm min-h-[140px] transition-shadow duration-700 ${
                   sparkGlow ? "shadow-[0_0_15px_hsl(45,100%,50%,0.4)] border-yellow-500/50" : ""
                 }`}
                 disabled={building}
@@ -533,11 +534,11 @@ function HeroAIBuilderSlide() {
               </button>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-2">
+            <div className="flex flex-col gap-2">
               <Button
                 type="submit"
                 disabled={submitting || building}
-                className="flex-1 font-display text-xs tracking-wider bg-gradient-to-r from-yellow-500 via-amber-400 to-yellow-500 text-background hover:from-yellow-400 hover:via-amber-300 hover:to-yellow-400 shadow-[0_0_20px_hsl(45,100%,50%,0.3)] hover:shadow-[0_0_30px_hsl(45,100%,50%,0.5)]"
+                className="w-full font-display text-xs tracking-wider bg-gradient-to-r from-yellow-500 via-amber-400 to-yellow-500 text-background hover:from-yellow-400 hover:via-amber-300 hover:to-yellow-400 shadow-[0_0_20px_hsl(45,100%,50%,0.3)] hover:shadow-[0_0_30px_hsl(45,100%,50%,0.5)]"
               >
                 {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Send className="h-4 w-4 mr-2" />}
                 SUBMIT IDEA
@@ -547,7 +548,7 @@ function HeroAIBuilderSlide() {
                 type="button"
                 onClick={handleBuild}
                 disabled={submitting || building}
-                className="flex-1 font-display text-xs tracking-wider bg-gradient-to-r from-primary via-secondary to-primary text-primary-foreground hover:opacity-90"
+                className="w-full font-display text-xs tracking-wider bg-gradient-to-r from-primary via-secondary to-primary text-primary-foreground hover:opacity-90"
               >
                 <Wand2 className="h-4 w-4 mr-2" />
                 BUILD IT YOURSELF{isAuthenticated ? " ✨" : ""}
