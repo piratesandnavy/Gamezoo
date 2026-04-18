@@ -270,11 +270,19 @@ const BUILDING_MESSAGES = [
 ];
 
 function HeroAIBuilderSlide() {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, refreshProfile } = useAuth();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [idea, setIdea] = useState("");
   const [building, setBuilding] = useState(false);
   const [builtGame, setBuiltGame] = useState<any>(null);
   const [loadingMsgIdx, setLoadingMsgIdx] = useState(0);
+  const [submitting, setSubmitting] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [sparkCount, setSparkCount] = useState(0);
+  const [sparking, setSparking] = useState(false);
+  const [sparkGlow, setSparkGlow] = useState(false);
+  const recognitionRef = useRef<any>(null);
 
   const isPro = user?.subscriptionTier === "pro" || user?.subscriptionTier === "ultra";
 
@@ -286,6 +294,104 @@ function HeroAIBuilderSlide() {
     }, 2500);
     return () => clearInterval(interval);
   }, [building]);
+
+  const supportsSpeech =
+    typeof window !== "undefined" &&
+    ("SpeechRecognition" in window || "webkitSpeechRecognition" in window);
+
+  const toggleDictation = () => {
+    if (listening) {
+      recognitionRef.current?.stop();
+      setListening(false);
+      return;
+    }
+    const SpeechRecognition =
+      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = "en-US";
+    recognition.onresult = (event: any) => {
+      let transcript = "";
+      for (let i = 0; i < event.results.length; i++) {
+        transcript += event.results[i][0].transcript;
+      }
+      setIdea(transcript);
+    };
+    recognition.onerror = () => {
+      setListening(false);
+      toast.error("Microphone access denied or not available");
+    };
+    recognition.onend = () => setListening(false);
+    recognition.start();
+    recognitionRef.current = recognition;
+    setListening(true);
+  };
+
+  const handleSpark = async () => {
+    if (idea.trim().length < 5) {
+      toast("Write a game idea first ✏️");
+      return;
+    }
+    if (!isPro && sparkCount >= 1) {
+      toast("Upgrade to Pro for unlimited Sparks ✨", {
+        action: { label: "Upgrade", onClick: () => { window.location.href = "/subscribe"; } },
+      });
+      return;
+    }
+    setSparking(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("spark-idea", {
+        body: { idea: idea.trim(), iteration: sparkCount },
+      });
+      if (error) throw error;
+      if (data?.idea) {
+        setIdea(data.idea);
+        setSparkCount((prev) => prev + 1);
+        setSparkGlow(true);
+        setTimeout(() => setSparkGlow(false), 1200);
+      }
+    } catch {
+      toast.error("Spark failed — try again!");
+    } finally {
+      setSparking(false);
+    }
+  };
+
+  const handleSubmitIdea = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const submitName = isAuthenticated ? (user?.username || "Anonymous") : name.trim();
+    const submitEmail = isAuthenticated ? (user?.email || "no-email") : email.trim();
+    if (!isAuthenticated && (!name.trim() || !email.trim())) {
+      toast.error("Please fill in all fields");
+      return;
+    }
+    if (!idea.trim()) {
+      toast.error("Please fill in all fields");
+      return;
+    }
+    if (!isAuthenticated) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email.trim())) {
+        toast.error("Please enter a valid email address");
+        return;
+      }
+    }
+    setSubmitting(true);
+    const { error } = await supabase.from("game_suggestions").insert({
+      name: submitName.slice(0, 100),
+      email: submitEmail.slice(0, 255),
+      idea: idea.trim().slice(0, 2000),
+    });
+    setSubmitting(false);
+    if (error) {
+      toast.error("Something went wrong. Try again!");
+    } else {
+      toast.success("Idea received! 🎉");
+      setIdea("");
+      setSparkCount(0);
+    }
+  };
 
   const handleBuild = async () => {
     if (!isAuthenticated) {
@@ -341,41 +447,118 @@ function HeroAIBuilderSlide() {
 
   return (
     <div className="w-full shrink-0 snap-start px-2">
-      <div className="relative mx-auto w-full max-w-md min-h-[420px] rounded-2xl gradient-card neon-border p-6 overflow-hidden">
-        {/* Layer 1: Input (base) */}
+      <div className="relative mx-auto w-full max-w-md min-h-[420px] rounded-xl gradient-card neon-border p-6 overflow-hidden">
+        {/* Layer 1: Input form (matches SuggestGameForm) */}
         <div className="space-y-4">
-          <div className="flex items-center justify-center gap-2">
-            <Wand2 className="h-5 w-5 text-primary" />
-            <h3 className="font-display text-lg font-black tracking-wider text-foreground">
-              BUILD IT YOURSELF
-            </h3>
-            <Sparkles className="h-5 w-5 text-neon-yellow" />
+          <div className="flex items-center gap-3">
+            <Lightbulb className="h-5 w-5 text-neon-yellow" />
+            <h2 className="font-display text-base font-bold tracking-wide text-foreground">
+              GOT AN IDEA?
+            </h2>
           </div>
-          <p className="text-xs text-muted-foreground text-center">
-            Tell our AI what to make. Playable in seconds.
-          </p>
-          <Textarea
-            placeholder="A neon snake in space that…"
-            value={idea}
-            onChange={(e) => setIdea(e.target.value)}
-            maxLength={1000}
-            rows={4}
-            className="bg-muted/50 border-border font-body resize-none text-sm"
-            disabled={building}
-          />
-          <Button
-            onClick={handleBuild}
-            disabled={building}
-            className="w-full font-display text-xs tracking-wider bg-gradient-to-r from-primary via-secondary to-primary text-primary-foreground hover:opacity-90"
-          >
-            <Wand2 className="h-4 w-4 mr-2" />
-            BUILD
-            {!isPro && (
-              <span className="ml-2 inline-flex items-center gap-0.5 rounded-full bg-background/20 px-1.5 py-0.5 text-[9px]">
-                <Crown className="h-2.5 w-2.5" /> PRO
-              </span>
+
+          <form onSubmit={handleSubmitIdea} className="space-y-3">
+            {isAuthenticated ? (
+              <div className="flex items-center gap-3 py-1">
+                <Avatar className="h-7 w-7 border border-primary/30">
+                  <AvatarImage src={user?.avatarUrl || undefined} />
+                  <AvatarFallback className="text-xs font-bold">
+                    {(user?.username || "?")[0].toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                <span className="text-xs text-muted-foreground">
+                  as <span className="font-medium text-foreground">{user?.username || "User"}</span>
+                </span>
+              </div>
+            ) : (
+              <div className="grid gap-2 sm:grid-cols-2">
+                <Input
+                  placeholder="Your name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  maxLength={100}
+                  className="bg-muted/50 border-border font-body h-9 text-sm"
+                  disabled={building}
+                />
+                <Input
+                  type="email"
+                  placeholder="Your email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  maxLength={255}
+                  className="bg-muted/50 border-border font-body h-9 text-sm"
+                  disabled={building}
+                />
+              </div>
             )}
-          </Button>
+
+            <div className="relative">
+              <Textarea
+                placeholder="Describe your game idea… tap the mic to dictate!"
+                value={idea}
+                onChange={(e) => setIdea(e.target.value)}
+                maxLength={2000}
+                rows={3}
+                className={`bg-muted/50 border-border font-body pr-12 resize-none text-sm transition-shadow duration-700 ${
+                  sparkGlow ? "shadow-[0_0_15px_hsl(45,100%,50%,0.4)] border-yellow-500/50" : ""
+                }`}
+                disabled={building}
+              />
+              {supportsSpeech && (
+                <button
+                  type="button"
+                  onClick={toggleDictation}
+                  className={`absolute right-3 top-3 rounded-full p-1.5 transition-colors ${
+                    listening
+                      ? "bg-destructive/20 text-destructive animate-pulse"
+                      : "bg-muted text-muted-foreground hover:text-foreground"
+                  }`}
+                  title={listening ? "Stop dictation" : "Start dictation"}
+                >
+                  {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleSpark}
+                disabled={sparking || !idea.trim()}
+                className={`absolute right-3 bottom-3 rounded-full p-1.5 transition-all ${
+                  sparking
+                    ? "text-yellow-400 animate-spin"
+                    : "bg-muted text-yellow-500 hover:text-yellow-300 hover:bg-yellow-500/10"
+                } disabled:opacity-30`}
+                title="✨ Spark — AI twist injection"
+              >
+                <Sparkles className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2">
+              <Button
+                type="submit"
+                disabled={submitting || building}
+                className="flex-1 font-display text-xs tracking-wider bg-gradient-to-r from-yellow-500 via-amber-400 to-yellow-500 text-background hover:from-yellow-400 hover:via-amber-300 hover:to-yellow-400 shadow-[0_0_20px_hsl(45,100%,50%,0.3)] hover:shadow-[0_0_30px_hsl(45,100%,50%,0.5)]"
+              >
+                {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Send className="h-4 w-4 mr-2" />}
+                SUBMIT IDEA
+              </Button>
+
+              <Button
+                type="button"
+                onClick={handleBuild}
+                disabled={submitting || building}
+                className="flex-1 font-display text-xs tracking-wider bg-gradient-to-r from-primary via-secondary to-primary text-primary-foreground hover:opacity-90"
+              >
+                <Wand2 className="h-4 w-4 mr-2" />
+                BUILD IT YOURSELF{isAuthenticated ? " ✨" : ""}
+                {!isPro && (
+                  <span className="ml-1 inline-flex items-center gap-0.5 rounded-full bg-background/20 px-1.5 py-0.5 text-[9px]">
+                    <Crown className="h-2.5 w-2.5" /> PRO
+                  </span>
+                )}
+              </Button>
+            </div>
+          </form>
         </div>
 
         {/* Layer 2: Cooking overlay */}
@@ -385,7 +568,7 @@ function HeroAIBuilderSlide() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="absolute inset-0 flex flex-col items-center justify-center gap-4 rounded-2xl bg-background/95 backdrop-blur-sm p-6 z-10"
+              className="absolute inset-0 flex flex-col items-center justify-center gap-4 rounded-xl bg-background/95 backdrop-blur-sm p-6 z-10"
             >
               <motion.div animate={{ rotate: 360 }} transition={{ duration: 2, repeat: Infinity, ease: "linear" }}>
                 <Wand2 className="h-10 w-10 text-primary" />
@@ -415,7 +598,7 @@ function HeroAIBuilderSlide() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="absolute inset-0 flex flex-col gap-2 rounded-2xl bg-background/95 backdrop-blur-sm p-4 z-20"
+              className="absolute inset-0 flex flex-col gap-2 rounded-xl bg-background/95 backdrop-blur-sm p-4 z-20"
             >
               <div className="flex items-center gap-2">
                 <span className="text-xl">{builtGame.emoji}</span>
