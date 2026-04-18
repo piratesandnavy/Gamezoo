@@ -1,33 +1,32 @@
 
-User wants the hero AI Builder slide to use the **exact same form UI** as `SuggestGameForm` (not the simplified version), just with less description text. The 3-layer stacking (input → cooking overlay → result overlay) stays.
 
-## Plan
+## HeroAIBuilderSlide changes (`src/pages/Index.tsx`)
 
-Update `HeroAIBuilderSlide` in `src/pages/Index.tsx` to mirror `SuggestGameForm`'s form interface:
+1. **Typewriter title** — replace static "GOT AN IDEA?" `<h2>` with a typewriter cycling between:
+   - "Got an idea?"
+   - "Challenge Your Friends with Games You Invent!"
+   
+   Use existing `useTypewriterPhrases` hook (already imported, line 14). Add a blinking caret `|`. Keep the lightbulb icon next to it.
 
-### Layer 1 — Input form (match SuggestGameForm exactly)
-Copy the same elements from `SuggestGameForm`:
-- Same Textarea styling (neon border, placeholder, rows)
-- Same **✨ BUILD** button with gradient + Pro badge
-- Same **Spark** (twist) button next to input
-- Same **"Suggest instead"** secondary action (or skip if too crowded)
-- Trim only the surrounding description text — keep a single short tagline like "Tell our AI what to make"
+2. **Bigger textbox** — bump `<Textarea>` `rows={3}` → `rows={6}` and add `min-h-[140px]`.
 
-### Layer 2 — Cooking overlay (keep as-is)
-Absolute positioned over Layer 1 when `building === true`:
-- "WE ARE COOKING..." headline
-- Rotating status messages
-- Pulsing wand + progress bar
+3. **Stack buttons vertically** — change buttons row from `flex flex-col sm:flex-row gap-2` to just `flex flex-col gap-2` (so SUBMIT IDEA sits on top of BUILD IT YOURSELF on all viewports). Both keep full width via `flex-1` → switch to `w-full`.
 
-### Layer 3 — Result overlay (keep in-place)
-Absolute positioned over Layer 1 when `builtGame` exists:
-- Game iframe preview (~240px tall)
-- Title + emoji
-- Challenge button + "Build another" reset
+4. **Placeholder addition** — append to the textarea placeholder:
+   - From: `"Describe your game idea… tap the mic to dictate!"`
+   - To: `"Describe your game idea… tap the mic to dictate! Hit the CRAZY button to take your idea to next level!"`
+   
+   (The "CRAZY button" refers to the existing ✨ Spark button in the corner of the textarea.)
 
-All three layers share the same fixed-height container (`min-h-[420px]`) so the carousel slide doesn't jump.
+## GamePage fullscreen for community games (`src/pages/GamePage.tsx`)
 
-### Files to edit
-- `src/pages/Index.tsx` — replace the simplified form markup inside `HeroAIBuilderSlide` with the full `SuggestGameForm`-style form (input + Spark + Build + Pro badge), keep the existing 3-layer animation logic and state.
+The current fullscreen logic (lines 883–912) gates the fullscreen overlay/classes on `GameComponent` existing. Community games use `CommunityGameRenderer` instead and have no `GameComponent`, so the navbar fullscreen toggle silently does nothing for them.
 
-No changes to `SuggestGameForm.tsx` itself, no edge function changes, no other files.
+**Fix**: replace every `isFullscreen && canAccess && GameComponent` condition with `isFullscreen && canAccess && (GameComponent || (isCommunityGame && communityGame))`. This enables the existing fullscreen overlay, sizing classes, and body-scroll lock for community games as well — no new UI needed; the navbar's existing fullscreen icon already dispatches the `navbar-fullscreen-toggle` event that GamePage listens for.
+
+## Files touched
+- `src/pages/Index.tsx` — `HeroAIBuilderSlide` only (4 small tweaks)
+- `src/pages/GamePage.tsx` — fullscreen condition extended to include community games (3 occurrences in the `game-canvas` block)
+
+No new files, no deps, no DB or edge-function changes.
+
