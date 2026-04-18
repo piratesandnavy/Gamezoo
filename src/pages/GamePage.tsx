@@ -880,13 +880,13 @@ export default function GamePage() {
 
         {/* Game area — CSS-driven fullscreen / focus mode */}
         {/* Fullscreen overlay backdrop */}
-        {isFullscreen && canAccess && GameComponent && (
+        {isFullscreen && canAccess && (GameComponent || (isCommunityGame && communityGame)) && (
           <div className="fixed inset-0 top-16 z-40 bg-background/95 backdrop-blur-sm" />
         )}
 
         <div
           className={`game-canvas ${
-            isFullscreen && canAccess && GameComponent
+            isFullscreen && canAccess && (GameComponent || (isCommunityGame && communityGame))
               ? "fixed inset-0 top-16 z-50 flex pointer-events-none touch-none"
               : ""
           }`}
@@ -894,17 +894,17 @@ export default function GamePage() {
         >
           {/* Game board container */}
           <div className={
-            isFullscreen && canAccess && GameComponent
+            isFullscreen && canAccess && (GameComponent || (isCommunityGame && communityGame))
               ? "flex-1 min-w-0 flex items-center justify-center p-4 pointer-events-auto"
               : ""
           }>
-            <div className={isFullscreen && canAccess && GameComponent ? "relative h-full w-full flex items-center justify-center" : "relative flex-1 min-h-0 flex flex-col"}>
+            <div className={isFullscreen && canAccess && (GameComponent || (isCommunityGame && communityGame)) ? "relative h-full w-full flex items-center justify-center" : "relative flex-1 min-h-0 flex flex-col"}>
               {/* Exit fullscreen button removed — navbar handles toggle */}
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 className={`${shakeClass} ${
-                  isFullscreen && canAccess && GameComponent
+                  isFullscreen && canAccess && (GameComponent || (isCommunityGame && communityGame))
                     ? isMobileFullscreen
                       ? "h-full w-full rounded-none overflow-hidden flex flex-col relative bg-background"
                       : "h-[calc(100vh-6rem)] w-auto aspect-square max-w-full rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
