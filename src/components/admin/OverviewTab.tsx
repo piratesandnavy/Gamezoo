@@ -41,7 +41,7 @@ function DeltaBadge({ delta }: { delta: number }) {
   return (
     <span className={cn(
       "inline-flex items-center gap-0.5 text-[10px] font-display tracking-wider",
-      positive ? "text-emerald-400" : "text-destructive"
+      positive ? "text-primary" : "text-destructive"
     )}>
       {positive ? <ArrowUp className="h-2.5 w-2.5" /> : <ArrowDown className="h-2.5 w-2.5" />}
       {Math.abs(delta)}%
