@@ -985,6 +985,8 @@ export type Database = {
     }
     Functions: {
       cancel_challenge: { Args: { challenge_id: string }; Returns: undefined }
+      get_admin_metrics: { Args: { days?: number }; Returns: Json }
+      get_admin_pending_counts: { Args: never; Returns: Json }
       get_game_stats: {
         Args: never
         Returns: {
