@@ -139,8 +139,18 @@ export default function BugsTab() {
                     </span>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <p className="font-display text-sm tracking-wider text-foreground">{report.game_name}</p>
-                        {report.screenshot_url && <ExternalLink className="h-3 w-3 text-muted-foreground shrink-0" />}
+                        <a
+                          href={`/game/${report.game_name.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="font-display text-sm tracking-wider text-foreground hover:text-primary transition-colors inline-flex items-center gap-1"
+                          title="Open game in new tab"
+                        >
+                          {report.game_name}
+                          <ExternalLink className="h-3 w-3 opacity-60" />
+                        </a>
+                        {report.screenshot_url && <span className="text-[10px] text-muted-foreground">📷</span>}
                       </div>
                       <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{report.description}</p>
                     </div>
