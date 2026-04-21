@@ -274,6 +274,13 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
   const [petSpecies, setPetSpecies] = useState<string | undefined>(undefined);
   const [seizedPet, setSeizedPet] = useState<{ name: string; emoji: string; serviceRemaining: number; serviceTotal: number } | null>(null);
   const [showHomecoming, setShowHomecoming] = useState(false);
+  // Track fullscreen state so we can emphasize the challenge CTA
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  useEffect(() => {
+    const handler = (e: Event) => setIsFullscreen((e as CustomEvent).detail);
+    window.addEventListener("game-fullscreen-state", handler);
+    return () => window.removeEventListener("game-fullscreen-state", handler);
+  }, []);
 
   // Save session + fetch pet data once on mount (sequential to avoid race condition)
   useEffect(() => {
