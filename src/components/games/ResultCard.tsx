@@ -241,10 +241,19 @@ export default function ResultCard({
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.9, y: 20 }}
                 transition={{ type: "spring", stiffness: 300, damping: 25 }}
-                className="w-full max-w-xs"
+                className="w-full max-w-xs space-y-2"
                 onClick={(e) => e.stopPropagation()}
               >
                 {card}
+                {isFullscreen && (
+                  <ChallengeButton
+                    gameId={gameId}
+                    gameTitle={gameTitle}
+                    score={score}
+                    compact
+                    className="w-full"
+                  />
+                )}
               </motion.div>
             </motion.div>
           )}
