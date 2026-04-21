@@ -98,13 +98,13 @@ export default function PetHomecoming({ petName, petEmoji, onPlaceHome }: PetHom
           )}
         </AnimatePresence>
 
-        {/* Phase 2: Pet drops in */}
+        {/* Phase 2: Pet drops in — BIG entrance */}
         {(phase === 'drop' || phase === 'speak' || phase === 'button') && (
           <motion.div
-            initial={{ y: -200, scale: 0.3, opacity: 0 }}
-            animate={{ y: 0, scale: 1, opacity: 1 }}
-            transition={{ type: 'spring', damping: 8, stiffness: 100 }}
-            className="text-7xl"
+            initial={{ y: -300, scale: 0.2, opacity: 0, rotate: -15 }}
+            animate={{ y: 0, scale: 3, opacity: 1, rotate: 0 }}
+            transition={{ type: 'spring', damping: 7, stiffness: 90, mass: 1.2 }}
+            className="text-7xl drop-shadow-[0_0_24px_hsl(var(--neon-yellow)/0.8)]"
           >
             {petEmoji}
           </motion.div>
