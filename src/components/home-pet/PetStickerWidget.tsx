@@ -115,6 +115,7 @@ export default function PetStickerWidget() {
           onFinePaid={payFineAndStartService}
           onServiceComplete={completeRedemption}
           onNewEgg={startNewEgg}
+          onBuyout={completeRedemption}
         />
         {/* Postcard notification */}
         {unreadPostcardCount > 0 && (

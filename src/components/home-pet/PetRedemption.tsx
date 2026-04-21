@@ -1,13 +1,16 @@
 import { useState, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Diamond, Sparkles, Egg, Clock, Shuffle } from 'lucide-react';
+import { Diamond, Sparkles, Egg, Clock, Shuffle, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useQuery } from '@tanstack/react-query';
 import { GAMES } from '@/lib/games-data';
+
+/** Gem cost to bring the pet home immediately (skip the rescue minigame entirely). */
+const BUYOUT_FINE = 800;
 
 interface PetRedemptionProps {
   petId: string;
@@ -21,11 +24,13 @@ interface PetRedemptionProps {
   onFinePaid: () => void;
   onServiceComplete: () => void;
   onNewEgg: () => void;
+  /** Called when the user buys the pet out of the shelter directly (skip the minigame). */
+  onBuyout?: () => void;
 }
 
 export default function PetRedemption({
   petId, petName, petEmoji, userId, fineAmount, serviceTotal,
-  communityServiceRemaining, userGems, onFinePaid, onServiceComplete, onNewEgg,
+  communityServiceRemaining, userGems, onFinePaid, onServiceComplete, onNewEgg, onBuyout,
 }: PetRedemptionProps) {
   const navigate = useNavigate();
   const [paying, setPaying] = useState(false);
@@ -103,6 +108,59 @@ export default function PetRedemption({
     }
   }, [petId, petName, watchWaitTotal, onFinePaid]);
 
+  // ── Big-fine BUYOUT: skip the rescue minigame entirely. Pay BUYOUT_FINE gems
+  // and the pet returns home immediately, triggering the homecoming celebration.
+  const canAffordBuyout = userGems >= BUYOUT_FINE;
+  const handleBuyout = useCallback(async () => {
+    if (!canAffordBuyout) {
+      toast.error(`You need ${BUYOUT_FINE} gems. You have ${userGems}.`);
+      return;
+    }
+    setPaying(true);
+    try {
+      const now = new Date().toISOString();
+      const { error: gemErr } = await supabase
+        .from('profiles')
+        .update({ gems: userGems - BUYOUT_FINE })
+        .eq('user_id', userId);
+      if (gemErr) throw gemErr;
+
+      // Bring pet home immediately — clear seizure/donation state
+      const { error: petErr } = await supabase
+        .from('home_pets')
+        .update({
+          seized_at: null,
+          seized_reason: null,
+          donated_at: null,
+          neglect_strikes: 0,
+          community_service_remaining: 0,
+          nourishment_value: 80,
+          happiness_value: 80,
+          cleanliness_value: 80,
+          rest_value: 80,
+          nourishment_updated_at: now,
+          happiness_updated_at: now,
+          cleanliness_updated_at: now,
+          rest_updated_at: now,
+          returned_via: 'fine',
+        } as any)
+        .eq('id', petId);
+      if (petErr) throw petErr;
+
+      // Mark zoo resident as rescued
+      await supabase.from('zoo_residents').update({
+        rescued_at: now,
+      }).eq('original_owner_id', userId).is('rescued_at', null);
+
+      toast.success(`💸 ${petName} is coming home!`);
+      onBuyout?.();
+    } catch {
+      toast.error('Buyout failed');
+    } finally {
+      setPaying(false);
+    }
+  }, [canAffordBuyout, userGems, userId, petId, petName, onBuyout]);
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -149,6 +207,25 @@ export default function PetRedemption({
             <Clock className="w-4 h-4" />
             Skip fine — win {watchWaitTotal} games instead
           </Button>
+
+          {/* ── Big-fine BUYOUT: skip the rescue minigame entirely ── */}
+          <div className="pt-2 border-t border-border/30 space-y-1">
+            <Button
+              onClick={handleBuyout}
+              disabled={!canAffordBuyout || paying}
+              variant="outline"
+              className="w-full font-display tracking-wider gap-2 text-xs border-neon-yellow/40 text-neon-yellow hover:bg-neon-yellow/10"
+            >
+              <Zap className="w-3.5 h-3.5" />
+              Pay BIG fine — Bring {petName} home NOW ({BUYOUT_FINE} gems)
+            </Button>
+            {!canAffordBuyout && (
+              <p className="text-[10px] text-muted-foreground/60">
+                Need {BUYOUT_FINE - userGems} more gems for instant rescue
+              </p>
+            )}
+          </div>
+
           <div className="pt-2 border-t border-border/30">
             <Button
               variant="ghost"

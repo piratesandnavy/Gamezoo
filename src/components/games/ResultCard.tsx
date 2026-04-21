@@ -1,9 +1,10 @@
 import { useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
-import { Trophy, Share2, X } from "lucide-react";
+import { Trophy, Share2, X, Swords } from "lucide-react";
 import PixelAnimal from "@/components/collectibles/PixelAnimal";
 import { getAnimalById } from "@/lib/pixel-animals";
+import ChallengeButton from "@/components/ChallengeButton";
 
 interface ResultCardProps {
   gameTitle: string;
@@ -17,6 +18,8 @@ interface ResultCardProps {
   petEmoji?: string;
   /** When true, renders only an icon button that opens the card in a modal */
   iconOnly?: boolean;
+  /** When true (fullscreen mode), include an inline Challenge button so users don't have to exit fullscreen to challenge a friend. */
+  isFullscreen?: boolean;
 }
 
 /* ── Celebratory messages based on score tier ── */
@@ -45,6 +48,7 @@ export default function ResultCard({
   petSpecies,
   petEmoji,
   iconOnly = false,
+  isFullscreen = false,
 }: ResultCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -237,10 +241,19 @@ export default function ResultCard({
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.9, y: 20 }}
                 transition={{ type: "spring", stiffness: 300, damping: 25 }}
-                className="w-full max-w-xs"
+                className="w-full max-w-xs space-y-2"
                 onClick={(e) => e.stopPropagation()}
               >
                 {card}
+                {isFullscreen && (
+                  <ChallengeButton
+                    gameId={gameId}
+                    gameTitle={gameTitle}
+                    score={score}
+                    compact
+                    className="w-full"
+                  />
+                )}
               </motion.div>
             </motion.div>
           )}

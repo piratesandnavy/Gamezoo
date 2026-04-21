@@ -39,7 +39,7 @@ export default function Navbar() {
     const loadPet = async () => {
       const { data } = await supabase
         .from("home_pets")
-        .select("emoji, species, nourishment_value, happiness_value, cleanliness_value, rest_value")
+        .select("emoji, species, nourishment_value, happiness_value, cleanliness_value, rest_value, seized_at, donated_at")
         .eq("user_id", user.id)
         .maybeSingle();
       if (data) {
@@ -48,6 +48,7 @@ export default function Navbar() {
           emoji: data.emoji,
           species: data.species,
           needsAttention: needs.some(v => (Number(v) ?? 100) < 25),
+          petAway: !!(data.seized_at || data.donated_at),
         });
       }
     };
@@ -149,8 +150,8 @@ export default function Navbar() {
                         ) : (
                           <User className="h-8 w-8" />
                         )}
-                        {(hasOpenChallenges || petData?.needsAttention) && (
-                          <span className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-destructive border-2 border-background animate-pulse" />
+                        {(hasOpenChallenges || petData?.needsAttention || petData?.petAway) && (
+                          <span className={`absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-destructive border-2 border-background ${petData?.petAway ? "missing-pet-silhouette" : "animate-pulse"}`} title={petData?.petAway ? "Your pet is at the shelter" : undefined} />
                         )}
                       </span>
                       <span className="hidden sm:inline">{user.username}</span>

@@ -44,6 +44,22 @@ export default function PetAvatar({ species, emoji, rarity, size = 180, showArri
   const moodVis = moodKey && MOOD_VISUALS[moodKey] ? MOOD_VISUALS[moodKey] : null;
   const isChaotic = moodKey === 'chaotic';
 
+  // ── Tier-1 idle animation: pick a CSS keyframe based on mood ──
+  // Tier 2/3 (alt-frame swap & mood spritesheets) are handled inside PixelAnimal
+  // when sprite.framesAlt / sprite.moodSheets are populated. Falls back to Tier 1 here.
+  const tier1Animation = (() => {
+    if (!moodKey) return 'pet-anim-breathe 4s ease-in-out infinite';
+    switch (moodKey) {
+      case 'fast':    return 'pet-anim-hop 1.4s ease-in-out infinite';
+      case 'fierce':  return 'pet-anim-wiggle 0.9s ease-in-out infinite';
+      case 'chaotic': return 'pet-anim-wiggle 1.1s ease-in-out infinite';
+      case 'sharp':   return 'pet-anim-sway 3s ease-in-out infinite';
+      case 'soft':    return 'pet-anim-breathe 3.5s ease-in-out infinite';
+      case 'dark':    return 'pet-anim-droop 4.5s ease-in-out infinite';
+      default:        return 'pet-anim-breathe 4s ease-in-out infinite';
+    }
+  })();
+
   return (
     <div className="relative flex items-center justify-center">
       {/* Mood aura */}
@@ -95,10 +111,13 @@ export default function PetAvatar({ species, emoji, rarity, size = 180, showArri
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              animation: tier1Animation,
+              transformOrigin: 'center bottom',
+              willChange: 'transform',
             }}
           >
             {sprite ? (
-              <PixelAnimal sprite={sprite} scale={scale} />
+              <PixelAnimal sprite={sprite} scale={scale} mood={moodKey} />
             ) : (
               <span style={{ fontSize: size * 0.5 }}>{emoji}</span>
             )}

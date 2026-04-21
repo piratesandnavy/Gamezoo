@@ -487,6 +487,7 @@ export type Database = {
       home_pets: {
         Row: {
           all_stats_interacted: Json | null
+          away_since: string | null
           bathe_lifetime: number | null
           bathe_today: number | null
           best_streak: number | null
@@ -523,6 +524,7 @@ export type Database = {
           rest_today: number | null
           rest_updated_at: string | null
           rest_value: number | null
+          returned_via: string | null
           room_items: string[] | null
           seized_at: string | null
           seized_reason: string | null
@@ -534,6 +536,7 @@ export type Database = {
         }
         Insert: {
           all_stats_interacted?: Json | null
+          away_since?: string | null
           bathe_lifetime?: number | null
           bathe_today?: number | null
           best_streak?: number | null
@@ -570,6 +573,7 @@ export type Database = {
           rest_today?: number | null
           rest_updated_at?: string | null
           rest_value?: number | null
+          returned_via?: string | null
           room_items?: string[] | null
           seized_at?: string | null
           seized_reason?: string | null
@@ -581,6 +585,7 @@ export type Database = {
         }
         Update: {
           all_stats_interacted?: Json | null
+          away_since?: string | null
           bathe_lifetime?: number | null
           bathe_today?: number | null
           best_streak?: number | null
@@ -617,6 +622,7 @@ export type Database = {
           rest_today?: number | null
           rest_updated_at?: string | null
           rest_value?: number | null
+          returned_via?: string | null
           room_items?: string[] | null
           seized_at?: string | null
           seized_reason?: string | null
