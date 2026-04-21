@@ -65,7 +65,18 @@ export default function PetHomecoming({ petName, petEmoji, onPlaceHome }: PetHom
       {/* Dark backdrop */}
       <div className="absolute inset-0 bg-background/90" />
 
-      <div className="relative z-10 flex flex-col items-center gap-4 max-w-xs mx-auto text-center">
+      <div className="relative z-10 flex flex-col items-center gap-10 max-w-xs mx-auto text-center pt-16">
+        {/* Big banner */}
+        {(phase === 'speak' || phase === 'button') && (
+          <motion.h2
+            initial={{ scale: 0, opacity: 0, y: -20 }}
+            animate={{ scale: 1, opacity: 1, y: 0 }}
+            transition={{ type: 'spring', damping: 10, delay: 0.1 }}
+            className="absolute -top-2 left-1/2 -translate-x-1/2 font-display text-2xl tracking-widest text-neon-yellow whitespace-nowrap drop-shadow-[0_0_12px_hsl(var(--neon-yellow)/0.8)]"
+          >
+            {petName.toUpperCase()} IS HOME!
+          </motion.h2>
+        )}
         {/* Phase 1: Golden glow particles */}
         <AnimatePresence>
           {phase === 'glow' && (
