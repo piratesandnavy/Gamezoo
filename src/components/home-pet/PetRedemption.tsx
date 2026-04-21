@@ -108,6 +108,59 @@ export default function PetRedemption({
     }
   }, [petId, petName, watchWaitTotal, onFinePaid]);
 
+  // ── Big-fine BUYOUT: skip the rescue minigame entirely. Pay BUYOUT_FINE gems
+  // and the pet returns home immediately, triggering the homecoming celebration.
+  const canAffordBuyout = userGems >= BUYOUT_FINE;
+  const handleBuyout = useCallback(async () => {
+    if (!canAffordBuyout) {
+      toast.error(`You need ${BUYOUT_FINE} gems. You have ${userGems}.`);
+      return;
+    }
+    setPaying(true);
+    try {
+      const now = new Date().toISOString();
+      const { error: gemErr } = await supabase
+        .from('profiles')
+        .update({ gems: userGems - BUYOUT_FINE })
+        .eq('user_id', userId);
+      if (gemErr) throw gemErr;
+
+      // Bring pet home immediately — clear seizure/donation state
+      const { error: petErr } = await supabase
+        .from('home_pets')
+        .update({
+          seized_at: null,
+          seized_reason: null,
+          donated_at: null,
+          neglect_strikes: 0,
+          community_service_remaining: 0,
+          nourishment_value: 80,
+          happiness_value: 80,
+          cleanliness_value: 80,
+          rest_value: 80,
+          nourishment_updated_at: now,
+          happiness_updated_at: now,
+          cleanliness_updated_at: now,
+          rest_updated_at: now,
+          returned_via: 'fine',
+        } as any)
+        .eq('id', petId);
+      if (petErr) throw petErr;
+
+      // Mark zoo resident as rescued
+      await supabase.from('zoo_residents').update({
+        rescued_at: now,
+      }).eq('original_owner_id', userId).is('rescued_at', null);
+
+      toast.success(`💸 ${petName} is coming home!`);
+      onBuyout?.();
+    } catch {
+      toast.error('Buyout failed');
+    } finally {
+      setPaying(false);
+    }
+  }, [canAffordBuyout, userGems, userId, petId, petName, onBuyout]);
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
