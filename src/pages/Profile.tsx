@@ -70,6 +70,30 @@ export default function Profile() {
   const [claimingMilestone, setClaimingMilestone] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [activeChallengeCount, setActiveChallengeCount] = useState(0);
+  const [missingPet, setMissingPet] = useState<{ name: string; emoji: string; reason: 'seized' | 'donated' } | null>(null);
+
+  useEffect(() => {
+    if (!user) { setMissingPet(null); return; }
+    const load = async () => {
+      const { data } = await supabase
+        .from("home_pets")
+        .select("name, emoji, seized_at, donated_at")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (data && (data.seized_at || data.donated_at)) {
+        setMissingPet({
+          name: data.name || "Your pet",
+          emoji: data.emoji || "🐾",
+          reason: data.donated_at ? "donated" : "seized",
+        });
+      } else {
+        setMissingPet(null);
+      }
+    };
+    load();
+    const id = setInterval(load, 30000);
+    return () => clearInterval(id);
+  }, [user]);
 
   const recentGames = useMemo(() => {
     const ids = getRecentGamesFromStorage();
