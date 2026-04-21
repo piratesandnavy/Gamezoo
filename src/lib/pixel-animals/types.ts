@@ -8,6 +8,10 @@ export interface PixelAnimalSprite {
   description: string;
   palette: string[];   // index 0 = transparent, 1+ = hex colors
   pixels: string[];    // 32 strings of 32 chars, each char indexes palette
+  /** Optional Tier-2 second frame (Epic+). Same shape as `pixels`. When present, PixelAnimal swaps frames every ~400ms. */
+  framesAlt?: string[];
+  /** Optional Tier-3 mood spritesheets (Legendary+). Each mood maps to N frames; PixelAnimal cycles them with steps(N). */
+  moodSheets?: Record<string, string[][]>;
 }
 
 export interface RarityConfig {
