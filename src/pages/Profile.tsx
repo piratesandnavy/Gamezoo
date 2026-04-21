@@ -491,6 +491,33 @@ export default function Profile() {
           </div>
         </motion.div>
 
+        {/* Missing pet sticky banner */}
+        {missingPet && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="sticky top-16 z-40 -mx-2 sm:mx-0 mb-2 rounded-xl border border-destructive/40 bg-destructive/10 backdrop-blur px-4 py-2 flex items-center gap-3 shadow-[0_0_24px_hsl(var(--destructive)/0.25)]"
+          >
+            <span className="text-2xl grayscale opacity-70 missing-pet-silhouette">{missingPet.emoji}</span>
+            <div className="flex-1 min-w-0">
+              <p className="font-display text-xs sm:text-sm tracking-wide text-destructive truncate">
+                🐾 {missingPet.name} is at the shelter
+              </p>
+              <p className="text-[10px] sm:text-xs text-muted-foreground truncate">
+                {missingPet.reason === "donated" ? "You let them go" : "Bring them home"}
+              </p>
+            </div>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => document.getElementById("pet-widget-section")?.scrollIntoView({ behavior: "smooth", block: "center" })}
+              className="font-display text-[10px] tracking-widest border-destructive/50 text-destructive hover:bg-destructive/20 h-7 shrink-0"
+            >
+              RESCUE
+            </Button>
+          </motion.div>
+        )}
+
         {/* Stats */}
         <StatsBar />
 
