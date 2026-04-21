@@ -1,13 +1,16 @@
 import { useState, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Diamond, Sparkles, Egg, Clock, Shuffle } from 'lucide-react';
+import { Diamond, Sparkles, Egg, Clock, Shuffle, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useQuery } from '@tanstack/react-query';
 import { GAMES } from '@/lib/games-data';
+
+/** Gem cost to bring the pet home immediately (skip the rescue minigame entirely). */
+const BUYOUT_FINE = 800;
 
 interface PetRedemptionProps {
   petId: string;
@@ -21,11 +24,13 @@ interface PetRedemptionProps {
   onFinePaid: () => void;
   onServiceComplete: () => void;
   onNewEgg: () => void;
+  /** Called when the user buys the pet out of the shelter directly (skip the minigame). */
+  onBuyout?: () => void;
 }
 
 export default function PetRedemption({
   petId, petName, petEmoji, userId, fineAmount, serviceTotal,
-  communityServiceRemaining, userGems, onFinePaid, onServiceComplete, onNewEgg,
+  communityServiceRemaining, userGems, onFinePaid, onServiceComplete, onNewEgg, onBuyout,
 }: PetRedemptionProps) {
   const navigate = useNavigate();
   const [paying, setPaying] = useState(false);
