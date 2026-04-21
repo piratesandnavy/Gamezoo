@@ -253,6 +253,15 @@ export const BOND_STICKERS: StickerDef[] = [
     accentColor: '#c084fc',
     isSpecial: true,
   },
+  {
+    id: 'bond-reunion',
+    category: 'stage',
+    caption: (n) => `${n} — Reunited at last! 🏠✨`,
+    emoji: '🏠',
+    bgColor: '#0a2e1a',
+    accentColor: '#fbbf24',
+    isSpecial: true,
+  },
 ];
 
 /** Get currently active seasonal stickers based on date */
