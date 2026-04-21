@@ -207,6 +207,25 @@ export default function PetRedemption({
             <Clock className="w-4 h-4" />
             Skip fine — win {watchWaitTotal} games instead
           </Button>
+
+          {/* ── Big-fine BUYOUT: skip the rescue minigame entirely ── */}
+          <div className="pt-2 border-t border-border/30 space-y-1">
+            <Button
+              onClick={handleBuyout}
+              disabled={!canAffordBuyout || paying}
+              variant="outline"
+              className="w-full font-display tracking-wider gap-2 text-xs border-neon-yellow/40 text-neon-yellow hover:bg-neon-yellow/10"
+            >
+              <Zap className="w-3.5 h-3.5" />
+              Pay BIG fine — Bring {petName} home NOW ({BUYOUT_FINE} gems)
+            </Button>
+            {!canAffordBuyout && (
+              <p className="text-[10px] text-muted-foreground/60">
+                Need {BUYOUT_FINE - userGems} more gems for instant rescue
+              </p>
+            )}
+          </div>
+
           <div className="pt-2 border-t border-border/30">
             <Button
               variant="ghost"
