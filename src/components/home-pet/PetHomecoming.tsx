@@ -30,6 +30,7 @@ export default function PetHomecoming({ petName, petEmoji, onPlaceHome }: PetHom
       setPhase('speak');
       fireConfetti();
       // Award Reunion bond sticker — listened to by PetStickerWidget
+      try { localStorage.setItem('pet-reunion-sticker', '1'); } catch {}
       window.dispatchEvent(new CustomEvent('pet-reunion-sticker', { detail: { petName } }));
     }, 2500);
     const t3 = setTimeout(() => setPhase('button'), 4000);
