@@ -604,7 +604,13 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
                 </button>
 
             {gameData && (
-                  <ChallengeButton gameId={gameId} gameTitle={gameData.title} score={score} compact className="w-full" />
+                  <ChallengeButton
+                    gameId={gameId}
+                    gameTitle={gameData.title}
+                    score={score}
+                    compact
+                    className={`w-full ${isFullscreen ? "ring-2 ring-neon-yellow/50 shadow-[0_0_20px_hsl(var(--neon-yellow)/0.4)] animate-pulse" : ""}`}
+                  />
                 )}
               </div>
               <p className="text-[10px] text-muted-foreground/50">or press SPACE</p>
