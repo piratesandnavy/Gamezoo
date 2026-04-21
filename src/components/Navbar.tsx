@@ -13,7 +13,7 @@ export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
   const location = useLocation();
   const [hasOpenChallenges, setHasOpenChallenges] = useState(false);
-  const [petData, setPetData] = useState<{ emoji: string; species: string; needsAttention: boolean } | null>(null);
+  const [petData, setPetData] = useState<{ emoji: string; species: string; needsAttention: boolean; petAway: boolean } | null>(null);
   const [gameFullscreen, setGameFullscreen] = useState(false);
   const isGamePage = location.pathname.startsWith("/game/");
 
