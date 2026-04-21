@@ -29,10 +29,12 @@ export default function PetHomecoming({ petName, petEmoji, onPlaceHome }: PetHom
     const t2 = setTimeout(() => {
       setPhase('speak');
       fireConfetti();
+      // Award Reunion bond sticker — listened to by PetStickerWidget
+      window.dispatchEvent(new CustomEvent('pet-reunion-sticker', { detail: { petName } }));
     }, 2500);
     const t3 = setTimeout(() => setPhase('button'), 4000);
     return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
-  }, []);
+  }, [petName]);
 
   // Play triumphant sound
   useEffect(() => {
