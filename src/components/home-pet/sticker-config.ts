@@ -253,6 +253,15 @@ export const BOND_STICKERS: StickerDef[] = [
     accentColor: '#c084fc',
     isSpecial: true,
   },
+  {
+    id: 'bond-reunion',
+    category: 'stage',
+    caption: (n) => `${n} — Reunited at last! 🏠✨`,
+    emoji: '🏠',
+    bgColor: '#0a2e1a',
+    accentColor: '#fbbf24',
+    isSpecial: true,
+  },
 ];
 
 /** Get currently active seasonal stickers based on date */
@@ -326,6 +335,7 @@ export function getCurrentSticker(
 export function getAllStickerDefs(bestStreak = 0, totalLifetimeActions = 0): StickerDef[] {
   const moods: MoodKey[] = ['dark', 'sharp', 'fast', 'soft', 'fierce', 'chaotic'];
   const rares: RareMoodKey[] = ['dreamy', 'playful_frenzy', 'zen', 'mischievous'];
+  const reunionUnlocked = typeof window !== 'undefined' && localStorage.getItem('pet-reunion-sticker') === '1';
   return [
     ...Object.values(ACTIVITY_STICKERS),
     ...moods.map(getMoodSticker),
@@ -334,5 +344,6 @@ export function getAllStickerDefs(bestStreak = 0, totalLifetimeActions = 0): Sti
     ...Object.values(STAGE_STICKERS),
     ...getActiveSeasonalStickers(),
     ...getUnlockedBondStickers(bestStreak, totalLifetimeActions),
+    ...(reunionUnlocked ? [BOND_STICKERS[3]] : []),
   ];
 }
