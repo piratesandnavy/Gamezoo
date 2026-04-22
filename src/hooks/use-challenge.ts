@@ -155,6 +155,24 @@ export function useChallenge() {
         .eq("id", challengeId)
         .single();
 
+      // Pet rescue: a challenge win counts as 2 wins toward the shelter counter.
+      // We insert one extra winning session row (the original score row was already
+      // saved by use-game-session). Source tagged via metadata for telemetry.
+      if (resolved && resolved.winner_id === user.id) {
+        try {
+          await supabase.from("game_sessions").insert([{
+            user_id: user.id,
+            game_id: resolved.game_id,
+            score: 0,
+            is_win: true,
+            duration_seconds: 0,
+            metadata: { source: "challenge_win", challenge_id: challengeId } as any,
+          } as any]);
+        } catch (e) {
+          console.warn("Challenge bonus rescue session insert failed", e);
+        }
+      }
+
       if (resolved) {
         const [p1, p2] = await Promise.all([
           supabase.from("profiles").select("username").eq("user_id", resolved.challenger_id).single(),
