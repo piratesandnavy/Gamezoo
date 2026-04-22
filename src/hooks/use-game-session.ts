@@ -17,6 +17,47 @@ interface SaveSessionParams {
 }
 
 /**
+ * Compute whether a session counts as a "rescue win" — meaningful effort,
+ * not just an explicit `is_win` flag. Decrements the shelter community-service
+ * counter. Order:
+ *  1. explicit isWin === true
+ *  2. score >= personal best * 0.7
+ *  3. score >= rescueThreshold from games-data.ts (fallback 100)
+ */
+async function computeDerivedWin(
+  userId: string,
+  gameId: string,
+  score: number,
+  isWin?: boolean,
+): Promise<boolean> {
+  if (isWin === true) return true;
+  if (score <= 0) return false;
+
+  try {
+    // Personal best from past sessions
+    const { data: pbRow } = await supabase
+      .from("game_sessions")
+      .select("score")
+      .eq("user_id", userId)
+      .eq("game_id", gameId)
+      .order("score", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    const pb = pbRow?.score ?? 0;
+    if (pb > 0 && score >= pb * 0.7) return true;
+
+    // Static threshold fallback
+    const { GAMES } = await import("@/lib/games-data");
+    const game = GAMES.find((g) => g.id === gameId);
+    const threshold = (game as any)?.rescueThreshold ?? 100;
+    return score >= threshold;
+  } catch {
+    return score >= 100;
+  }
+}
+
+/**
  * Shared hook for saving game sessions.
  * - Writes 1 row to game_sessions on game over (single DB call)
  * - Updates localStorage for "Continue Playing" (zero DB reads)
@@ -43,11 +84,14 @@ export function useGameSession() {
       // 2. Insert session to DB (single write — trigger updates profile automatically)
       if (!user?.id) return;
 
+      // Compute derived win BEFORE insert so the row reflects rescue eligibility
+      const derivedWin = await computeDerivedWin(user.id, gameId, score, isWin);
+
       const { error } = await supabase.from("game_sessions").insert([{
         user_id: user.id,
         game_id: gameId,
         score,
-        is_win: isWin ?? false,
+        is_win: derivedWin,
         duration_seconds: durationSeconds ?? 0,
         metadata: metadata ?? {},
         device_type: deviceType ?? null,
