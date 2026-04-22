@@ -248,8 +248,20 @@ export default function ShadowQuestGame({ gameId, onGameOver }: GameComponentPro
         {/* Player */}
         <motion.div
           animate={animatingHit === "player" ? { x: [0, -5, 5, -5, 0] } : {}}
-          className="rounded-xl bg-muted/20 neon-border p-4 text-center space-y-2"
+          className="rounded-xl bg-muted/20 neon-border p-4 text-center space-y-2 relative"
         >
+          {/* Safe pet companion — cosmetic only, cannot be hurt */}
+          {petCompanion && (
+            <motion.div
+              className="absolute -top-2 -right-2 text-2xl pointer-events-none select-none"
+              animate={{ y: [0, -3, 0], rotate: [-5, 5, -5] }}
+              transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
+              title={`${petCompanion.name ?? "Your pet"} cheers you on (+5% atk, safe at home)`}
+            >
+              {petCompanion.emoji}
+              <span className="absolute -bottom-1 -left-1 text-[8px] font-display tracking-widest text-neon-green bg-background/80 px-1 rounded">SAFE</span>
+            </motion.div>
+          )}
           <p className="text-4xl">{player.emoji}</p>
           <p className="font-display text-sm text-foreground">{player.name}</p>
           <div className="space-y-1">
