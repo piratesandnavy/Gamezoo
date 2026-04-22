@@ -413,19 +413,16 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
           {s.enemies.filter(e=>e.alive).map((e,i)=><div key={i} className="absolute text-lg" style={{left:e.x-cx-8,top:e.y-8}}>🍄</div>)}
           <div className="absolute text-2xl" style={{left:(s.flagX+10)-cx,top:GROUND-32}}>🚩</div>
 
-          {/* Player character */}
+          {/* Player character — flips horizontally when moving left */}
           <motion.div
             className="absolute text-xl"
             style={{
-              left: s.x-cx-10,
-              top: s.y-8 + getPlayerBob(),
-              transform: `${s.facingLeft ? "scaleX(1)" : "scaleX(-1)"} rotate(${!s.onGround && s.vy > 0 ? Math.min((s.vy / 10) * 360, 360) : 0}deg)`,
+              left: s.x - cx - 10,
+              top: s.y - 8 + getPlayerBob(),
+              transform: `${s.facingLeft ? "scaleX(-1)" : "scaleX(1)"} rotate(${!s.onGround && s.vy > 0 ? Math.min((s.vy / 10) * 360, 360) : 0}deg)`,
+              filter: s.isMoving && s.onGround ? `drop-shadow(${s.facingLeft ? "4px" : "-4px"} 0 4px hsl(${(fc * 6) % 360} 80% 60% / 0.5))` : undefined,
             }}
-            animate={isDying ? {
-              scale: 0,
-              rotate: 720,
-              opacity: 0,
-            } : {}}
+            animate={isDying ? { scale: 0, rotate: 720, opacity: 0 } : {}}
             transition={isDying ? { duration: 0.8, ease: "easeIn" } : {}}
           >
             {getPlayerEmoji()}

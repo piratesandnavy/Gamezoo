@@ -2,6 +2,8 @@ import { useState, useCallback, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { playCoin, playGameOver, playLevelUp } from "@/lib/game-sounds";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth-context";
 
 interface Character {
   name: string;
@@ -50,6 +52,7 @@ const ENEMIES: Enemy[] = [
 ];
 
 export default function ShadowQuestGame({ gameId, onGameOver }: GameComponentProps) {
+  const { user, isAuthenticated } = useAuth();
   const startTimeRef = useRef<number>(Date.now());
   const [player, setPlayer] = useState<Character>({
     name: "Shadow Knight",
@@ -73,6 +76,25 @@ export default function ShadowQuestGame({ gameId, onGameOver }: GameComponentPro
   const [gameOver, setGameOver] = useState(false);
   const [animatingHit, setAnimatingHit] = useState<"player" | "enemy" | null>(null);
   const savedRef = useRef(false);
+
+  // Safe pet companion: cosmetic only — cannot take damage, cannot die.
+  // Loaded from the user's home_pets row purely for the cheering visual.
+  const [petCompanion, setPetCompanion] = useState<{ emoji: string; name: string | null } | null>(null);
+  useEffect(() => {
+    if (!user?.id || !isAuthenticated) return;
+    let cancelled = false;
+    (async () => {
+      const { data } = await supabase
+        .from("home_pets")
+        .select("emoji, name, seized_at, donated_at")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (!cancelled && data && !(data as any).seized_at && !(data as any).donated_at) {
+        setPetCompanion({ emoji: (data as any).emoji ?? "🐾", name: (data as any).name ?? null });
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [user?.id, isAuthenticated]);
 
   // Save session on game over
   useEffect(() => {
@@ -187,6 +209,12 @@ export default function ShadowQuestGame({ gameId, onGameOver }: GameComponentPro
         <p className="text-[11rem] leading-none animate-float">🦇</p>
         <p className="font-display text-4xl text-foreground">SHADOW QUEST</p>
         <p className="text-sm text-muted-foreground">Battle dark creatures in turn-based combat. Use skills wisely to survive!</p>
+        {petCompanion && (
+          <p className="text-xs text-neon-green/80 max-w-sm mx-auto flex items-center justify-center gap-1">
+            <span className="text-base">{petCompanion.emoji}</span>
+            <span>Your pet stays safe at home — they're just cheering you on.</span>
+          </p>
+        )}
         <button onClick={restart} className="rounded-lg bg-accent px-6 py-2 font-display text-sm text-accent-foreground tracking-wider hover:bg-accent/90 glow-purple">
           BEGIN QUEST
         </button>
@@ -220,8 +248,20 @@ export default function ShadowQuestGame({ gameId, onGameOver }: GameComponentPro
         {/* Player */}
         <motion.div
           animate={animatingHit === "player" ? { x: [0, -5, 5, -5, 0] } : {}}
-          className="rounded-xl bg-muted/20 neon-border p-4 text-center space-y-2"
+          className="rounded-xl bg-muted/20 neon-border p-4 text-center space-y-2 relative"
         >
+          {/* Safe pet companion — cosmetic only, cannot be hurt */}
+          {petCompanion && (
+            <motion.div
+              className="absolute -top-2 -right-2 text-2xl pointer-events-none select-none"
+              animate={{ y: [0, -3, 0], rotate: [-5, 5, -5] }}
+              transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
+              title={`${petCompanion.name ?? "Your pet"} cheers you on (+5% atk, safe at home)`}
+            >
+              {petCompanion.emoji}
+              <span className="absolute -bottom-1 -left-1 text-[8px] font-display tracking-widest text-neon-green bg-background/80 px-1 rounded">SAFE</span>
+            </motion.div>
+          )}
           <p className="text-4xl">{player.emoji}</p>
           <p className="font-display text-sm text-foreground">{player.name}</p>
           <div className="space-y-1">

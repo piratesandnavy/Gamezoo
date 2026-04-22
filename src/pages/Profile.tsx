@@ -504,17 +504,27 @@ export default function Profile() {
                 🐾 {missingPet.name} is at the shelter
               </p>
               <p className="text-[10px] sm:text-xs text-muted-foreground truncate">
-                {missingPet.reason === "donated" ? "You let them go" : "Bring them home"}
+                Win a game — or beat a friend (counts as 2 wins) — to bring them home
               </p>
             </div>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => document.getElementById("pet-widget-section")?.scrollIntoView({ behavior: "smooth", block: "center" })}
-              className="font-display text-[10px] tracking-widest border-destructive/50 text-destructive hover:bg-destructive/20 h-7 shrink-0"
-            >
-              RESCUE
-            </Button>
+            <div className="flex flex-col gap-1 shrink-0">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => document.getElementById("pet-widget-section")?.scrollIntoView({ behavior: "smooth", block: "center" })}
+                className="font-display text-[10px] tracking-widest border-destructive/50 text-destructive hover:bg-destructive/20 h-7"
+              >
+                RESCUE
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => document.getElementById("challenges-section")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                className="font-display text-[9px] tracking-widest text-neon-yellow hover:bg-neon-yellow/10 h-6 px-2"
+              >
+                ⚔️ CHALLENGE
+              </Button>
+            </div>
           </motion.div>
         )}
 
@@ -528,6 +538,7 @@ export default function Profile() {
 
         {/* Active Challenges */}
         <motion.div
+          id="challenges-section"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.15 }}
