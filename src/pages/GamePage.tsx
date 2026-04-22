@@ -878,11 +878,16 @@ export default function GamePage() {
           </div>
         </div>
 
-        {/* Game area — CSS-driven fullscreen / focus mode */}
-        {/* Fullscreen overlay backdrop */}
-        {isFullscreen && canAccess && (GameComponent || (isCommunityGame && communityGame)) && (
-          <div className="fixed inset-0 top-16 z-40 bg-background/95 backdrop-blur-sm" />
-        )}
+        {/* Game area — CSS-driven fullscreen / focus mode (no remount of game subtree) */}
+        {/* Fullscreen overlay backdrop with smooth fade — always rendered to avoid mount/unmount flash */}
+        <div
+          className={`fixed inset-0 top-16 z-40 bg-background/95 backdrop-blur-sm transition-opacity duration-150 ease-out ${
+            isFullscreen && canAccess && (GameComponent || (isCommunityGame && communityGame))
+              ? "opacity-100 pointer-events-auto"
+              : "opacity-0 pointer-events-none"
+          }`}
+          aria-hidden="true"
+        />
 
         <div
           className={`game-canvas ${
@@ -890,6 +895,10 @@ export default function GamePage() {
               ? "fixed inset-0 top-16 z-50 flex pointer-events-none touch-none"
               : ""
           }`}
+          style={{
+            transform: isFullscreen ? "translateZ(0)" : undefined,
+            willChange: isFullscreen ? "transform" : undefined,
+          }}
           onContextMenu={e => e.preventDefault()}
         >
           {/* Game board container */}
@@ -901,7 +910,7 @@ export default function GamePage() {
             <div className={isFullscreen && canAccess && (GameComponent || (isCommunityGame && communityGame)) ? "relative h-full w-full flex items-center justify-center" : "relative flex-1 min-h-0 flex flex-col"}>
               {/* Exit fullscreen button removed — navbar handles toggle */}
               <motion.div
-                initial={{ opacity: 0, y: 10 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 className={`${shakeClass} ${
                   isFullscreen && canAccess && (GameComponent || (isCommunityGame && communityGame))
@@ -910,6 +919,11 @@ export default function GamePage() {
                       : "h-[calc(100vh-6rem)] w-auto aspect-square max-w-full rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
                     : "flex-1 min-h-0 rounded-xl gradient-card neon-border overflow-hidden flex flex-col relative"
                 }`}
+                style={{
+                  transform: isFullscreen ? "translateZ(0)" : undefined,
+                  willChange: isFullscreen ? "transform" : undefined,
+                  transition: "background-color 150ms ease-out",
+                }}
               >
                 {/* Fullscreen enter button removed — use navbar icon instead */}
                 <div className="flex-1 min-h-0 p-3 flex flex-col items-center justify-center">
