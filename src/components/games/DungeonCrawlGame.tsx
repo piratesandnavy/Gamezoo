@@ -95,6 +95,16 @@ export default function DungeonCrawlGame({ onGameOver }: GameComponentProps) {
   const [score, setScore] = useState(0);
   const keysRef = useRef(new Set<string>());
   const stateRef = useRef<any>(null);
+  const isMobile = useIsMobile();
+  const showTouchControls = typeof window !== "undefined" && (isMobile || ("ontouchstart" in window));
+
+  const pressKey = useCallback((k: string, attack = false) => {
+    keysRef.current.add(k);
+    haptic(attack ? 20 : 8);
+  }, []);
+  const releaseKey = useCallback((k: string) => {
+    keysRef.current.delete(k);
+  }, []);
 
   const reset = () => { stateRef.current = null; setScore(0); setGameOver(false); setStarted(false); };
 
