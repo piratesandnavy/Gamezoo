@@ -209,6 +209,12 @@ export default function ShadowQuestGame({ gameId, onGameOver }: GameComponentPro
         <p className="text-[11rem] leading-none animate-float">🦇</p>
         <p className="font-display text-4xl text-foreground">SHADOW QUEST</p>
         <p className="text-sm text-muted-foreground">Battle dark creatures in turn-based combat. Use skills wisely to survive!</p>
+        {petCompanion && (
+          <p className="text-xs text-neon-green/80 max-w-sm mx-auto flex items-center justify-center gap-1">
+            <span className="text-base">{petCompanion.emoji}</span>
+            <span>Your pet stays safe at home — they're just cheering you on.</span>
+          </p>
+        )}
         <button onClick={restart} className="rounded-lg bg-accent px-6 py-2 font-display text-sm text-accent-foreground tracking-wider hover:bg-accent/90 glow-purple">
           BEGIN QUEST
         </button>
