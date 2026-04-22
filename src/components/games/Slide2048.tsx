@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { playMove, playScore, playGameOver } from "@/lib/game-sounds";
@@ -71,21 +71,42 @@ function canMove(grid: Grid): boolean {
   return false;
 }
 
-const TILE_COLORS: Record<number, { bg: string; fg: string }> = {
-  0: { bg: "rgba(255,255,255,0.05)", fg: "#666" },
-  2: { bg: "#eee4da", fg: "#776e65" }, 4: { bg: "#ede0c8", fg: "#776e65" },
-  8: { bg: "#f2b179", fg: "#fff" }, 16: { bg: "#f59563", fg: "#fff" },
-  32: { bg: "#f67c5f", fg: "#fff" }, 64: { bg: "#f65e3b", fg: "#fff" },
-  128: { bg: "#edcf72", fg: "#fff" }, 256: { bg: "#edcc61", fg: "#fff" },
-  512: { bg: "#edc850", fg: "#fff" }, 1024: { bg: "#edc53f", fg: "#fff" },
-  2048: { bg: "#edc22e", fg: "#fff" },
-};
+// Neon HSL palette tied to brand tokens (cyan → magenta → yellow → white-glow)
+function tileStyle(v: number): { bg: string; fg: string; glow: string; border: string } {
+  if (v === 0) return { bg: "hsl(220 30% 8%)", fg: "transparent", glow: "transparent", border: "hsl(220 30% 14%)" };
+  // map log2 to hue: 2→180 cyan, 4→200, 8→220, 16→260, 32→290 magenta, 64→320, 128→40 yellow, 256→50, 512→55, 1024→58, 2048→60 (white-glow)
+  const log = Math.log2(v); // 1..11
+  const palette: Array<{h: number; s: number; l: number; glow: number}> = [
+    { h: 180, s: 90, l: 55, glow: 0.4 }, // 2
+    { h: 200, s: 90, l: 58, glow: 0.45 }, // 4
+    { h: 220, s: 90, l: 60, glow: 0.5 }, // 8
+    { h: 260, s: 90, l: 62, glow: 0.55 }, // 16
+    { h: 290, s: 90, l: 60, glow: 0.6 }, // 32
+    { h: 320, s: 90, l: 62, glow: 0.65 }, // 64
+    { h: 40, s: 95, l: 60, glow: 0.7 }, // 128
+    { h: 50, s: 95, l: 62, glow: 0.75 }, // 256
+    { h: 55, s: 100, l: 65, glow: 0.85 }, // 512
+    { h: 58, s: 100, l: 70, glow: 0.95 }, // 1024
+    { h: 60, s: 100, l: 80, glow: 1 },   // 2048 (white-glow gold)
+  ];
+  const p = palette[Math.min(palette.length - 1, log - 1)];
+  return {
+    bg: `linear-gradient(135deg, hsl(${p.h} ${p.s}% ${p.l}%) 0%, hsl(${(p.h + 30) % 360} ${p.s}% ${p.l - 8}%) 100%)`,
+    fg: p.l > 65 ? "hsl(220 40% 12%)" : "hsl(0 0% 100%)",
+    glow: `hsla(${p.h}, ${p.s}%, ${p.l}%, ${p.glow})`,
+    border: `hsl(${p.h} ${p.s}% ${Math.min(80, p.l + 15)}%)`,
+  };
+}
 
 export default function Slide2048({ onGameOver }: GameComponentProps) {
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [grid, setGrid] = useState<Grid>(() => addRandom(addRandom(emptyGrid())));
   const [score, setScore] = useState(0);
+  const [bestScore, setBestScore] = useState(() => {
+    try { return parseInt(localStorage.getItem("slide2048-best") || "0", 10); } catch { return 0; }
+  });
+  const [highestTile, setHighestTile] = useState(2);
   const [gameOver, setGameOver] = useState(false);
   const [started, setStarted] = useState(false);
 
@@ -97,6 +118,12 @@ export default function Slide2048({ onGameOver }: GameComponentProps) {
     const newScore = score + result.pts;
     if (result.pts > 0) playScore(); else playMove();
     setGrid(newGrid); setScore(newScore);
+    const maxTile = Math.max(...newGrid.flat());
+    if (maxTile > highestTile) setHighestTile(maxTile);
+    if (newScore > bestScore) {
+      setBestScore(newScore);
+      try { localStorage.setItem("slide2048-best", String(newScore)); } catch {}
+    }
     if (!canMove(newGrid)) {
       playGameOver();
       setGameOver(true);
@@ -106,59 +133,116 @@ export default function Slide2048({ onGameOver }: GameComponentProps) {
 
   const reset = () => {
     setGrid(addRandom(addRandom(emptyGrid())));
-    savedRef.current = false; setScore(0); setGameOver(false); setStarted(false); startRef.current = Date.now();
+    savedRef.current = false; setScore(0); setHighestTile(2); setGameOver(false); setStarted(false); startRef.current = Date.now();
   };
 
-  // swipe detection
+  // global keyboard listener (more reliable than div tabIndex)
+  useEffect(() => {
+    if (!started || gameOver) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowLeft") { e.preventDefault(); handleKey("left"); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); handleKey("right"); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); handleKey("up"); }
+      else if (e.key === "ArrowDown") { e.preventDefault(); handleKey("down"); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
   const touchRef = useRef({ x: 0, y: 0 });
   const onTouchStart = (e: React.TouchEvent) => { touchRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; };
   const onTouchEnd = (e: React.TouchEvent) => {
     const dx = e.changedTouches[0].clientX - touchRef.current.x;
     const dy = e.changedTouches[0].clientY - touchRef.current.y;
+    if (Math.abs(dx) < 20 && Math.abs(dy) < 20) return;
     if (Math.abs(dx) > Math.abs(dy)) handleKey(dx > 0 ? "right" : "left");
     else handleKey(dy > 0 ? "down" : "up");
   };
 
-  // keyboard
-  const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "ArrowLeft") handleKey("left");
-    if (e.key === "ArrowRight") handleKey("right");
-    if (e.key === "ArrowUp") handleKey("up");
-    if (e.key === "ArrowDown") handleKey("down");
-  };
-
-  const CS = 70;
-
   if (!started) {
     return (
-      <div className="flex flex-col items-center gap-3">
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center space-y-2">
-          <p className="text-muted-foreground text-sm">Slide tiles to merge! Reach 2048! Arrow keys or swipe.</p>
-          <button onClick={() => setStarted(true)} className="px-6 py-2 bg-primary text-primary-foreground rounded-lg font-display">START</button>
+      <div className="flex flex-col items-center gap-4 py-6">
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="text-center space-y-3">
+          <div className="text-6xl">🔢</div>
+          <p className="font-display text-3xl text-neon-yellow">SLIDE 2048</p>
+          <p className="text-muted-foreground text-sm max-w-xs">Slide tiles to merge equal numbers. Reach 2048!</p>
+          <button onClick={() => setStarted(true)} className="px-6 py-2 bg-neon-yellow text-background rounded-lg font-display tracking-wider hover:opacity-90">START</button>
+          <p className="text-xs text-muted-foreground/70">Arrow keys or swipe</p>
         </motion.div>
       </div>
     );
   }
 
+  const cellSize = 64;
+  const gap = 6;
+
   return (
-    <div className="flex flex-col items-center gap-3" tabIndex={0} onKeyDown={onKeyDown} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} style={{ outline: "none" }}>
-      <div className="text-foreground font-display text-lg">Score: {score}</div>
-      <div className="rounded-lg p-2 bg-muted/30 border border-border" style={{ display: "grid", gridTemplateColumns: `repeat(${SIZE}, ${CS}px)`, gap: 6 }}>
-        {grid.flat().map((v, i) => {
-          const colors = TILE_COLORS[v] || TILE_COLORS[2048];
-          return (
-            <motion.div key={i} initial={{ scale: 0.8 }} animate={{ scale: 1 }} transition={{ duration: 0.1 }}
-              style={{ width: CS, height: CS, backgroundColor: colors.bg, color: colors.fg, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 6, fontWeight: "bold", fontSize: v >= 1024 ? 16 : v >= 128 ? 20 : 24 }}>
-              {v > 0 ? v : ""}
-            </motion.div>
-          );
-        })}
+    <div className="flex flex-col items-center gap-3 w-full" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} style={{ outline: "none", touchAction: "none" }}>
+      {/* Header strip — game-over-experience styled card with 3px gradient border */}
+      <div className="w-full max-w-md rounded-xl p-[3px] bg-gradient-to-r from-neon-cyan via-neon-magenta to-neon-yellow">
+        <div className="rounded-[10px] bg-card flex items-center justify-between px-4 py-2.5">
+          <div className="flex flex-col">
+            <span className="text-[10px] text-muted-foreground font-display tracking-wider">SCORE</span>
+            <span className="font-display text-lg text-neon-yellow leading-none">{score}</span>
+          </div>
+          <div className="flex flex-col items-center">
+            <span className="text-[10px] text-muted-foreground font-display tracking-wider">BEST</span>
+            <span className="font-display text-lg text-neon-cyan leading-none">{bestScore}</span>
+          </div>
+          <div className="flex flex-col items-end">
+            <span className="text-[10px] text-muted-foreground font-display tracking-wider">PEAK</span>
+            <span className="font-display text-lg text-neon-magenta leading-none">{highestTile}</span>
+          </div>
+          <button onClick={reset} className="ml-2 px-3 py-1.5 rounded-md bg-muted text-foreground text-xs font-display hover:bg-muted/70 transition-colors" aria-label="Restart">↻</button>
+        </div>
       </div>
-      <p className="text-muted-foreground text-xs">Arrow keys to slide</p>
+
+      {/* Board card */}
+      <div className="rounded-xl p-[2px] bg-gradient-to-br from-neon-cyan/40 via-neon-magenta/30 to-neon-yellow/40">
+        <div
+          className="rounded-[10px] p-3 bg-card relative"
+          style={{ display: "grid", gridTemplateColumns: `repeat(${SIZE}, ${cellSize}px)`, gap }}
+        >
+          {grid.flat().map((v, i) => {
+            const s = tileStyle(v);
+            const fontSize = v >= 1024 ? 18 : v >= 128 ? 22 : 26;
+            return (
+              <motion.div
+                key={`${i}-${v}`}
+                initial={{ scale: v > 0 ? 0.5 : 1, opacity: v > 0 ? 0 : 1 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ duration: 0.15, type: "spring", damping: 14 }}
+                style={{
+                  width: cellSize,
+                  height: cellSize,
+                  background: s.bg,
+                  color: s.fg,
+                  border: `1.5px solid ${s.border}`,
+                  borderRadius: 8,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontWeight: 800,
+                  fontSize,
+                  boxShadow: v > 0 ? `0 0 ${Math.min(24, Math.log2(v) * 4)}px ${s.glow}, inset 0 1px 0 rgba(255,255,255,0.2)` : "none",
+                  textShadow: v >= 512 ? "0 0 8px rgba(255,255,255,0.6)" : "none",
+                  transition: "background 0.2s, box-shadow 0.2s",
+                }}
+              >
+                {v > 0 ? v : ""}
+              </motion.div>
+            );
+          })}
+        </div>
+      </div>
+
+      <p className="text-muted-foreground text-xs font-display tracking-wider">ARROWS · SWIPE</p>
+
       {gameOver && (
         <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-center space-y-2">
-          <p className="font-display text-lg text-foreground">Game Over!</p>
-          <button onClick={reset} className="px-6 py-2 bg-primary text-primary-foreground rounded-lg font-display">PLAY AGAIN</button>
+          <p className="font-display text-xl text-destructive">GAME OVER</p>
+          <p className="text-sm text-muted-foreground">Final: <span className="text-neon-yellow font-display">{score}</span></p>
+          <button onClick={reset} className="px-6 py-2 bg-primary text-primary-foreground rounded-lg font-display tracking-wider">PLAY AGAIN</button>
         </motion.div>
       )}
     </div>
