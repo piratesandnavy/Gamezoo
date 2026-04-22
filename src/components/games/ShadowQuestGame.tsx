@@ -52,6 +52,7 @@ const ENEMIES: Enemy[] = [
 ];
 
 export default function ShadowQuestGame({ gameId, onGameOver }: GameComponentProps) {
+  const { user, isAuthenticated } = useAuth();
   const startTimeRef = useRef<number>(Date.now());
   const [player, setPlayer] = useState<Character>({
     name: "Shadow Knight",
@@ -75,6 +76,25 @@ export default function ShadowQuestGame({ gameId, onGameOver }: GameComponentPro
   const [gameOver, setGameOver] = useState(false);
   const [animatingHit, setAnimatingHit] = useState<"player" | "enemy" | null>(null);
   const savedRef = useRef(false);
+
+  // Safe pet companion: cosmetic only — cannot take damage, cannot die.
+  // Loaded from the user's home_pets row purely for the cheering visual.
+  const [petCompanion, setPetCompanion] = useState<{ emoji: string; name: string | null } | null>(null);
+  useEffect(() => {
+    if (!user?.id || !isAuthenticated) return;
+    let cancelled = false;
+    (async () => {
+      const { data } = await supabase
+        .from("home_pets")
+        .select("emoji, name, seized_at, donated_at")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (!cancelled && data && !(data as any).seized_at && !(data as any).donated_at) {
+        setPetCompanion({ emoji: (data as any).emoji ?? "🐾", name: (data as any).name ?? null });
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [user?.id, isAuthenticated]);
 
   // Save session on game over
   useEffect(() => {
