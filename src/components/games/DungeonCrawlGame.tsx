@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
-import { playGameOver, playHit, playScore } from "@/lib/game-sounds";
+import { playGameOver, playHit, playScore, triggerHaptic } from "@/lib/game-sounds";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const W = 480, H = 360;
 const TILE = 24;
