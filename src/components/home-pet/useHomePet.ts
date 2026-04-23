@@ -129,9 +129,23 @@ function calculateServiceGames(petStrikes: number): number {
   return 10;
 }
 
+export interface PetSummary {
+  id: string;
+  name: string | null;
+  species: string;
+  emoji: string;
+  rarity: string;
+  isActive: boolean;
+  seizedAt: string | null;
+  donatedAt: string | null;
+  awakenedAt: string;
+  bondLevel: number;
+}
+
 export function useHomePet() {
   const { user, isAuthenticated } = useAuth();
   const [pet, setPet] = useState<HomePetState | null>(null);
+  const [allPets, setAllPets] = useState<PetSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeItemAnim, setActiveItemAnim] = useState<string | null>(null);
@@ -140,13 +154,38 @@ export function useHomePet() {
   const [postcards, setPostcards] = useState<{ id: string; message: string; residentName: string; residentEmoji: string; residentSpecies: string; residentRarity: string }[]>([]);
   const [unreadPostcardCount, setUnreadPostcardCount] = useState(0);
 
+  const loadAllPets = useCallback(async () => {
+    if (!user) return;
+    const { data: rows } = await supabase
+      .from('home_pets')
+      .select('id, name, species, emoji, rarity, is_active, seized_at, donated_at, awakened_at, bond_level')
+      .eq('user_id', user.id)
+      .order('awakened_at', { ascending: true });
+    if (rows) {
+      setAllPets(rows.map((r: any) => ({
+        id: r.id,
+        name: r.name,
+        species: r.species,
+        emoji: r.emoji,
+        rarity: r.rarity,
+        isActive: r.is_active ?? false,
+        seizedAt: r.seized_at,
+        donatedAt: r.donated_at,
+        awakenedAt: r.awakened_at,
+        bondLevel: r.bond_level ?? 1,
+      })));
+    }
+  }, [user]);
+
   const loadPet = useCallback(async () => {
     if (!user) { setLoading(false); return; }
     try {
+      // Fetch the user's currently active pet (multi-pet aware)
       const { data, error: err } = await supabase
         .from('home_pets')
         .select('*')
         .eq('user_id', user.id)
+        .eq('is_active', true)
         .maybeSingle();
 
       if (err) throw err;
@@ -259,28 +298,71 @@ export function useHomePet() {
           setPet(mapPetData(data, { nourishment, happiness, cleanliness, rest }));
         }
       } else {
-        const { ensurePetExists } = await import('./create-pet-helper');
-        const created = await ensurePetExists(user.id);
-        if (!created) throw new Error('Failed to create pet');
-
-        const { data: newPet, error: fetchErr } = await supabase
+        // No active pet: check if user has any inactive pets first
+        const { data: anyPet } = await supabase
           .from('home_pets')
-          .select('*')
-          .eq('id', created.id)
-          .single();
+          .select('id')
+          .eq('user_id', user.id)
+          .limit(1)
+          .maybeSingle();
 
-        if (fetchErr || !newPet) throw fetchErr ?? new Error('Pet not found after creation');
-        setPet(mapPetData(newPet));
+        if (anyPet) {
+          // Promote the first pet to active to satisfy the invariant
+          await supabase
+            .from('home_pets')
+            .update({ is_active: true })
+            .eq('id', anyPet.id);
+          const { data: promoted } = await supabase
+            .from('home_pets')
+            .select('*')
+            .eq('id', anyPet.id)
+            .single();
+          if (promoted) setPet(mapPetData(promoted));
+        } else {
+          const { ensurePetExists } = await import('./create-pet-helper');
+          const created = await ensurePetExists(user.id);
+          if (!created) throw new Error('Failed to create pet');
+
+          const { data: newPet, error: fetchErr } = await supabase
+            .from('home_pets')
+            .select('*')
+            .eq('id', created.id)
+            .single();
+
+          if (fetchErr || !newPet) throw fetchErr ?? new Error('Pet not found after creation');
+          setPet(mapPetData(newPet));
+        }
       }
 
-      // Load postcards
+      // Load postcards + menagerie
       await loadPostcards();
+      await loadAllPets();
     } catch (e: any) {
       setError(e.message);
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, [user, loadAllPets]);
+
+  // Swap which pet is active. Deactivates all other pets first to satisfy
+  // the partial unique index `one_active_pet_per_user`.
+  const setActivePetId = useCallback(async (targetId: string) => {
+    if (!user) return;
+    if (pet?.id === targetId) return;
+    // Deactivate any currently-active pet for this user
+    await supabase
+      .from('home_pets')
+      .update({ is_active: false })
+      .eq('user_id', user.id)
+      .eq('is_active', true);
+    // Activate the target
+    await supabase
+      .from('home_pets')
+      .update({ is_active: true, last_visit: new Date().toISOString() })
+      .eq('id', targetId)
+      .eq('user_id', user.id);
+    await loadPet();
+  }, [user, pet?.id, loadPet]);
 
   const loadPostcards = useCallback(async () => {
     if (!user) return;
@@ -836,6 +918,8 @@ export function useHomePet() {
 
   return {
     pet,
+    allPets,
+    setActivePetId,
     loading,
     error,
     namePet,

@@ -13,11 +13,12 @@ function randomCommonSpecies(): string {
  * Returns the created row or null on error.
  */
 export async function ensurePetExists(userId: string) {
-  // Check if pet already exists
+  // Check if any pet already exists (active or not)
   const { data: existing } = await supabase
     .from('home_pets')
-    .select('id, emoji, species')
+    .select('id, emoji, species, is_active')
     .eq('user_id', userId)
+    .limit(1)
     .maybeSingle();
 
   if (existing) return existing;
@@ -57,6 +58,7 @@ export async function ensurePetExists(userId: string) {
       rarity,
       collectible_id: collectibleId,
       naming_complete: false,
+      is_active: true, // first pet is always active
     })
     .select('id, emoji, species')
     .single();

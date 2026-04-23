@@ -487,10 +487,12 @@ export type Database = {
       home_pets: {
         Row: {
           all_stats_interacted: Json | null
+          awakened_at: string
           away_since: string | null
           bathe_lifetime: number | null
           bathe_today: number | null
           best_streak: number | null
+          bond_level: number
           cleanliness_updated_at: string | null
           cleanliness_value: number | null
           collectible_id: string | null
@@ -508,6 +510,7 @@ export type Database = {
           hibernation_start: string | null
           id: string
           interaction_day_reset: string | null
+          is_active: boolean
           last_visit: string | null
           mutation_traits: Json | null
           name: string | null
@@ -518,6 +521,7 @@ export type Database = {
           nourishment_value: number | null
           play_lifetime: number | null
           play_today: number | null
+          preferred_genre: string | null
           rare_mood_log: string[] | null
           rarity: string
           rest_lifetime: number | null
@@ -536,10 +540,12 @@ export type Database = {
         }
         Insert: {
           all_stats_interacted?: Json | null
+          awakened_at?: string
           away_since?: string | null
           bathe_lifetime?: number | null
           bathe_today?: number | null
           best_streak?: number | null
+          bond_level?: number
           cleanliness_updated_at?: string | null
           cleanliness_value?: number | null
           collectible_id?: string | null
@@ -557,6 +563,7 @@ export type Database = {
           hibernation_start?: string | null
           id?: string
           interaction_day_reset?: string | null
+          is_active?: boolean
           last_visit?: string | null
           mutation_traits?: Json | null
           name?: string | null
@@ -567,6 +574,7 @@ export type Database = {
           nourishment_value?: number | null
           play_lifetime?: number | null
           play_today?: number | null
+          preferred_genre?: string | null
           rare_mood_log?: string[] | null
           rarity?: string
           rest_lifetime?: number | null
@@ -585,10 +593,12 @@ export type Database = {
         }
         Update: {
           all_stats_interacted?: Json | null
+          awakened_at?: string
           away_since?: string | null
           bathe_lifetime?: number | null
           bathe_today?: number | null
           best_streak?: number | null
+          bond_level?: number
           cleanliness_updated_at?: string | null
           cleanliness_value?: number | null
           collectible_id?: string | null
@@ -606,6 +616,7 @@ export type Database = {
           hibernation_start?: string | null
           id?: string
           interaction_day_reset?: string | null
+          is_active?: boolean
           last_visit?: string | null
           mutation_traits?: Json | null
           name?: string | null
@@ -616,6 +627,7 @@ export type Database = {
           nourishment_value?: number | null
           play_lifetime?: number | null
           play_today?: number | null
+          preferred_genre?: string | null
           rare_mood_log?: string[] | null
           rarity?: string
           rest_lifetime?: number | null
