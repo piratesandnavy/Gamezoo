@@ -23,6 +23,13 @@ interface HabitatCarouselProps {
   // Rescue
   userId?: string;
   onRedeemResolved?: () => void;
+  bulkRedeemFines?: (petIds: string[]) => Promise<{
+    ok: boolean;
+    paidAmount: number;
+    redeemedIds: string[];
+    failedIds: string[];
+    error?: string;
+  }>;
 }
 
 /**
