@@ -348,6 +348,8 @@ export default function HabitatCarousel({
           petId={redeemPet.id}
           petName={redeemPet.name || redeemPet.species}
           petEmoji={redeemPet.emoji}
+          petSpecies={redeemPet.species}
+          petRarity={redeemPet.rarity}
           userId={userId}
           fineAmount={redeemPet.seizureFine}
           serviceTotal={redeemPet.serviceTotal}
@@ -355,6 +357,21 @@ export default function HabitatCarousel({
           userGems={userGems}
           onResolved={() => {
             setRedeemPetId(null);
+            onRedeemResolved?.();
+          }}
+        />
+      )}
+
+      {/* Bulk redemption dialog (Redeem All from banner) */}
+      {bulkRedeemFines && (
+        <BulkRedeemDialog
+          open={bulkOpen}
+          onOpenChange={setBulkOpen}
+          shelteredPets={shelteredPets}
+          userGems={userGems}
+          bulkRedeemFines={bulkRedeemFines}
+          onResolved={() => {
+            setBulkOpen(false);
             onRedeemResolved?.();
           }}
         />
