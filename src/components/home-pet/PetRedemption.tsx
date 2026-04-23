@@ -1,7 +1,7 @@
 import { useState, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Diamond, Sparkles, Egg, Clock, Shuffle, Zap, Home } from 'lucide-react';
+import { Diamond, Sparkles, Egg, Clock, Shuffle, Zap, Home, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { supabase } from '@/integrations/supabase/client';
@@ -194,6 +194,8 @@ export default function PetRedemption({
     }
   }, [canAffordBuyout, userGems, userId, petId]);
 
+  const actionButtonClass = "w-full h-auto min-h-12 whitespace-normal break-words px-3 py-3 text-center leading-tight font-display tracking-wider";
+
   // ── Receipt screen ────────────────────────────────────────────────
   if (receipt) {
     const sprite = petSpecies ? getAnimalById(petSpecies) : undefined;
@@ -213,7 +215,7 @@ export default function PetRedemption({
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="rounded-2xl gradient-card neon-border p-6 space-y-5"
+        className="max-h-[75vh] overflow-y-auto overflow-x-hidden scrollbar-hide rounded-2xl gradient-card neon-border p-4 space-y-4 sm:p-5"
       >
         {/* Header */}
         <div className="text-center space-y-1">
@@ -329,30 +331,37 @@ export default function PetRedemption({
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="rounded-2xl gradient-card neon-border p-4 space-y-3"
+      className="max-h-[75vh] overflow-y-auto overflow-x-hidden scrollbar-hide rounded-2xl gradient-card neon-border p-4 space-y-3"
     >
       {/* Empty room header */}
-      <div className="relative text-center py-3">
-        <span className="absolute top-1 left-2 text-lg opacity-30">🕸️</span>
-        <span className="absolute top-1 right-2 text-lg opacity-30">🕸️</span>
-        <span className="absolute bottom-1 left-2 text-lg opacity-30">🕸️</span>
-        <span className="absolute bottom-1 right-2 text-lg opacity-30">🕸️</span>
-        <p className="text-2xl mb-1 opacity-40">🏚️</p>
+      <div className="relative text-center py-2">
+        <span className="absolute top-1 left-2 text-base opacity-25">🕸️</span>
+        <span className="absolute top-1 right-2 text-base opacity-25">🕸️</span>
+        <span className="absolute bottom-1 left-2 text-base opacity-25">🕸️</span>
+        <span className="absolute bottom-1 right-2 text-base opacity-25">🕸️</span>
+        <p className="text-xl mb-1 opacity-40">🏚️</p>
         <p className="text-xs text-muted-foreground font-display tracking-wider italic">
           This room is empty...
         </p>
       </div>
 
+      {paying && (
+        <div className="flex items-center justify-center gap-2 rounded-lg border border-border/40 bg-muted/20 px-3 py-2 text-[11px] text-muted-foreground">
+          <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
+          <span className="font-display tracking-wider">Processing shelter choice…</span>
+        </div>
+      )}
+
       {!finePaid ? (
         /* Step 1: Pay fine or Watch & Wait */
         <div className="space-y-3 text-center">
-          <p className="text-xs text-muted-foreground">
+          <p className="mx-auto max-w-[18rem] text-xs leading-relaxed text-muted-foreground">
             <strong>{petName}</strong> {petEmoji} is at the GameZoo Shelter.
           </p>
           <Button
             onClick={handlePayFine}
             disabled={!canAfford || paying}
-            className="w-full font-display tracking-wider gap-2"
+            className={`${actionButtonClass} gap-2`}
           >
             <Diamond className="w-4 h-4" />
             Pay Fine ({fineAmount} gems) + {serviceTotal} win{serviceTotal !== 1 ? 's' : ''}
@@ -366,7 +375,7 @@ export default function PetRedemption({
             variant="secondary"
             onClick={handleWatchAndWait}
             disabled={paying}
-            className="w-full font-display tracking-wider gap-2 text-xs"
+            className={`${actionButtonClass} gap-2 text-xs`}
           >
             <Clock className="w-4 h-4" />
             Skip fine — win {watchWaitTotal} games instead
@@ -378,7 +387,7 @@ export default function PetRedemption({
               onClick={handleBuyout}
               disabled={!canAffordBuyout || paying}
               variant="outline"
-              className="w-full font-display tracking-wider gap-2 text-xs border-neon-yellow/40 text-neon-yellow hover:bg-neon-yellow/10"
+              className={`${actionButtonClass} gap-2 text-xs border-neon-yellow/40 text-neon-yellow hover:bg-neon-yellow/10`}
             >
               <Zap className="w-3.5 h-3.5" />
               Pay BIG fine — Bring {petName} home NOW ({BUYOUT_FINE} gems)
@@ -395,7 +404,7 @@ export default function PetRedemption({
               variant="ghost"
               size="sm"
               onClick={onNewEgg}
-              className="text-xs text-muted-foreground font-display tracking-wider gap-1"
+              className="h-auto min-h-10 whitespace-normal break-words px-3 py-2 text-xs text-muted-foreground font-display tracking-wider gap-1"
             >
               <Egg className="w-3.5 h-3.5" />
               Get a New Egg instead
@@ -405,7 +414,7 @@ export default function PetRedemption({
       ) : (
         /* Step 2: Community service progress */
         <div className="space-y-3 text-center">
-          <p className="text-xs text-muted-foreground">
+          <p className="mx-auto max-w-[18rem] text-xs leading-relaxed text-muted-foreground">
             Win <strong>{communityServiceRemaining}</strong> more game{communityServiceRemaining !== 1 ? 's' : ''} to bring <strong>{petName}</strong> home
           </p>
           <Progress value={serviceProgress} className="h-3" />
@@ -417,7 +426,7 @@ export default function PetRedemption({
               variant="outline"
               size="sm"
               onClick={playRandomGame}
-              className="w-full gap-2 font-display tracking-wider text-xs"
+              className={`${actionButtonClass} gap-2 text-xs`}
             >
               <Shuffle className="w-3.5 h-3.5" />
               Play Random Game
@@ -429,7 +438,7 @@ export default function PetRedemption({
               animate={{ scale: 1, opacity: 1 }}
               className="pt-2"
             >
-              <Button onClick={onServiceComplete} className="w-full gap-2 font-display tracking-wider">
+              <Button onClick={onServiceComplete} className={`${actionButtonClass} gap-2`}>
                 <Sparkles className="w-4 h-4" />
                 Welcome {petName} Home!
               </Button>
