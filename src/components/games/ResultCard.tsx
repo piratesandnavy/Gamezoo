@@ -5,6 +5,7 @@ import { Trophy, Share2, X, Swords } from "lucide-react";
 import PixelAnimal from "@/components/collectibles/PixelAnimal";
 import { getAnimalById } from "@/lib/pixel-animals";
 import ChallengeButton from "@/components/ChallengeButton";
+import MotivationReceipt from "@/components/onboarding/MotivationReceipt";
 
 interface ResultCardProps {
   gameTitle: string;
@@ -20,6 +21,10 @@ interface ResultCardProps {
   iconOnly?: boolean;
   /** When true (fullscreen mode), include an inline Challenge button so users don't have to exit fullscreen to challenge a friend. */
   isFullscreen?: boolean;
+  /** Optional reward summary from useGameSession — drives the MotivationReceipt. */
+  reward?: { gemsAwarded: number; xpAwarded: number; capNotice?: string | null } | null;
+  /** Optional next-rung whisper line shown beneath the rewards. */
+  nextWhisper?: string;
 }
 
 /* ── Celebratory messages based on score tier ── */
@@ -49,6 +54,8 @@ export default function ResultCard({
   petEmoji,
   iconOnly = false,
   isFullscreen = false,
+  reward = null,
+  nextWhisper,
 }: ResultCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);

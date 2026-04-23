@@ -11,6 +11,7 @@ import GameCard from "@/components/GameCard";
 import SuggestGameForm from "@/components/SuggestGameForm";
 import BugReportForm from "@/components/BugReportForm";
 import DailyChallenge from "@/components/DailyChallenge";
+import QuestLog from "@/components/onboarding/QuestLog";
 import { useTypewriterPhrases } from "@/hooks/use-typewriter";
 
 import { Textarea } from "@/components/ui/textarea";
@@ -1123,6 +1124,13 @@ export default function Index() {
             >
               <DailyChallenge />
             </motion.div>
+          )}
+
+          {/* Onboarding ladder — slim guest banner / authed compact log */}
+          {!searchQuery && (
+            <div className="max-w-md mx-auto w-full mt-4 relative z-10">
+              <QuestLog variant={isAuthenticated ? "full" : "slim"} />
+            </div>
           )}
 
           {/* Build Your Own CTA */}

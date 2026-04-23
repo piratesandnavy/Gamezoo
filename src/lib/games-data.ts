@@ -26,6 +26,81 @@ export interface Game {
   keywords?: string[];
   /** Optimized for Tesla steering wheel / gamepad controls */
   teslaOptimized?: boolean;
+  /** Per-game payout tuning. gems = floor(score / scoreToGems). Default 100. */
+  scoreToGems?: number;
+  /** Flat XP per session regardless of score. Default 10. */
+  baseXP?: number;
+}
+
+/**
+ * Per-game payout tuning. Centralized here so we don't have to edit
+ * 60+ game records inline. Anything not listed gets the defaults
+ * (scoreToGems=100, baseXP=10).
+ *
+ * Tiers (see economy.ts rationale):
+ *   - Quick arcade           : 150 / 8
+ *   - Mid puzzles            : 80  / 15
+ *   - Long strategy          : 60  / 25
+ *   - Tap/score              : 200 / 5
+ *   - Quiz / RNG             : 120 / 10
+ *   - AI-built / community   : 200 / 5  (handled separately by id prefix)
+ */
+const GAME_PAYOUT_TUNING: Record<string, { scoreToGems: number; baseXP: number }> = {
+  // Quick arcade
+  snake: { scoreToGems: 150, baseXP: 8 },
+  tetris: { scoreToGems: 150, baseXP: 8 },
+  pong: { scoreToGems: 150, baseXP: 8 },
+  breakout: { scoreToGems: 150, baseXP: 8 },
+  "space-invaders": { scoreToGems: 150, baseXP: 8 },
+  asteroids: { scoreToGems: 150, baseXP: 8 },
+  centipede: { scoreToGems: 150, baseXP: 8 },
+  galaga: { scoreToGems: 150, baseXP: 8 },
+  "missile-command": { scoreToGems: 150, baseXP: 8 },
+  frogger: { scoreToGems: 150, baseXP: 8 },
+  pacman: { scoreToGems: 150, baseXP: 8 },
+  bomberman: { scoreToGems: 150, baseXP: 8 },
+  "duck-hunt": { scoreToGems: 150, baseXP: 8 },
+  qbert: { scoreToGems: 150, baseXP: 8 },
+  "dig-dug": { scoreToGems: 150, baseXP: 8 },
+  "donkey-kong": { scoreToGems: 150, baseXP: 8 },
+  pinball: { scoreToGems: 150, baseXP: 8 },
+  "super-mario": { scoreToGems: 150, baseXP: 8 },
+  pitfall: { scoreToGems: 150, baseXP: 8 },
+
+  // Mid puzzles — slower, more thinking
+  sudoku: { scoreToGems: 80, baseXP: 15 },
+  minesweeper: { scoreToGems: 80, baseXP: 15 },
+  crossword: { scoreToGems: 80, baseXP: 15 },
+  mahjong: { scoreToGems: 80, baseXP: 15 },
+
+  // Long strategy — high commitment per session
+  chess: { scoreToGems: 60, baseXP: 25 },
+  backgammon: { scoreToGems: 60, baseXP: 25 },
+  solitaire: { scoreToGems: 60, baseXP: 25 },
+  checkers: { scoreToGems: 60, baseXP: 25 },
+
+  // Tap / score-explosive games
+  "flap-dash": { scoreToGems: 200, baseXP: 5 },
+  "dot-burst": { scoreToGems: 200, baseXP: 5 },
+  "infinite-button": { scoreToGems: 200, baseXP: 5 },
+
+  // Quiz / RNG
+  "quiz-blitz": { scoreToGems: 120, baseXP: 10 },
+  "life-lottery": { scoreToGems: 120, baseXP: 10 },
+  "code-cracker": { scoreToGems: 120, baseXP: 10 },
+  "pick-lock": { scoreToGems: 120, baseXP: 10 },
+  "rich-or-dead": { scoreToGems: 120, baseXP: 10 },
+};
+
+/** Get payout tuning for a game id (with sensible default for AI/community). */
+export function getGamePayout(gameId: string): { scoreToGems: number; baseXP: number } {
+  if (GAME_PAYOUT_TUNING[gameId]) return GAME_PAYOUT_TUNING[gameId];
+  // AI-built / community games — same as tap/score: prevent farming.
+  if (gameId.startsWith("community-") || gameId.startsWith("ai-")) {
+    return { scoreToGems: 200, baseXP: 5 };
+  }
+  // Default for any other game.
+  return { scoreToGems: 100, baseXP: 10 };
 }
 
 const TESLA_OPTIMIZED_IDS = new Set([

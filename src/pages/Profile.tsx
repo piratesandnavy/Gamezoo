@@ -38,6 +38,7 @@ import {
 "lucide-react";
 import StatsBar from "@/components/StatsBar";
 import ActiveChallenges from "@/components/ActiveChallenges";
+import QuestLog from "@/components/onboarding/QuestLog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
@@ -537,6 +538,14 @@ export default function Profile() {
         </div>
 
         {/* Active Challenges */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+        >
+          <QuestLog />
+        </motion.div>
+
         <motion.div
           id="challenges-section"
           initial={{ opacity: 0, y: 20 }}

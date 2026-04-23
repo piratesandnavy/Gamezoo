@@ -1002,6 +1002,10 @@ export type Database = {
       }
     }
     Functions: {
+      award_user_gems: {
+        Args: { _amount: number; _reason: string; _user_id: string }
+        Returns: Json
+      }
       cancel_challenge: { Args: { challenge_id: string }; Returns: undefined }
       get_admin_metrics: { Args: { days?: number }; Returns: Json }
       get_admin_pending_counts: { Args: never; Returns: Json }

@@ -3,6 +3,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import { useQueryClient } from "@tanstack/react-query";
 import type { Json } from "@/integrations/supabase/types";
+import { getGamePayout } from "@/lib/games-data";
+import {
+  DAILY_GEM_CAP_PER_GAME,
+  DAILY_GEM_CAP_TOTAL,
+  CAP_HIT_MESSAGES,
+  gemsFromScore,
+  xpFromSession,
+} from "@/lib/economy";
 
 const RECENT_GAMES_KEY = "gamezoo_recent_games";
 const MAX_RECENT = 6;
@@ -14,6 +22,23 @@ interface SaveSessionParams {
   durationSeconds?: number;
   metadata?: Record<string, Json>;
   deviceType?: string;
+}
+
+/**
+ * Result returned from saveSession so callers (e.g. ResultCard) can
+ * render an accurate MotivationReceipt without re-querying.
+ */
+export interface SaveSessionResult {
+  /** Raw score the user actually achieved. */
+  rawScore: number;
+  /** Gems awarded after per-game tuning + caps. */
+  gemsAwarded: number;
+  /** XP awarded (baseXP + score), never capped. */
+  xpAwarded: number;
+  /** Cap notice copy if a cap blocked gems. */
+  capNotice: string | null;
+  /** Per-game normalized score actually written to DB (drives the trigger). */
+  normalizedScore: number;
 }
 
 /**
@@ -58,19 +83,59 @@ async function computeDerivedWin(
 }
 
 /**
+ * Sum gems awarded today for cap enforcement. Approximated from sessions
+ * by re-applying gemsFromScore with each session's per-game tuning.
+ */
+async function getTodaysGemTotals(userId: string): Promise<{
+  totalGems: number;
+  perGameGems: Record<string, number>;
+}> {
+  const startOfDay = new Date();
+  startOfDay.setHours(0, 0, 0, 0);
+
+  const { data, error } = await supabase
+    .from("game_sessions")
+    .select("game_id, score")
+    .eq("user_id", userId)
+    .gte("played_at", startOfDay.toISOString());
+
+  if (error || !data) return { totalGems: 0, perGameGems: {} };
+
+  const perGame: Record<string, number> = {};
+  let total = 0;
+  for (const row of data) {
+    const tune = getGamePayout(row.game_id);
+    const g = gemsFromScore(row.score ?? 0, tune.scoreToGems);
+    perGame[row.game_id] = (perGame[row.game_id] ?? 0) + g;
+    total += g;
+  }
+  return { totalGems: total, perGameGems: perGame };
+}
+
+/**
  * Shared hook for saving game sessions.
  * - Writes 1 row to game_sessions on game over (single DB call)
  * - Updates localStorage for "Continue Playing" (zero DB reads)
- * - Invalidates relevant queries with staleTime protection
+ * - Applies per-game payout tuning + daily caps client-side by
+ *   normalizing the score *written to DB* (the SQL trigger keeps its
+ *   simple gems = score/100 formula — we just feed it a normalized score).
+ * - Invalidates relevant queries.
  *
- * Use in every game component's game-over handler.
+ * Returns a SaveSessionResult so callers can render a MotivationReceipt.
  */
 export function useGameSession() {
   const { user, refreshProfile } = useAuth();
   const queryClient = useQueryClient();
 
   const saveSession = useCallback(
-    async ({ gameId, score, isWin, durationSeconds, metadata, deviceType }: SaveSessionParams) => {
+    async ({
+      gameId,
+      score,
+      isWin,
+      durationSeconds,
+      metadata,
+      deviceType,
+    }: SaveSessionParams): Promise<SaveSessionResult> => {
       // 1. Update localStorage immediately (free, no DB call)
       try {
         const raw = localStorage.getItem(RECENT_GAMES_KEY);
@@ -81,37 +146,93 @@ export function useGameSession() {
         // localStorage unavailable — no-op
       }
 
-      // 2. Insert session to DB (single write — trigger updates profile automatically)
-      if (!user?.id) return;
+      const tune = getGamePayout(gameId);
+      const grossGems = gemsFromScore(score, tune.scoreToGems);
+      const xpAwarded = xpFromSession(score, tune.baseXP);
 
-      // Compute derived win BEFORE insert so the row reflects rescue eligibility
+      // Guest path — no DB write, but still return computed values for receipt
+      if (!user?.id) {
+        return {
+          rawScore: score,
+          gemsAwarded: 0,
+          xpAwarded,
+          capNotice: null,
+          normalizedScore: score,
+        };
+      }
+
+      // 2. Cap enforcement (per-game + total)
+      const { totalGems, perGameGems } = await getTodaysGemTotals(user.id);
+      const usedThisGame = perGameGems[gameId] ?? 0;
+      const remainingThisGame = Math.max(0, DAILY_GEM_CAP_PER_GAME - usedThisGame);
+      const remainingTotal = Math.max(0, DAILY_GEM_CAP_TOTAL - totalGems);
+      const allowedGems = Math.min(grossGems, remainingThisGame, remainingTotal);
+
+      let capNotice: string | null = null;
+      if (allowedGems < grossGems) {
+        capNotice =
+          remainingTotal === 0
+            ? CAP_HIT_MESSAGES.total
+            : CAP_HIT_MESSAGES.per_game;
+      }
+
+      // 3. Normalize the score we write so the DB trigger's
+      // gems = max(1, score/100) formula yields exactly `allowedGems`.
+      // (trigger floor: 1; we accept that minor edge for non-zero scores.)
+      const normalizedScore = allowedGems > 0 ? allowedGems * 100 : 0;
+
+      // 4. Compute derived win using the *raw* score & per-game thresholds
       const derivedWin = await computeDerivedWin(user.id, gameId, score, isWin);
 
-      const { error } = await supabase.from("game_sessions").insert([{
-        user_id: user.id,
-        game_id: gameId,
-        score,
-        is_win: derivedWin,
-        duration_seconds: durationSeconds ?? 0,
-        metadata: metadata ?? {},
-        device_type: deviceType ?? null,
-      } as any]);
+      const enrichedMetadata: Record<string, Json> = {
+        ...(metadata ?? {}),
+        raw_score: score,
+        gems_awarded: allowedGems,
+        cap_notice: capNotice ?? null,
+      };
+
+      const { error } = await supabase.from("game_sessions").insert([
+        {
+          user_id: user.id,
+          game_id: gameId,
+          score: normalizedScore,
+          is_win: derivedWin,
+          duration_seconds: durationSeconds ?? 0,
+          metadata: enrichedMetadata,
+          device_type: deviceType ?? null,
+        } as any,
+      ]);
 
       if (error) {
         console.error("Failed to save game session:", error.message);
-        return;
+        return {
+          rawScore: score,
+          gemsAwarded: 0,
+          xpAwarded,
+          capNotice: null,
+          normalizedScore: 0,
+        };
       }
 
-      // 3. Refresh profile to pick up trigger-updated points/streak/level
+      // 5. Refresh profile to pick up trigger-updated points/streak/level
       await refreshProfile();
 
-      // 4. Soft-invalidate queries
+      // 6. Soft-invalidate queries
       queryClient.invalidateQueries({ queryKey: ["popular-games"] });
       queryClient.invalidateQueries({ queryKey: ["recently-played", user.id] });
       queryClient.invalidateQueries({ queryKey: ["game-stats", gameId] });
       queryClient.invalidateQueries({ queryKey: ["leaderboard", gameId] });
+      queryClient.invalidateQueries({ queryKey: ["quest-state", user.id] });
+
+      return {
+        rawScore: score,
+        gemsAwarded: allowedGems,
+        xpAwarded,
+        capNotice,
+        normalizedScore,
+      };
     },
-    [user?.id, queryClient, refreshProfile]
+    [user?.id, queryClient, refreshProfile],
   );
 
   return { saveSession };
