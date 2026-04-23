@@ -104,6 +104,7 @@ import WaveSurferGame from "@/components/games/WaveSurferGame";
 import HistoryHuntGame from "@/components/games/HistoryHuntGame";
 import CodeCrackerGame from "@/components/games/CodeCrackerGame";
 import ZooKeeperGame from "@/components/games/ZooKeeperGame";
+import ZooKeeperRebornGame from "@/components/games/ZooKeeperRebornGame";
 import PickLockGame from "@/components/games/PickLockGame";
 import LifeLotteryGame from "@/components/games/LifeLotteryGame";
 import RichOrDeadGame from "@/components/games/RichOrDeadGame";
@@ -225,6 +226,7 @@ const GAME_COMPONENTS: Record<string, React.ComponentType<GameComponentProps>> =
   "history-hunt": HistoryHuntGame,
   "code-cracker": CodeCrackerGame,
   "zoo-keeper": ZooKeeperGame,
+  "zoo-keeper-reborn": ZooKeeperRebornGame,
   "pick-lock": PickLockGame,
   "life-lottery": LifeLotteryGame,
   "rich-or-dead": RichOrDeadGame,
