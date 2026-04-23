@@ -51,15 +51,21 @@ export default function HabitatCarousel({
   // empty set here — server insert is the source of truth).
   const unawakenedCount = collectibles.length; // dialog handles filtering
 
+  const shelteredPets = pets.filter(p => p.seizedAt || p.donatedAt);
+  const hasSheltered = shelteredPets.length > 0;
+  const firstSheltered = shelteredPets[0];
+
   const slotsLeft = slotLimit === Infinity ? Infinity : Math.max(0, slotLimit - pets.length);
-  const canAwaken = !!onAwaken && unawakenedCount > 0 && slotsLeft > 0;
+  const canAwaken = !!onAwaken && unawakenedCount > 0 && slotsLeft > 0 && !hasSheltered;
   const awakenReason = !onAwaken
     ? null
-    : unawakenedCount === 0
-      ? 'Win games to earn collectibles'
-      : slotsLeft === 0
-        ? (tier === 'free' ? 'Slots full — upgrade to Pro' : tier === 'pro' ? 'Slots full — upgrade to Ultra' : 'Slots full')
-        : null;
+    : hasSheltered
+      ? `Rescue ${firstSheltered.name || 'your pet'} from the shelter first`
+      : unawakenedCount === 0
+        ? 'Win games to earn collectibles'
+        : slotsLeft === 0
+          ? (tier === 'free' ? 'Slots full — upgrade to Pro' : tier === 'pro' ? 'Slots full — upgrade to Ultra' : 'Slots full')
+          : null;
 
   // Hide the entire widget if there's only one pet and no awaken affordance
   if (pets.length < 2 && !onAwaken) return null;
@@ -72,8 +78,16 @@ export default function HabitatCarousel({
   const activeAway = active ? !!(active.seizedAt || active.donatedAt) : false;
   const activeSpeciesName = activeSprite?.name || active?.species || '';
 
+  const redeemPet = redeemPetId ? pets.find(p => p.id === redeemPetId) : null;
+
   const handleSelect = async (id: string) => {
     if (swappingId || id === activePetId) return;
+    const target = pets.find(p => p.id === id);
+    // Sheltered pet → open redemption dialog instead of swapping
+    if (target && (target.seizedAt || target.donatedAt)) {
+      setRedeemPetId(id);
+      return;
+    }
     setSwappingId(id);
     const res = await onSelect(id);
     setSwappingId(null);
