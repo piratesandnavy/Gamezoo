@@ -313,7 +313,10 @@ export function useHomePet() {
       const lastCardTime = lastCard ? new Date(lastCard.created_at).getTime() : 0;
       const daysSinceCard = (now - lastCardTime) / (1000 * 60 * 60 * 24);
 
-      if (daysSinceCard >= 7) {
+      // Faster cadence (2 days) when owner has no unread cards, otherwise 7 days
+      const hasUnread = unread.length > 0;
+      const cadenceDays = hasUnread ? 7 : 2;
+      if (daysSinceCard >= cadenceDays) {
         const cardCount = (existingCards || []).filter(c => c.resident_id === resident.id).length;
         const message = getPostcardMessage(resident.name || 'Your pet', cardCount);
 
@@ -699,6 +702,11 @@ export function useHomePet() {
       }).eq('id', pet.id);
 
       setPet(prev => prev ? { ...prev, communityServiceRemaining: remaining } : null);
+    }
+
+    // Auto-complete redemption when service is fulfilled
+    if (remaining === 0 && winsPlayed >= serviceTotal) {
+      await completeRedemption();
     }
 
     return remaining;
