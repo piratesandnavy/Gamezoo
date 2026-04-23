@@ -380,47 +380,45 @@ export default function DungeonCrawlGame({ onGameOver }: GameComponentProps) {
     <div className="flex flex-col items-center gap-3 w-full">
       <div className="relative w-full max-w-[560px] touch-none">
         <canvas ref={canvasRef} width={W} height={H} className="rounded-lg border border-border w-full aspect-[4/3] bg-black block" />
-        {started && !gameOver && showTouchControls && (
-          <div className="absolute inset-0 pointer-events-none select-none">
-            {/* D-pad bottom-left */}
-            <div className="absolute bottom-3 left-3 grid grid-cols-3 grid-rows-3 gap-1 pointer-events-auto" style={{ width: 168, height: 168 }}>
-              <div />
-              <button
-                {...touchProps("ArrowUp")}
-                className="rounded-md bg-background/40 backdrop-blur-sm border border-neon-cyan/60 text-neon-cyan font-display text-xl active:bg-neon-cyan/30 active:scale-95 transition-transform"
-                aria-label="Move up"
-              >↑</button>
-              <div />
-              <button
-                {...touchProps("ArrowLeft")}
-                className="rounded-md bg-background/40 backdrop-blur-sm border border-neon-cyan/60 text-neon-cyan font-display text-xl active:bg-neon-cyan/30 active:scale-95 transition-transform"
-                aria-label="Move left"
-              >←</button>
-              <div />
-              <button
-                {...touchProps("ArrowRight")}
-                className="rounded-md bg-background/40 backdrop-blur-sm border border-neon-cyan/60 text-neon-cyan font-display text-xl active:bg-neon-cyan/30 active:scale-95 transition-transform"
-                aria-label="Move right"
-              >→</button>
-              <div />
-              <button
-                {...touchProps("ArrowDown")}
-                className="rounded-md bg-background/40 backdrop-blur-sm border border-neon-cyan/60 text-neon-cyan font-display text-xl active:bg-neon-cyan/30 active:scale-95 transition-transform"
-                aria-label="Move down"
-              >↓</button>
-              <div />
-            </div>
-            {/* Attack bottom-right */}
-            <div className="absolute bottom-6 right-6 pointer-events-auto">
-              <button
-                {...touchProps(" ", true)}
-                className="w-20 h-20 rounded-full bg-background/40 backdrop-blur-sm border-2 border-neon-magenta text-neon-magenta font-display text-xs tracking-wider active:bg-neon-magenta/40 active:scale-90 transition-transform shadow-[0_0_20px_hsl(var(--neon-magenta)/0.5)]"
-                aria-label="Attack"
-              >⚔️<br/>ATK</button>
-            </div>
-          </div>
-        )}
       </div>
+      {started && !gameOver && showTouchControls && (
+        <div className="w-full max-w-[560px] flex items-center justify-between gap-4 px-2 select-none">
+          {/* D-pad */}
+          <div className="grid grid-cols-3 grid-rows-3 gap-1" style={{ width: 168, height: 168 }}>
+            <div />
+            <button
+              {...touchProps("ArrowUp")}
+              className="rounded-md bg-background/40 backdrop-blur-sm border border-neon-cyan/60 text-neon-cyan font-display text-xl active:bg-neon-cyan/30 active:scale-95 transition-transform"
+              aria-label="Move up"
+            >↑</button>
+            <div />
+            <button
+              {...touchProps("ArrowLeft")}
+              className="rounded-md bg-background/40 backdrop-blur-sm border border-neon-cyan/60 text-neon-cyan font-display text-xl active:bg-neon-cyan/30 active:scale-95 transition-transform"
+              aria-label="Move left"
+            >←</button>
+            <div />
+            <button
+              {...touchProps("ArrowRight")}
+              className="rounded-md bg-background/40 backdrop-blur-sm border border-neon-cyan/60 text-neon-cyan font-display text-xl active:bg-neon-cyan/30 active:scale-95 transition-transform"
+              aria-label="Move right"
+            >→</button>
+            <div />
+            <button
+              {...touchProps("ArrowDown")}
+              className="rounded-md bg-background/40 backdrop-blur-sm border border-neon-cyan/60 text-neon-cyan font-display text-xl active:bg-neon-cyan/30 active:scale-95 transition-transform"
+              aria-label="Move down"
+            >↓</button>
+            <div />
+          </div>
+          {/* Attack */}
+          <button
+            {...touchProps(" ", true)}
+            className="w-20 h-20 rounded-full bg-background/40 backdrop-blur-sm border-2 border-neon-magenta text-neon-magenta font-display text-xs tracking-wider active:bg-neon-magenta/40 active:scale-90 transition-transform shadow-[0_0_20px_hsl(var(--neon-magenta)/0.5)]"
+            aria-label="Attack"
+          >⚔️<br/>ATK</button>
+        </div>
+      )}
       {!started && !gameOver && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center space-y-2">
           <p className="text-muted-foreground text-sm">
