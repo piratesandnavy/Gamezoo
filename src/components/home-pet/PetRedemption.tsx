@@ -1,21 +1,41 @@
 import { useState, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Diamond, Sparkles, Egg, Clock, Shuffle, Zap } from 'lucide-react';
+import { Diamond, Sparkles, Egg, Clock, Shuffle, Zap, Home } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useQuery } from '@tanstack/react-query';
 import { GAMES } from '@/lib/games-data';
+import PixelAnimal from '@/components/collectibles/PixelAnimal';
+import { getAnimalById, RARITY_CONFIG, type Rarity } from '@/lib/pixel-animals';
 
 /** Gem cost to bring the pet home immediately (skip the rescue minigame entirely). */
 const BUYOUT_FINE = 800;
+
+type ReceiptMethod = 'standard' | 'buyout';
+interface Receipt {
+  paidAmount: number;
+  method: ReceiptMethod;
+  receiptId: string;
+  newGemBalance: number;
+  date: Date;
+}
+
+function makeReceiptId(): string {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const block = (n: number) =>
+    Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+  return `RCP-${block(4)}-${block(4)}`;
+}
 
 interface PetRedemptionProps {
   petId: string;
   petName: string;
   petEmoji: string;
+  petSpecies?: string;
+  petRarity?: string;
   userId: string;
   fineAmount: number;
   serviceTotal: number;
@@ -29,11 +49,13 @@ interface PetRedemptionProps {
 }
 
 export default function PetRedemption({
-  petId, petName, petEmoji, userId, fineAmount, serviceTotal,
+  petId, petName, petEmoji, petSpecies, petRarity,
+  userId, fineAmount, serviceTotal,
   communityServiceRemaining, userGems, onFinePaid, onServiceComplete, onNewEgg, onBuyout,
 }: PetRedemptionProps) {
   const navigate = useNavigate();
   const [paying, setPaying] = useState(false);
+  const [receipt, setReceipt] = useState<Receipt | null>(null);
   const canAfford = userGems >= fineAmount;
   const finePaid = communityServiceRemaining > 0 && communityServiceRemaining <= serviceTotal;
   const serviceProgress = finePaid ? ((serviceTotal - communityServiceRemaining) / serviceTotal) * 100 : 0;
@@ -78,14 +100,20 @@ export default function PetRedemption({
         .eq('id', petId);
       if (petErr) throw petErr;
 
-      toast.success(`Fine paid! Win ${serviceTotal} game${serviceTotal !== 1 ? 's' : ''} to bring ${petName} home.`);
-      onFinePaid();
+      // Show receipt instead of immediately calling onFinePaid()
+      setReceipt({
+        paidAmount: fineAmount,
+        method: 'standard',
+        receiptId: makeReceiptId(),
+        newGemBalance: userGems - fineAmount,
+        date: new Date(),
+      });
     } catch {
       toast.error('Payment failed');
     } finally {
       setPaying(false);
     }
-  }, [canAfford, fineAmount, userGems, userId, petId, petName, serviceTotal, onFinePaid]);
+  }, [canAfford, fineAmount, userGems, userId, petId, serviceTotal]);
 
   const handleWatchAndWait = useCallback(async () => {
     setPaying(true);
@@ -152,14 +180,150 @@ export default function PetRedemption({
         rescued_at: now,
       }).eq('original_owner_id', userId).is('rescued_at', null);
 
-      toast.success(`💸 ${petName} is coming home!`);
-      onBuyout?.();
+      setReceipt({
+        paidAmount: BUYOUT_FINE,
+        method: 'buyout',
+        receiptId: makeReceiptId(),
+        newGemBalance: userGems - BUYOUT_FINE,
+        date: new Date(),
+      });
     } catch {
       toast.error('Buyout failed');
     } finally {
       setPaying(false);
     }
-  }, [canAffordBuyout, userGems, userId, petId, petName, onBuyout]);
+  }, [canAffordBuyout, userGems, userId, petId]);
+
+  // ── Receipt screen ────────────────────────────────────────────────
+  if (receipt) {
+    const sprite = petSpecies ? getAnimalById(petSpecies) : undefined;
+    const rarityKey = (petRarity as Rarity) in RARITY_CONFIG ? (petRarity as Rarity) : 'common';
+    const rarityCfg = RARITY_CONFIG[rarityKey];
+    const isBuyout = receipt.method === 'buyout';
+    const dateStr = receipt.date.toLocaleDateString(undefined, {
+      year: 'numeric', month: 'short', day: 'numeric',
+    });
+
+    const handleBackToHabitat = () => {
+      if (isBuyout) onBuyout?.();
+      else onFinePaid();
+    };
+
+    return (
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        className="rounded-2xl gradient-card neon-border p-6 space-y-5"
+      >
+        {/* Header */}
+        <div className="text-center space-y-1">
+          <motion.p
+            initial={{ scale: 0.5, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ delay: 0.1, type: 'spring' }}
+            className="text-xs font-display tracking-widest text-primary"
+          >
+            ✨ RESCUE CONFIRMED ✨
+          </motion.p>
+        </div>
+
+        {/* Pet identity block */}
+        <motion.div
+          initial={{ y: 10, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ delay: 0.2 }}
+          className="flex flex-col items-center gap-2 rounded-xl border-2 p-4"
+          style={{
+            background: `linear-gradient(145deg, ${rarityCfg.bgFrom}, ${rarityCfg.bgTo})`,
+            borderColor: rarityCfg.borderColor,
+            boxShadow: `0 0 16px ${rarityCfg.glowColor}`,
+          }}
+        >
+          <div className="flex items-center justify-center" style={{ width: 64, height: 64 }}>
+            {sprite ? (
+              <PixelAnimal sprite={sprite} scale={1.8} staticOnly />
+            ) : (
+              <span className="text-4xl">{petEmoji}</span>
+            )}
+          </div>
+          <p className="text-base font-display font-bold tracking-wider" style={{ color: rarityCfg.textColor }}>
+            {petName}
+          </p>
+          <p className="text-[10px] font-display tracking-widest uppercase" style={{ color: `${rarityCfg.textColor}cc` }}>
+            {sprite?.name || petSpecies || 'Pet'} · <span style={{ color: rarityCfg.color }}>{rarityCfg.label}</span>
+          </p>
+        </motion.div>
+
+        {/* Receipt rows */}
+        <div className="rounded-xl border border-border/40 bg-background/40 p-4 space-y-2 text-xs">
+          <ReceiptRow label="Fine paid">
+            <span className="flex items-center gap-1 font-display tracking-wider text-foreground">
+              <Diamond className="w-3 h-3" />
+              {receipt.paidAmount}
+            </span>
+          </ReceiptRow>
+          <ReceiptRow label="Method">
+            <span className="font-display tracking-wider text-foreground">
+              {isBuyout ? 'Instant Buyout' : 'Standard Fine'}
+            </span>
+          </ReceiptRow>
+          <ReceiptRow label="Date">
+            <span className="font-display tracking-wider text-foreground">{dateStr}</span>
+          </ReceiptRow>
+          <ReceiptRow label="Receipt #">
+            <span className="font-mono text-[10px] text-muted-foreground">{receipt.receiptId}</span>
+          </ReceiptRow>
+          <div className="border-t border-border/40 pt-2">
+            <ReceiptRow label="Gem balance">
+              <span className="flex items-center gap-1 font-display tracking-wider text-primary">
+                <Diamond className="w-3 h-3" />
+                {receipt.newGemBalance}
+              </span>
+            </ReceiptRow>
+          </div>
+        </div>
+
+        {/* Next steps */}
+        <div className="space-y-1.5 text-[11px] text-muted-foreground leading-relaxed">
+          <p className="font-display tracking-widest uppercase text-foreground/80">Next steps</p>
+          {isBuyout ? (
+            <>
+              <p>• {petName} is already home — go say hi!</p>
+              <p>• All stats restored to 80%</p>
+              <p>• Tap any care action to keep them happy</p>
+            </>
+          ) : (
+            <>
+              <p>• {petName} is heading home</p>
+              <p>• Win {serviceTotal} game{serviceTotal !== 1 ? 's' : ''} to complete community service</p>
+              <p>• Tap "Play Random Game" to start</p>
+            </>
+          )}
+        </div>
+
+        {/* Actions */}
+        <div className="space-y-2">
+          {!isBuyout && (
+            <Button
+              onClick={playRandomGame}
+              className="w-full font-display tracking-wider gap-2"
+            >
+              <Shuffle className="w-4 h-4" />
+              Play Random Game
+            </Button>
+          )}
+          <Button
+            variant={isBuyout ? 'default' : 'outline'}
+            onClick={handleBackToHabitat}
+            className="w-full font-display tracking-wider gap-2"
+          >
+            <Home className="w-4 h-4" />
+            Back to Habitat
+          </Button>
+        </div>
+      </motion.div>
+    );
+  }
 
   return (
     <motion.div
@@ -274,5 +438,14 @@ export default function PetRedemption({
         </div>
       )}
     </motion.div>
+  );
+}
+
+function ReceiptRow({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex items-center justify-between">
+      <span className="text-muted-foreground font-display tracking-wider text-[10px] uppercase">{label}</span>
+      {children}
+    </div>
   );
 }
