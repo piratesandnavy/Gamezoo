@@ -1,104 +1,91 @@
-# 🐾 Multi-Pet Awakening System — Plan
 
-## 🎯 Vision
-Transform passive **collectible cards** into living pets the user can awaken, raise, and rotate. The single-pet model evolves into a **personal menagerie** that fuels the GameZoo narrative loop: *Play → Earn Card → Awaken Pet → Bond → Loan to Zoo → Inspire others to play.*
 
----
+# Habitat Carousel Polish + Awaken Phase 2
 
-## 1. Current State (Recap)
-- **Hard-coded 1 pet/user** via `.maybeSingle()` in `useHomePet.ts` and `create-pet-helper.ts`.
-- Collectibles sit dormant in the Profile grid with no gameplay function beyond display.
-- The Zoo (`zoo_residents`) only receives **seized/donated** pets — a punishment mechanic, not a reward.
+Three improvements to the Habitat carousel on the Profile page.
 
 ---
 
-## 2. Awakening Conditions (Gating)
-A collectible card can be **awakened into a pet** when the user meets ALL of:
+## 1. Active pet identity card
 
-| Requirement | Why |
-|---|---|
-| 🎮 **Mastery** — Beat the source game (≥70% of personal best, OR raw 100+ score) | Earn the right; prevents trivial spam |
-| 💎 **Gem Cost** — scaled by rarity (Common 50 / Uncommon 100 / Rare 250 / Epic 500 / Legendary 1000) | Real economic sink; deepens gem value |
-| 🏆 **Slot Available** — Tier-based capacity | Monetization driver |
+Above the carousel, show a one-line identity strip for the **active** pet so you instantly know who is "in the room":
 
-### Slot Capacity by Tier
-| Tier | Active Pet | Resting Pets | Total |
-|---|---|---|---|
-| Free | 1 | 1 | **2** |
-| Pro ($4.99) | 1 | 4 | **5** |
-| Ultra ($9.99) | 1 | ∞ | **Unlimited** |
+```text
+┌──────────────────────────────────────────────┐
+│ [sprite]  Whiskers                           │
+│           Cosmic Cat · RARE · Bond Lv 3      │
+└──────────────────────────────────────────────┘
+```
 
----
-
-## 3. Active vs. Resting Pets
-- **Active Pet** (1 at a time): the one shown in `PetStickerWidget`. Gains/loses stats, can be neglected, sends postcards if seized.
-- **Resting Pets**: visible in a new "Habitat" carousel below the active pet. Stats freeze. No decay, no postcards. Swap anytime (free, instant).
-
-This solves the user's core complaint: *"I can't bring my pet back."* — Pets are no longer a single fragile entity. Donating one simply rotates another in.
+- Rendered in `HabitatCarousel.tsx`, only when `pets.length >= 2` (same gate as the carousel itself).
+- Uses `PixelAnimal` for the sprite, `getAnimalById(species)?.name` for the species display name (fallback to the raw species id), `RARITY_CONFIG[rarity]` for the colored rarity chip + glow, and `bondLevel` from `PetSummary`.
+- If the active pet is "Away" (seized/donated), show a muted "AT THE ZOO" tag instead of the bond level.
 
 ---
 
-## 4. Narrative Integration
-### Genre Affinity (already partially built via `GENRE_MOOD_MAP`)
-Each species has a **preferred genre**. When the user plays a matching genre with that pet active:
-- 2× rescue progress (toward bringing back seized pets)
-- 1.5× stat gain
-- Higher rare-mood chance
+## 2. Loading + optimistic swap
 
-| Species | Affinity | Bonus |
-|---|---|---|
-| 🐉 Dragon | Strategy | "Dragon Insight" — extra hint |
-| 🦊 Fox | Puzzle | "Cunning" — undo cost halved |
-| 🐢 Turtle | Chill | "Patience" — slowmo briefly |
-| 🦅 Eagle | Action | "Hawk Eye" — tighter hitbox |
+Tapping a resting pet currently waits for two round-trips (`update` → `update` → `loadPet`) with no feedback. Fix:
 
-### Zoo Loan System
-- Voluntarily **loan** a resting pet to the Zoo for 24h–7d.
-- Other players see it in the public Zoo feed.
-- Owner earns **gems + a Legendary postcard** per visitor interaction.
-- Bridges the lonely Zoo (currently only sad seizures) into a living social space.
-
-### Postcard Frequency Fix
-Currently postcards only trigger on **seizure**. New triggers:
-- **Daily** if pet is loaned to Zoo (1 postcard/day from a visitor)
-- **Weekly milestone** for active pets (bond level ups)
-- **Genre affinity moment** ("Your Fox loved that puzzle!")
+- **Optimistic UI**: immediately mark the tapped pet as active in local `allPets` state and show the new identity strip, before the DB call resolves.
+- **Per-tile spinner**: while the swap is in flight, show a small spinner overlay on the tapped tile and disable all other tiles. Track a `swappingId: string | null` state in `HabitatCarousel`.
+- **Rollback on error**: if `setActivePetId` throws, revert the optimistic state and toast "Couldn't swap pet — try again".
+- **Hook change**: `setActivePetId` in `useHomePet.ts` returns `Promise<{ ok: boolean; error?: string }>` instead of `void` so the carousel can react to failure.
 
 ---
 
-## 5. Schema Changes
+## 3. Awaken Soon → Awaken Collectible (Phase 2)
+
+Replace the dead "Awaken Soon" tile with a real entry point.
+
+### Eligibility (client-side check)
+
+A collectible is **awakenable** when ALL of:
+- It is NOT already linked to a `home_pets` row (`collectible_id` foreign key).
+- Slot capacity is available based on tier:
+  - Free: 2 total pets
+  - Pro: 5 total pets
+  - Ultra: unlimited
+- User has enough gems for the rarity cost: Common 50 / Uncommon 100 / Rare 250 / Epic 500 / Legendary 1000.
+
+### UX flow
+
+1. **Tile state** in carousel changes from "Awaken Soon" to "**+ Awaken**" (active button) when the user has at least one un-awakened collectible AND a free slot. Otherwise it stays muted with a tooltip explaining why ("Slots full — upgrade to Pro" / "No collectibles yet").
+2. **Tap → `AwakenDialog`** (new component, modal):
+   - Lists every un-awakened collectible as a grid card: pixel sprite, name, rarity chip, gem cost, "Awaken" CTA.
+   - Header shows current slot usage `(2 / 5)` and current gem balance.
+   - Cards the user can't afford or that exceed slots show as disabled with the reason.
+3. **Confirm → `awakenCollectible(collectibleId)`** (new method on `useHomePet`):
+   - Re-validates slots + gems server-side via fresh queries (race safety).
+   - Deducts gems via `profiles.gems` update.
+   - Inserts a new `home_pets` row with `collectible_id` set, `species`/`rarity`/`emoji` derived from the collectible (using the same `game_id`-suffix derivation already used by `create-pet-helper.ts`), `is_active: false`, `naming_complete: false`, `awakened_at: now()`.
+   - Calls `loadAllPets()` so the new pet appears in the carousel as a "Resting" tile.
+   - Returns `{ ok, error? }`; dialog shows toast and closes.
+4. **Naming**: tapping the new resting pet to make it active will trigger the existing `NamingCeremony` automatically (because `naming_complete` is false), which already routes through `PetStickerWidget`.
+
+---
+
+## Schema fix (required, blocking)
+
+The legacy `home_pets_user_id_key` UNIQUE constraint on `user_id` is still in place from before multi-pet support. Phase 1 added the partial unique index on `is_active` but left the old one — any second pet insert will fail with a duplicate-key error. New migration:
+
 ```sql
-ALTER TABLE home_pets
-  ADD COLUMN is_active boolean DEFAULT true,
-  ADD COLUMN awakened_at timestamptz DEFAULT now(),
-  ADD COLUMN bond_level integer DEFAULT 1,
-  ADD COLUMN preferred_genre text;
-
--- Enforce only one active per user
-CREATE UNIQUE INDEX one_active_pet_per_user
-  ON home_pets (user_id) WHERE is_active = true;
+ALTER TABLE public.home_pets DROP CONSTRAINT IF EXISTS home_pets_user_id_key;
 ```
 
 ---
 
-## 6. UX Flow
-1. User taps a **dimmed collectible card** in Profile → Collection tab.
-2. Modal: *"Awaken [Name]? Cost: 250 💎. Requires: Beat Tower Rise."*
-3. If conditions met → confetti + new pet joins Habitat as **resting**.
-4. User taps Habitat carousel → swap active pet.
+## Files
 
----
+- **New** `src/components/home-pet/AwakenDialog.tsx` — modal grid of un-awakened collectibles with cost, slot, and gem checks.
+- **Edit** `src/components/home-pet/HabitatCarousel.tsx` — add identity strip header, loading/optimistic swap, replace "Awaken Soon" tile with eligibility-aware "+ Awaken" button that opens the dialog.
+- **Edit** `src/components/home-pet/useHomePet.ts` — return `{ok, error}` from `setActivePetId`; add `awakenCollectible(collectibleId)` method that handles validation + gem deduction + insert; expose `unawakenedCollectibles` (collectibles whose id is NOT in `allPets[].collectibleId`) and `slotLimit` derived from `user.subscriptionTier`.
+- **Edit** `src/components/home-pet/PetStickerWidget.tsx` — pass `awakenCollectible`, `unawakenedCollectibles`, `slotLimit`, and `userGems` props down to `HabitatCarousel`.
+- **New migration** dropping `home_pets_user_id_key`.
 
-## 7. Roll-out Phases
-- **Phase 1** (foundation): schema + multi-pet fetch + Habitat carousel. Backwards compatible — existing pet becomes the user's first active.
-- **Phase 2** (awakening): cost modal + gating logic + Collection tab "Awaken" CTA.
-- **Phase 3** (narrative): genre affinity bonuses + new postcard triggers.
-- **Phase 4** (zoo loan): voluntary loan flow + visitor interactions + reward postcards.
+## Out of scope
 
----
+- Genre-affinity bonuses, Zoo Loans, mastery (PB ≥ 70%) gate — saved for Phase 3.
+- Awaken animation cinematic — minimal toast for now.
+- Slot-upgrade upsell beyond a tooltip.
 
-## 8. Why This Matters
-- **Retention**: every collectible becomes a future pet → reason to keep playing rare games.
-- **Monetization**: slot caps push Free→Pro→Ultra naturally.
-- **Narrative cohesion**: Zoo stops being a graveyard, becomes a stage.
-- **User pain solved**: no more "I lost my only pet" — the menagerie is forgiving.
