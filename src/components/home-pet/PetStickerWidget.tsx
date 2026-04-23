@@ -19,7 +19,7 @@ import { useAuth } from '@/lib/auth-context';
 export default function PetStickerWidget() {
   const { user } = useAuth();
   const {
-    pet, allPets, setActivePetId, awakenCollectible,
+    pet, allPets, setActivePetId, awakenCollectible, bulkRedeemFines,
     loading, interactStat, checkAwakening, namePet, currentRareMood, dismissRareMood,
     neglectTier, showSeizureCutscene, dismissSeizureCutscene,
     donatePet, startNewEgg, payFineAndStartService, completeRedemption,
