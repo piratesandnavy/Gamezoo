@@ -51,7 +51,7 @@ export default function ZooKeeperRebornGame({ gameId, onGameOver }: GameComponen
     setJoy(0);
   }, []);
 
-  useSpaceStart(phase === "intro", start);
+  useSpaceStart(start, phase === "intro");
 
   const handleExit = useCallback(() => {
     onGameOver(Math.floor(joy));
