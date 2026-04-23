@@ -674,9 +674,9 @@ export function useHomePet() {
 
   // --- Check community service progress ---
   const checkCommunityService = useCallback(async () => {
-    if (!pet || !user || pet.communityServiceRemaining <= 0) return;
+    if (!pet || !user) return;
     const referenceDate = pet.seizedAt || pet.donatedAt;
-    if (!referenceDate) return;
+    if (!referenceDate) return; // Only run for seized/donated pets
 
     // Count WINS since seizure/donation (only wins count toward community service)
     const { count } = await supabase
@@ -821,10 +821,11 @@ export function useHomePet() {
     }
   }, [pet?.id, pet?.stage]);
 
-  // Check community service on mount
+  // Check community service on mount — runs whenever pet is seized/donated,
+  // even if remaining is 0 (so auto-redemption can fire for backfilled wins)
   useEffect(() => {
     const referenceDate = pet?.seizedAt || pet?.donatedAt;
-    if (referenceDate && pet?.communityServiceRemaining && pet.communityServiceRemaining > 0) {
+    if (referenceDate) {
       checkCommunityService();
     }
   }, [pet?.id, pet?.seizedAt, pet?.donatedAt]);
