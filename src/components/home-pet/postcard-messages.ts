@@ -21,7 +21,21 @@ export const POSTCARD_MESSAGES = [
   "{name} is thriving. Don't worry. Or do. They don't care anymore.",
 ];
 
+/** Last-message templates sent when {name} is adopted by another player. */
+export const FAREWELL_MESSAGES = [
+  "💔 {name} was adopted by another player today. They'll be loved — promise.",
+  "💔 A new family chose {name} today. They send their final goodbye.",
+  "💔 {name} found a new home. They wanted you to know they're safe.",
+  "💔 Someone walked in and fell in love with {name} on the spot. Off to a new life.",
+  "💔 {name} is starting a new chapter. They left a paw-print kiss for you.",
+];
+
 export function getPostcardMessage(name: string, index: number): string {
   const template = POSTCARD_MESSAGES[index % POSTCARD_MESSAGES.length];
+  return template.replace(/\{name\}/g, name);
+}
+
+export function getFarewellMessage(name: string): string {
+  const template = FAREWELL_MESSAGES[Math.floor(Math.random() * FAREWELL_MESSAGES.length)];
   return template.replace(/\{name\}/g, name);
 }

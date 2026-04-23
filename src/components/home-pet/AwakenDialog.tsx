@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles, Gem, Loader2 } from 'lucide-react';
+import { Sparkles, Gem, Loader2, Lock } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import PixelAnimal from '@/components/collectibles/PixelAnimal';
@@ -8,6 +8,7 @@ import { getAnimalById, RARITY_CONFIG, type Rarity } from '@/lib/pixel-animals';
 import { getSpeciesConfig } from './species-config';
 import { useToast } from '@/hooks/use-toast';
 import type { Collectible } from '@/lib/auth-context';
+import CardSourcesPanel from './CardSourcesPanel';
 
 const RARITY_COSTS: Record<string, number> = {
   common: 50,
@@ -77,14 +78,17 @@ export default function AwakenDialog({
         </div>
 
         {unawakened.length === 0 ? (
-          <div className="text-center py-8 space-y-2">
-            <p className="text-3xl">🥚</p>
-            <p className="text-xs text-muted-foreground font-display tracking-wider">
-              No collectibles to awaken yet.
-            </p>
-            <p className="text-[10px] text-muted-foreground/60 font-display tracking-wider">
-              Win games to earn collectible cards.
-            </p>
+          <div className="space-y-3 py-2">
+            <div className="text-center space-y-1">
+              <p className="text-3xl">🥚</p>
+              <p className="text-xs text-muted-foreground font-display tracking-wider">
+                No fresh cards to awaken.
+              </p>
+              <p className="text-[10px] text-muted-foreground/60 font-display tracking-wider">
+                Each card births ONE pet, forever. Find more below:
+              </p>
+            </div>
+            <CardSourcesPanel compact />
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-3">

@@ -493,11 +493,14 @@ export type Database = {
           bathe_today: number | null
           best_streak: number | null
           bond_level: number
+          card_conjure_last: string | null
           cleanliness_updated_at: string | null
           cleanliness_value: number | null
           collectible_id: string | null
           community_service_remaining: number
           created_at: string | null
+          current_rare_mood: string | null
+          current_rare_mood_until: string | null
           current_streak: number | null
           dominant_mood: string | null
           donated_at: string | null
@@ -512,6 +515,7 @@ export type Database = {
           interaction_day_reset: string | null
           is_active: boolean
           last_visit: string | null
+          mood_log: Json
           mutation_traits: Json | null
           name: string | null
           naming_complete: boolean | null
@@ -546,11 +550,14 @@ export type Database = {
           bathe_today?: number | null
           best_streak?: number | null
           bond_level?: number
+          card_conjure_last?: string | null
           cleanliness_updated_at?: string | null
           cleanliness_value?: number | null
           collectible_id?: string | null
           community_service_remaining?: number
           created_at?: string | null
+          current_rare_mood?: string | null
+          current_rare_mood_until?: string | null
           current_streak?: number | null
           dominant_mood?: string | null
           donated_at?: string | null
@@ -565,6 +572,7 @@ export type Database = {
           interaction_day_reset?: string | null
           is_active?: boolean
           last_visit?: string | null
+          mood_log?: Json
           mutation_traits?: Json | null
           name?: string | null
           naming_complete?: boolean | null
@@ -599,11 +607,14 @@ export type Database = {
           bathe_today?: number | null
           best_streak?: number | null
           bond_level?: number
+          card_conjure_last?: string | null
           cleanliness_updated_at?: string | null
           cleanliness_value?: number | null
           collectible_id?: string | null
           community_service_remaining?: number
           created_at?: string | null
+          current_rare_mood?: string | null
+          current_rare_mood_until?: string | null
           current_streak?: number | null
           dominant_mood?: string | null
           donated_at?: string | null
@@ -618,6 +629,7 @@ export type Database = {
           interaction_day_reset?: string | null
           is_active?: boolean
           last_visit?: string | null
+          mood_log?: Json
           mutation_traits?: Json | null
           name?: string | null
           naming_complete?: boolean | null
@@ -956,6 +968,8 @@ export type Database = {
       }
       zoo_residents: {
         Row: {
+          adopted_at: string | null
+          adopted_by: string | null
           arrived_at: string
           emoji: string
           id: string
@@ -967,6 +981,8 @@ export type Database = {
           species: string
         }
         Insert: {
+          adopted_at?: string | null
+          adopted_by?: string | null
           arrived_at?: string
           emoji: string
           id?: string
@@ -978,6 +994,8 @@ export type Database = {
           species: string
         }
         Update: {
+          adopted_at?: string | null
+          adopted_by?: string | null
           arrived_at?: string
           emoji?: string
           id?: string
@@ -1002,11 +1020,13 @@ export type Database = {
       }
     }
     Functions: {
+      adopt_shelter_pet: { Args: { _resident_id: string }; Returns: Json }
       award_user_gems: {
         Args: { _amount: number; _reason: string; _user_id: string }
         Returns: Json
       }
       cancel_challenge: { Args: { challenge_id: string }; Returns: undefined }
+      conjure_card_for_ultra: { Args: { _user_id: string }; Returns: Json }
       get_admin_metrics: { Args: { days?: number }; Returns: Json }
       get_admin_pending_counts: { Args: never; Returns: Json }
       get_game_stats: {
