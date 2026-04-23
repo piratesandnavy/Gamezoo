@@ -1,91 +1,80 @@
+# Multi-Pet Rescue Handling (Plan addendum)
 
+When one of N pets is seized/donated, the current code calls `PetRedemption` as a **full-widget takeover** (`PetStickerWidget` returns early at line 108). With multiple pets that's wrong — the user should still be able to play with their other healthy pets while the rescue is in progress for the seized one.
 
-# Habitat Carousel Polish + Awaken Phase 2
-
-Three improvements to the Habitat carousel on the Profile page.
-
----
-
-## 1. Active pet identity card
-
-Above the carousel, show a one-line identity strip for the **active** pet so you instantly know who is "in the room":
-
-```text
-┌──────────────────────────────────────────────┐
-│ [sprite]  Whiskers                           │
-│           Cosmic Cat · RARE · Bond Lv 3      │
-└──────────────────────────────────────────────┘
-```
-
-- Rendered in `HabitatCarousel.tsx`, only when `pets.length >= 2` (same gate as the carousel itself).
-- Uses `PixelAnimal` for the sprite, `getAnimalById(species)?.name` for the species display name (fallback to the raw species id), `RARITY_CONFIG[rarity]` for the colored rarity chip + glow, and `bondLevel` from `PetSummary`.
-- If the active pet is "Away" (seized/donated), show a muted "AT THE ZOO" tag instead of the bond level.
+This addendum integrates with the already-approved Phase 2 plan (active/resting carousel, `setActivePetId`, `awakenCollectible`).
 
 ---
 
-## 2. Loading + optimistic swap
+## 1. Decouple "rescue mode" from "widget takeover"
 
-Tapping a resting pet currently waits for two round-trips (`update` → `update` → `loadPet`) with no feedback. Fix:
+Today: `if (pet.seizedAt || pet.donatedAt) return <PetRedemption …>` blocks the rest of the UI.
 
-- **Optimistic UI**: immediately mark the tapped pet as active in local `allPets` state and show the new identity strip, before the DB call resolves.
-- **Per-tile spinner**: while the swap is in flight, show a small spinner overlay on the tapped tile and disable all other tiles. Track a `swappingId: string | null` state in `HabitatCarousel`.
-- **Rollback on error**: if `setActivePetId` throws, revert the optimistic state and toast "Couldn't swap pet — try again".
-- **Hook change**: `setActivePetId` in `useHomePet.ts` returns `Promise<{ ok: boolean; error?: string }>` instead of `void` so the carousel can react to failure.
+New rule: rescue UI only takes over the widget **when the seized pet is the only pet OR is currently the active pet AND no other healthy pet exists to swap to**. In all other cases, the carousel stays visible, the seized pet shows as a "🚨 At Shelter" tile, and the active pet keeps living its life.
 
----
+### Auto-promote on seizure
 
-## 3. Awaken Soon → Awaken Collectible (Phase 2)
+In `useHomePet.loadPet`, when seizure fires (`tier === 'seizure'` branch around line 246):
 
-Replace the dead "Awaken Soon" tile with a real entry point.
+1. Mark the seized pet `is_active: false` (in addition to existing `seized_at` write).
+2. Find the next eligible pet — `is_active = false AND seized_at IS NULL AND donated_at IS NULL`, ordered by `awakened_at ASC`.
+3. If one exists, promote it: `is_active: true, last_visit: now()`. Then re-fetch and set `pet` to the **promoted** pet so the widget renders normally with the healthy pet as active.
+4. The seizure cutscene (`AnimalPoliceRaid`) still fires — but its dismiss now lands on the new active pet's room, not an empty room.
+5. If no healthy pet exists, fall through to current single-pet seizure behavior (full `PetRedemption` takeover).
 
-### Eligibility (client-side check)
-
-A collectible is **awakenable** when ALL of:
-- It is NOT already linked to a `home_pets` row (`collectible_id` foreign key).
-- Slot capacity is available based on tier:
-  - Free: 2 total pets
-  - Pro: 5 total pets
-  - Ultra: unlimited
-- User has enough gems for the rarity cost: Common 50 / Uncommon 100 / Rare 250 / Epic 500 / Legendary 1000.
-
-### UX flow
-
-1. **Tile state** in carousel changes from "Awaken Soon" to "**+ Awaken**" (active button) when the user has at least one un-awakened collectible AND a free slot. Otherwise it stays muted with a tooltip explaining why ("Slots full — upgrade to Pro" / "No collectibles yet").
-2. **Tap → `AwakenDialog`** (new component, modal):
-   - Lists every un-awakened collectible as a grid card: pixel sprite, name, rarity chip, gem cost, "Awaken" CTA.
-   - Header shows current slot usage `(2 / 5)` and current gem balance.
-   - Cards the user can't afford or that exceed slots show as disabled with the reason.
-3. **Confirm → `awakenCollectible(collectibleId)`** (new method on `useHomePet`):
-   - Re-validates slots + gems server-side via fresh queries (race safety).
-   - Deducts gems via `profiles.gems` update.
-   - Inserts a new `home_pets` row with `collectible_id` set, `species`/`rarity`/`emoji` derived from the collectible (using the same `game_id`-suffix derivation already used by `create-pet-helper.ts`), `is_active: false`, `naming_complete: false`, `awakened_at: now()`.
-   - Calls `loadAllPets()` so the new pet appears in the carousel as a "Resting" tile.
-   - Returns `{ ok, error? }`; dialog shows toast and closes.
-4. **Naming**: tapping the new resting pet to make it active will trigger the existing `NamingCeremony` automatically (because `naming_complete` is false), which already routes through `PetStickerWidget`.
+Same logic applies inside `donatePet` (manual donation) so giving away the active pet auto-swaps to a resting one.
 
 ---
 
-## Schema fix (required, blocking)
+## 2. Carousel: shelter tile + locked swap
 
-The legacy `home_pets_user_id_key` UNIQUE constraint on `user_id` is still in place from before multi-pet support. Phase 1 added the partial unique index on `is_active` but left the old one — any second pet insert will fail with a duplicate-key error. New migration:
+`HabitatCarousel.tsx` changes:
 
-```sql
-ALTER TABLE public.home_pets DROP CONSTRAINT IF EXISTS home_pets_user_id_key;
-```
+- A pet with `seizedAt` or `donatedAt` set renders as a **muted tile with a 🚨 / 🏚️ badge** and label `AT SHELTER` / `AT THE ZOO`.
+- Tapping a sheltered tile does **not** call `setActivePetId` (that's blocked by the partial-active-pet invariant anyway — you can't "live with" a pet that's not in your care). Instead it opens the `PetRedemption` panel **inline as a dialog** for that specific pet.
+- The shelter tile shows a small `💎 fine` chip so the user knows the cost at a glance.
+
+`setActivePetId` already-planned signature gets a guard: if the target pet has `seizedAt` or `donatedAt`, return `{ ok: false, error: 'Pet is at the shelter — pay the fine to bring them home' }` and toast that.
 
 ---
 
-## Files
+## 3. Rescue lockouts (the "limits access" piece)
 
-- **New** `src/components/home-pet/AwakenDialog.tsx` — modal grid of un-awakened collectibles with cost, slot, and gem checks.
-- **Edit** `src/components/home-pet/HabitatCarousel.tsx` — add identity strip header, loading/optimistic swap, replace "Awaken Soon" tile with eligibility-aware "+ Awaken" button that opens the dialog.
-- **Edit** `src/components/home-pet/useHomePet.ts` — return `{ok, error}` from `setActivePetId`; add `awakenCollectible(collectibleId)` method that handles validation + gem deduction + insert; expose `unawakenedCollectibles` (collectibles whose id is NOT in `allPets[].collectibleId`) and `slotLimit` derived from `user.subscriptionTier`.
-- **Edit** `src/components/home-pet/PetStickerWidget.tsx` — pass `awakenCollectible`, `unawakenedCollectibles`, `slotLimit`, and `userGems` props down to `HabitatCarousel`.
-- **New migration** dropping `home_pets_user_id_key`.
+The user said seizure shouldnt "limit access to existing pets." T
+
+---
+
+## 4. Per-pet redemption dialog
+
+`PetRedemption` already takes `petId/petName/petEmoji/fineAmount/serviceTotal/communityServiceRemaining` as props — it's already pet-scoped, just rendered as a full-page panel today. New wrapper:
+
+- New file `src/components/home-pet/PetRedemptionDialog.tsx` — wraps `PetRedemption` in a `Dialog` so it can be opened for any sheltered pet from the carousel without unmounting the active pet's room.
+- After successful redemption (`onFinePaid`/`onServiceComplete`/`onBuyout`) the dialog closes and `loadPet()` + `loadAllPets()` refresh; the redeemed pet appears as a healthy resting tile, ready to be swapped back in.
+
+The "🏚️ empty room" full-widget `PetRedemption` still renders only in the lone-pet case.
+
+---
+
+## Files to add/edit (on top of the already-approved Phase 2 plan)
+
+- **Edit** `src/components/home-pet/useHomePet.ts`
+  - In `loadPet` seizure branch: set `is_active: false` on seized pet, auto-promote next healthy pet, re-fetch promoted pet.
+  - In `donatePet`: same auto-promote logic.
+  - In `setActivePetId`: reject if target is sheltered.
+  - Expose `shelteredPets: PetSummary[]` (filter where `seizedAt || donatedAt`) and `isOnProbation: boolean` (computed from `profiles.pet_strikes >= 3 && shelteredPets.length > 0`).
+  - &nbsp;
+- **Edit** `src/components/home-pet/HabitatCarousel.tsx`
+  - Render shelter tile state for sheltered pets with 🚨/🏚️ badge + fine chip.
+  - Add red banner row above carousel when `shelteredPets.length > 0`.
+  - Disable Awaken tile + tooltip when sheltered pets exist.
+  - Tapping a shelter tile opens `PetRedemptionDialog` for that pet.
+- **Edit** `src/components/home-pet/PetStickerWidget.tsx`
+  - Only render full `PetRedemption` takeover when `allPets.length <= 1` AND active pet is sheltered. Otherwise render normal widget (active healthy pet) + carousel with shelter tiles.
+  - Show probation badge near pet name when `isOnProbation`.
+- **New** `src/components/home-pet/PetRedemptionDialog.tsx` — dialog wrapper around existing `PetRedemption` for per-pet redemption from the carousel.
 
 ## Out of scope
 
-- Genre-affinity bonuses, Zoo Loans, mastery (PB ≥ 70%) gate — saved for Phase 3.
-- Awaken animation cinematic — minimal toast for now.
-- Slot-upgrade upsell beyond a tooltip.
-
+- Reworking `AnimalPoliceRaid` cinematic — still fires once on seizure, just now lands on the auto-promoted pet's room.
+- &nbsp;
+- Letting other pets "rescue" the sheltered one through gameplay (Phase 3 — Zoo Loans extension).
