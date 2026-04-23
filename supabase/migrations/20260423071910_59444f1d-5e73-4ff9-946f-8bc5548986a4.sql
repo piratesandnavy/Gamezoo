@@ -1,0 +1,1 @@
+ALTER TABLE public.home_pets DROP CONSTRAINT IF EXISTS home_pets_user_id_key;
