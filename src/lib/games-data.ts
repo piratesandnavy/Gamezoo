@@ -5,6 +5,7 @@ import pushTheRockHero from "@/assets/push-the-rock-hero.jpeg";
 import lootLabyrinthHero from "@/assets/loot-labyrinth-hero.jpeg";
 import solitaireHero from "@/assets/solitaire-hero.jpeg";
 import pegPopHero from "@/assets/peg-pop-hero.png";
+import dungeonCrawlHero from "@/assets/dungeon-crawl-hero.jpg";
 
 export interface Game {
   id: string;
@@ -1234,6 +1235,7 @@ const _GAMES: Game[] = [
     rating: 4.7,
     color: "purple",
     emoji: "🏰",
+    heroImage: dungeonCrawlHero,
     keywords: ["roguelike", "dungeon", "crawl", "rpg", "procedural", "binding of isaac"],
   },
   {
