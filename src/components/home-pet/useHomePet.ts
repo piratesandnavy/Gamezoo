@@ -345,24 +345,109 @@ export function useHomePet() {
   }, [user, loadAllPets]);
 
   // Swap which pet is active. Deactivates all other pets first to satisfy
-  // the partial unique index `one_active_pet_per_user`.
-  const setActivePetId = useCallback(async (targetId: string) => {
-    if (!user) return;
-    if (pet?.id === targetId) return;
-    // Deactivate any currently-active pet for this user
-    await supabase
-      .from('home_pets')
-      .update({ is_active: false })
-      .eq('user_id', user.id)
-      .eq('is_active', true);
-    // Activate the target
-    await supabase
-      .from('home_pets')
-      .update({ is_active: true, last_visit: new Date().toISOString() })
-      .eq('id', targetId)
+  // the partial unique index `one_active_pet_per_user`. Returns
+  // {ok, error?} so callers can surface failures and roll back optimistic UI.
+  const setActivePetId = useCallback(async (targetId: string): Promise<{ ok: boolean; error?: string }> => {
+    if (!user) return { ok: false, error: 'Not signed in' };
+    if (pet?.id === targetId) return { ok: true };
+    // Optimistic local-state update for the carousel
+    setAllPets(prev => prev.map(p => ({ ...p, isActive: p.id === targetId })));
+    try {
+      const { error: deactErr } = await supabase
+        .from('home_pets')
+        .update({ is_active: false })
+        .eq('user_id', user.id)
+        .eq('is_active', true);
+      if (deactErr) throw deactErr;
+      const { error: actErr } = await supabase
+        .from('home_pets')
+        .update({ is_active: true, last_visit: new Date().toISOString() })
+        .eq('id', targetId)
+        .eq('user_id', user.id);
+      if (actErr) throw actErr;
+      await loadPet();
+      return { ok: true };
+    } catch (e: any) {
+      // Roll back optimistic state
+      await loadAllPets();
+      return { ok: false, error: e?.message || 'Swap failed' };
+    }
+  }, [user, pet?.id, loadPet, loadAllPets]);
+
+  // --- Awaken a collectible into a new resting pet (Phase 2) ---
+  // Validates slot capacity + gem balance, deducts gems, and inserts a
+  // new home_pets row linked to the source collectible.
+  const awakenCollectible = useCallback(async (collectibleId: string): Promise<{ ok: boolean; error?: string }> => {
+    if (!user) return { ok: false, error: 'Not signed in' };
+
+    // Re-validate against fresh server state (race safety)
+    const [{ data: collectible }, { data: profile }, { data: existingPets }] = await Promise.all([
+      supabase.from('collectibles').select('id, game_id, rarity').eq('id', collectibleId).maybeSingle(),
+      supabase.from('profiles').select('gems, subscription_tier').eq('user_id', user.id).single(),
+      supabase.from('home_pets').select('id, collectible_id').eq('user_id', user.id),
+    ]);
+
+    if (!collectible) return { ok: false, error: 'Collectible not found' };
+    if (!profile) return { ok: false, error: 'Profile not found' };
+
+    const tier = (profile.subscription_tier as string) || 'free';
+    const limit = tier === 'ultra' ? Infinity : tier === 'pro' ? 5 : 2;
+    const currentCount = existingPets?.length ?? 0;
+    if (currentCount >= limit) {
+      return { ok: false, error: tier === 'free' ? 'Slots full — upgrade to Pro' : 'Slots full' };
+    }
+
+    // Already linked
+    if (existingPets?.some(p => p.collectible_id === collectibleId)) {
+      return { ok: false, error: 'Already awakened' };
+    }
+
+    const rarity = (collectible.rarity || 'common') as string;
+    const COSTS: Record<string, number> = {
+      common: 50, uncommon: 100, rare: 250, epic: 500, legendary: 1000,
+    };
+    const cost = COSTS[rarity] ?? 50;
+    if ((profile.gems ?? 0) < cost) {
+      return { ok: false, error: `Need ${cost} gems` };
+    }
+
+    // Derive species from collectible game_id (same logic as create-pet-helper)
+    const { getSpeciesConfig } = await import('./species-config');
+    const parts = collectible.game_id.split('-');
+    const animalName = parts[parts.length - 1];
+    const testConfig = getSpeciesConfig(animalName);
+    const species = testConfig.id === animalName ? animalName : 'cat';
+    const config = getSpeciesConfig(species);
+
+    // Deduct gems
+    const { error: gemErr } = await supabase
+      .from('profiles')
+      .update({ gems: (profile.gems ?? 0) - cost })
       .eq('user_id', user.id);
-    await loadPet();
-  }, [user, pet?.id, loadPet]);
+    if (gemErr) return { ok: false, error: gemErr.message };
+
+    // Insert new resting pet
+    const { error: insertErr } = await supabase
+      .from('home_pets')
+      .insert({
+        user_id: user.id,
+        species,
+        emoji: config.emoji,
+        rarity,
+        collectible_id: collectibleId,
+        naming_complete: false,
+        is_active: false,
+        stage: 'awake', // skip dormant — they earned it
+      });
+    if (insertErr) {
+      // Refund gems on failure
+      await supabase.from('profiles').update({ gems: profile.gems }).eq('user_id', user.id);
+      return { ok: false, error: insertErr.message };
+    }
+
+    await loadAllPets();
+    return { ok: true };
+  }, [user, loadAllPets]);
 
   const loadPostcards = useCallback(async () => {
     if (!user) return;
@@ -920,6 +1005,7 @@ export function useHomePet() {
     pet,
     allPets,
     setActivePetId,
+    awakenCollectible,
     loading,
     error,
     namePet,
