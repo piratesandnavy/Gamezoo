@@ -6,6 +6,7 @@ import { getAnimalById, RARITY_CONFIG, type Rarity } from '@/lib/pixel-animals';
 import { useToast } from '@/hooks/use-toast';
 import AwakenDialog from './AwakenDialog';
 import PetRedemptionDialog from './PetRedemptionDialog';
+import BulkRedeemDialog from './BulkRedeemDialog';
 import type { PetSummary } from './useHomePet';
 import type { Collectible } from '@/lib/auth-context';
 
