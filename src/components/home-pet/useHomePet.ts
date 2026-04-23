@@ -137,7 +137,7 @@ export function useHomePet() {
   const [activeItemAnim, setActiveItemAnim] = useState<string | null>(null);
   const [neglectTier, setNeglectTier] = useState<NeglectTier>('none');
   const [showSeizureCutscene, setShowSeizureCutscene] = useState(false);
-  const [postcards, setPostcards] = useState<{ id: string; message: string; residentName: string; residentEmoji: string }[]>([]);
+  const [postcards, setPostcards] = useState<{ id: string; message: string; residentName: string; residentEmoji: string; residentSpecies: string; residentRarity: string }[]>([]);
   const [unreadPostcardCount, setUnreadPostcardCount] = useState(0);
 
   const loadPet = useCallback(async () => {
@@ -349,6 +349,8 @@ export function useHomePet() {
           message: c.message,
           residentName: res?.name || 'Your pet',
           residentEmoji: res?.emoji || '🐾',
+          residentSpecies: res?.species || '',
+          residentRarity: res?.rarity || 'common',
         };
       }));
       setUnreadPostcardCount(allCards.length);
