@@ -332,6 +332,8 @@ export default function PetStickerWidget() {
         userGems={user?.gems || 0}
         tier={tier}
         onAwaken={awakenCollectible}
+        userId={user?.id}
+        onRedeemResolved={async () => { await loadPet(); await loadAllPets(); }}
       />
 
 
