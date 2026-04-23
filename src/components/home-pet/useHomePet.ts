@@ -1158,6 +1158,7 @@ export function useHomePet() {
     shelteredPets,
     setActivePetId,
     awakenCollectible,
+    bulkRedeemFines,
     loading,
     error,
     namePet,
@@ -1180,6 +1181,11 @@ export function useHomePet() {
     postcards,
     unreadPostcardCount,
     markPostcardRead,
+    // Allow callers (PetRedemptionDialog) to refresh after a redeem action
+    loadPet,
+    loadAllPets,
+  };
+}
     // Allow callers (PetRedemptionDialog) to refresh after a redeem action
     loadPet,
     loadAllPets,
