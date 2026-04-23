@@ -1,10 +1,11 @@
 import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Plus, Loader2, Sparkles } from 'lucide-react';
+import { Plus, Loader2, Sparkles, Diamond, AlertTriangle } from 'lucide-react';
 import PixelAnimal from '@/components/collectibles/PixelAnimal';
 import { getAnimalById, RARITY_CONFIG, type Rarity } from '@/lib/pixel-animals';
 import { useToast } from '@/hooks/use-toast';
 import AwakenDialog from './AwakenDialog';
+import PetRedemptionDialog from './PetRedemptionDialog';
 import type { PetSummary } from './useHomePet';
 import type { Collectible } from '@/lib/auth-context';
 
@@ -18,6 +19,9 @@ interface HabitatCarouselProps {
   userGems?: number;
   tier?: string;
   onAwaken?: (collectibleId: string) => Promise<{ ok: boolean; error?: string }>;
+  // Rescue
+  userId?: string;
+  onRedeemResolved?: () => void;
 }
 
 /**
