@@ -298,18 +298,40 @@ export function useHomePet() {
           setPet(mapPetData(data, { nourishment, happiness, cleanliness, rest }));
         }
       } else {
-        const { ensurePetExists } = await import('./create-pet-helper');
-        const created = await ensurePetExists(user.id);
-        if (!created) throw new Error('Failed to create pet');
-
-        const { data: newPet, error: fetchErr } = await supabase
+        // No active pet: check if user has any inactive pets first
+        const { data: anyPet } = await supabase
           .from('home_pets')
-          .select('*')
-          .eq('id', created.id)
-          .single();
+          .select('id')
+          .eq('user_id', user.id)
+          .limit(1)
+          .maybeSingle();
 
-        if (fetchErr || !newPet) throw fetchErr ?? new Error('Pet not found after creation');
-        setPet(mapPetData(newPet));
+        if (anyPet) {
+          // Promote the first pet to active to satisfy the invariant
+          await supabase
+            .from('home_pets')
+            .update({ is_active: true })
+            .eq('id', anyPet.id);
+          const { data: promoted } = await supabase
+            .from('home_pets')
+            .select('*')
+            .eq('id', anyPet.id)
+            .single();
+          if (promoted) setPet(mapPetData(promoted));
+        } else {
+          const { ensurePetExists } = await import('./create-pet-helper');
+          const created = await ensurePetExists(user.id);
+          if (!created) throw new Error('Failed to create pet');
+
+          const { data: newPet, error: fetchErr } = await supabase
+            .from('home_pets')
+            .select('*')
+            .eq('id', created.id)
+            .single();
+
+          if (fetchErr || !newPet) throw fetchErr ?? new Error('Pet not found after creation');
+          setPet(mapPetData(newPet));
+        }
       }
 
       // Load postcards + menagerie
