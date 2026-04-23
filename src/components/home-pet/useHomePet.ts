@@ -704,13 +704,33 @@ export function useHomePet() {
       setPet(prev => prev ? { ...prev, communityServiceRemaining: remaining } : null);
     }
 
-    // Auto-complete redemption when service is fulfilled
+    // Auto-complete redemption when service is fulfilled (inline to avoid TDZ)
     if (remaining === 0 && winsPlayed >= serviceTotal) {
-      await completeRedemption();
+      const now = new Date().toISOString();
+      await supabase.from('home_pets').update({
+        seized_at: null,
+        seized_reason: null,
+        donated_at: null,
+        neglect_strikes: 0,
+        community_service_remaining: 0,
+        nourishment_value: 50,
+        happiness_value: 50,
+        cleanliness_value: 50,
+        rest_value: 50,
+        nourishment_updated_at: now,
+        happiness_updated_at: now,
+        cleanliness_updated_at: now,
+        rest_updated_at: now,
+      }).eq('id', pet.id);
+      await supabase.from('zoo_residents').update({ rescued_at: now })
+        .eq('original_owner_id', user.id)
+        .eq('species', pet.species)
+        .is('rescued_at', null);
+      await loadPet();
     }
 
     return remaining;
-  }, [pet, user]);
+  }, [pet, user, loadPet]);
 
   // --- Complete community service / welcome home ---
   const completeRedemption = useCallback(async () => {
