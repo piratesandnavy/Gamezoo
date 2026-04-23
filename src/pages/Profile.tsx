@@ -539,6 +539,14 @@ export default function Profile() {
 
         {/* Active Challenges */}
         <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+        >
+          <QuestLog />
+        </motion.div>
+
+        <motion.div
           id="challenges-section"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
