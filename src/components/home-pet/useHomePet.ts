@@ -129,9 +129,23 @@ function calculateServiceGames(petStrikes: number): number {
   return 10;
 }
 
+export interface PetSummary {
+  id: string;
+  name: string | null;
+  species: string;
+  emoji: string;
+  rarity: string;
+  isActive: boolean;
+  seizedAt: string | null;
+  donatedAt: string | null;
+  awakenedAt: string;
+  bondLevel: number;
+}
+
 export function useHomePet() {
   const { user, isAuthenticated } = useAuth();
   const [pet, setPet] = useState<HomePetState | null>(null);
+  const [allPets, setAllPets] = useState<PetSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeItemAnim, setActiveItemAnim] = useState<string | null>(null);
@@ -140,13 +154,38 @@ export function useHomePet() {
   const [postcards, setPostcards] = useState<{ id: string; message: string; residentName: string; residentEmoji: string; residentSpecies: string; residentRarity: string }[]>([]);
   const [unreadPostcardCount, setUnreadPostcardCount] = useState(0);
 
+  const loadAllPets = useCallback(async () => {
+    if (!user) return;
+    const { data: rows } = await supabase
+      .from('home_pets')
+      .select('id, name, species, emoji, rarity, is_active, seized_at, donated_at, awakened_at, bond_level')
+      .eq('user_id', user.id)
+      .order('awakened_at', { ascending: true });
+    if (rows) {
+      setAllPets(rows.map((r: any) => ({
+        id: r.id,
+        name: r.name,
+        species: r.species,
+        emoji: r.emoji,
+        rarity: r.rarity,
+        isActive: r.is_active ?? false,
+        seizedAt: r.seized_at,
+        donatedAt: r.donated_at,
+        awakenedAt: r.awakened_at,
+        bondLevel: r.bond_level ?? 1,
+      })));
+    }
+  }, [user]);
+
   const loadPet = useCallback(async () => {
     if (!user) { setLoading(false); return; }
     try {
+      // Fetch the user's currently active pet (multi-pet aware)
       const { data, error: err } = await supabase
         .from('home_pets')
         .select('*')
         .eq('user_id', user.id)
+        .eq('is_active', true)
         .maybeSingle();
 
       if (err) throw err;
