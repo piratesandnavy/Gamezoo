@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { playGameOver, playHit, playScore } from "@/lib/game-sounds";
 import { useIsMobile } from "@/hooks/use-mobile";
+import dungeonCrawlHero from "@/assets/dungeon-crawl-hero.jpg";
 
 const haptic = (ms: number) => { try { navigator.vibrate?.(ms); } catch { /* noop */ } };
 
