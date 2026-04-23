@@ -161,7 +161,7 @@ export function useHomePet() {
     if (!user) return;
     const { data: rows } = await supabase
       .from('home_pets')
-      .select('id, name, species, emoji, rarity, is_active, seized_at, donated_at, awakened_at, bond_level')
+      .select('id, name, species, emoji, rarity, is_active, seized_at, donated_at, awakened_at, bond_level, seizure_fine, service_total, community_service_remaining')
       .eq('user_id', user.id)
       .order('awakened_at', { ascending: true });
     if (rows) {
@@ -176,6 +176,9 @@ export function useHomePet() {
         donatedAt: r.donated_at,
         awakenedAt: r.awakened_at,
         bondLevel: r.bond_level ?? 1,
+        seizureFine: r.seizure_fine ?? 200,
+        serviceTotal: r.service_total ?? 1,
+        communityServiceRemaining: r.community_service_remaining ?? 0,
       })));
     }
   }, [user]);
