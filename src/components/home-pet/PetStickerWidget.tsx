@@ -19,12 +19,15 @@ import { useAuth } from '@/lib/auth-context';
 export default function PetStickerWidget() {
   const { user } = useAuth();
   const {
-    pet, allPets, setActivePetId,
+    pet, allPets, setActivePetId, awakenCollectible,
     loading, interactStat, checkAwakening, namePet, currentRareMood, dismissRareMood,
     neglectTier, showSeizureCutscene, dismissSeizureCutscene,
     donatePet, startNewEgg, payFineAndStartService, completeRedemption,
     postcards, unreadPostcardCount, markPostcardRead,
   } = useHomePet();
+
+  const tier = user?.subscriptionTier || 'free';
+  const slotLimit: number = tier === 'ultra' ? Infinity : tier === 'pro' ? 5 : 2;
 
   const [activeActivity, setActiveActivity] = useState<string | null>(null);
   const [viewerSticker, setViewerSticker] = useState<StickerDef | null>(null);
@@ -315,11 +318,16 @@ export default function PetStickerWidget() {
         </Button>
       </div>
 
-      {/* Habitat carousel — shows all pets when user has 2+ */}
+      {/* Habitat carousel — shows all pets and the Awaken collectible entry */}
       <HabitatCarousel
         pets={allPets}
         activePetId={pet?.id}
         onSelect={setActivePetId}
+        collectibles={user?.collectibles || []}
+        slotLimit={slotLimit}
+        userGems={user?.gems || 0}
+        tier={tier}
+        onAwaken={awakenCollectible}
       />
 
 
