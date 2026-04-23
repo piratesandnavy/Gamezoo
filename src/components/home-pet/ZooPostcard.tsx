@@ -192,7 +192,6 @@ export default function ZooPostcard({
                 {/* Message lines (notebook-ruled, auto-fit) */}
                 <RuledMessage message={message} petName={petName} />
               </div>
-              </div>
             </div>
 
             {/* Torn-edge bottom accent */}
