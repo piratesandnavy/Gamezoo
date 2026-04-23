@@ -381,6 +381,13 @@ export default function DungeonCrawlGame({ onGameOver }: GameComponentProps) {
     <div className="flex flex-col items-center gap-3 w-full">
       <div className="relative w-full max-w-[560px] touch-none">
         <canvas ref={canvasRef} width={W} height={H} className="rounded-lg border border-border w-full aspect-[4/3] bg-black block" />
+        {!started && !gameOver && (
+          <img
+            src={dungeonCrawlHero}
+            alt="Dungeon Crawl"
+            className="absolute inset-0 w-full h-full object-cover rounded-lg pointer-events-none"
+          />
+        )}
       </div>
       {started && !gameOver && showTouchControls && (
         <div className="w-full max-w-[560px] flex items-center justify-between gap-4 px-2 select-none">
