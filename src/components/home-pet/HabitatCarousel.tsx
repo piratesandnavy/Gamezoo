@@ -310,6 +310,26 @@ export default function HabitatCarousel({
           onAwaken={onAwaken}
         />
       )}
+
+      {/* Per-pet redemption dialog (opened from a shelter tile or banner) */}
+      {redeemPet && userId && (
+        <PetRedemptionDialog
+          open={!!redeemPetId}
+          onOpenChange={(o) => { if (!o) setRedeemPetId(null); }}
+          petId={redeemPet.id}
+          petName={redeemPet.name || redeemPet.species}
+          petEmoji={redeemPet.emoji}
+          userId={userId}
+          fineAmount={redeemPet.seizureFine}
+          serviceTotal={redeemPet.serviceTotal}
+          communityServiceRemaining={redeemPet.communityServiceRemaining}
+          userGems={userGems}
+          onResolved={() => {
+            setRedeemPetId(null);
+            onRedeemResolved?.();
+          }}
+        />
+      )}
     </div>
   );
 }
