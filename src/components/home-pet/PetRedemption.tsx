@@ -329,16 +329,16 @@ export default function PetRedemption({
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="rounded-2xl gradient-card neon-border p-6 space-y-5"
+      className="rounded-2xl gradient-card neon-border p-4 space-y-3"
     >
       {/* Empty room header */}
-      <div className="relative text-center py-6">
-        <span className="absolute top-2 left-3 text-2xl opacity-30">🕸️</span>
-        <span className="absolute top-2 right-3 text-2xl opacity-30">🕸️</span>
-        <span className="absolute bottom-2 left-3 text-2xl opacity-30">🕸️</span>
-        <span className="absolute bottom-2 right-3 text-2xl opacity-30">🕸️</span>
-        <p className="text-3xl mb-2 opacity-40">🏚️</p>
-        <p className="text-sm text-muted-foreground font-display tracking-wider italic">
+      <div className="relative text-center py-3">
+        <span className="absolute top-1 left-2 text-lg opacity-30">🕸️</span>
+        <span className="absolute top-1 right-2 text-lg opacity-30">🕸️</span>
+        <span className="absolute bottom-1 left-2 text-lg opacity-30">🕸️</span>
+        <span className="absolute bottom-1 right-2 text-lg opacity-30">🕸️</span>
+        <p className="text-2xl mb-1 opacity-40">🏚️</p>
+        <p className="text-xs text-muted-foreground font-display tracking-wider italic">
           This room is empty...
         </p>
       </div>
