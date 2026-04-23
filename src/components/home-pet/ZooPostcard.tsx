@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
@@ -189,34 +189,8 @@ export default function ZooPostcard({
                   <span>{dateStr.split(' ')[2]}</span>
                 </div>
 
-                {/* Message lines (notebook-ruled) */}
-                <div
-                  className="flex-1 mt-1 pr-2 overflow-hidden"
-                  style={{
-                    backgroundImage: 'repeating-linear-gradient(transparent 0 14px, hsl(20 30% 50% / 0.2) 14px 15px)',
-                    backgroundPosition: '0 4px',
-                  }}
-                >
-                  <p
-                    className="text-[11px] leading-[15px] italic"
-                    style={{
-                      color: 'hsl(220 50% 25%)',
-                      fontFamily: '"Caveat", "Bradley Hand", "Comic Sans MS", cursive',
-                      letterSpacing: '0.01em',
-                    }}
-                  >
-                    {message}
-                  </p>
-                  <p
-                    className="text-right text-[11px] mt-1 italic"
-                    style={{
-                      color: 'hsl(220 50% 25%)',
-                      fontFamily: '"Caveat", "Bradley Hand", cursive',
-                    }}
-                  >
-                    — {petName} 🐾
-                  </p>
-                </div>
+                {/* Message lines (notebook-ruled, auto-fit) */}
+                <RuledMessage message={message} petName={petName} />
               </div>
             </div>
 
@@ -259,5 +233,110 @@ export default function ZooPostcard({
         </motion.div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/**
+ * Auto-fit handwritten message on notebook-ruled lines.
+ * - Picks the largest font size in [MIN, MAX] at which the wrapped text + signature fits.
+ * - Line-height = font-size so background ruled lines always align with each baseline.
+ */
+function RuledMessage({ message, petName }: { message: string; petName: string }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const measureRef = useRef<HTMLDivElement>(null);
+  const [fontSize, setFontSize] = useState(20);
+
+  const MAX = 22;
+  const MIN = 12;
+  const LINE_RATIO = 1.05; // line-height multiplier (rule spacing = fontSize * ratio)
+
+  useLayoutEffect(() => {
+    const container = containerRef.current;
+    const measure = measureRef.current;
+    if (!container || !measure) return;
+
+    const fit = () => {
+      const maxH = container.clientHeight;
+      const maxW = container.clientWidth;
+      let lo = MIN;
+      let hi = MAX;
+      let best = MIN;
+      // Binary search for largest font size that fits
+      for (let i = 0; i < 8; i++) {
+        const mid = (lo + hi) / 2;
+        measure.style.fontSize = `${mid}px`;
+        measure.style.lineHeight = `${mid * LINE_RATIO}px`;
+        measure.style.width = `${maxW}px`;
+        const h = measure.scrollHeight;
+        if (h <= maxH) {
+          best = mid;
+          lo = mid;
+        } else {
+          hi = mid;
+        }
+        if (hi - lo < 0.5) break;
+      }
+      setFontSize(Math.floor(best));
+    };
+
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(container);
+    return () => ro.disconnect();
+  }, [message, petName]);
+
+  const lineHeight = fontSize * LINE_RATIO;
+  const handFont = '"Caveat", "Bradley Hand", "Comic Sans MS", cursive';
+
+  return (
+    <div
+      ref={containerRef}
+      className="flex-1 mt-1 overflow-hidden relative"
+      style={{
+        backgroundImage: `repeating-linear-gradient(transparent 0 ${lineHeight - 1}px, hsl(20 30% 50% / 0.25) ${lineHeight - 1}px ${lineHeight}px)`,
+        backgroundPosition: `0 ${lineHeight - 2}px`,
+      }}
+    >
+      {/* Hidden measurer mirrors visible content */}
+      <div
+        ref={measureRef}
+        aria-hidden
+        style={{
+          position: 'absolute',
+          visibility: 'hidden',
+          pointerEvents: 'none',
+          whiteSpace: 'pre-wrap',
+          wordBreak: 'break-word',
+          overflowWrap: 'break-word',
+          fontFamily: handFont,
+          fontStyle: 'italic',
+          letterSpacing: '0.01em',
+          top: 0,
+          left: 0,
+        }}
+      >
+        {message}
+        {'\n'}
+        — {petName} 🐾
+      </div>
+
+      <div
+        style={{
+          fontFamily: handFont,
+          fontStyle: 'italic',
+          letterSpacing: '0.01em',
+          color: 'hsl(220 50% 25%)',
+          fontSize: `${fontSize}px`,
+          lineHeight: `${lineHeight}px`,
+          whiteSpace: 'pre-wrap',
+          wordBreak: 'break-word',
+          overflowWrap: 'break-word',
+        }}
+      >
+        {message}
+        {'\n'}
+        <span style={{ display: 'block', textAlign: 'right' }}>— {petName} 🐾</span>
+      </div>
+    </div>
   );
 }
