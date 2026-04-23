@@ -116,6 +116,8 @@ export default function PetStickerWidget() {
           petId={pet.id}
           petName={pet.name || 'Your pet'}
           petEmoji={pet.emoji}
+          petSpecies={pet.species}
+          petRarity={pet.rarity}
           userId={user?.id || ''}
           fineAmount={pet.seizureFine}
           serviceTotal={pet.serviceTotal ?? 1}
