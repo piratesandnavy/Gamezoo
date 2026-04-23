@@ -189,34 +189,9 @@ export default function ZooPostcard({
                   <span>{dateStr.split(' ')[2]}</span>
                 </div>
 
-                {/* Message lines (notebook-ruled) */}
-                <div
-                  className="flex-1 mt-1 pr-2 overflow-hidden"
-                  style={{
-                    backgroundImage: 'repeating-linear-gradient(transparent 0 14px, hsl(20 30% 50% / 0.2) 14px 15px)',
-                    backgroundPosition: '0 4px',
-                  }}
-                >
-                  <p
-                    className="text-[11px] leading-[15px] italic"
-                    style={{
-                      color: 'hsl(220 50% 25%)',
-                      fontFamily: '"Caveat", "Bradley Hand", "Comic Sans MS", cursive',
-                      letterSpacing: '0.01em',
-                    }}
-                  >
-                    {message}
-                  </p>
-                  <p
-                    className="text-right text-[11px] mt-1 italic"
-                    style={{
-                      color: 'hsl(220 50% 25%)',
-                      fontFamily: '"Caveat", "Bradley Hand", cursive',
-                    }}
-                  >
-                    — {petName} 🐾
-                  </p>
-                </div>
+                {/* Message lines (notebook-ruled, auto-fit) */}
+                <RuledMessage message={message} petName={petName} />
+              </div>
               </div>
             </div>
 
