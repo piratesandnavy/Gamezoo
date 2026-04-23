@@ -1067,9 +1067,14 @@ export function useHomePet() {
 
   const dismissRareMood = useCallback(() => setCurrentRareMood(null), []);
 
+  // Pets currently away (seized OR donated). Drives carousel shelter tiles
+  // and the global rescue banner above the Habitat row.
+  const shelteredPets = allPets.filter(p => p.seizedAt || p.donatedAt);
+
   return {
     pet,
     allPets,
+    shelteredPets,
     setActivePetId,
     awakenCollectible,
     loading,
@@ -1094,5 +1099,8 @@ export function useHomePet() {
     postcards,
     unreadPostcardCount,
     markPostcardRead,
+    // Allow callers (PetRedemptionDialog) to refresh after a redeem action
+    loadPet,
+    loadAllPets,
   };
 }
