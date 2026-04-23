@@ -6,6 +6,7 @@ import { getAnimalById, RARITY_CONFIG, type Rarity } from '@/lib/pixel-animals';
 import { useToast } from '@/hooks/use-toast';
 import AwakenDialog from './AwakenDialog';
 import PetRedemptionDialog from './PetRedemptionDialog';
+import BulkRedeemDialog from './BulkRedeemDialog';
 import type { PetSummary } from './useHomePet';
 import type { Collectible } from '@/lib/auth-context';
 
@@ -22,6 +23,13 @@ interface HabitatCarouselProps {
   // Rescue
   userId?: string;
   onRedeemResolved?: () => void;
+  bulkRedeemFines?: (petIds: string[]) => Promise<{
+    ok: boolean;
+    paidAmount: number;
+    redeemedIds: string[];
+    failedIds: string[];
+    error?: string;
+  }>;
 }
 
 /**
@@ -33,12 +41,13 @@ interface HabitatCarouselProps {
 export default function HabitatCarousel({
   pets, activePetId, onSelect,
   collectibles = [], slotLimit = 2, userGems = 0, tier = 'free', onAwaken,
-  userId, onRedeemResolved,
+  userId, onRedeemResolved, bulkRedeemFines,
 }: HabitatCarouselProps) {
   const { toast } = useToast();
   const [swappingId, setSwappingId] = useState<string | null>(null);
   const [awakenOpen, setAwakenOpen] = useState(false);
   const [redeemPetId, setRedeemPetId] = useState<string | null>(null);
+  const [bulkOpen, setBulkOpen] = useState(false);
 
   const awakenedIds = useMemo(
     () => new Set(pets.map(p => (p as any).collectibleId).filter(Boolean) as string[]),
@@ -143,25 +152,45 @@ export default function HabitatCarousel({
       )}
 
       {/* Rescue banner — visible whenever any pet is sheltered */}
-      {hasSheltered && firstSheltered && (
-        <motion.div
-          initial={{ opacity: 0, y: -4 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="flex items-center gap-2 rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2"
-        >
-          <AlertTriangle className="w-4 h-4 text-destructive shrink-0" />
-          <p className="text-[10px] font-display tracking-wider text-destructive flex-1 min-w-0 truncate">
-            🚨 {firstSheltered.name || firstSheltered.species} is at the shelter
-            {shelteredPets.length > 1 ? ` (+${shelteredPets.length - 1} more)` : ''}
-          </p>
-          <button
-            onClick={() => setRedeemPetId(firstSheltered.id)}
-            className="text-[9px] font-display tracking-widest uppercase text-destructive bg-destructive/20 hover:bg-destructive/30 px-2 py-1 rounded transition-colors shrink-0"
+      {hasSheltered && firstSheltered && (() => {
+        const eligibleForBulk = shelteredPets.filter(p => p.communityServiceRemaining === 0);
+        const bulkTotal = eligibleForBulk.reduce((sum, p) => sum + p.seizureFine, 0);
+        const showBulk = !!bulkRedeemFines && eligibleForBulk.length >= 2;
+        const canAffordBulk = userGems >= bulkTotal;
+        return (
+          <motion.div
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="flex items-center gap-2 rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 flex-wrap"
           >
-            Redeem
-          </button>
-        </motion.div>
-      )}
+            <AlertTriangle className="w-4 h-4 text-destructive shrink-0" />
+            <p className="text-[10px] font-display tracking-wider text-destructive flex-1 min-w-0 truncate">
+              🚨 {firstSheltered.name || firstSheltered.species} is at the shelter
+              {shelteredPets.length > 1 ? ` (+${shelteredPets.length - 1} more)` : ''}
+            </p>
+            <button
+              onClick={() => setRedeemPetId(firstSheltered.id)}
+              className="text-[9px] font-display tracking-widest uppercase text-destructive bg-destructive/20 hover:bg-destructive/30 px-2 py-1 rounded transition-colors shrink-0"
+            >
+              Redeem
+            </button>
+            {showBulk && (
+              <button
+                onClick={() => canAffordBulk && setBulkOpen(true)}
+                disabled={!canAffordBulk}
+                title={canAffordBulk ? `Redeem all ${eligibleForBulk.length} pets` : `Need ${bulkTotal - userGems} more gems`}
+                className={`text-[9px] font-display tracking-widest uppercase px-2 py-1 rounded transition-colors shrink-0 inline-flex items-center gap-1 ${
+                  canAffordBulk
+                    ? 'text-destructive bg-destructive/20 hover:bg-destructive/30'
+                    : 'text-muted-foreground/60 bg-muted/30 cursor-not-allowed'
+                }`}
+              >
+                Redeem All <Diamond className="w-2.5 h-2.5" />{bulkTotal}
+              </button>
+            )}
+          </motion.div>
+        );
+      })()}
 
       {/* Habitat header */}
       <div className="flex items-center justify-between">
@@ -319,6 +348,8 @@ export default function HabitatCarousel({
           petId={redeemPet.id}
           petName={redeemPet.name || redeemPet.species}
           petEmoji={redeemPet.emoji}
+          petSpecies={redeemPet.species}
+          petRarity={redeemPet.rarity}
           userId={userId}
           fineAmount={redeemPet.seizureFine}
           serviceTotal={redeemPet.serviceTotal}
@@ -326,6 +357,21 @@ export default function HabitatCarousel({
           userGems={userGems}
           onResolved={() => {
             setRedeemPetId(null);
+            onRedeemResolved?.();
+          }}
+        />
+      )}
+
+      {/* Bulk redemption dialog (Redeem All from banner) */}
+      {bulkRedeemFines && (
+        <BulkRedeemDialog
+          open={bulkOpen}
+          onOpenChange={setBulkOpen}
+          shelteredPets={shelteredPets}
+          userGems={userGems}
+          bulkRedeemFines={bulkRedeemFines}
+          onResolved={() => {
+            setBulkOpen(false);
             onRedeemResolved?.();
           }}
         />

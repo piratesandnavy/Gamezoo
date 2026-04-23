@@ -19,7 +19,7 @@ import { useAuth } from '@/lib/auth-context';
 export default function PetStickerWidget() {
   const { user } = useAuth();
   const {
-    pet, allPets, setActivePetId, awakenCollectible,
+    pet, allPets, setActivePetId, awakenCollectible, bulkRedeemFines,
     loading, interactStat, checkAwakening, namePet, currentRareMood, dismissRareMood,
     neglectTier, showSeizureCutscene, dismissSeizureCutscene,
     donatePet, startNewEgg, payFineAndStartService, completeRedemption,
@@ -116,6 +116,8 @@ export default function PetStickerWidget() {
           petId={pet.id}
           petName={pet.name || 'Your pet'}
           petEmoji={pet.emoji}
+          petSpecies={pet.species}
+          petRarity={pet.rarity}
           userId={user?.id || ''}
           fineAmount={pet.seizureFine}
           serviceTotal={pet.serviceTotal ?? 1}
@@ -333,6 +335,7 @@ export default function PetStickerWidget() {
         tier={tier}
         onAwaken={awakenCollectible}
         userId={user?.id}
+        bulkRedeemFines={bulkRedeemFines}
         onRedeemResolved={async () => { await loadPet(); await loadAllPets(); }}
       />
 

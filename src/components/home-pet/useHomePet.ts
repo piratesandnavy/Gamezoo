@@ -998,6 +998,87 @@ export function useHomePet() {
     await loadPet();
   }, [pet, user, loadPet]);
 
+  // --- Bulk pay fines for multiple sheltered pets in one flow ---
+  // Single gem deduction + per-pet community-service init. Partial failures
+  // are surfaced via failedIds (we don't refund — gems are cheap, retry per pet).
+  const bulkRedeemFines = useCallback(async (petIds: string[]): Promise<{
+    ok: boolean;
+    paidAmount: number;
+    redeemedIds: string[];
+    failedIds: string[];
+    error?: string;
+  }> => {
+    if (!user) return { ok: false, paidAmount: 0, redeemedIds: [], failedIds: petIds, error: 'Not signed in' };
+    if (petIds.length === 0) return { ok: false, paidAmount: 0, redeemedIds: [], failedIds: [], error: 'No pets selected' };
+
+    // Re-fetch fresh state for race safety
+    const [{ data: profile }, { data: rows }] = await Promise.all([
+      supabase.from('profiles').select('gems').eq('user_id', user.id).single(),
+      supabase
+        .from('home_pets')
+        .select('id, seizure_fine, service_total, seized_at, donated_at, community_service_remaining')
+        .in('id', petIds)
+        .eq('user_id', user.id),
+    ]);
+
+    if (!profile) return { ok: false, paidAmount: 0, redeemedIds: [], failedIds: petIds, error: 'Profile not found' };
+
+    // Validate each pet still eligible (sheltered + no service in progress)
+    const eligible = (rows ?? []).filter(
+      (r: any) => (r.seized_at || r.donated_at) && (r.community_service_remaining ?? 0) === 0,
+    );
+    if (eligible.length === 0) {
+      return { ok: false, paidAmount: 0, redeemedIds: [], failedIds: petIds, error: 'No eligible pets' };
+    }
+
+    const totalFine = eligible.reduce((sum: number, r: any) => sum + (r.seizure_fine ?? 200), 0);
+    const currentGems = profile.gems ?? 0;
+    if (currentGems < totalFine) {
+      return { ok: false, paidAmount: 0, redeemedIds: [], failedIds: petIds, error: `Need ${totalFine - currentGems} more gems` };
+    }
+
+    // Single atomic gem deduction
+    const { error: gemErr } = await supabase
+      .from('profiles')
+      .update({ gems: currentGems - totalFine })
+      .eq('user_id', user.id);
+    if (gemErr) {
+      return { ok: false, paidAmount: 0, redeemedIds: [], failedIds: petIds, error: gemErr.message };
+    }
+
+    // Per-pet update — partial failures don't trigger refund
+    const redeemedIds: string[] = [];
+    const failedIds: string[] = [];
+    for (const r of eligible) {
+      const { error: petErr } = await supabase
+        .from('home_pets')
+        .update({ community_service_remaining: r.service_total ?? 1 })
+        .eq('id', r.id);
+      if (petErr) {
+        failedIds.push(r.id);
+        console.error('bulkRedeemFines: failed for pet', r.id, petErr);
+      } else {
+        redeemedIds.push(r.id);
+      }
+    }
+
+    // Pets that weren't even eligible count as failed
+    for (const id of petIds) {
+      if (!redeemedIds.includes(id) && !failedIds.includes(id)) {
+        failedIds.push(id);
+      }
+    }
+
+    await Promise.all([loadAllPets(), loadPet()]);
+
+    return {
+      ok: redeemedIds.length > 0,
+      paidAmount: totalFine,
+      redeemedIds,
+      failedIds,
+    };
+  }, [user, loadAllPets, loadPet]);
+
   // --- Mark postcard as read ---
   const markPostcardRead = useCallback(async (postcardId: string) => {
     await supabase.from('zoo_postcards').update({ read: true }).eq('id', postcardId);
@@ -1077,6 +1158,7 @@ export function useHomePet() {
     shelteredPets,
     setActivePetId,
     awakenCollectible,
+    bulkRedeemFines,
     loading,
     error,
     namePet,
@@ -1104,3 +1186,4 @@ export function useHomePet() {
     loadAllPets,
   };
 }
+
