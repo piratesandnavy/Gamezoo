@@ -140,6 +140,9 @@ export interface PetSummary {
   donatedAt: string | null;
   awakenedAt: string;
   bondLevel: number;
+  seizureFine: number;
+  serviceTotal: number;
+  communityServiceRemaining: number;
 }
 
 export function useHomePet() {
