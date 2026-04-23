@@ -24,6 +24,7 @@ export default function PetStickerWidget() {
     neglectTier, showSeizureCutscene, dismissSeizureCutscene,
     donatePet, startNewEgg, payFineAndStartService, completeRedemption,
     postcards, unreadPostcardCount, markPostcardRead,
+    loadPet, loadAllPets,
   } = useHomePet();
 
   const tier = user?.subscriptionTier || 'free';
