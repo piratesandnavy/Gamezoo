@@ -57,14 +57,27 @@ export default function PetHomecoming({ petName, petEmoji, onPlaceHome }: PetHom
     } catch {}
   }, [phase]);
 
+  const handleShare = async () => {
+    const text = `${petName} is home on GameZoo! 🏠✨`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: text, text, url: 'https://www.gamezoo.app' });
+        return;
+      }
+    } catch { /* fallback */ }
+    try {
+      await navigator.clipboard.writeText(`${text} https://www.gamezoo.app`);
+    } catch {}
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="fixed inset-0 z-[100] flex items-center justify-center"
+      className="fixed inset-0 z-[200] flex items-center justify-center"
     >
-      {/* Dark backdrop */}
-      <div className="absolute inset-0 bg-background/90" />
+      {/* Opaque backdrop covers the whole result card */}
+      <div className="absolute inset-0 bg-background" />
 
       <div className="relative z-10 flex flex-col items-center gap-10 max-w-xs mx-auto text-center pt-16">
         {/* Big banner */}
@@ -141,9 +154,9 @@ export default function PetHomecoming({ petName, petEmoji, onPlaceHome }: PetHom
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="space-y-3"
+            className="space-y-3 w-full"
           >
-            <h2 className="font-display text-2xl tracking-widest text-primary">
+            <h2 className="font-display text-2xl tracking-widest text-primary text-center">
               WELCOME HOME
             </h2>
             <Button
@@ -154,6 +167,13 @@ export default function PetHomecoming({ petName, petEmoji, onPlaceHome }: PetHom
               className="w-full font-display tracking-wider gap-2 text-base py-3"
             >
               🏠 Place {petName} Home
+            </Button>
+            <Button
+              variant="outline"
+              onClick={handleShare}
+              className="w-full font-display tracking-wider gap-2 text-xs"
+            >
+              📣 Share the reunion
             </Button>
           </motion.div>
         )}

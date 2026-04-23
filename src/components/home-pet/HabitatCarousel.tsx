@@ -50,15 +50,14 @@ export default function HabitatCarousel({
   const [bulkOpen, setBulkOpen] = useState(false);
 
   const awakenedIds = useMemo(
-    () => new Set(pets.map(p => (p as any).collectibleId).filter(Boolean) as string[]),
+    () => new Set(pets.map(p => p.collectibleId).filter(Boolean) as string[]),
     [pets],
   );
-  // We only know collectibleId via the DB; PetSummary doesn't carry it,
-  // so derive un-awakened by matching collectibles whose species/rarity is
-  // not already represented. Safer fallback: just expose all collectibles
-  // and let the dialog filter via awakenedCollectibleIds (we'll provide an
-  // empty set here — server insert is the source of truth).
-  const unawakenedCount = collectibles.length; // dialog handles filtering
+  // Count collectibles that haven't ever been used to birth a pet
+  const unawakenedCount = useMemo(
+    () => collectibles.filter(c => !awakenedIds.has(c.id)).length,
+    [collectibles, awakenedIds],
+  );
 
   const shelteredPets = pets.filter(p => p.seizedAt || p.donatedAt);
   const hasSheltered = shelteredPets.length > 0;

@@ -1263,6 +1263,9 @@ export function useHomePet() {
     isAuthenticated,
     currentRareMood,
     dismissRareMood,
+    triggerRareMood,
+    moodRecap,
+    noCardsLeft,
     // Animal welfare
     neglectTier,
     showSeizureCutscene,
@@ -1275,9 +1278,13 @@ export function useHomePet() {
     postcards,
     unreadPostcardCount,
     markPostcardRead,
+    // Adoption
+    loadShelterAdoptable,
+    adoptResident,
     // Allow callers (PetRedemptionDialog) to refresh after a redeem action
     loadPet,
     loadAllPets,
   };
 }
+
 
