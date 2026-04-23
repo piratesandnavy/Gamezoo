@@ -24,6 +24,7 @@ export default function PetStickerWidget() {
     neglectTier, showSeizureCutscene, dismissSeizureCutscene,
     donatePet, startNewEgg, payFineAndStartService, completeRedemption,
     postcards, unreadPostcardCount, markPostcardRead,
+    loadPet, loadAllPets,
   } = useHomePet();
 
   const tier = user?.subscriptionTier || 'free';
@@ -104,8 +105,11 @@ export default function PetStickerWidget() {
     );
   }
 
-  // Empty room state (seized or donated)
-  if (pet.seizedAt || pet.donatedAt) {
+  // Empty room state — only takes over the widget when this is the user's
+  // ONLY pet. With siblings, the active pet keeps living its life and the
+  // sheltered one is redeemable from the carousel.
+  const healthyOthers = allPets.filter(p => p.id !== pet.id && !p.seizedAt && !p.donatedAt);
+  if ((pet.seizedAt || pet.donatedAt) && healthyOthers.length === 0) {
     return (
       <>
         <PetRedemption
@@ -328,6 +332,8 @@ export default function PetStickerWidget() {
         userGems={user?.gems || 0}
         tier={tier}
         onAwaken={awakenCollectible}
+        userId={user?.id}
+        onRedeemResolved={async () => { await loadPet(); await loadAllPets(); }}
       />
 
 

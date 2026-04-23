@@ -140,6 +140,9 @@ export interface PetSummary {
   donatedAt: string | null;
   awakenedAt: string;
   bondLevel: number;
+  seizureFine: number;
+  serviceTotal: number;
+  communityServiceRemaining: number;
 }
 
 export function useHomePet() {
@@ -158,7 +161,7 @@ export function useHomePet() {
     if (!user) return;
     const { data: rows } = await supabase
       .from('home_pets')
-      .select('id, name, species, emoji, rarity, is_active, seized_at, donated_at, awakened_at, bond_level')
+      .select('id, name, species, emoji, rarity, is_active, seized_at, donated_at, awakened_at, bond_level, seizure_fine, service_total, community_service_remaining')
       .eq('user_id', user.id)
       .order('awakened_at', { ascending: true });
     if (rows) {
@@ -173,6 +176,9 @@ export function useHomePet() {
         donatedAt: r.donated_at,
         awakenedAt: r.awakened_at,
         bondLevel: r.bond_level ?? 1,
+        seizureFine: r.seizure_fine ?? 200,
+        serviceTotal: r.service_total ?? 1,
+        communityServiceRemaining: r.community_service_remaining ?? 0,
       })));
     }
   }, [user]);
@@ -255,12 +261,14 @@ export function useHomePet() {
 
           const serviceGames = calculateServiceGames(petStrikes);
 
+          // Mark pet as seized AND inactive so a healthy sibling can take over
           await supabase.from('home_pets').update({
             seized_at: new Date().toISOString(),
             seized_reason: 'neglect',
             seizure_fine: fine,
             service_total: serviceGames,
             neglect_strikes: 0,
+            is_active: false,
           }).eq('id', data.id);
 
           await supabase.from('profiles').update({
@@ -279,13 +287,39 @@ export function useHomePet() {
 
           setShowSeizureCutscene(true);
 
-          // Re-fetch pet with seized state
-          const { data: updatedPet } = await supabase
+          // Try to auto-promote a healthy sibling so the widget keeps functioning
+          const { data: nextHealthy } = await supabase
             .from('home_pets')
-            .select('*')
-            .eq('id', data.id)
-            .single();
-          if (updatedPet) setPet(mapPetData(updatedPet));
+            .select('id')
+            .eq('user_id', user.id)
+            .neq('id', data.id)
+            .is('seized_at', null)
+            .is('donated_at', null)
+            .order('awakened_at', { ascending: true })
+            .limit(1)
+            .maybeSingle();
+
+          if (nextHealthy) {
+            await supabase.from('home_pets').update({
+              is_active: true,
+              last_visit: new Date().toISOString(),
+            }).eq('id', nextHealthy.id);
+
+            const { data: promoted } = await supabase
+              .from('home_pets')
+              .select('*')
+              .eq('id', nextHealthy.id)
+              .single();
+            if (promoted) setPet(mapPetData(promoted));
+          } else {
+            // Lone pet — fall back to the seized full-takeover redemption
+            const { data: updatedPet } = await supabase
+              .from('home_pets')
+              .select('*')
+              .eq('id', data.id)
+              .single();
+            if (updatedPet) setPet(mapPetData(updatedPet));
+          }
         } else if (tier === 'investigation') {
           // Increment strikes
           const newStrikes = strikes + 1;
@@ -350,6 +384,11 @@ export function useHomePet() {
   const setActivePetId = useCallback(async (targetId: string): Promise<{ ok: boolean; error?: string }> => {
     if (!user) return { ok: false, error: 'Not signed in' };
     if (pet?.id === targetId) return { ok: true };
+    // Guard: cannot make a sheltered pet "active" — they're not in your care.
+    const target = allPets.find(p => p.id === targetId);
+    if (target && (target.seizedAt || target.donatedAt)) {
+      return { ok: false, error: 'Pet is at the shelter — pay the fine to bring them home' };
+    }
     // Optimistic local-state update for the carousel
     setAllPets(prev => prev.map(p => ({ ...p, isActive: p.id === targetId })));
     try {
@@ -372,7 +411,7 @@ export function useHomePet() {
       await loadAllPets();
       return { ok: false, error: e?.message || 'Swap failed' };
     }
-  }, [user, pet?.id, loadPet, loadAllPets]);
+  }, [user, pet?.id, allPets, loadPet, loadAllPets]);
 
   // --- Awaken a collectible into a new resting pet (Phase 2) ---
   // Validates slot capacity + gem balance, deducts gems, and inserts a
@@ -733,10 +772,12 @@ export function useHomePet() {
   const donatePet = useCallback(async () => {
     if (!pet || !user) return;
 
-    // Mark as donated
+    const now = new Date().toISOString();
+    // Mark as donated AND inactive so a sibling can take over
     await supabase.from('home_pets').update({
-      donated_at: new Date().toISOString(),
+      donated_at: now,
       seized_reason: 'voluntary',
+      is_active: false,
     }).eq('id', pet.id);
 
     // Add to zoo
@@ -749,8 +790,29 @@ export function useHomePet() {
       reason: 'donated',
     });
 
-    setPet(prev => prev ? { ...prev, donatedAt: new Date().toISOString(), seizedReason: 'voluntary' } : null);
-  }, [pet, user]);
+    // Try to auto-promote a healthy sibling so the widget keeps functioning
+    const { data: nextHealthy } = await supabase
+      .from('home_pets')
+      .select('id')
+      .eq('user_id', user.id)
+      .neq('id', pet.id)
+      .is('seized_at', null)
+      .is('donated_at', null)
+      .order('awakened_at', { ascending: true })
+      .limit(1)
+      .maybeSingle();
+
+    if (nextHealthy) {
+      await supabase.from('home_pets').update({
+        is_active: true,
+        last_visit: now,
+      }).eq('id', nextHealthy.id);
+      await loadPet();
+    } else {
+      setPet(prev => prev ? { ...prev, donatedAt: now, seizedReason: 'voluntary' } : null);
+      await loadAllPets();
+    }
+  }, [pet, user, loadPet, loadAllPets]);
 
   // --- Start new egg (after donation or as alternative to fine) ---
   const startNewEgg = useCallback(async () => {
@@ -1005,9 +1067,14 @@ export function useHomePet() {
 
   const dismissRareMood = useCallback(() => setCurrentRareMood(null), []);
 
+  // Pets currently away (seized OR donated). Drives carousel shelter tiles
+  // and the global rescue banner above the Habitat row.
+  const shelteredPets = allPets.filter(p => p.seizedAt || p.donatedAt);
+
   return {
     pet,
     allPets,
+    shelteredPets,
     setActivePetId,
     awakenCollectible,
     loading,
@@ -1032,5 +1099,8 @@ export function useHomePet() {
     postcards,
     unreadPostcardCount,
     markPostcardRead,
+    // Allow callers (PetRedemptionDialog) to refresh after a redeem action
+    loadPet,
+    loadAllPets,
   };
 }

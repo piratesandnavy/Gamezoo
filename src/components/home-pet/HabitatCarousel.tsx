@@ -1,10 +1,11 @@
 import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Plus, Loader2, Sparkles } from 'lucide-react';
+import { Plus, Loader2, Sparkles, Diamond, AlertTriangle } from 'lucide-react';
 import PixelAnimal from '@/components/collectibles/PixelAnimal';
 import { getAnimalById, RARITY_CONFIG, type Rarity } from '@/lib/pixel-animals';
 import { useToast } from '@/hooks/use-toast';
 import AwakenDialog from './AwakenDialog';
+import PetRedemptionDialog from './PetRedemptionDialog';
 import type { PetSummary } from './useHomePet';
 import type { Collectible } from '@/lib/auth-context';
 
@@ -18,6 +19,9 @@ interface HabitatCarouselProps {
   userGems?: number;
   tier?: string;
   onAwaken?: (collectibleId: string) => Promise<{ ok: boolean; error?: string }>;
+  // Rescue
+  userId?: string;
+  onRedeemResolved?: () => void;
 }
 
 /**
@@ -29,10 +33,12 @@ interface HabitatCarouselProps {
 export default function HabitatCarousel({
   pets, activePetId, onSelect,
   collectibles = [], slotLimit = 2, userGems = 0, tier = 'free', onAwaken,
+  userId, onRedeemResolved,
 }: HabitatCarouselProps) {
   const { toast } = useToast();
   const [swappingId, setSwappingId] = useState<string | null>(null);
   const [awakenOpen, setAwakenOpen] = useState(false);
+  const [redeemPetId, setRedeemPetId] = useState<string | null>(null);
 
   const awakenedIds = useMemo(
     () => new Set(pets.map(p => (p as any).collectibleId).filter(Boolean) as string[]),
@@ -45,15 +51,21 @@ export default function HabitatCarousel({
   // empty set here — server insert is the source of truth).
   const unawakenedCount = collectibles.length; // dialog handles filtering
 
+  const shelteredPets = pets.filter(p => p.seizedAt || p.donatedAt);
+  const hasSheltered = shelteredPets.length > 0;
+  const firstSheltered = shelteredPets[0];
+
   const slotsLeft = slotLimit === Infinity ? Infinity : Math.max(0, slotLimit - pets.length);
-  const canAwaken = !!onAwaken && unawakenedCount > 0 && slotsLeft > 0;
+  const canAwaken = !!onAwaken && unawakenedCount > 0 && slotsLeft > 0 && !hasSheltered;
   const awakenReason = !onAwaken
     ? null
-    : unawakenedCount === 0
-      ? 'Win games to earn collectibles'
-      : slotsLeft === 0
-        ? (tier === 'free' ? 'Slots full — upgrade to Pro' : tier === 'pro' ? 'Slots full — upgrade to Ultra' : 'Slots full')
-        : null;
+    : hasSheltered
+      ? `Rescue ${firstSheltered.name || 'your pet'} from the shelter first`
+      : unawakenedCount === 0
+        ? 'Win games to earn collectibles'
+        : slotsLeft === 0
+          ? (tier === 'free' ? 'Slots full — upgrade to Pro' : tier === 'pro' ? 'Slots full — upgrade to Ultra' : 'Slots full')
+          : null;
 
   // Hide the entire widget if there's only one pet and no awaken affordance
   if (pets.length < 2 && !onAwaken) return null;
@@ -66,8 +78,16 @@ export default function HabitatCarousel({
   const activeAway = active ? !!(active.seizedAt || active.donatedAt) : false;
   const activeSpeciesName = activeSprite?.name || active?.species || '';
 
+  const redeemPet = redeemPetId ? pets.find(p => p.id === redeemPetId) : null;
+
   const handleSelect = async (id: string) => {
     if (swappingId || id === activePetId) return;
+    const target = pets.find(p => p.id === id);
+    // Sheltered pet → open redemption dialog instead of swapping
+    if (target && (target.seizedAt || target.donatedAt)) {
+      setRedeemPetId(id);
+      return;
+    }
     setSwappingId(id);
     const res = await onSelect(id);
     setSwappingId(null);
@@ -122,6 +142,27 @@ export default function HabitatCarousel({
         </motion.div>
       )}
 
+      {/* Rescue banner — visible whenever any pet is sheltered */}
+      {hasSheltered && firstSheltered && (
+        <motion.div
+          initial={{ opacity: 0, y: -4 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="flex items-center gap-2 rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2"
+        >
+          <AlertTriangle className="w-4 h-4 text-destructive shrink-0" />
+          <p className="text-[10px] font-display tracking-wider text-destructive flex-1 min-w-0 truncate">
+            🚨 {firstSheltered.name || firstSheltered.species} is at the shelter
+            {shelteredPets.length > 1 ? ` (+${shelteredPets.length - 1} more)` : ''}
+          </p>
+          <button
+            onClick={() => setRedeemPetId(firstSheltered.id)}
+            className="text-[9px] font-display tracking-widest uppercase text-destructive bg-destructive/20 hover:bg-destructive/30 px-2 py-1 rounded transition-colors shrink-0"
+          >
+            Redeem
+          </button>
+        </motion.div>
+      )}
+
       {/* Habitat header */}
       <div className="flex items-center justify-between">
         <p className="text-[10px] font-display tracking-widest text-muted-foreground uppercase">
@@ -141,32 +182,48 @@ export default function HabitatCarousel({
           const rarityKey = (p.rarity as Rarity) in RARITY_CONFIG ? (p.rarity as Rarity) : 'common';
           const config = RARITY_CONFIG[rarityKey];
           const isAway = !!(p.seizedAt || p.donatedAt);
+          const isSeized = !!p.seizedAt;
           const isSwapping = swappingId === p.id;
           const otherSwapping = !!swappingId && swappingId !== p.id;
+          // Sheltered pets remain *clickable* (opens redemption dialog) but
+          // can't be activated. Only block when something else is swapping.
+          const tileDisabled = isActive || otherSwapping;
 
           return (
             <motion.button
               key={p.id}
               whileTap={{ scale: 0.94 }}
               onClick={() => handleSelect(p.id)}
-              disabled={isActive || isAway || otherSwapping}
+              disabled={tileDisabled}
               className={`relative shrink-0 rounded-xl border-2 p-2 flex flex-col items-center justify-center gap-1 transition-all ${
                 isActive
                   ? 'cursor-default scale-105'
-                  : isAway || otherSwapping
-                    ? 'opacity-40 cursor-not-allowed'
-                    : 'opacity-70 hover:opacity-100 hover:scale-105 cursor-pointer'
+                  : isAway
+                    ? 'opacity-60 grayscale hover:opacity-90 hover:grayscale-0 cursor-pointer'
+                    : otherSwapping
+                      ? 'opacity-40 cursor-not-allowed'
+                      : 'opacity-70 hover:opacity-100 hover:scale-105 cursor-pointer'
               }`}
               style={{
                 width: 72,
                 height: 88,
                 background: isActive
                   ? `linear-gradient(145deg, ${config.bgFrom}, ${config.bgTo})`
-                  : 'hsl(var(--muted) / 0.2)',
-                borderColor: isActive ? config.borderColor : 'hsl(var(--border) / 0.4)',
+                  : isAway
+                    ? 'hsl(var(--destructive) / 0.08)'
+                    : 'hsl(var(--muted) / 0.2)',
+                borderColor: isActive
+                  ? config.borderColor
+                  : isAway
+                    ? 'hsl(var(--destructive) / 0.4)'
+                    : 'hsl(var(--border) / 0.4)',
                 boxShadow: isActive ? `0 0 16px ${config.glowColor}` : 'none',
               }}
-              title={p.name || p.species}
+              title={
+                isAway
+                  ? `${p.name || p.species} is at the shelter — tap to redeem`
+                  : (p.name || p.species)
+              }
             >
               {/* Sprite or emoji fallback */}
               <div className="flex items-center justify-center" style={{ height: 44 }}>
@@ -198,11 +255,17 @@ export default function HabitatCarousel({
                 />
               )}
 
-              {/* Away badge */}
+              {/* Shelter badge + fine chip */}
               {isAway && (
-                <span className="absolute top-1 right-1 text-[8px] font-display tracking-wider text-destructive uppercase">
-                  Zoo
-                </span>
+                <>
+                  <span className="absolute top-0.5 left-0.5 text-[10px]">
+                    {isSeized ? '🚨' : '🏚️'}
+                  </span>
+                  <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 flex items-center gap-0.5 text-[8px] font-display tracking-wider text-destructive bg-background/90 border border-destructive/40 rounded-full px-1.5 py-0.5 whitespace-nowrap">
+                    <Diamond className="w-2 h-2" />
+                    {p.seizureFine}
+                  </span>
+                </>
               )}
             </motion.button>
           );
@@ -245,6 +308,26 @@ export default function HabitatCarousel({
           userGems={userGems}
           tier={tier}
           onAwaken={onAwaken}
+        />
+      )}
+
+      {/* Per-pet redemption dialog (opened from a shelter tile or banner) */}
+      {redeemPet && userId && (
+        <PetRedemptionDialog
+          open={!!redeemPetId}
+          onOpenChange={(o) => { if (!o) setRedeemPetId(null); }}
+          petId={redeemPet.id}
+          petName={redeemPet.name || redeemPet.species}
+          petEmoji={redeemPet.emoji}
+          userId={userId}
+          fineAmount={redeemPet.seizureFine}
+          serviceTotal={redeemPet.serviceTotal}
+          communityServiceRemaining={redeemPet.communityServiceRemaining}
+          userGems={userGems}
+          onResolved={() => {
+            setRedeemPetId(null);
+            onRedeemResolved?.();
+          }}
         />
       )}
     </div>
