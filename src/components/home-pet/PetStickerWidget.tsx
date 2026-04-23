@@ -315,7 +315,14 @@ export default function PetStickerWidget() {
         </Button>
       </div>
 
-      {/* Mystery prompt dialog */}
+      {/* Habitat carousel — shows all pets when user has 2+ */}
+      <HabitatCarousel
+        pets={allPets}
+        activePetId={pet?.id}
+        onSelect={setActivePetId}
+      />
+
+
       <Dialog open={showMysteryPrompt} onOpenChange={setShowMysteryPrompt}>
         <DialogContent className="max-w-xs text-center">
           <DialogHeader>
