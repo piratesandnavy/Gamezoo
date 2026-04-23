@@ -312,14 +312,35 @@ export function useHomePet() {
         setPet(mapPetData(newPet));
       }
 
-      // Load postcards
+      // Load postcards + menagerie
       await loadPostcards();
+      await loadAllPets();
     } catch (e: any) {
       setError(e.message);
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, [user, loadAllPets]);
+
+  // Swap which pet is active. Deactivates all other pets first to satisfy
+  // the partial unique index `one_active_pet_per_user`.
+  const setActivePetId = useCallback(async (targetId: string) => {
+    if (!user) return;
+    if (pet?.id === targetId) return;
+    // Deactivate any currently-active pet for this user
+    await supabase
+      .from('home_pets')
+      .update({ is_active: false })
+      .eq('user_id', user.id)
+      .eq('is_active', true);
+    // Activate the target
+    await supabase
+      .from('home_pets')
+      .update({ is_active: true, last_visit: new Date().toISOString() })
+      .eq('id', targetId)
+      .eq('user_id', user.id);
+    await loadPet();
+  }, [user, pet?.id, loadPet]);
 
   const loadPostcards = useCallback(async () => {
     if (!user) return;
