@@ -41,12 +41,13 @@ interface HabitatCarouselProps {
 export default function HabitatCarousel({
   pets, activePetId, onSelect,
   collectibles = [], slotLimit = 2, userGems = 0, tier = 'free', onAwaken,
-  userId, onRedeemResolved,
+  userId, onRedeemResolved, bulkRedeemFines,
 }: HabitatCarouselProps) {
   const { toast } = useToast();
   const [swappingId, setSwappingId] = useState<string | null>(null);
   const [awakenOpen, setAwakenOpen] = useState(false);
   const [redeemPetId, setRedeemPetId] = useState<string | null>(null);
+  const [bulkOpen, setBulkOpen] = useState(false);
 
   const awakenedIds = useMemo(
     () => new Set(pets.map(p => (p as any).collectibleId).filter(Boolean) as string[]),
