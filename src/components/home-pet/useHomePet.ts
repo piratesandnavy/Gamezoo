@@ -896,6 +896,8 @@ export function useHomePet() {
 
   return {
     pet,
+    allPets,
+    setActivePetId,
     loading,
     error,
     namePet,
