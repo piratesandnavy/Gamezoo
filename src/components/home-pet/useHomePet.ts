@@ -819,92 +819,99 @@ export function useHomePet() {
     }
   }, [pet, user, loadPet, loadAllPets]);
 
-  // --- Start new egg (after donation or as alternative to fine) ---
+  // --- Start new egg (after donation/seizure or as alternative to fine) ---
+  // ONE-PET-PER-CARD: insert a brand-new home_pets row tied to a collectible
+  // that has NEVER been used to birth a pet. Used cards (even if the resulting
+  // pet was donated/seized/adopted-away) stay locked forever.
+  const [noCardsLeft, setNoCardsLeft] = useState(false);
+
   const startNewEgg = useCallback(async () => {
     if (!user) return;
 
-    // Delete old pet
-    // Since we can't delete, we'll update it to mark as gone and create new
-    if (pet) {
-      // Update old pet
-      await supabase.from('home_pets').update({
-        donated_at: pet.donatedAt || new Date().toISOString(),
-        seized_reason: pet.seizedReason || 'voluntary',
-      }).eq('id', pet.id);
-    }
+    // Find every collectible_id ever consumed (active, donated, seized, adopted-away)
+    const { data: usedRows } = await supabase
+      .from('home_pets')
+      .select('collectible_id')
+      .eq('user_id', user.id);
+    const usedIds = new Set(((usedRows ?? []).map((r: any) => r.collectible_id).filter(Boolean)) as string[]);
 
-    // Try to find an unused collectible animal to hatch from the egg
-    const { getSpeciesConfig } = await import('./species-config');
-    let species = '';
-    let rarity = 'common';
-
-    // Fetch all collectibles and check which species aren't already the current pet
+    // Find unused collectibles (rarest first)
+    const RARITY_RANK: Record<string, number> = { legendary: 5, epic: 4, rare: 3, uncommon: 2, common: 1 };
     const { data: collectibles } = await supabase
       .from('collectibles')
-      .select('id, game_id, rarity')
-      .eq('user_id', user.id)
-      .order('rarity', { ascending: false }); // prioritise rarer cards
+      .select('id, game_id, rarity, icon')
+      .eq('user_id', user.id);
 
-    if (collectibles && collectibles.length > 0) {
-      const { getAnimalById } = await import('@/lib/pixel-animals');
-      const currentSpecies = pet?.species;
-      for (const col of collectibles) {
-        const parts = col.game_id.split('-');
-        const animalName = parts[parts.length - 1];
-        const sprite = getAnimalById(animalName);
-        // Valid species (in the sprite registry) that isn't the pet they just lost
-        if (sprite && animalName !== currentSpecies) {
-          species = animalName;
-          rarity = col.rarity || 'common';
-          break;
-        }
+    const unused = (collectibles ?? [])
+      .filter((c: any) => !usedIds.has(c.id))
+      .sort((a: any, b: any) => (RARITY_RANK[b.rarity] ?? 0) - (RARITY_RANK[a.rarity] ?? 0));
+
+    if (unused.length === 0) {
+      // Nothing to hatch — surface the "no cards left" state to the UI
+      setNoCardsLeft(true);
+      await loadAllPets();
+      return;
+    }
+
+    const { getSpeciesConfig } = await import('./species-config');
+    const { getAnimalById } = await import('@/lib/pixel-animals');
+
+    let chosen: any = null;
+    let species = '';
+    for (const col of unused) {
+      const parts = (col.game_id || '').split('-');
+      const animalName = parts[parts.length - 1];
+      const sprite = getAnimalById(animalName);
+      if (sprite) {
+        chosen = col;
+        species = animalName;
+        break;
       }
     }
-
-    // Fallback: random common species
-    if (!species) {
-      const COMMON_SPECIES_POOL = ['cat', 'dog', 'rabbit', 'penguin', 'parrot'];
-      species = COMMON_SPECIES_POOL[Math.floor(Math.random() * COMMON_SPECIES_POOL.length)];
+    // Fallback: just take the first unused card and use a default species
+    if (!chosen) {
+      chosen = unused[0];
+      const COMMON_POOL = ['cat', 'dog', 'rabbit', 'penguin', 'parrot'];
+      species = COMMON_POOL[Math.floor(Math.random() * COMMON_POOL.length)];
     }
 
+    const rarity = chosen.rarity || 'common';
     const config = getSpeciesConfig(species);
+    const emoji = chosen.icon || config.emoji;
 
-    // We need to handle conflict — update the existing row to be a new pet
-    const now = new Date().toISOString();
-    if (pet) {
-      await supabase.from('home_pets').update({
+    // Deactivate any currently-active pet (the donated/seized one usually is
+    // already inactive — this is a safety net for the partial unique index).
+    await supabase
+      .from('home_pets')
+      .update({ is_active: false })
+      .eq('user_id', user.id)
+      .eq('is_active', true);
+
+    // Insert NEW row, tied immutably to this collectible card
+    const { data: created, error: insertErr } = await supabase
+      .from('home_pets')
+      .insert({
+        user_id: user.id,
         species,
-        emoji: config.emoji,
+        emoji,
         rarity,
-        name: null,
+        collectible_id: chosen.id,
+        is_active: true,
         naming_complete: false,
-        nourishment_value: 100,
-        happiness_value: 100,
-        cleanliness_value: 100,
-        rest_value: 100,
-        nourishment_updated_at: now,
-        happiness_updated_at: now,
-        cleanliness_updated_at: now,
-        rest_updated_at: now,
         stage: 'dormant',
-        dominant_mood: null,
-        neglect_strikes: 0,
-        seized_at: null,
-        seizure_fine: 50,
-        community_service_remaining: 0,
-        service_total: 1,
-        donated_at: null,
-        seized_reason: null,
-        hibernation_start: null,
-        games_played_count: 0,
-        all_stats_interacted: {},
-        mutation_traits: {},
-      }).eq('id', pet.id);
+      })
+      .select('id')
+      .single();
+
+    if (insertErr || !created) {
+      // Roll back deactivation if insert failed
+      await loadPet();
+      return;
     }
 
-    // Reload
+    setNoCardsLeft(false);
     await loadPet();
-  }, [user, pet, loadPet]);
+  }, [user, loadPet, loadAllPets]);
 
   // --- Pay fine & start community service ---
   const payFineAndStartService = useCallback(async () => {
@@ -1096,18 +1103,28 @@ export function useHomePet() {
   }, []);
 
   // --- Rare mood events ---
+  // Persists for 6h after the cinematic dismisses so the user can share it
+  // multiple times. Stored on home_pets.current_rare_mood + _until.
   const [currentRareMood, setCurrentRareMood] = useState<string | null>(null);
+  const [moodRecap, setMoodRecap] = useState<MoodLogEntry[]>([]);
 
   const checkRareMood = useCallback(async () => {
     if (!pet || !user) return;
     const { data } = await supabase
       .from('home_pets')
-      .select('next_rare_mood, rare_mood_log')
+      .select('next_rare_mood, rare_mood_log, current_rare_mood, current_rare_mood_until')
       .eq('id', pet.id)
       .single();
     if (!data) return;
 
     const now = new Date();
+
+    // If a persisted rare mood is still alive, surface it (no cinematic — sticker only)
+    const until = (data as any).current_rare_mood_until;
+    if ((data as any).current_rare_mood && until && new Date(until) > now) {
+      setCurrentRareMood((data as any).current_rare_mood);
+      return;
+    }
 
     if (!data.next_rare_mood) {
       const daysOut = 7 + Math.random() * 5;
@@ -1127,14 +1144,60 @@ export function useHomePet() {
     const daysOut = 7 + Math.random() * 5;
     const nextDate = new Date(now.getTime() + daysOut * 24 * 60 * 60 * 1000);
     const newLog = [...(data.rare_mood_log || []), now.toISOString()];
+    const sixHoursFromNow = new Date(now.getTime() + 6 * 60 * 60 * 1000);
 
     await supabase.from('home_pets').update({
       next_rare_mood: nextDate.toISOString(),
       rare_mood_log: newLog,
+      current_rare_mood: rareMood,
+      current_rare_mood_until: sixHoursFromNow.toISOString(),
     }).eq('id', pet.id);
 
     setCurrentRareMood(rareMood);
   }, [pet, user]);
+
+  /** Force a rare-mood event (used by the Pro/Ultra Special Activities). */
+  const triggerRareMood = useCallback(async (durationHours = 6) => {
+    if (!pet) return;
+    const { RARE_MOODS } = await import('./mood-config');
+    const rareMood = RARE_MOODS[Math.floor(Math.random() * RARE_MOODS.length)];
+    const until = new Date(Date.now() + durationHours * 60 * 60 * 1000);
+    await supabase.from('home_pets').update({
+      current_rare_mood: rareMood,
+      current_rare_mood_until: until.toISOString(),
+    }).eq('id', pet.id);
+    setCurrentRareMood(rareMood);
+  }, [pet]);
+
+  // Append to mood_log on each loadPet, and compute "while you were gone"
+  // recap if user has been away >2h.
+  useEffect(() => {
+    if (!pet || pet.seizedAt || pet.donatedAt) return;
+    const moodNow = currentRareMood || pet.dominantMood || 'chaotic';
+    const lastVisitMs = pet.lastVisit ? new Date(pet.lastVisit).getTime() : Date.now();
+    const awayHours = (Date.now() - lastVisitMs) / (1000 * 60 * 60);
+    (async () => {
+      const { data } = await supabase
+        .from('home_pets')
+        .select('mood_log')
+        .eq('id', pet.id)
+        .single();
+      const existing: MoodLogEntry[] = ((data as any)?.mood_log as MoodLogEntry[]) || [];
+      const last = existing[existing.length - 1];
+      const next: MoodLogEntry[] = (last && last.mood === moodNow)
+        ? existing
+        : [...existing, { mood: moodNow, at: new Date().toISOString() }].slice(-20);
+      if (next !== existing) {
+        await supabase.from('home_pets').update({ mood_log: next as any }).eq('id', pet.id);
+      }
+      // Surface recap only if the user was away >2h AND there are >=2 distinct moods
+      if (awayHours >= 2 && next.length >= 2) {
+        setMoodRecap(next.slice(-3));
+      } else {
+        setMoodRecap([]);
+      }
+    })();
+  }, [pet?.id, pet?.dominantMood, currentRareMood]);
 
   useEffect(() => {
     if (pet && pet.stage !== 'dormant' && !pet.seizedAt && !pet.donatedAt) {
@@ -1151,7 +1214,33 @@ export function useHomePet() {
     }
   }, [pet?.id, pet?.seizedAt, pet?.donatedAt]);
 
-  const dismissRareMood = useCallback(() => setCurrentRareMood(null), []);
+  const dismissRareMood = useCallback(async () => {
+    // Don't immediately wipe persistence — only clear the cinematic flag.
+    // The 6h persistence stays so the sticker keeps showing.
+    setCurrentRareMood(null);
+  }, []);
+
+  // ── Adoption helpers (community shelter) ────────────────────────────────
+  const loadShelterAdoptable = useCallback(async () => {
+    if (!user) return [] as Array<{ id: string; species: string; emoji: string; name: string | null; rarity: string; original_owner_id: string }>;
+    const { data } = await supabase
+      .from('zoo_residents')
+      .select('id, species, emoji, name, rarity, original_owner_id')
+      .is('rescued_at', null)
+      .is('adopted_by' as any, null)
+      .neq('original_owner_id', user.id)
+      .order('arrived_at', { ascending: false })
+      .limit(40);
+    return (data ?? []) as any;
+  }, [user]);
+
+  const adoptResident = useCallback(async (residentId: string): Promise<{ ok: boolean; error?: string; newPetId?: string }> => {
+    if (!user) return { ok: false, error: 'Not signed in' };
+    const { data, error } = await (supabase as any).rpc('adopt_shelter_pet', { _resident_id: residentId });
+    if (error) return { ok: false, error: error.message };
+    await Promise.all([loadAllPets(), loadPet()]);
+    return { ok: true, newPetId: (data as any)?.new_pet_id };
+  }, [user, loadAllPets, loadPet]);
 
   // Pets currently away (seized OR donated). Drives carousel shelter tiles
   // and the global rescue banner above the Habitat row.
