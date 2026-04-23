@@ -384,6 +384,11 @@ export function useHomePet() {
   const setActivePetId = useCallback(async (targetId: string): Promise<{ ok: boolean; error?: string }> => {
     if (!user) return { ok: false, error: 'Not signed in' };
     if (pet?.id === targetId) return { ok: true };
+    // Guard: cannot make a sheltered pet "active" — they're not in your care.
+    const target = allPets.find(p => p.id === targetId);
+    if (target && (target.seizedAt || target.donatedAt)) {
+      return { ok: false, error: 'Pet is at the shelter — pay the fine to bring them home' };
+    }
     // Optimistic local-state update for the carousel
     setAllPets(prev => prev.map(p => ({ ...p, isActive: p.id === targetId })));
     try {
@@ -406,7 +411,7 @@ export function useHomePet() {
       await loadAllPets();
       return { ok: false, error: e?.message || 'Swap failed' };
     }
-  }, [user, pet?.id, loadPet, loadAllPets]);
+  }, [user, pet?.id, allPets, loadPet, loadAllPets]);
 
   // --- Awaken a collectible into a new resting pet (Phase 2) ---
   // Validates slot capacity + gem balance, deducts gems, and inserts a
