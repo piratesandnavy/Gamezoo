@@ -324,22 +324,6 @@ export default function PetStickerWidget() {
         </Button>
       </div>
 
-      {/* Habitat carousel — shows all pets and the Awaken collectible entry */}
-      <HabitatCarousel
-        pets={allPets}
-        activePetId={pet?.id}
-        onSelect={setActivePetId}
-        collectibles={user?.collectibles || []}
-        slotLimit={slotLimit}
-        userGems={user?.gems || 0}
-        tier={tier}
-        onAwaken={awakenCollectible}
-        userId={user?.id}
-        bulkRedeemFines={bulkRedeemFines}
-        onRedeemResolved={async () => { await loadPet(); await loadAllPets(); }}
-      />
-
-
       <Dialog open={showMysteryPrompt} onOpenChange={setShowMysteryPrompt}>
         <DialogContent className="max-w-xs text-center">
           <DialogHeader>
@@ -410,6 +394,21 @@ export default function PetStickerWidget() {
           </div>
         </div>
       )}
+
+      {/* Habitat carousel — shows all pets and the Awaken collectible entry */}
+      <HabitatCarousel
+        pets={allPets}
+        activePetId={pet?.id}
+        onSelect={setActivePetId}
+        collectibles={user?.collectibles || []}
+        slotLimit={slotLimit}
+        userGems={user?.gems || 0}
+        tier={tier}
+        onAwaken={awakenCollectible}
+        userId={user?.id}
+        bulkRedeemFines={bulkRedeemFines}
+        onRedeemResolved={async () => { await loadPet(); await loadAllPets(); }}
+      />
 
       {/* Full-size viewer */}
       {viewerSticker && (
