@@ -411,13 +411,16 @@ export function useHomePet() {
       return { ok: false, error: `Need ${cost} gems` };
     }
 
-    // Derive species from collectible game_id (same logic as create-pet-helper)
+    // Derive species from collectible game_id. Use pixel-animals sprite
+    // registry (full 40+ species set) — getSpeciesConfig only covers 11.
     const { getSpeciesConfig } = await import('./species-config');
+    const { getAnimalById } = await import('@/lib/pixel-animals');
     const parts = collectible.game_id.split('-');
     const animalName = parts[parts.length - 1];
-    const testConfig = getSpeciesConfig(animalName);
-    const species = testConfig.id === animalName ? animalName : 'cat';
+    const sprite = getAnimalById(animalName);
+    const species = sprite ? animalName : 'cat';
     const config = getSpeciesConfig(species);
+    const emoji = sprite?.emoji || (collectible as any).icon || config.emoji;
 
     // Deduct gems
     const { error: gemErr } = await supabase
@@ -432,7 +435,7 @@ export function useHomePet() {
       .insert({
         user_id: user.id,
         species,
-        emoji: config.emoji,
+        emoji,
         rarity,
         collectible_id: collectibleId,
         naming_complete: false,
@@ -776,13 +779,14 @@ export function useHomePet() {
       .order('rarity', { ascending: false }); // prioritise rarer cards
 
     if (collectibles && collectibles.length > 0) {
+      const { getAnimalById } = await import('@/lib/pixel-animals');
       const currentSpecies = pet?.species;
       for (const col of collectibles) {
         const parts = col.game_id.split('-');
         const animalName = parts[parts.length - 1];
-        const testConfig = getSpeciesConfig(animalName);
-        // Valid species that isn't the pet they just lost
-        if (testConfig.id === animalName && animalName !== currentSpecies) {
+        const sprite = getAnimalById(animalName);
+        // Valid species (in the sprite registry) that isn't the pet they just lost
+        if (sprite && animalName !== currentSpecies) {
           species = animalName;
           rarity = col.rarity || 'common';
           break;
