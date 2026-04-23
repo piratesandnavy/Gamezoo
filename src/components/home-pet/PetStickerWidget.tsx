@@ -12,13 +12,15 @@ import NamingCeremony from './NamingCeremony';
 import AnimalPoliceRaid from './AnimalPoliceRaid';
 import PetRedemption from './PetRedemption';
 import ZooPostcard from './ZooPostcard';
+import HabitatCarousel from './HabitatCarousel';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/auth-context';
 
 export default function PetStickerWidget() {
   const { user } = useAuth();
   const {
-    pet, loading, interactStat, checkAwakening, namePet, currentRareMood, dismissRareMood,
+    pet, allPets, setActivePetId,
+    loading, interactStat, checkAwakening, namePet, currentRareMood, dismissRareMood,
     neglectTier, showSeizureCutscene, dismissSeizureCutscene,
     donatePet, startNewEgg, payFineAndStartService, completeRedemption,
     postcards, unreadPostcardCount, markPostcardRead,
