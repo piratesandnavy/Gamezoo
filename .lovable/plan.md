@@ -1,214 +1,206 @@
-# The Onboarding Ladder — A Hand-Holding Motivation System
+# Pet System v2 — Birthing, Adoption, Mood Sharing & Pro/Ultra Packs
 
-A **9-rung ladder** that walks any visitor from "just landed" → "evangelist." Every existing system (points, gems, collectibles, streaks, levels, pets, referrals, challenges, build, suggest, bug report) gets a **slot** with a clear unlock moment, a clear reward, and a clear nudge to the next rung. Nothing is hidden — but nothing is dumped on them either.
+Six related upgrades to the Home Pet system. All wired to existing tables (`home_pets`, `collectibles`, `zoo_residents`, `zoo_postcards`) with one tiny schema add (`adopted_by` on `zoo_residents`).
 
 ---
 
-## Part 1 — The 9 rungs
+## 1. Homecoming celebration — fire IMMEDIATELY on win
+
+**Today:** `PetHomecoming` only fires from `GameOverScreen` AFTER its 1.2s freeze-frame + reveal animation, so the user sees the regular "you won" flow first, then the homecoming. It also only fires when the LAST community-service win happens, not when a single pet rescue completes.
+
+**Fix:**
+
+- Detect rescue completion **the instant** `saveSession` resolves a winning session that brings `community_service_remaining` to 0 — bypass the freeze/reveal queue.
+- In `GameOverScreen`, the moment the post-save fetch detects `remaining <= 0`, set `phase = 'reveal'` immediately AND mount `<PetHomecoming />` over an opaque backdrop with `z-[200]` so it covers the rank/score card, the achievement popup, and the freeze frame.
+- Block the existing reveal animation while `showHomecoming` is true (already partly there at line 524 — extend so the WHOLE result card hides, not just the seizure progress bar).
+- Add a `<ShareButton>` on the homecoming card so the user can post the reunion (image of pet emoji + "X is home!" caption) before tapping "Place Home".
+
+---
+
+## 2. One pet per collectible card — provenance + scarcity
+
+**Today:** `awakenCollectible` already enforces "already linked" check (line 440), but `startNewEgg` re-uses the SAME `home_pets` row and rerolls species from any collectible — there is no permanent "this card has been used" mark, so the user can effectively recycle the same card indefinitely.
+
+**Fix — make it real, with consequences:**
+
+- Treat `home_pets.collectible_id` as the **immutable consumed-from card pointer**. Once a pet is born from collectible C, that C is **spent forever** — even if the pet is donated/seized, the card does not return to the pool.
+- `startNewEgg` rewrite: instead of reusing the seized pet's row, mark the old `home_pets` row final (already donated/seized → leave it) and **insert a new row** linked to a fresh unused collectible. If no unused collectible exists, the user sees an **Empty Habitat** screen with the "How to get more cards" panel (next section).
+- Update `AwakenDialog` to show a "🔒 Used — born as Mooshali" badge on cards already consumed (look up `home_pets.collectible_id` for any pet, including seized/donated, not just active).
+- Update `HabitatCarousel.awakenedIds` to actually pull from `home_pets.collectible_id` (today it relies on `(p as any).collectibleId` which is never set on `PetSummary`). Add `collectibleId` to `PetSummary` + `loadAllPets` select.
+
+---
+
+## 3. How to get more animal cards — explainer + new earn paths
+
+**Today:** Cards drop from win achievements (already in `achievements.ts`). There is no in-app explainer — users hit the "no collectibles" wall in `AwakenDialog` and bounce.
+
+**Add a "Where do cards come from?" panel** (rendered inside `AwakenDialog` when `unawakened.length === 0`, and as a small `?` hover on the Habitat row):
 
 ```text
-Rung 0  GUEST CURIOSITY     →  play 1 game (no signup)
-Rung 1  THE HOOK            →  +50 starter gems, welcome pet, pop receipt
-Rung 2  FIRST WIN           →  unlock 1st achievement, +collectible roll
-Rung 3  STREAK SEED         →  day-2 login = streak shield + bonus
-Rung 4  PET BOND            →  name pet, first feed/play action
-Rung 5  SOCIAL SPARK        →  daily challenge OR send 1 challenge
-Rung 6  CREATOR SPARK       →  suggest idea OR build a game (Pro teaser)
-Rung 7  EVANGELIST          →  invite 1 friend, claim referral milestone
-Rung 8  CIVIC               →  report a bug OR rate 5 games
+🎴 HOW TO GET ANIMAL CARDS
+
+🏆 Win games          — random drop on victory (rarity scales with score)
+🎁 Daily Challenge    — top-10 finish = guaranteed card
+👥 Referrals          — milestone 3 = uncommon, 10 = rare, 25 = epic
+🎯 Achievements       — first-win-of-game card pack
+💎 Gem Shop           — buy a "Mystery Egg" pack (50/200/500 gems by rarity)
+🤝 Friend Trades (Pro) — gift a card to anyone, once per week
+👑 Ultra Card Packs   — monthly guaranteed-rare drop
 ```
 
-Each rung has 3 ingredients:
+**New mechanism — Mystery Egg Pack (gem shop item):**
 
-- **Trigger** (something the user just did)
-- **Reward** (gems / xp / collectible / pet stat / cosmetic)
-- **Whisper** (the next rung teased — never demanded)
+- New `gem_store_items` rows (data-only insert via insert tool):
+  - Common Egg — 50 gems, 70% common / 25% uncommon / 5% rare
+  - Premium Egg — 200 gems, 50% uncommon / 40% rare / 10% epic
+  - Legendary Egg — 500 gems, 60% rare / 35% epic / 5% legendary
+- Buying inserts a row into `collectibles` with rarity rolled by weights. Existing `GemShop.tsx` purchase flow handles the spend.
+
+**New mechanism — Friend Gifting (Pro/Ultra only — see §6):**
+
+- New table `collectible_gifts` (id, sender_id, recipient_id, collectible_payload jsonb, claimed_at). Creates a one-tap claim link the recipient can redeem. Pro = 1 gift/week, Ultra = unlimited. Out of scope for this PR's UI — schema only so the next iteration plugs it in.
+
+---
+
+## 4. Mood/sticker sharing + persistence + reactive recap
+
+**Today:** Stickers swap instantly when the user taps a feed/play action, then revert after 3s. Rare moods auto-dismiss on tap. The "active sticker" caption is the only surface — no share affordance, no "you missed this" recap.
+
+**Fixes:**
+
+**(a) Hide the sticker roll** when there are zero seen activity stickers AND zero unlocked bond stickers — today an empty-ish gallery still renders an empty header.
+
+- In `PetStickerWidget.tsx` (line 381), tighten the condition: `galleryStickers.length >= 3 || lockedBonds.length > 0`. (Below 3 it's noise.)
+
+**(b) Make moods/stickers last and be shareable:**
+
+- Add a small `<Share2 />` icon button on the sticker tile (current display + StickerViewer modal). Tapping fires `navigator.share` with a generated PNG (reuse the `domtoimage` pattern from `PetStickerWidget`'s sticker export) plus copy: `"{Pet} is feeling {mood} on GameZoo 🎮 {url}"`.
+- Bump rare-mood persistence: today `currentRareMood` clears on dismiss and `RareMoodEvent` overlay disappears. Instead, on dismiss, set `home_pets.next_rare_mood` to a small TTL marker (e.g. store `current_rare_mood_until = now() + 6 hours` — new column) so the rare-mood sticker keeps showing in the widget for 6h after the cinematic ends, giving the user multiple chances to share.
+
+**(c) "Welcome back — here's what you missed" reactive recap:**
+
+- New `mood_log` jsonb column on `home_pets` (or reuse `rare_mood_log` array — just add `mood_changes` separately). On every `loadPet`, push `{ mood, at }` into the log, capped at 20.
+- When the user opens the widget after >2h away, render a one-time toast at the top of `PetStickerWidget`:
+  ```text
+  💭 While you were gone…
+  Mooshali shifted from soft → fierce → dreamy ✨
+  [ See it ] [ Share ] [ Dismiss ]
+  ```
+- "See it" replays the rare-mood overlay if the most recent mood change was rare. Reactive, not time-scheduled — fires only because the user just opened the app.
+
+---
+
+## 5. Locked Mystery action — the Pro/Ultra activity packs
+
+**Today:** The `🔒 ???` button just shows a teaser dialog ("You will know when you or your pet has a new skill"). Dead end.
+
+**Plan — turn it into the entry point for activity packs:**
+
+The Mystery button becomes a **"Special Activities" launcher** with tier-gated content:
 
 ```text
-┌─────────────────────────────────────────────┐
-│  YOU JUST DID:  played Snake                │
-│  YOU EARNED:    +12 gems · +120 XP · 👣     │
-│  TRY NEXT:      "Beat 200 in Snake to       │
-│                  unlock the 💯 Century badge"│
-│                 [ Play Again ]   [ Skip ]   │
-└─────────────────────────────────────────────┘
+┌───────────────────────────────────────┐
+│  ✨ SPECIAL ACTIVITIES                │
+│                                       │
+│  FREE (always available)              │
+│   🍖 Feed · 🎾 Play · 🛁 Bathe · 💤 Rest │
+│                                       │
+│  PRO PACK ($4.99/mo) ⭐               │
+│   🎂 Birthday Party  (+30 happy, sticker) │
+│   📸 Photo Shoot    (PNG postcard export) │
+│   🎁 Surprise Gift  (+random rare mood)  │
+│   🎨 Custom Outfit  (3 cosmetic skins)   │
+│                                       │
+│  ULTRA PACK ($9.99/mo) 👑             │
+│   ✨ Awaken Ritual  (instant rare mood)  │
+│   🌈 Aura Burst    (mood for 24h, share) │
+│   🏆 Trophy Pose    (animated sticker)   │
+│   💎 Gem Spa       (10x stat boost)      │
+│   🎴 Card Conjure  (1 free uncommon/wk)  │
+└───────────────────────────────────────┘
 ```
 
-This card is the **single recurring UI primitive** — call it `MotivationReceipt`. Shown after every game over (in addition to existing ResultCard), every pet care action, every referral event, every claim. It's what makes the ladder feel like a coach, not a checklist.
+- **Free users** see all of it but Pro/Ultra rows have a glowing 🔒 with "Unlock with Pro/Ultra" → routes to `/subscribe`.
+- Each special activity is wired to existing patterns:
+  - Birthday Party → +30 happiness + insert one-off `bond-birthday` sticker into seen list.
+  - Photo Shoot → trigger `dom-to-image` → `navigator.share`.
+  - Surprise Gift / Awaken Ritual → calls `checkRareMood` with forced trigger.
+  - Aura Burst → sets `current_rare_mood_until = now + 24h`.
+  - Trophy Pose → unlocks `bond-trophy` sticker (one-time).
+  - Gem Spa → recovery amounts × 10 for one tap (costs 25 gems even for Ultra to keep the loop rare).
+  - Card Conjure → inserts a rolled uncommon `collectible` (Ultra only, weekly cooldown via `localStorage` + `collectibles.earned_at` check).
+- Limits enforced client-side first, server-checked on the consequential ones (Card Conjure runs through a new SQL function `conjure_card_for_ultra(_user_id)` that re-checks `subscription_tier = 'ultra'` and the weekly cap).
+
+This converts the dead Mystery button into a **monetization touchpoint** without forcing the upsell.
 
 ---
 
-## Part 2 — Quest Log (the spine)
+## 6. Adoptable shelter pets + farewell postcard
 
-A new lightweight `OnboardingQuest` widget on the Profile page (and a slim banner on `/` for guests) showing **the next 3 rungs only**, never all 9. As one completes, the next slides in. Visual model:
+**Today:** Donated/seized pets sit forever in `zoo_residents` until the original owner pays the fine. Other users see them in `ZooKeeperGame` shelter list but only as decoration.
 
-```text
-┌────────────────────────────────────────────┐
-│  YOUR PATH  (3 of 9)         [collapse ▾]  │
-│  ✅ Played first game            +50 💎    │
-│  ⬜ Beat 100 in any game          +30 💎    │
-│  ⬜ Come back tomorrow           +🔥 streak │
-└────────────────────────────────────────────┘
-```
+**Fix — community adoption:**
 
-- **Storage**: `localStorage` for guests (rungs 0–1), `home_pets` + existing `profiles.streak` + existing `referrals` + existing `game_achievements` for authed users. **No new tables required for v1.** A derived selector reads existing rows and computes "current rung."
-- **Skippable**: any quest can be dismissed; it just collapses, never re-prompts that day.
+- Add `adopted_by uuid` and `adopted_at timestamptz` to `zoo_residents` (migration).
+- In `ZooKeeperGame` shelter list, every resident (where `original_owner_id !== current_user.id` AND `adopted_by IS NULL`) gets an **[Adopt — 100💎]** button.
+- Adoption flow:
+  1. Confirm dialog: *"Adopt {name}? They'll join your habitat as a new pet. The original owner will be notified with a farewell postcard."*
+  2. Single transaction (new SQL function `adopt_shelter_pet(_resident_id uuid)`):
+    - Re-check `adopted_by IS NULL` and `rescued_at IS NULL`.
+    - Check adopter has `gems >= 100`, deduct.
+    - Set `zoo_residents.adopted_by = adopter_id, adopted_at = now()`.
+    - Insert new `home_pets` row for adopter with the resident's species/emoji/rarity, `naming_complete = false`, `is_active = false`, `awakened_at = now()`. **No `collectible_id**` (this pet is not card-bound — adoption is a separate path; see §2 for why this is fine).
+    - Insert one final `zoo_postcards` row to original owner: *"💔 {name} was adopted by another player today. They'll be loved — promise."* (use a new `farewell_*` template in `postcard-messages.ts`).
+- Adopter immediately enters `NamingCeremony` for the new pet (so they truly own it).
+- Original owner's `home_pets` row stays in `seized_at` state — they can no longer redeem (the resident is gone). Surface this in `PetRedemption` with a graceful message: *"Sadly, {name} was adopted by another player. Start a new egg below."* + only the **Start New Egg** action.
+- Slot limit still applies to the adopter — if they're full (Free=2, Pro=5, Ultra=∞), the Adopt button shows tooltip "Habitat full — upgrade or release a pet first."
 
----
-
-## Part 3 — Currency balancing
-
-The key fix: today scores → gems (`gems = max(1, score/100)`) is uniform across all games. A 30-second Snake run and a 5-minute Chess match both pay out roughly proportionally to score, which is wildly unfair.
-
-### New per-game payout tuning
-
-Add an optional field to `Game` in `games-data.ts`:
-
-```ts
-interface Game {
-  // ...existing
-  scoreToGems?: number;  // gems = floor(score / scoreToGems). default 100.
-  baseXP?: number;       // flat XP per session regardless of score. default 10.
-  rescueThreshold?: number; // already exists — keep
-}
-```
-
-Then update the DB trigger `update_profile_on_session` to read a small lookup OR (simpler) keep the trigger generic and apply per-game multipliers **client-side** in `useGameSession.saveSession` by passing a normalized `score = rawScore * (100 / scoreToGems)` so the existing trigger formula still holds. This avoids DB migrations for game tuning.
-
-### Suggested tier of payouts
-
-
-| Game type                                    | scoreToGems | baseXP | Rationale                           |
-| -------------------------------------------- | ----------- | ------ | ----------------------------------- |
-| Quick arcade (Snake, Tetris, Pong)           | 150         | 8      | High score variance, short sessions |
-| Mid puzzles (Sudoku, Minesweeper, Crossword) | 80          | 15     | Mental effort, longer               |
-| Long strategy (Chess, Backgammon, Solitaire) | 60          | 25     | High commitment per session         |
-| Tap/score games (Flap Dash, Dot Burst)       | 200         | 5      | Explosive scores                    |
-| Quiz / RNG (Quiz Blitz, Life Lottery)        | 120         | 10     | Mid effort                          |
-| AI-built / community games                   | 200         | 5      | Quality varies, prevent farming     |
-
-
-Daily caps (per user, per game): **max 50 gems / day / game** to kill grinding. After cap, sessions still award XP and update achievements but stop printing gems. Surfaced as a small "💎 capped — try a different game!" tag on the receipt.
-
-### Other earn rates (one source of truth — a new `src/lib/economy.ts`)
-
-```ts
-export const REWARDS = {
-  signup_welcome: 50,        // already exists
-  daily_login: 5,            // NEW: just opening the app
-  streak_day_3: 25,
-  streak_day_7: 100,
-  streak_day_30: 500,
-  first_win_per_game: 20,    // first time you "win" any specific game
-  daily_challenge_play: 10,  // already exists
-  daily_challenge_top10: 50,
-  challenge_sent: 5,
-  challenge_won: wager * 2,  // already in resolve_challenge
-  rate_a_game: 2,            // small, anti-spam: max 5/day
-  suggest_idea: 30,          // one-time, on first accepted suggestion
-  bug_report_confirmed: 50,  // admin marks "confirmed" → award
-  bug_report_fixed: 100,     // bonus on "fixed"
-  build_a_game_submit: 25,   // any submission
-  build_a_game_approved: 200,// admin approves
-  referral_signup: 50,       // already implied — formalize
-  referral_milestone_*: ...  // already in referral_milestone_claims
-};
-```
-
-This file becomes the **single import** for any UI that quotes a reward, and any backend function that grants one. No more magic numbers scattered across components.
+**Postcard cadence**: The farewell postcard is high-priority — push it to the top of the postcard queue and show the bell badge on next app open.
 
 ---
 
-## Part 4 — Where each existing system slots in
-
-
-| System                    | Onboarding role                                                     | When the ladder pings it                                                               |
-| ------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| **Points/XP**             | Long-arc progression. Drives `level`.                               | Every session, scaled by `baseXP + score`.                                             |
-| **Gems**                  | Spendable currency for shop / pet shelter / spin re-rolls.          | Every meaningful action above.                                                         |
-| **Collectibles**          | Surprise / delight. Pet identity.                                   | Welcome gift, milestones (3, 10, 25, 50 games), referral milestones.                   |
-| **Streaks**               | Daily-return loop.                                                  | Day 2, 3, 7, 30 cards on profile + pet bonus.                                          |
-| **Levels**                | "You vs yesterday" yardstick.                                       | Up-level confetti + free shop slot reroll.                                             |
-| **Pet (Home Pet)**        | Emotional anchor. The reason to come back when score chasing fades. | Naming on day 1, bond meter ticks on each game played, sticker unlocks at bond 3/5/10. |
-| **Daily Challenge**       | The drop-in micro ritual.                                           | Featured on rung 5, badge on streak day 3.                                             |
-| **Send Challenge**        | First-touch social proof.                                           | Suggested when user beats a friend's all-time high (via leaderboard read).             |
-| **Build a Game**          | Creator identity + Pro upsell.                                      | Suggested on rung 6 only after user has played 5 different games (so they "get it").   |
-| **Suggest Idea**          | Free creator path for non-Pro.                                      | Always-on, but featured on rung 6 for free users.                                      |
-| **Bug Report**            | Civic loyalty.                                                      | Rung 8 nudge ONLY after user has played 20+ sessions (proves investment).              |
-| **Referral**              | Growth.                                                             | Rung 7 — first invite gets a fat reward to overcome activation energy.                 |
-| **Pet Shelter / Welfare** | Loss-aversion retention loop (already shipped).                     | Reactivates lapsed users via pet seizure → must rescue.                                |
-
-
----
-
-## Part 5 — The "first 30 minutes" walkthrough
-
-Guests don't need to sign up to feel the hook.
-
-```text
-T+0:00   Land on /  → "Pick a game" pulse on top free game card
-T+0:30   Play Snake → game over → ResultCard + MotivationReceipt:
-         "+12 score (guest mode). Sign up to keep your gems & unlock
-          a free pet 🎁"  [ Sign up — 30 sec ]
-T+1:00   Sign up → welcome pet reveal (existing) →
-         MotivationReceipt: "+50 💎 starter gems · meet your pet!"
-         Quest log appears with rungs 2–4 visible.
-T+2:00   Play another game → first 💯 achievement → confetti receipt:
-         "Bond +1 with your pet · try the Daily Challenge for +10 💎"
-T+5:00   They click Daily Challenge → +10 gems →
-         "🔥 come back tomorrow for a streak shield"
-T+24:00  Push notification (existing infra): "Your pet misses you 🐾
-          Streak day 2 = 5💎 — claim it"
-```
-
-After the first session, the ladder is pull, not push: the quest log sits on Profile and the MotivationReceipt fires when relevant.
-
----
-
-## Part 6 — Anti-grind / fairness
-
-- Daily gem cap per game (above).
-- Daily total gem cap from gameplay: **150 gems / day** — beyond that, only XP. Encourages variety + protects economy. tell capped users to go outside and play! 
-- Achievement unlocks are NOT capped (one-time anyway).
-- Bug reports / suggestions: rate-limit 1 per 6 hours per user (already implicitly enforced; formalize in `BugReportForm` and `SuggestGameForm`).
-- Referral rewards stay claim-gated (existing).
-
----
-
-## Part 7 — What gets built (small, high-leverage scope)
+## Files
 
 ### New
 
-1. `**src/lib/economy.ts**` — single source of truth for all reward amounts + daily caps.
-2. `**src/lib/onboarding-quests.ts**` — pure function `computeNextRungs(profile, pet, sessions, referrals): Rung[]` returning the next 1–3 quests.
-3. `**src/components/onboarding/MotivationReceipt.tsx**` — the recurring "you did X, earned Y, try Z" card. Used by ResultCard, PetStickerWidget, ReferralPanel, etc.
-4. `**src/components/onboarding/QuestLog.tsx**` — collapsible card on Profile; slim banner version on `/` for guests.
-5. `**src/components/onboarding/RewardChip.tsx**` — small `+12 💎 +120 XP` pill, reused everywhere a reward fires.
+- `src/components/home-pet/SpecialActivitiesDialog.tsx` — the §5 Mystery launcher with Free / Pro / Ultra rows.
+- `src/components/home-pet/MoodRecapToast.tsx` — §4(c) "while you were gone" recap.
+- `src/components/home-pet/CardSourcesPanel.tsx` — §3 explainer reused in `AwakenDialog` and as a `?` popover on Habitat.
+- `src/components/home-pet/AdoptShelterDialog.tsx` — §6 confirm + spend.
 
 ### Edits
 
-- `**src/lib/games-data.ts**` — add optional `scoreToGems`, `baseXP` per game; populate the ~10 most-played first.
-- `**src/hooks/use-game-session.ts**` — apply per-game `scoreToGems` normalization before insert; enforce daily gem cap by reading today's `game_sessions` sum.
-- `**src/pages/Profile.tsx**` — mount `<QuestLog />` above `ActiveChallenges`.
-- `**src/pages/Index.tsx**` — show slim guest quest banner ("Play 1 game → claim 50 💎 starter pack") above hero on first visit.
-- `**src/components/games/ResultCard.tsx**` — append `<MotivationReceipt />` block.
-- `**src/components/BugReportForm.tsx**`, `**SuggestGameForm.tsx**` — show pending reward chip ("+50💎 if confirmed") to set expectation.
-- `**src/components/home-pet/PetStickerWidget.tsx**` — every care action fires a `MotivationReceipt` toast with bond delta + next-rung whisper.
-- **DB migration**: add `pending_rewards` table OR (simpler v1) use `metadata` JSON in existing `bug_reports` / `community_games` / `game_suggestions` to mark `reward_paid: true` when admin awards. Admin tab gets a "✅ Award gems" button per row that calls a new `award_user_gems(user_id, amount, reason)` SQL function (security definer, admin-only).
+- `src/components/games/GameOverScreen.tsx` — §1: short-circuit reveal phase when `showHomecoming` is set; mount `<PetHomecoming />` at higher z-index over a full backdrop; pass a Share button.
+- `src/components/home-pet/PetHomecoming.tsx` — §1: add `<ShareButton>` row in phase `'button'`.
+- `src/components/home-pet/useHomePet.ts` —
+  - §2: rewrite `startNewEgg` to insert a new row tied to an unused collectible OR show "no cards left" state instead of recycling.
+  - §2: add `collectibleId` to `PetSummary` and `loadAllPets`.
+  - §4(b): add `currentRareMoodUntil` state, persist via new `current_rare_mood_until` column.
+  - §4(c): track `last_visit` delta and emit `moodRecap` (array of `{mood, at}`) for `MoodRecapToast`.
+  - §6: add `loadShelterAdoptable` and `adoptResident` callbacks.
+- `src/components/home-pet/PetStickerWidget.tsx` —
+  - §4(a): tighten gallery render condition.
+  - §4(b): add Share button on active sticker tile.
+  - §4(c): mount `<MoodRecapToast />` when applicable.
+  - §5: route Mystery button to `<SpecialActivitiesDialog />` instead of the teaser.
+  - §6: Show "adopted-by-another" state in `PetRedemption` branch.
+- `src/components/home-pet/AwakenDialog.tsx` — §2/§3: badge consumed cards; mount `<CardSourcesPanel />` when empty.
+- `src/components/home-pet/HabitatCarousel.tsx` — §2: use real `collectibleId` on `PetSummary` for `awakenedIds`.
+- `src/components/home-pet/PetRedemption.tsx` — §6: when the sibling resident is `adopted_by != null`, switch to "Start New Egg only" UX.
+- `src/components/games/ZooKeeperGame.tsx` — §6: render Adopt buttons on non-owner residents and wire `<AdoptShelterDialog />`.
+- `src/lib/pixel-animals/postcard-messages.ts` (or new `farewell-messages.ts`) — §6 farewell template variants.
 
-### Out of scope (Phase 2)
+### Schema (one migration)
 
-- A dedicated achievement gallery page (achievements still unlock and toast — just no page yet).
-- Push notifications for quest completion (re-uses existing daily reminder infra; no new wiring).
-- Per-user A/B of payout rates.
-- Localization of receipt copy.
+- `ALTER TABLE zoo_residents ADD COLUMN adopted_by uuid REFERENCES auth.users(id), ADD COLUMN adopted_at timestamptz;`
+- `ALTER TABLE home_pets ADD COLUMN current_rare_mood text, ADD COLUMN current_rare_mood_until timestamptz;`
+- New SQL function `adopt_shelter_pet(_resident_id uuid)` — security definer, deducts gems, swaps ownership, sends postcard.
+- New SQL function `conjure_card_for_ultra(_user_id uuid)` — security definer, weekly cap, ultra-only.
+- Data inserts (via insert tool, not migration): three new `gem_store_items` rows for Mystery Eggs.
 
----
+## Out of scope
 
-## Part 8 — Why this works (the design rationale, in 5 lines)
-
-1. **Receipts > tutorials**: every action narrates itself + previews the next thing. No modal walls.
-2. **3-quest window**: never overwhelms; always a "what's next."
-3. **One economy file**: payouts tuneable by a single PR, not 60 components.
-4. **Pet = retention floor**: if they stop chasing scores, the pet pulls them back (already shipped).
-5. **Civic rungs (bug, suggest, build) are LATE**: only surfaced after investment, so they feel like graduation, not chores.
+- &nbsp;
+- Cross-player chat on adoption (postcard is one-way).
+- Bulk-adoption (one at a time keeps it intentional).
+- Visual redesign of `RareMoodEvent` cinematic — only its persistence is changed.
