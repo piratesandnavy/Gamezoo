@@ -1186,8 +1186,4 @@ export function useHomePet() {
     loadAllPets,
   };
 }
-    // Allow callers (PetRedemptionDialog) to refresh after a redeem action
-    loadPet,
-    loadAllPets,
-  };
-}
+
