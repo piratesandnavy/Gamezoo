@@ -143,7 +143,11 @@ export interface PetSummary {
   seizureFine: number;
   serviceTotal: number;
   communityServiceRemaining: number;
+  /** Source collectible card this pet was born from (immutable, one-pet-per-card). */
+  collectibleId: string | null;
 }
+
+export interface MoodLogEntry { mood: string; at: string }
 
 export function useHomePet() {
   const { user, isAuthenticated } = useAuth();
@@ -161,7 +165,7 @@ export function useHomePet() {
     if (!user) return;
     const { data: rows } = await supabase
       .from('home_pets')
-      .select('id, name, species, emoji, rarity, is_active, seized_at, donated_at, awakened_at, bond_level, seizure_fine, service_total, community_service_remaining')
+      .select('id, name, species, emoji, rarity, is_active, seized_at, donated_at, awakened_at, bond_level, seizure_fine, service_total, community_service_remaining, collectible_id')
       .eq('user_id', user.id)
       .order('awakened_at', { ascending: true });
     if (rows) {
@@ -179,6 +183,7 @@ export function useHomePet() {
         seizureFine: r.seizure_fine ?? 200,
         serviceTotal: r.service_total ?? 1,
         communityServiceRemaining: r.community_service_remaining ?? 0,
+        collectibleId: r.collectible_id ?? null,
       })));
     }
   }, [user]);
