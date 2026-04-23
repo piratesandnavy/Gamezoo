@@ -313,7 +313,10 @@ export function useHomePet() {
       const lastCardTime = lastCard ? new Date(lastCard.created_at).getTime() : 0;
       const daysSinceCard = (now - lastCardTime) / (1000 * 60 * 60 * 24);
 
-      if (daysSinceCard >= 7) {
+      // Faster cadence (2 days) when owner has no unread cards, otherwise 7 days
+      const hasUnread = unread.length > 0;
+      const cadenceDays = hasUnread ? 7 : 2;
+      if (daysSinceCard >= cadenceDays) {
         const cardCount = (existingCards || []).filter(c => c.resident_id === resident.id).length;
         const message = getPostcardMessage(resident.name || 'Your pet', cardCount);
 
@@ -671,9 +674,9 @@ export function useHomePet() {
 
   // --- Check community service progress ---
   const checkCommunityService = useCallback(async () => {
-    if (!pet || !user || pet.communityServiceRemaining <= 0) return;
+    if (!pet || !user) return;
     const referenceDate = pet.seizedAt || pet.donatedAt;
-    if (!referenceDate) return;
+    if (!referenceDate) return; // Only run for seized/donated pets
 
     // Count WINS since seizure/donation (only wins count toward community service)
     const { count } = await supabase
@@ -701,8 +704,33 @@ export function useHomePet() {
       setPet(prev => prev ? { ...prev, communityServiceRemaining: remaining } : null);
     }
 
+    // Auto-complete redemption when service is fulfilled (inline to avoid TDZ)
+    if (remaining === 0 && winsPlayed >= serviceTotal) {
+      const now = new Date().toISOString();
+      await supabase.from('home_pets').update({
+        seized_at: null,
+        seized_reason: null,
+        donated_at: null,
+        neglect_strikes: 0,
+        community_service_remaining: 0,
+        nourishment_value: 50,
+        happiness_value: 50,
+        cleanliness_value: 50,
+        rest_value: 50,
+        nourishment_updated_at: now,
+        happiness_updated_at: now,
+        cleanliness_updated_at: now,
+        rest_updated_at: now,
+      }).eq('id', pet.id);
+      await supabase.from('zoo_residents').update({ rescued_at: now })
+        .eq('original_owner_id', user.id)
+        .eq('species', pet.species)
+        .is('rescued_at', null);
+      await loadPet();
+    }
+
     return remaining;
-  }, [pet, user]);
+  }, [pet, user, loadPet]);
 
   // --- Complete community service / welcome home ---
   const completeRedemption = useCallback(async () => {
@@ -793,10 +821,11 @@ export function useHomePet() {
     }
   }, [pet?.id, pet?.stage]);
 
-  // Check community service on mount
+  // Check community service on mount — runs whenever pet is seized/donated,
+  // even if remaining is 0 (so auto-redemption can fire for backfilled wins)
   useEffect(() => {
     const referenceDate = pet?.seizedAt || pet?.donatedAt;
-    if (referenceDate && pet?.communityServiceRemaining && pet.communityServiceRemaining > 0) {
+    if (referenceDate) {
       checkCommunityService();
     }
   }, [pet?.id, pet?.seizedAt, pet?.donatedAt]);
