@@ -772,10 +772,12 @@ export function useHomePet() {
   const donatePet = useCallback(async () => {
     if (!pet || !user) return;
 
-    // Mark as donated
+    const now = new Date().toISOString();
+    // Mark as donated AND inactive so a sibling can take over
     await supabase.from('home_pets').update({
-      donated_at: new Date().toISOString(),
+      donated_at: now,
       seized_reason: 'voluntary',
+      is_active: false,
     }).eq('id', pet.id);
 
     // Add to zoo
@@ -788,8 +790,29 @@ export function useHomePet() {
       reason: 'donated',
     });
 
-    setPet(prev => prev ? { ...prev, donatedAt: new Date().toISOString(), seizedReason: 'voluntary' } : null);
-  }, [pet, user]);
+    // Try to auto-promote a healthy sibling so the widget keeps functioning
+    const { data: nextHealthy } = await supabase
+      .from('home_pets')
+      .select('id')
+      .eq('user_id', user.id)
+      .neq('id', pet.id)
+      .is('seized_at', null)
+      .is('donated_at', null)
+      .order('awakened_at', { ascending: true })
+      .limit(1)
+      .maybeSingle();
+
+    if (nextHealthy) {
+      await supabase.from('home_pets').update({
+        is_active: true,
+        last_visit: now,
+      }).eq('id', nextHealthy.id);
+      await loadPet();
+    } else {
+      setPet(prev => prev ? { ...prev, donatedAt: now, seizedReason: 'voluntary' } : null);
+      await loadAllPets();
+    }
+  }, [pet, user, loadPet, loadAllPets]);
 
   // --- Start new egg (after donation or as alternative to fine) ---
   const startNewEgg = useCallback(async () => {
