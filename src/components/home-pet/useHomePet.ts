@@ -1005,6 +1005,7 @@ export function useHomePet() {
     pet,
     allPets,
     setActivePetId,
+    awakenCollectible,
     loading,
     error,
     namePet,

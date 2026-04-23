@@ -1,53 +1,159 @@
+import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Plus } from 'lucide-react';
+import { Plus, Loader2, Sparkles } from 'lucide-react';
 import PixelAnimal from '@/components/collectibles/PixelAnimal';
 import { getAnimalById, RARITY_CONFIG, type Rarity } from '@/lib/pixel-animals';
+import { useToast } from '@/hooks/use-toast';
+import AwakenDialog from './AwakenDialog';
 import type { PetSummary } from './useHomePet';
+import type { Collectible } from '@/lib/auth-context';
 
 interface HabitatCarouselProps {
   pets: PetSummary[];
   activePetId: string | undefined;
-  onSelect: (id: string) => void;
+  onSelect: (id: string) => Promise<{ ok: boolean; error?: string }>;
+  // Phase 2: awaken
+  collectibles?: Collectible[];
+  slotLimit?: number;
+  userGems?: number;
+  tier?: string;
+  onAwaken?: (collectibleId: string) => Promise<{ ok: boolean; error?: string }>;
 }
 
 /**
- * Horizontal carousel of all the user's pets ("Habitat").
- * The active pet is highlighted; tapping a resting pet swaps it in.
- * Hidden when the user has only one pet to keep the widget tidy.
+ * Horizontal carousel of all the user's pets ("Habitat") with an
+ * identity strip for the active pet, optimistic swap, and an Awaken
+ * collectible entry point.
+ * Hidden when the user has only one pet AND no awakenable collectibles.
  */
-export default function HabitatCarousel({ pets, activePetId, onSelect }: HabitatCarouselProps) {
-  // Hide the carousel until the user has a real menagerie (2+ pets)
-  if (pets.length < 2) return null;
+export default function HabitatCarousel({
+  pets, activePetId, onSelect,
+  collectibles = [], slotLimit = 2, userGems = 0, tier = 'free', onAwaken,
+}: HabitatCarouselProps) {
+  const { toast } = useToast();
+  const [swappingId, setSwappingId] = useState<string | null>(null);
+  const [awakenOpen, setAwakenOpen] = useState(false);
+
+  const awakenedIds = useMemo(
+    () => new Set(pets.map(p => (p as any).collectibleId).filter(Boolean) as string[]),
+    [pets],
+  );
+  // We only know collectibleId via the DB; PetSummary doesn't carry it,
+  // so derive un-awakened by matching collectibles whose species/rarity is
+  // not already represented. Safer fallback: just expose all collectibles
+  // and let the dialog filter via awakenedCollectibleIds (we'll provide an
+  // empty set here — server insert is the source of truth).
+  const unawakenedCount = collectibles.length; // dialog handles filtering
+
+  const slotsLeft = slotLimit === Infinity ? Infinity : Math.max(0, slotLimit - pets.length);
+  const canAwaken = !!onAwaken && unawakenedCount > 0 && slotsLeft > 0;
+  const awakenReason = !onAwaken
+    ? null
+    : unawakenedCount === 0
+      ? 'Win games to earn collectibles'
+      : slotsLeft === 0
+        ? (tier === 'free' ? 'Slots full — upgrade to Pro' : tier === 'pro' ? 'Slots full — upgrade to Ultra' : 'Slots full')
+        : null;
+
+  // Hide the entire widget if there's only one pet and no awaken affordance
+  if (pets.length < 2 && !onAwaken) return null;
+
+  // Identity strip uses the optimistic active pet
+  const active = pets.find(p => p.isActive) || pets.find(p => p.id === activePetId);
+  const activeSprite = active ? getAnimalById(active.species) : undefined;
+  const activeRarity = (active?.rarity as Rarity) in RARITY_CONFIG ? (active!.rarity as Rarity) : 'common';
+  const activeConfig = active ? RARITY_CONFIG[activeRarity] : null;
+  const activeAway = active ? !!(active.seizedAt || active.donatedAt) : false;
+  const activeSpeciesName = activeSprite?.name || active?.species || '';
+
+  const handleSelect = async (id: string) => {
+    if (swappingId || id === activePetId) return;
+    setSwappingId(id);
+    const res = await onSelect(id);
+    setSwappingId(null);
+    if (!res.ok) {
+      toast({
+        title: "Couldn't swap pet",
+        description: res.error || 'Try again',
+        variant: 'destructive',
+      });
+    }
+  };
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
+      {/* Active pet identity strip */}
+      {active && activeConfig && pets.length >= 2 && (
+        <motion.div
+          key={active.id}
+          initial={{ opacity: 0, y: -4 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="flex items-center gap-3 rounded-xl border-2 px-3 py-2"
+          style={{
+            background: `linear-gradient(145deg, ${activeConfig.bgFrom}, ${activeConfig.bgTo})`,
+            borderColor: activeConfig.borderColor,
+            boxShadow: `0 0 14px ${activeConfig.glowColor}`,
+          }}
+        >
+          <div className="shrink-0 flex items-center justify-center" style={{ width: 40, height: 40 }}>
+            {activeSprite ? (
+              <PixelAnimal sprite={activeSprite} scale={1.2} staticOnly />
+            ) : (
+              <span className="text-2xl">{active.emoji}</span>
+            )}
+          </div>
+          <div className="flex-1 min-w-0">
+            <p
+              className="text-sm font-display font-bold tracking-wider truncate"
+              style={{ color: activeConfig.textColor }}
+            >
+              {active.name || 'Unnamed'}
+            </p>
+            <p className="text-[9px] font-display tracking-widest uppercase truncate" style={{ color: `${activeConfig.textColor}cc` }}>
+              {activeSpeciesName} · <span style={{ color: activeConfig.color }}>{activeConfig.label}</span>
+              {' · '}
+              {activeAway ? (
+                <span className="text-destructive">At the Zoo</span>
+              ) : (
+                <>Bond Lv {active.bondLevel}</>
+              )}
+            </p>
+          </div>
+        </motion.div>
+      )}
+
+      {/* Habitat header */}
       <div className="flex items-center justify-between">
         <p className="text-[10px] font-display tracking-widest text-muted-foreground uppercase">
-          Habitat ({pets.length})
+          Habitat ({pets.length}{slotLimit !== Infinity ? `/${slotLimit}` : ''})
         </p>
-        <p className="text-[9px] font-display tracking-widest text-muted-foreground/60 uppercase">
-          Tap to swap
-        </p>
+        {pets.length >= 2 && (
+          <p className="text-[9px] font-display tracking-widest text-muted-foreground/60 uppercase">
+            Tap to swap
+          </p>
+        )}
       </div>
 
       <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide -mx-1 px-1">
         {pets.map((p) => {
-          const isActive = p.id === activePetId;
+          const isActive = p.id === activePetId || (swappingId === p.id);
           const sprite = getAnimalById(p.species);
           const rarityKey = (p.rarity as Rarity) in RARITY_CONFIG ? (p.rarity as Rarity) : 'common';
           const config = RARITY_CONFIG[rarityKey];
           const isAway = !!(p.seizedAt || p.donatedAt);
+          const isSwapping = swappingId === p.id;
+          const otherSwapping = !!swappingId && swappingId !== p.id;
 
           return (
             <motion.button
               key={p.id}
               whileTap={{ scale: 0.94 }}
-              onClick={() => !isActive && !isAway && onSelect(p.id)}
-              disabled={isActive || isAway}
+              onClick={() => handleSelect(p.id)}
+              disabled={isActive || isAway || otherSwapping}
               className={`relative shrink-0 rounded-xl border-2 p-2 flex flex-col items-center justify-center gap-1 transition-all ${
                 isActive
                   ? 'cursor-default scale-105'
-                  : isAway
+                  : isAway || otherSwapping
                     ? 'opacity-40 cursor-not-allowed'
                     : 'opacity-70 hover:opacity-100 hover:scale-105 cursor-pointer'
               }`}
@@ -77,8 +183,15 @@ export default function HabitatCarousel({ pets, activePetId, onSelect }: Habitat
                 {p.name || p.species.slice(0, 6)}
               </span>
 
+              {/* Swap loading overlay */}
+              {isSwapping && (
+                <div className="absolute inset-0 rounded-xl bg-background/60 flex items-center justify-center backdrop-blur-sm">
+                  <Loader2 className="w-5 h-5 animate-spin text-primary" />
+                </div>
+              )}
+
               {/* Active dot */}
-              {isActive && (
+              {isActive && !isSwapping && (
                 <span
                   className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full animate-pulse"
                   style={{ background: config.color, boxShadow: `0 0 6px ${config.color}` }}
@@ -95,18 +208,45 @@ export default function HabitatCarousel({ pets, activePetId, onSelect }: Habitat
           );
         })}
 
-        {/* Awaken slot teaser (Phase 2 will wire this up) */}
-        <div
-          className="shrink-0 rounded-xl border-2 border-dashed border-muted-foreground/20 flex flex-col items-center justify-center gap-1 opacity-50"
-          style={{ width: 72, height: 88 }}
-          title="Awaken a collectible — coming soon"
-        >
-          <Plus className="w-5 h-5 text-muted-foreground/40" />
-          <span className="text-[8px] font-display tracking-widest text-muted-foreground/40 uppercase text-center leading-tight">
-            Awaken<br />Soon
-          </span>
-        </div>
+        {/* Awaken slot */}
+        {onAwaken && (
+          <button
+            onClick={() => canAwaken && setAwakenOpen(true)}
+            disabled={!canAwaken}
+            title={awakenReason || 'Awaken a collectible'}
+            className={`shrink-0 rounded-xl border-2 border-dashed flex flex-col items-center justify-center gap-1 transition-all ${
+              canAwaken
+                ? 'border-primary/50 text-primary hover:border-primary hover:bg-primary/10 hover:scale-105 cursor-pointer animate-pulse'
+                : 'border-muted-foreground/20 text-muted-foreground/40 opacity-50 cursor-not-allowed'
+            }`}
+            style={{ width: 72, height: 88 }}
+          >
+            {canAwaken ? (
+              <Sparkles className="w-5 h-5" />
+            ) : (
+              <Plus className="w-5 h-5" />
+            )}
+            <span className="text-[8px] font-display tracking-widest uppercase text-center leading-tight">
+              {canAwaken ? <>+ Awaken</> : <>Awaken<br />Locked</>}
+            </span>
+          </button>
+        )}
       </div>
+
+      {/* Awaken dialog */}
+      {onAwaken && (
+        <AwakenDialog
+          open={awakenOpen}
+          onOpenChange={setAwakenOpen}
+          collectibles={collectibles}
+          awakenedCollectibleIds={awakenedIds}
+          slotLimit={slotLimit}
+          petCount={pets.length}
+          userGems={userGems}
+          tier={tier}
+          onAwaken={onAwaken}
+        />
+      )}
     </div>
   );
 }
