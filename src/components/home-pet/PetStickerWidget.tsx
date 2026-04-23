@@ -135,6 +135,8 @@ export default function PetStickerWidget() {
             onClose={() => { setShowPostcard(false); setActivePostcard(null); }}
             petName={activePostcard.residentName}
             petEmoji={activePostcard.residentEmoji}
+            petSpecies={activePostcard.residentSpecies}
+            petRarity={activePostcard.residentRarity}
             message={activePostcard.message}
             onMarkRead={() => markPostcardRead(activePostcard.id)}
           />
@@ -402,6 +404,8 @@ export default function PetStickerWidget() {
           onClose={() => { setShowPostcard(false); setActivePostcard(null); }}
           petName={activePostcard.residentName}
           petEmoji={activePostcard.residentEmoji}
+          petSpecies={activePostcard.residentSpecies}
+          petRarity={activePostcard.residentRarity}
           message={activePostcard.message}
           onMarkRead={() => markPostcardRead(activePostcard.id)}
         />
