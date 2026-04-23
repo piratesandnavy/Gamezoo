@@ -7,6 +7,8 @@ interface PetRedemptionDialogProps {
   petId: string;
   petName: string;
   petEmoji: string;
+  petSpecies?: string;
+  petRarity?: string;
   userId: string;
   fineAmount: number;
   serviceTotal: number;
@@ -26,7 +28,7 @@ interface PetRedemptionDialogProps {
  * pet's room.
  */
 export default function PetRedemptionDialog({
-  open, onOpenChange, petId, petName, petEmoji, userId,
+  open, onOpenChange, petId, petName, petEmoji, petSpecies, petRarity, userId,
   fineAmount, serviceTotal, communityServiceRemaining, userGems, onResolved,
 }: PetRedemptionDialogProps) {
   const handleResolved = () => {
@@ -44,6 +46,8 @@ export default function PetRedemptionDialog({
           petId={petId}
           petName={petName}
           petEmoji={petEmoji}
+          petSpecies={petSpecies}
+          petRarity={petRarity}
           userId={userId}
           fineAmount={fineAmount}
           serviceTotal={serviceTotal}
@@ -58,3 +62,4 @@ export default function PetRedemptionDialog({
     </Dialog>
   );
 }
+
