@@ -261,12 +261,14 @@ export function useHomePet() {
 
           const serviceGames = calculateServiceGames(petStrikes);
 
+          // Mark pet as seized AND inactive so a healthy sibling can take over
           await supabase.from('home_pets').update({
             seized_at: new Date().toISOString(),
             seized_reason: 'neglect',
             seizure_fine: fine,
             service_total: serviceGames,
             neglect_strikes: 0,
+            is_active: false,
           }).eq('id', data.id);
 
           await supabase.from('profiles').update({
@@ -285,13 +287,39 @@ export function useHomePet() {
 
           setShowSeizureCutscene(true);
 
-          // Re-fetch pet with seized state
-          const { data: updatedPet } = await supabase
+          // Try to auto-promote a healthy sibling so the widget keeps functioning
+          const { data: nextHealthy } = await supabase
             .from('home_pets')
-            .select('*')
-            .eq('id', data.id)
-            .single();
-          if (updatedPet) setPet(mapPetData(updatedPet));
+            .select('id')
+            .eq('user_id', user.id)
+            .neq('id', data.id)
+            .is('seized_at', null)
+            .is('donated_at', null)
+            .order('awakened_at', { ascending: true })
+            .limit(1)
+            .maybeSingle();
+
+          if (nextHealthy) {
+            await supabase.from('home_pets').update({
+              is_active: true,
+              last_visit: new Date().toISOString(),
+            }).eq('id', nextHealthy.id);
+
+            const { data: promoted } = await supabase
+              .from('home_pets')
+              .select('*')
+              .eq('id', nextHealthy.id)
+              .single();
+            if (promoted) setPet(mapPetData(promoted));
+          } else {
+            // Lone pet — fall back to the seized full-takeover redemption
+            const { data: updatedPet } = await supabase
+              .from('home_pets')
+              .select('*')
+              .eq('id', data.id)
+              .single();
+            if (updatedPet) setPet(mapPetData(updatedPet));
+          }
         } else if (tier === 'investigation') {
           // Increment strikes
           const newStrikes = strikes + 1;
