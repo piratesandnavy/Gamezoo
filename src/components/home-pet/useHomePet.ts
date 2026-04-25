@@ -659,6 +659,12 @@ export function useHomePet() {
       .eq('id', pet.id);
     if (!err) {
       setPet(prev => prev ? { ...prev, name, namingComplete: true } : null);
+      // Quest tracker: pet bond rung needs name + any care
+      import("@/hooks/use-quest-tracker").then(({ emitQuestComplete }) => {
+        if ((pet.feedLifetime ?? 0) + (pet.playLifetime ?? 0) + (pet.batheLifetime ?? 0) + (pet.restLifetime ?? 0) > 0) {
+          emitQuestComplete("rung4_pet_bond", "Bond +1");
+        }
+      }).catch(() => {});
     }
   }, [pet]);
 
