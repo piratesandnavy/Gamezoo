@@ -843,6 +843,21 @@ export type Database = {
         }
         Relationships: []
       }
+      score_genre_lookup: {
+        Row: {
+          category: string
+          game_id: string
+        }
+        Insert: {
+          category?: string
+          game_id: string
+        }
+        Update: {
+          category?: string
+          game_id?: string
+        }
+        Relationships: []
+      }
       user_active_cosmetics: {
         Row: {
           equipped_at: string
@@ -927,6 +942,24 @@ export type Database = {
         Update: {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      welcome_gift_log: {
+        Row: {
+          collectible_id: string | null
+          granted_at: string
+          user_id: string
+        }
+        Insert: {
+          collectible_id?: string | null
+          granted_at?: string
+          user_id: string
+        }
+        Update: {
+          collectible_id?: string | null
+          granted_at?: string
           user_id?: string
         }
         Relationships: []
@@ -1036,6 +1069,10 @@ export type Database = {
           game_id: string
           total_plays: number
         }[]
+      }
+      get_score_context: {
+        Args: { _game_id: string; _score: number; _user_id: string }
+        Returns: Json
       }
       has_role: {
         Args: {

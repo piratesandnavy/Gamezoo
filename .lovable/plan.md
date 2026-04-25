@@ -1,185 +1,252 @@
-# Zoo Keeper REBORN — "Pocket Zoo: Tiny Worlds"
+# Big Polish Pass — 8 Connected Fixes
 
-A complete reimagining inspired by **Murakami's flat-pop bursts**, **Studio Ghibli's quiet wonder**, **Tamagotchi's no-effort joy**, and **Animal Crossing's "just hang out" energy**. Less death-timer, more living diorama you peek into between subway stops. keep the existing version of zoo keeper too. make a new game "Zoo Keeper REBORN"
-
-The current game is a 4-stat survival meter with one animal staring at you until it "starves." That's a chore. The new version is a **side-scrolling pocket zoo** with **multiple animals roaming**, **micro-interactions everywhere**, and **a one-tap "Take Home" button** that hands the animal directly to the Home Pet system.
+A grouped pass of UX, math, and onboarding fixes. They share state and components so I'm batching them. The trickiest ones (welcome-gift double pet, score math drift) need real care — flagged below.
 
 ---
 
-## The Big Vibe Shift
+## 1. "Your Path" quest items become a real round-trip
 
+**Today:** `QuestLog` rungs are `<Link>`s to `/`, `/login`, `/profile` — clicking just navigates. The user is dropped on the homepage with no breadcrumb back, no celebration when they finish, and no autopilot to the next rung. The streak rung copy *"Come back tomorrow (day 2 streak)"* reads like a wall — users assume the app is closed for the day.
 
-| Today                             | Reborn                                                                   |
-| --------------------------------- | ------------------------------------------------------------------------ |
-| 1 animal staring at you           | 3-6 animals strolling a parallax zoo                                     |
-| 4 ring meters dominate UI         | Animals show mood through *behavior* (limping = hungry, grey aura = sad) |
-| "Feed → wash → play → sleep" loop | Tap any animal → contextual action floats up from them                   |
-| Dies if you ignore it             | Wanders to shelter if neglected (no death — Ghibli-soft)                 |
-| Ends at game over                 | Endless zoo. Score from "Joy minutes"                                    |
-| Pro animals locked behind grid    | Pro animals appear as *visiting guests* in your zoo, with a 30s preview  |
+**Fix:**
 
+- Each rung becomes a **smart action** with a quest-aware return path. The QuestLog stamps `?quest=<rungId>&from=quest` on the destination URL. When the destination page sees that param, it:
+  1. Renders a slim sticky "🎯 Quest Active — {rung.title}" bar at the top with a **back-to-quest** chevron.
+  2. Watches for the rung's completion event (already derivable client-side: e.g. `hasFirstWin` toggling true after `saveSession`, `petNamed` after `namePet`, `socialSpark` after a daily-challenge attempt).
+  3. On completion, fires confetti, shows a short "✅ {rung.title} complete · +{reward}" toast, then **auto-navigates back to `/` with `#quest**` anchor that re-opens the QuestLog scrolled to the *next* rung with a green flash.
+- Implementation lives in a new `src/hooks/use-quest-tracker.ts` (a tiny event bus that emits `quest:complete` with the rung id). The QuestLog subscribes; pages that perform quest actions emit.
+- For rungs whose action *is* "play any game" (rung0, rung2, rung5), the smart click opens the **GamePicker modal** (a new lightweight wrapper around the existing search UI) inside `/` rather than dropping the user into the catalog cold. They pick → play → win → quest auto-marks → back to QuestLog.
+- For `rung1_signup`, the post-signup flow already redirects to `/` — we just append `?quest=rung1_signup` to the redirect so the celebration fires.
+
+**Streak copy rewrite:**
+
+- The current Day-2 rung is reframed as a **future quest**, not a today-blocker. Title becomes **"Set a return reminder for tomorrow"**, whisper becomes **"Tomorrow's gem bonus is bigger if you come back. Want a nudge?"**. The CTA goes to `/profile` and **scrolls to & flashes the NotificationToggle**. Once push is enabled OR the user comes back tomorrow, the rung completes.
+- Adds a new `<RungCompletionMonitor />` mounted in `App.tsx` that watches `streak >= 2` and fires the `quest:complete` event on the next visit.
+
+**Files**
+
+- `src/components/onboarding/QuestLog.tsx` — append quest params, subscribe to `quest:complete` events, render flash on next rung.
+- `src/lib/onboarding-quests.ts` — rewrite rung3 copy + add `kind: "play"|"profile"|"signup"|"action"` to drive the smart-click router.
+- `src/hooks/use-quest-tracker.ts` — new event bus + helper.
+- `src/pages/Profile.tsx`, `src/pages/Index.tsx`, `src/pages/Login.tsx` — emit `quest:complete` when actions land.
+- `src/components/onboarding/QuestActiveBar.tsx` — new sticky breadcrumb bar.
 
 ---
 
-## The Scene — what you see (390×754 viewport)
+## 2. Fullscreen X button + end-screen action set
+
+**Today:** In fullscreen (Tesla Mode), the only exit is the navbar Maximize/Minimize toggle. The end-screen inside the game canvas only shows **PLAY AGAIN + ChallengeButton**. No rating, no leaderboard, no share, no exit.
+
+**Fix:**
+
+- Add a floating **X (Exit Fullscreen)** button to the top-right of the fullscreen game canvas itself (not in the navbar). It dispatches the existing `navbar-fullscreen-toggle` event so the rest of the system stays in sync. Hidden in normal mode.
+- Extend `GameOverScreen` to render a **richer action row when `isFullscreen === true**`:
+  ```text
+  ┌─────────────────────────────────┐
+  │  [PLAY AGAIN]                   │
+  │  [⚔️ CHALLENGE FRIEND]          │
+  │  [🏆 LEADERBOARD] [⭐ RATE]     │  ← new in fullscreen
+  │  [📣 SHARE]       [🚪 EXIT]     │  ← new in fullscreen
+  └─────────────────────────────────┘
+  ```
+- LEADERBOARD opens the same `<LeaderboardPopup />` already used by `GamePage`. To avoid dragging GamePage state down into GameOverScreen, expose two new window events: `open-game-leaderboard` and `open-game-rating-popover`. GamePage listens; GameOverScreen dispatches. Tiny, no prop drilling, no re-architecting.
+- RATE opens a compact 5-star popover overlaid on the result card; tapping a star calls the same `rateMutation` GamePage already owns (also via window event with `{rating}`).
+- SHARE reuses `ResultCard.handleShare` (already present in `ResultCard`, which `GameOverScreen` doesn't currently mount — we'll wire it as the SHARE button via the same window-event pattern, or expose a `onShareScore` prop chain from `GamePage` → `GameOverScreen`).
+- EXIT dispatches `navbar-fullscreen-toggle`.
+
+**Files**
+
+- `src/components/games/GameOverScreen.tsx` — add the four new buttons under `isFullscreen`.
+- `src/pages/GamePage.tsx` — listen for `open-game-leaderboard`, `open-game-rating-popover`, `share-game-score`; render the floating X when `isFullscreen`.
+- `src/components/games/InlineRatingPopover.tsx` — new minimal star popover.
+
+---
+
+## 3. Unified score-feedback panel for ALL games (incl. community)
+
+**Today:** Pixel Snake's GameOverScreen has personality lines, score context, PB compare, rank letter — but the *feedback fields* differ per-game (some show stat lines like "23 lines"). There's no unified "compared to category" or "global percentile" line. Community games get the same screen but without `GAME_VOICES`, just the default voice.
+
+**Fix — one component, three new comparison lines, derived once:**
+
+Add a single `<ScoreComparison />` block that renders inside the existing `GameOverScreen` (right under the score, above the Try Again button) and shows up to **three lines**, all computed from one new RPC:
 
 ```text
-┌──────────────────────────────────────┐
-│ 🦒 Pocket Zoo · Day 3       💎 145  │  ← thin top bar
-├──────────────────────────────────────┤
-│ ☁️       ☁️         🎈    ☁️         │
-│   ╱──╲            ╱─╲              │  ← parallax sky (slow)
-│  Ferris wheel turns slowly         │
-│ ──────────────────────────────────  │
-│   🌳  🌳     🎪      🌴            │  ← mid layer (scrolls slow)
-│                                    │
-│   🐼 🍃    🐰💨      🐧 💧          │  ← ANIMALS strolling
-│   ──── path ────────────           │
-│                                    │
-│  🌸  pebbles · grass · puddle      │  ← foreground (scrolls fast)
-└──────────────────────────────────────┘
-[ tap an animal to interact ]
+🏅 You vs You          : 1,420  (PB 1,650 — 230 to beat)
+👥 You vs World        : Top 18%  (better than 4,318 of 5,289 players)
+🎯 You vs This Genre   : #4 in Arcade today
 ```
 
-- **Horizontal scroll**: drag left/right to pan the zoo (or auto-pans slowly).
-- **3 parallax layers** (sky, mid, ground) made from CSS gradients + emoji + a few SVG shapes — zero new assets needed for v1.
-- **Animals** walk along the path using existing `AnimalCanvas` sprites; they pick a destination, walk to it, idle, pick another. Pure RAF + refs (per project rules).
-- **Day/night tint**: a slow 5-min cycle adds a warm sunset → dusk → dawn overlay. Pure ambient, no gameplay impact.
+- New SQL function `get_score_context(_user_id uuid, _game_id text, _score int)` returns a single jsonb with `personal_best`, `world_percentile`, `world_rank`, `world_total`, `category_rank_today`, `category`. SECURITY DEFINER, stable. Reads `game_sessions` and `GENRE_CATEGORY` (we'll embed the mapping as a small lookup table written by a one-time data insert: `score_genre_lookup(game_id text PK, category text)`).
+- `GameOverScreen` calls it once on `phase === "reveal"`, renders the three lines with skeleton placeholders while loading. Cached 60s in React Query like personal-best already is.
+- For **community games** (id starts with `community-`), the same RPC works — community sessions are in the same `game_sessions` table. Category for community = "Community" (default fallback). Pixel-Snake-quality feedback for free.
+- For very new games with <10 sessions, the world-rank line is replaced by **"🌱 You're one of the first 9 players — set the bar."**
+
+**Per-game stat-line normalization (the small craft):**
+
+Each game's existing `statLine` (e.g. "23 lines", "8 ghosts eaten") stays as-is. We don't touch the games — only the *comparison* layer is new and unified.
+
+**Files**
+
+- `src/components/games/ScoreComparison.tsx` — new.
+- `src/components/games/GameOverScreen.tsx` — mount `<ScoreComparison />`.
+- New migration: function `get_score_context` + tiny `score_genre_lookup` table seeded from the `GENRE_CATEGORY` map in `src/lib/games-data.ts`.
 
 ---
 
-## How you play (the no-effort core)
+## 4. Daily Challenge claim moves to the top-row banner inside the game
 
-1. **Tap an animal** → a radial menu blooms from it: 🍖 🛁 🎾 💤 + ✨ (special) + 🏠 (take home).
-2. The right action is **the one with the floating need bubble** above the animal (e.g. animal shows 🍖💭 = hungry). One-tap, done. +1 Joy.
-3. **Joy ticks up over time** as long as animals look content. Joy = score. No game over — just slow Joy decay if you ignore everyone.
-4. **Drag to pan**, pinch/double-tap to zoom on a single animal (cinematic close-up = full AnimalCanvas).
-5. **Long-press an animal** → "🏠 Take Home" → handed to Home Pet system as a new awakened collectible (uses the same one-card-per-pet rule from Pet System v2).
+**Today:** When a daily-challenge target is hit, the green **🎁 CLAIM** button only appears on the existing daily-challenge banner inside the game page **after** `markDailyComplete` flips it to `dailyInfo.completed`. It's there, but small and in the second row.
 
-That's the loop. You can play 30 seconds or 30 minutes; both feel right.
+**Fix:**
+
+- Convert the daily banner inside `GamePage` (the row that says "📅 DAILY CHALLENGE — Score min X to WIN!") into a **state-driven 3-state banner**:
+  1. `pending` — "🎯 Daily Challenge active · score {target} to claim 10💎"
+  2. `claimable` — bright neon-green pulse, large **CLAIM 10💎** button right-aligned, takes the whole row attention.
+  3. `claimed` — dim, "✅ Claimed today" — collapsible.
+- It's already at the top of the game card; we just amp the claimable state's visibility (border-glow, slight pulse, larger button) so it can't be missed.
+- The claim handler stays the same (localStorage flag + +10 gems server-side via existing economy rules), but we **also** route through `award_user_gems` so the gem balance refreshes server-side, not just optimistic.
+
+**Files**
+
+- `src/pages/GamePage.tsx` — restyle the daily banner block (lines 796-826).
+- `src/components/DailyChallenge.tsx` — expose a small helper `getDailyClaimState()` so the banner reads canonical state.
 
 ---
 
-## Animal AI — the magic that makes it feel alive
+## 5. Math sync — points / gems / level / achievements
 
-Each animal has a tiny state machine running at ~10fps via RAF:
+**Today** (this is the actual bug):
 
-```text
-states: WANDER → IDLE → NEED → REACT → WANDER
+`useGameSession.saveSession` computes `normalizedScore = allowedGems * 100` and writes that to `game_sessions.score`. The DB trigger `update_profile_on_session` then does:
 
-WANDER: walk toward random target on path (lerp x position)
-IDLE  : 2-5s pause; play one of [look_around, sit, stretch, sniff]
-NEED  : after ~25-60s without care, raise a 💭 bubble above head
-REACT : on user action — eat/wash/play/sleep mini-animation (1-2s)
+```sql
+new_points  := points + score          -- score is the NORMALIZED one
+new_level   := max(1, points/1000 + 1)
+gems_earned := max(1, score / 100)     -- yields exactly allowedGems ✅
 ```
 
-- Bubbles use the existing emoji set; floats up with a soft bounce (`y: [-5, -15, -10]`).
-- Animals never die. After 3 minutes of need + no help, they **walk to the shelter gate** and a postcard arrives ("🐧 Penguin moved to the shelter — visit anytime!"). Pure Ghibli.
-- Animals occasionally interact with each other: 🐰 nuzzles 🐼, 🦊 chases 🐧 (cosmetic only, +Joy bonus when spotted).
+So **gems** are correct, but **points** = sum of `gems × 100` instead of real score, and **level** is computed from those distorted points. A user who scores 50,000 in Tetris but is gem-capped at 50 sees their *Points* go up by 5,000, not 50,000. Their level lags wildly behind their actual play. Achievements that look at score still fire (those run client-side off raw score) so the systems disagree.
+
+**Fix:**
+
+- Write the **raw score** to `game_sessions.score`, store the **awarded gems** in `metadata.gems_awarded` (already is), and rewrite the trigger to read gems from metadata instead of dividing the score:
+  ```sql
+  -- new trigger logic
+  raw_score := NEW.score;
+  gems_earned := COALESCE((NEW.metadata->>'gems_awarded')::int, GREATEST(1, NEW.score/100));
+  new_points := points + raw_score;
+  new_level  := GREATEST(1, new_points/1000 + 1);
+  ```
+- This restores honest points, makes level reflect true play, keeps gem caps working, and makes the leaderboard (which orders by `score DESC`) finally accurate.
+- Drop the client-side `normalizedScore` trick from `saveSession` — pass real `score` straight through.
+- StatsBar already shows the level milestones list; nothing changes visually except the numbers will now match what users feel.
+- Backfill is **not** in scope — historic distorted points stay. We add a one-line note to the level milestone modal: *"Level math improved on April 25 — older sessions may have under-counted points."*
+
+**Files**
+
+- New migration: rewrite `update_profile_on_session()` function.
+- `src/hooks/use-game-session.ts` — drop `normalizedScore`, write raw `score`.
 
 ---
 
-## The "Take Home" bridge — the killer feature
+## 6. Awaken flow rewrite + welcome-gift double-pet bug (HIGH PRIORITY)
 
-The **🏠 button** on the radial menu is the single most important addition. It collapses the wall between Zoo Keeper and Home Pet:
+**Investigation of "Royz got two":**
 
-- Free users: take 1 animal home per day. Confirms with: *"Take Mr. Penguin home? You'll receive him as an awakened pet."*
-- On confirm: insert a `collectibles` row (rarity = animal's tier) → insert a `home_pets` row linked to it (using existing `startNewEgg` path, modified to accept a seeded species) → toast "🏠 Penguin is on his way home!" → optional one-tap "Open Home Pet" link.
-- The taken animal **walks off-screen waving** before vanishing from the zoo. Replaced by a fresh visitor within 10s.
-- Pro = 3 take-homes/day. Ultra = unlimited.
-
-This is the Tamagotchi pipeline: come for the zoo's chill vibe, leave with a new family member.
-
----
-
-## Special activities — the sparkle moments
-
-Tappable world events that spawn every 30-90s, signaled by a soft chime + visual cue:
+Looked up `royaharvard` in the DB. Sequence of events for that account:
 
 
-| Event                       | Visual                                             | Reward                                |
-| --------------------------- | -------------------------------------------------- | ------------------------------------- |
-| 🎪 **Festival Day**         | Confetti rains; all animals dance                  | 2× Joy for 30s                        |
-| 🌧️ **Rain Shower**         | Animated rain layer; clean stat for all auto-fills | +5 gems                               |
-| 🦋 **Butterfly Flock**      | Tap to scatter them                                | Unlocks "🦋" sticker                  |
-| 🌟 **Shooting Star** (rare) | Tap the star within 2s                             | Random uncommon collectible card      |
-| 🎂 **Animal Birthday**      | One animal wears the party hat                     | Unlock that animal's birthday sticker |
-| 🚚 **New Visitor Arrives**  | Truck rolls in; door opens                         | Brief preview of a Pro animal (30s)   |
+| Time     | Event                                                                                                |
+| -------- | ---------------------------------------------------------------------------------------------------- |
+| 19:18:27 | Profile created                                                                                      |
+| 19:19:48 | `home_pets` row inserted (species=penguin, name=Royz, naming_complete=true, **collectible_id=NULL**) |
+| 19:29:53 | `collectibles` row inserted (welcome-gift bird "Roro")                                               |
+| 19:31:40 | **Second** `home_pets` row inserted (species=bird, collectible_id=de20…)                             |
 
 
-Pro/Ultra unlock a richer event pool: **🌅 Sunrise Yoga** (all animals stretch), **🎨 Paint Day** (animals get color outfits), **🏆 Zoo Award** (random animal gains permanent crown).
+Root cause is a race between `useHomePet.loadPet` and `auth-context.grantWelcomeGift`. `loadPet` runs as soon as the user lands on `/profile`; if no pet exists yet, it calls `ensurePetExists`, which queries collectibles, **finds zero** (welcome gift hasn't landed yet — `grantWelcomeGift` is wrapped in a `setTimeout(…, 0)`), and falls back to `randomCommonSpecies()` → creates a penguin pet pointing at no card. A few seconds later the welcome card lands, the user sees an awakenable card, taps awaken → second pet. Both are valid `home_pets` rows.
 
----
+**Fix — a clean, single-onboarding-path design:**
 
-## Score & rewards (calm but real)
+- **Step A: prevent the race.** `ensurePetExists` no longer creates a fallback random pet. If there are zero collectibles AND zero pets, it returns `null` and the UI shows a *"Hatching your first companion…"* loader. Then `useHomePet.loadPet` polls `collectibles` once (with a 5s timeout fallback) until the welcome gift arrives, *then* creates the pet — always linked to that collectible. No more orphan penguin.
+- **Step B: kill the Awaken button as a separate action for the first card.** The user shouldn't be confused by a card *and* a button to do something with it. The first welcome card is **claimed automatically** as part of onboarding: when the user lands on `/profile` post-signup, we run a one-shot `WelcomeFlow` that:
+  1. Reveals the card (existing `CollectibleReveal` cinematic).
+  2. doesn't immediately open `NamingCeremony` for the linked pet. because it isnt yet a pet.
+  3. only Fires `PetHomecoming` once the pet is awakened. Tapping the card itself in the Profile collectibles grid opens the awaken flow inline — no separate dialog launcher. The Awaken Dialog & button on the HabitatCarousel are removed; the `+` slot in the carousel becomes a passive "tap a collectible above to add a friend" hint.
+  4. Marks `quest:complete` for `rung1_signup`.
+- **Step C: subsequent collectibles** (won from games, eggs, referrals, etc.) **stay clickable**. Tapping the card itself in the Profile collectibles grid opens the awaken flow inline — no separate dialog launcher. The Awaken Dialog & button on the HabitatCarousel are removed; the `+` slot in the carousel becomes a passive "tap a collectible above to add a friend" hint.
+- **Step D: cards offer a gem trade-in.** When the user taps a non-onboarding collectible, the inline panel offers two paths:
+  - **🐣 Awaken into a pet** (existing, gates by slot/gems, then forces NamingCeremony, then PetHomecoming).
+  - **💎 Trade in for gems** (new — uncommon=15, rare=50, epic=150, legendary=400). Spends the card forever (sets `awakened_at`-equivalent so `awakenedIds` includes it).
+- **Step E: server-side guard.** Add a check in `awakenCollectible` (and a SQL trigger as belt-and-suspenders) that no user can have more than ONE `home_pets` row with `collectible_id IS NULL`. Anything else throws "Onboarding pet already exists."
 
-- **Joy** = score, ticks up 1/sec when ≥3 animals are content, +bonus from event taps.
-- Hooks into the existing Onboarding Ladder economy:
-  - `scoreToGems: 80`, `baseXP: 12` (mid-puzzle tier — chill but rewarding).
-  - First "Take Home" / day = +20 gems via `MotivationReceipt`.
-  - Catching a 🌟 shooting star = direct collectible drop.
-- Daily gem cap from `economy.ts` still enforced (kills grinding).
-- "End session" is user-driven (Back button). The current `onGameOver` fires when user exits, posting their session Joy as the score.
+**Welcome-gift idempotency hardening:**
 
----
+`grantWelcomeGift` already early-returns if any collectible exists. But it's called on every `SIGNED_IN` event, not just the very first. Tighten to:
 
-## Shop & cosmetics — make YOUR zoo
+- Only call when `event === "SIGNED_IN"` AND the profile's `created_at` is within the last 60 minutes AND no collectibles exist. Logs a single audit row to a small new `welcome_gift_log(user_id PK, granted_at)` so we can prove it ran exactly once forever.
 
-Replaces the current "Accessories" tab with **Zoo Décor Shop**:
+**Files**
 
-- **Animals wear** accessories (existing `gem_store_items` rows reused — top hat, crown, sunglasses, etc).
-- **NEW: Zoo Skins** (50–500 gems each):
-  - Tropical (palms, lagoon)
-  - Snowy (drift snow, igloo gate)
-  - Cherry Blossom (pink rain, lanterns) — *Murakami nod*
-  - Cyber Zoo (neon grid, holograms) — Ultra only
-- Equipped skin swaps the gradient + a few decorative emojis. Cheap to build, huge perceived value.
+- `src/components/home-pet/create-pet-helper.ts` — return null instead of random fallback.
+- `src/components/home-pet/useHomePet.ts` — poll for first collectible up to 5s before creating; remove `awakenCollectible` button entry from `HabitatCarousel`; add `tradeInForGems(collectibleId)` helper.
+- `src/lib/auth-context.tsx` — tighten welcome-gift guard.
+- `src/pages/Profile.tsx` — collectible grid items become tappable; new `<CollectibleActionPanel />` inline.
+- `src/components/home-pet/HabitatCarousel.tsx` — remove "+ Awaken" button.
+- `src/components/home-pet/AwakenDialog.tsx` — keep file but only used by the inline panel for non-welcome cards.
+- New migration: SQL function `enforce_single_onboarding_pet()` trigger + `welcome_gift_log` table.
+- Data fix for Royz/royaharvard (and anyone else affected): delete the orphan penguin row where `collectible_id IS NULL` and a sibling row with a real `collectible_id` exists. Surface to the user as "we tidied your habitat — your real pet is the bird 🐣." (one-shot insert script via insert tool, identifies affected users by the orphan pattern).
 
 ---
 
-## Shelter — same gentle home, now strollable
+## 7. Achievements: mobile prompt sheet, desktop toast
 
-Tap the 🏚️ gate at the right edge of the zoo to walk into the shelter (same scene, dimmer palette). Rendered inline, no modal. Reuses the v2 `AdoptShelterDialog` pattern: tap any resident → adopt for 100💎 → walks back to your zoo. Owners visiting their own pets see the existing reunion animation.
+**Today:** `AchievementPopup` renders a stack of cards in the top-right corner — fine on desktop, easily missed on mobile (tucked behind game UI, no dismiss button, auto-disappears).
 
----
+**Fix:**
 
-## Files
+- Detect mobile via `useIsMobile()`. On mobile, render a **bottom Sheet** (shadcn `Sheet`) that slides up with the achievement(s), each on its own slide with a big emoji, label, description, and a single **OK, GOT IT** button that advances. If multiple achievements unlock at once, they queue.
+- On desktop, keep the current toast-style stack (it's good there).
+- Sheet has a 30s auto-dismiss timer with a visible progress ring (so it feels deliberate, not stuck).
+- Sound ping reuses the existing win sound at 50% volume.
 
-### New
+**Files**
 
-- `src/components/games/zoo-keeper/PocketZoo.tsx` — the new scene container (parallax, day/night, scroll, event spawner).
-- `src/components/games/zoo-keeper/ZooAnimal.tsx` — single animal entity (state machine, walk/idle/need/react, radial menu trigger).
-- `src/components/games/zoo-keeper/RadialActionMenu.tsx` — the bloom menu (5 actions + Take Home).
-- `src/components/games/zoo-keeper/ZooEvents.tsx` — special-event spawner & visual layer.
-- `src/components/games/zoo-keeper/ZooSkin.tsx` — pluggable skin component (tropical / snowy / blossom / cyber).
-- `src/components/games/zoo-keeper/TakeHomeDialog.tsx` — confirm + wire to `useHomePet.adoptIntoHome(species, rarity)`.
-- `src/lib/zoo-keeper/animal-ai.ts` — pure state-machine reducer (`tickAnimal(animal, dt) → animal`).
-- `src/lib/zoo-keeper/zoo-config.ts` — animal pool, event weights, decor catalog.
-
-### Edits
-
-- `src/components/games/ZooKeeperGame.tsx` — gut the stat-ring layout; render `<PocketZoo />` instead. Keep header + score + difficulty. Keep accessory load logic. Drop death/revive entirely (replace with "shelter walk-off"). Hook `onGameOver` to fire on user back-press with current Joy as score.
-- `src/components/home-pet/useHomePet.ts` — add `adoptFromZoo(species, rarity)` helper that mints a collectible row + new home pet (mirrors the existing `adoptResident` flow but seeded by zoo, no shelter resident needed).
-- `src/lib/games-data.ts` — bump Zoo Keeper's `scoreToGems: 80, baseXP: 12, heroImage` (point to existing zoo image asset).
-
-### Schema (one tiny migration)
-
-- `gem_store_items` data inserts: 4 zoo skins (tropical / snowy / blossom / cyber) with `sub_category = 'zoo_skin'`.
-- New table optional, **not for v1**: `zoo_take_home_log (user_id, day, count)` to enforce daily caps. v1 uses `localStorage` cap with server-side check on `home_pets` insert (count today's `awakened_at` rows where `metadata->source = 'zoo'`).
-
-### Out of scope (Phase 2)
-
-- Multiplayer (visitors from other players' zoos).
-- Building/placement mode (rearrange the zoo).
-- Voice/sound for each animal.
-- Achievements specific to the new events (hooks ready, definitions later).
+- `src/components/games/AchievementPopup.tsx` — split render path: `useIsMobile()` → `<AchievementSheet />` else current toast stack.
+- `src/components/games/AchievementSheet.tsx` — new mobile sheet using shadcn `Sheet`.
 
 ---
 
-## Why this works
+## 8. Category pill row under "All Games"
 
-1. **No effort, deep play**: tap-to-help is the only required gesture. Everything else is ambient.
-2. **It looks alive**: parallax + walking sprites + day/night = perceived production value far above implementation cost.
-3. **It feeds the rest of the app**: every session can convert a visitor into a Home Pet — this is the platform's most valuable conversion loop.
-4. **It honors the brand**: neon-arcade dark theme + Murakami pop bursts + Ghibli warmth = a unique aesthetic no other Tamagotchi-style game owns.
-5. **It's killable in scope**: ~6 small components, one game file rewrite, zero new tables. Buildable in one focused pass.
+**Today:** `ALL N GAMES` heading has a search icon + sort dropdown. No category filter — discovery is search-only or scroll.
+
+**Fix:**
+
+- Add a horizontally scrollable pill row directly below the heading and above the grid:
+  ```text
+  [ All ] [ Arcade 23 ] [ Puzzle 14 ] [ Action 11 ] [ Adventure 6 ]
+  [ Card & Board 5 ] [ Casual 9 ] [ Racing 3 ] [ Trivia 2 ] [ Platformer 4 ]
+  [ Strategy 4 ] [ ✨ Community ]
+  ```
+- Categories derived from `GENRE_CATEGORY` in `games-data.ts` + a hardcoded "Community" pill for `isCommunity` games.
+- Active pill = neon-cyan filled. Inactive = outline. Selecting a pill filters `sortedGames` in addition to the existing search & sort. "All" resets.
+- Persists in `localStorage` so refreshes keep state. Mobile: `scrollbar-hide` row, pill shrink to `text-[10px]`.
+
+**Files**
+
+- `src/pages/Index.tsx` — add `categoryFilter` state, filter inside `sortedGames`, render `<CategoryPills />` between heading and grid.
+- `src/components/CategoryPills.tsx` — new component.
+
+---
+
+## Out of scope
+
+- Backfilling distorted historical points (math fix is forward-looking only).
+- Migrating existing duplicate-pet users beyond the targeted Royz cleanup.
+- Replaying the welcome ceremony for users who already passed it.
+- Server-side gem caps (still client-driven; tightening is a separate pass).
+
+## Why these eight ship together
+
+They share state across `useHomePet`, `useGameSession`, `GameOverScreen`, and `Index/Profile` — splitting them risks regressions where one fix re-breaks another (e.g. fixing the math without fixing the trigger means QuestLog progress would jump twice). Bundling keeps invariants tight.
