@@ -176,12 +176,9 @@ export function useGameSession() {
             : CAP_HIT_MESSAGES.per_game;
       }
 
-      // 3. Normalize the score we write so the DB trigger's
-      // gems = max(1, score/100) formula yields exactly `allowedGems`.
-      // (trigger floor: 1; we accept that minor edge for non-zero scores.)
-      const normalizedScore = allowedGems > 0 ? allowedGems * 100 : 0;
-
-      // 4. Compute derived win using the *raw* score & per-game thresholds
+      // 3. Write the RAW score. The DB trigger now reads gems_awarded
+      // straight from metadata, so we no longer normalize the score.
+      // This restores accurate points/level math.
       const derivedWin = await computeDerivedWin(user.id, gameId, score, isWin);
 
       const enrichedMetadata: Record<string, Json> = {
@@ -195,7 +192,7 @@ export function useGameSession() {
         {
           user_id: user.id,
           game_id: gameId,
-          score: normalizedScore,
+          score: score, // RAW score now, not normalized
           is_win: derivedWin,
           duration_seconds: durationSeconds ?? 0,
           metadata: enrichedMetadata,
@@ -229,7 +226,7 @@ export function useGameSession() {
         gemsAwarded: allowedGems,
         xpAwarded,
         capNotice,
-        normalizedScore,
+        normalizedScore: score,
       };
     },
     [user?.id, queryClient, refreshProfile],

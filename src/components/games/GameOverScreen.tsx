@@ -13,6 +13,8 @@ import ResultCard from "./ResultCard";
 import AchievementPopup from "./AchievementPopup";
 import ChallengeButton from "@/components/ChallengeButton";
 import PetHomecoming from "@/components/home-pet/PetHomecoming";
+import ScoreComparison from "./ScoreComparison";
+import { Trophy, Star, Share2, X as XIcon } from "lucide-react";
 
 /* ── Per-game personality — ALL games ── */
 const GAME_VOICES: Record<string, {lose: string[];win: string[];icon: string;}> = {
@@ -588,6 +590,9 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
               </motion.div>
           }
 
+            {/* Unified score comparison panel — same Pixel-Snake quality for ALL games */}
+            <ScoreComparison gameId={gameId} score={score} />
+
             <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -611,6 +616,36 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
                     compact
                     className={`w-full ${isFullscreen ? "ring-2 ring-neon-yellow/50 shadow-[0_0_20px_hsl(var(--neon-yellow)/0.4)] animate-pulse" : ""}`}
                   />
+                )}
+
+                {/* Fullscreen-only action grid — leaderboard, rate, share, exit */}
+                {isFullscreen && (
+                  <div className="grid grid-cols-2 gap-1.5 pt-1">
+                    <button
+                      onClick={() => window.dispatchEvent(new CustomEvent("open-game-leaderboard"))}
+                      className="flex items-center justify-center gap-1.5 rounded-lg border border-neon-yellow/30 bg-neon-yellow/5 px-3 py-2 font-display text-[10px] tracking-widest text-neon-yellow hover:bg-neon-yellow/10 transition-colors"
+                    >
+                      <Trophy className="h-3.5 w-3.5" /> LEADERS
+                    </button>
+                    <button
+                      onClick={() => window.dispatchEvent(new CustomEvent("open-game-rating-popover"))}
+                      className="flex items-center justify-center gap-1.5 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 font-display text-[10px] tracking-widest text-primary hover:bg-primary/10 transition-colors"
+                    >
+                      <Star className="h-3.5 w-3.5" /> RATE
+                    </button>
+                    <button
+                      onClick={() => window.dispatchEvent(new CustomEvent("share-game-score", { detail: { score, gameId } }))}
+                      className="flex items-center justify-center gap-1.5 rounded-lg border border-secondary/30 bg-secondary/5 px-3 py-2 font-display text-[10px] tracking-widest text-secondary hover:bg-secondary/10 transition-colors"
+                    >
+                      <Share2 className="h-3.5 w-3.5" /> SHARE
+                    </button>
+                    <button
+                      onClick={() => window.dispatchEvent(new CustomEvent("navbar-fullscreen-toggle"))}
+                      className="flex items-center justify-center gap-1.5 rounded-lg border border-muted-foreground/30 bg-muted/20 px-3 py-2 font-display text-[10px] tracking-widest text-muted-foreground hover:bg-muted/40 transition-colors"
+                    >
+                      <XIcon className="h-3.5 w-3.5" /> EXIT
+                    </button>
+                  </div>
                 )}
               </div>
               <p className="text-[10px] text-muted-foreground/50">or press SPACE</p>

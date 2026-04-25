@@ -359,17 +359,31 @@ export function useHomePet() {
           if (promoted) setPet(mapPetData(promoted));
         } else {
           const { ensurePetExists } = await import('./create-pet-helper');
-          const created = await ensurePetExists(user.id);
-          if (!created) throw new Error('Failed to create pet');
+          let created = await ensurePetExists(user.id);
 
-          const { data: newPet, error: fetchErr } = await supabase
-            .from('home_pets')
-            .select('*')
-            .eq('id', created.id)
-            .single();
+          // No collectible yet? Wait briefly for the welcome gift to land
+          // (race fix: prevents creating a random penguin before the bird arrives).
+          if (!created) {
+            for (let i = 0; i < 5 && !created; i++) {
+              await new Promise(r => setTimeout(r, 1000));
+              created = await ensurePetExists(user.id);
+            }
+          }
 
-          if (fetchErr || !newPet) throw fetchErr ?? new Error('Pet not found after creation');
-          setPet(mapPetData(newPet));
+          if (!created) {
+            // Still no collectible after 5s — leave pet null. UI will show
+            // a friendly "hatching…" state and the next loadPet call will retry.
+            setPet(null);
+          } else {
+            const { data: newPet, error: fetchErr } = await supabase
+              .from('home_pets')
+              .select('*')
+              .eq('id', created.id)
+              .single();
+
+            if (fetchErr || !newPet) throw fetchErr ?? new Error('Pet not found after creation');
+            setPet(mapPetData(newPet));
+          }
         }
       }
 

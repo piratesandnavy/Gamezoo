@@ -12,6 +12,7 @@ import SuggestGameForm from "@/components/SuggestGameForm";
 import BugReportForm from "@/components/BugReportForm";
 import DailyChallenge from "@/components/DailyChallenge";
 import QuestLog from "@/components/onboarding/QuestLog";
+import CategoryPills, { CATEGORY_ALL, loadStoredCategory, persistCategory } from "@/components/CategoryPills";
 import { useTypewriterPhrases } from "@/hooks/use-typewriter";
 
 import { Textarea } from "@/components/ui/textarea";
@@ -873,6 +874,13 @@ export default function Index() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [gamesCollapsed, setGamesCollapsed] = useState(false);
   const [bugReportOpen, setBugReportOpen] = useState(false);
+  const [categoryFilter, setCategoryFilter] = useState<string>(() => loadStoredCategory());
+
+  const handleCategoryChange = useCallback((c: string) => {
+    setCategoryFilter(c);
+    persistCategory(c);
+    setVisibleCount(6);
+  }, []);
 
   // "Continue Playing" — read from localStorage first (zero DB calls)
   const localRecent = useMemo(() => getRecentGamesFromStorage(), []);
@@ -1041,6 +1049,14 @@ export default function Index() {
           (g.keywords?.some((k) => k.toLowerCase().includes(q)) ?? false),
       );
     }
+    // Category filter
+    if (categoryFilter && categoryFilter !== CATEGORY_ALL) {
+      if (categoryFilter === "Community") {
+        list = list.filter((g) => (g as any).isCommunity);
+      } else {
+        list = list.filter((g) => !(g as any).isCommunity && getCategory(g) === categoryFilter);
+      }
+    }
     switch (sortBy) {
       case "popular":
         return list.sort((a, b) => getPlays(b) - getPlays(a));
@@ -1055,7 +1071,7 @@ export default function Index() {
       default:
         return list;
     }
-  }, [sortBy, searchQuery, liveStats, visibleGames]);
+  }, [sortBy, searchQuery, liveStats, visibleGames, categoryFilter]);
 
   return (
     <div className="min-h-screen">
@@ -1288,6 +1304,14 @@ export default function Index() {
           </div>
           {!gamesCollapsed && (
             <>
+              {/* Category filter pills */}
+              <div className="mb-5">
+                <CategoryPills
+                  visibleGames={visibleGames as any}
+                  value={categoryFilter}
+                  onChange={handleCategoryChange}
+                />
+              </div>
               <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
                 {sortedGames.slice(0, visibleCount).map((game, i) => (
                   <GameCard key={game.id} game={game} index={i} isHidden={hiddenSet.has(game.id)} />
