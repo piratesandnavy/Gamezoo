@@ -642,6 +642,9 @@ export default function GamePage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["game-ratings", gameId] });
       toast.success("Rating saved!");
+      import("@/hooks/use-quest-tracker").then(({ emitQuestComplete }) =>
+        emitQuestComplete("rung8_civic"),
+      ).catch(() => {});
     },
     onError: () => toast.error("Failed to save rating"),
   });
