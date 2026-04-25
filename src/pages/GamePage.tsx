@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import ResolutionCard, { type ResolvedChallenge } from "@/components/games/ResolutionCard";
+import InlineRatingPopover from "@/components/games/InlineRatingPopover";
 
 import PixelDungeonGame from "@/components/games/PixelDungeonGame";
 import NeonRacersGame from "@/components/games/NeonRacersGame";
@@ -376,6 +377,32 @@ export default function GamePage() {
   }, []);
   const { shakeClass } = useScreenShake();
   const [resolvedChallenge, setResolvedChallenge] = useState<ResolvedChallenge | null>(null);
+  const [showRatingPopover, setShowRatingPopover] = useState(false);
+
+  // Listen for events dispatched from GameOverScreen fullscreen actions
+  useEffect(() => {
+    const onLeaderboard = () => setShowLeaderboard(true);
+    const onRate = () => setShowRatingPopover(true);
+    const onShare = () => {
+      if (navigator.share) {
+        navigator.share({
+          title: `${effectiveGame?.title} — GameZoo`,
+          url: `${window.location.origin}/game/${gameId}`,
+        }).catch(() => {});
+      } else {
+        navigator.clipboard?.writeText(`${window.location.origin}/game/${gameId}`).catch(() => {});
+        toast.success("Link copied!");
+      }
+    };
+    window.addEventListener("open-game-leaderboard", onLeaderboard);
+    window.addEventListener("open-game-rating-popover", onRate);
+    window.addEventListener("share-game-score", onShare);
+    return () => {
+      window.removeEventListener("open-game-leaderboard", onLeaderboard);
+      window.removeEventListener("open-game-rating-popover", onRate);
+      window.removeEventListener("share-game-score", onShare);
+    };
+  }, [effectiveGame?.title, gameId]);
 
   useEffect(() => {
     scrollContainerRef.current?.scrollTo({ top: 0 });
@@ -1104,7 +1131,24 @@ export default function GamePage() {
       {resolvedChallenge && (
         <ResolutionCard challenge={resolvedChallenge} onClose={() => setResolvedChallenge(null)} />
       )}
-      
+
+      {/* Floating X button in fullscreen */}
+      {isFullscreen && (
+        <button
+          onClick={() => window.dispatchEvent(new CustomEvent("navbar-fullscreen-toggle"))}
+          className="fixed top-20 right-4 z-[60] flex items-center justify-center h-9 w-9 rounded-full bg-background/80 backdrop-blur-sm border border-border/40 text-muted-foreground hover:text-foreground hover:border-primary/40 transition-all"
+          title="Exit Fullscreen"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      )}
+
+      <InlineRatingPopover
+        open={showRatingPopover}
+        onClose={() => setShowRatingPopover(false)}
+        currentRating={ratingData?.userRating || 0}
+        onRate={(r) => isAuthenticated && rateMutation.mutate(r)}
+      />
     </div>
   );
 }
