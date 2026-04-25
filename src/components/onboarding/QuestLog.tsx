@@ -159,12 +159,19 @@ export default function QuestLog({ variant = "full", className = "" }: QuestLogP
   const { done, total } = ladderProgress(effectiveState);
   if (rungs.length === 0) return null;
 
+  // Helper: append ?quest=<rungId> so the destination page can show
+  // QuestActiveBar and emit completion when the action is done.
+  const withQuest = (href: string, rungId: string) => {
+    const sep = href.includes("?") ? "&" : "?";
+    return `${href}${sep}quest=${rungId}`;
+  };
+
   // Slim variant — guest banner above hero.
   if (variant === "slim") {
     const next = rungs[0];
     return (
       <Link
-        to={next.href}
+        to={withQuest(next.href, next.id)}
         className={`group flex items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/5 px-4 py-2.5 hover:bg-primary/10 transition-colors ${className}`}
       >
         <div className="flex items-center gap-2 min-w-0">
@@ -185,6 +192,7 @@ export default function QuestLog({ variant = "full", className = "" }: QuestLogP
 
   return (
     <div
+      id="quest"
       className={`rounded-2xl gradient-card neon-border p-4 sm:p-5 space-y-3 ${className}`}
     >
       <button
@@ -217,8 +225,12 @@ export default function QuestLog({ variant = "full", className = "" }: QuestLogP
             {rungs.map((r) => (
               <li key={r.id}>
                 <Link
-                  to={r.href}
-                  className="flex items-start gap-3 rounded-lg border border-border/40 bg-background/40 p-3 hover:border-primary/40 hover:bg-primary/5 transition-colors"
+                  to={r.completed ? r.href : withQuest(r.href, r.id)}
+                  className={`flex items-start gap-3 rounded-lg border p-3 transition-colors ${
+                    r.completed
+                      ? "border-neon-green/30 bg-neon-green/5"
+                      : "border-border/40 bg-background/40 hover:border-primary/40 hover:bg-primary/5"
+                  }`}
                 >
                   {r.completed ? (
                     <CheckCircle2 className="h-4 w-4 text-neon-green mt-0.5 shrink-0" />
