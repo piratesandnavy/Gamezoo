@@ -1,12 +1,24 @@
-import { motion, AnimatePresence } from "framer-motion";
+import { useIsMobile } from "@/hooks/use-mobile";
 import type { AchievementDef } from "@/lib/achievements";
+import AchievementSheet from "./AchievementSheet";
+import { motion, AnimatePresence } from "framer-motion";
 
 interface AchievementPopupProps {
   achievements: AchievementDef[];
 }
 
+/**
+ * Mobile = bottom Sheet with OK button (per-achievement, can't be missed).
+ * Desktop = top-right toast stack (current behavior).
+ */
 export default function AchievementPopup({ achievements }: AchievementPopupProps) {
+  const isMobile = useIsMobile();
+
   if (achievements.length === 0) return null;
+
+  if (isMobile) {
+    return <AchievementSheet achievements={achievements} />;
+  }
 
   return (
     <div className="fixed top-20 right-4 z-50 space-y-2 pointer-events-none">
