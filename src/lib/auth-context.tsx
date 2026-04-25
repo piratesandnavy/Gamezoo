@@ -110,24 +110,50 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const clearReveal = () => setPendingReveal(null);
 
   const grantWelcomeGift = async (userId: string) => {
+    // Hardened idempotency: check the dedicated audit log first.
+    // Even if the collectibles table was somehow cleared, the log
+    // ensures we never grant twice.
+    const { data: logRow } = await supabase
+      .from("welcome_gift_log" as any)
+      .select("user_id")
+      .eq("user_id", userId)
+      .maybeSingle();
+
+    if (logRow) return;
+
+    // Belt-and-suspenders: skip if any collectible already exists.
     const { data: existing } = await supabase
       .from("collectibles")
       .select("id")
       .eq("user_id", userId)
       .limit(1);
 
-    if (existing && existing.length > 0) return;
+    if (existing && existing.length > 0) {
+      // Backfill log so we never re-check.
+      await supabase
+        .from("welcome_gift_log" as any)
+        .insert({ user_id: userId, collectible_id: (existing[0] as any).id });
+      return;
+    }
 
     const animal = rollRandomAnimal();
-    const { error } = await supabase.from("collectibles").insert({
-      user_id: userId,
-      name: animal.name,
-      icon: animal.emoji,
-      rarity: animal.rarity,
-      game_id: `welcome-gift-${animal.id}`,
-    });
+    const { data: insertedCol, error } = await supabase
+      .from("collectibles")
+      .insert({
+        user_id: userId,
+        name: animal.name,
+        icon: animal.emoji,
+        rarity: animal.rarity,
+        game_id: `welcome-gift-${animal.id}`,
+      })
+      .select("id")
+      .single();
 
-    if (!error) {
+    if (!error && insertedCol) {
+      // Record exactly-once grant in the audit log.
+      await supabase
+        .from("welcome_gift_log" as any)
+        .insert({ user_id: userId, collectible_id: insertedCol.id });
       setPendingReveal(animal);
     }
   };
