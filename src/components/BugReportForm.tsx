@@ -152,6 +152,9 @@ export default function BugReportForm({ externalOpen, defaultGameName }: {extern
       setSubmitted(true);
       setGemsClaimed(false);
       setOpen(true);
+      import("@/hooks/use-quest-tracker").then(({ emitQuestComplete }) =>
+        emitQuestComplete("rung8_civic", "+5 💎 (if confirmed)"),
+      ).catch(() => {});
     }
   };
 

@@ -213,6 +213,9 @@ export default function SuggestGameForm() {
       setSubmitted(true);
       setGemsClaimed(false);
       setTimeout(() => setShowConfetti(false), 2000);
+      import("@/hooks/use-quest-tracker").then(({ emitQuestComplete }) =>
+        emitQuestComplete("rung6_creator_spark", "+10 💎"),
+      ).catch(() => {});
     }
   };
 

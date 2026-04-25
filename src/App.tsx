@@ -22,6 +22,7 @@ import ChallengePage from "./pages/ChallengePage";
 // HomePet page removed — pet is now a sticker widget on Profile
 import InstallBanner from "@/components/InstallBanner";
 import CollectibleReveal from "@/components/collectibles/CollectibleReveal";
+import QuestActiveBar from "@/components/onboarding/QuestActiveBar";
 import { useEffect, useState } from "react";
 import { useScreenShake } from "@/hooks/use-screen-shake";
 
@@ -64,6 +65,7 @@ function AppShell({ seasonBanner }: { seasonBanner: string | null }) {
         </div>
       )}
       <Navbar />
+      <QuestActiveBar />
       <main className="flex-1">
         <Routes>
           <Route path="/" element={<Index />} />

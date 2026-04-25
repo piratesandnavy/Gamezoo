@@ -86,9 +86,9 @@ function allRungs(s: QuestState): Rung[] {
     },
     {
       id: "rung3_streak_seed",
-      title: "Set a return reminder for tomorrow",
+      title: "Turn on a daily reminder",
       reward: "🔥 streak shield + bonus",
-      whisper: "Tomorrow's gem bonus is bigger if you come back. Want a nudge?",
+      whisper: "We'll ping you when a new daily challenge drops — gem bonuses scale with streak.",
       href: "/profile?focus=notifications",
       completed: s.streak >= 2,
     },

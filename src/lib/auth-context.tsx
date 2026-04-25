@@ -186,6 +186,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
             // Grant welcome gift on first sign-in
             await grantWelcomeGift(session.user.id);
+
+            // Emit signup quest completion (one-shot — listener guards by URL).
+            try {
+              const { emitQuestComplete } = await import("@/hooks/use-quest-tracker");
+              emitQuestComplete("rung1_signup", "+50 💎 + a free pet 🐣");
+            } catch {/* no-op */}
           }
           const profile = await fetchProfile(session.user);
           setUser(profile);
