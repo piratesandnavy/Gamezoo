@@ -214,6 +214,13 @@ export function useGameSession() {
       // 5. Refresh profile to pick up trigger-updated points/streak/level
       await refreshProfile();
 
+      // 5b. Emit quest events for any in-flight quest tracker.
+      try {
+        const { emitQuestComplete } = await import("@/hooks/use-quest-tracker");
+        emitQuestComplete("rung0_play_one");
+        if (derivedWin) emitQuestComplete("rung2_first_win", `+${allowedGems} 💎`);
+      } catch {/* no-op */}
+
       // 6. Soft-invalidate queries
       queryClient.invalidateQueries({ queryKey: ["popular-games"] });
       queryClient.invalidateQueries({ queryKey: ["recently-played", user.id] });
