@@ -15,6 +15,13 @@
       "when": 1790320349715,
       "tag": "0001_pet_exhibit",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1790320776412,
+      "tag": "0002_challenger_pet_cosmetics",
+      "breakpoints": true
     }
   ]
 }

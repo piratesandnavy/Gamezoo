@@ -241,6 +241,7 @@ export default function ChallengePage() {
                 rarity={challengerPet.rarity}
                 mood={challengerPet.mood ?? null}
                 size={64}
+                look={challengerPet.look ?? undefined}
                 stats={{ nourishment: 90, happiness: 90, cleanliness: 90, rest: 90 }}
               />
               <p className="font-display text-[10px] tracking-widest text-secondary">
