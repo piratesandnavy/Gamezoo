@@ -1113,8 +1113,8 @@ export default function Index() {
         </div>
 
         <div className="container relative">
-          {/* Manga-style horizontal carousel */}
-          <HeroCarousel isAuthenticated={isAuthenticated} />
+          {/* Hero identity — name + slogan only */}
+          <HeroIntro isAuthenticated={isAuthenticated} />
 
           {/* Top Companion Stage — your pet as the lobby hero */}
           {!searchQuery && (
@@ -1123,8 +1123,7 @@ export default function Index() {
             </div>
           )}
 
-
-          {/* Search bar below carousel */}
+          {/* Search bar */}
           <div className="max-w-md mx-auto w-full mt-6 relative z-10">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
@@ -1141,50 +1140,11 @@ export default function Index() {
             </div>
           </div>
 
-          {/* Daily challenge below search */}
+          {/* Featured games carousel below the search bar */}
           {!searchQuery && (
-            <motion.div
-              style={{ y: dailyY, opacity: dailyOpacity }}
-              className="max-w-md mx-auto w-full mt-4 relative z-10"
-            >
-              <DailyChallenge />
-            </motion.div>
-          )}
-
-          {/* Onboarding ladder — slim guest banner / authed compact log */}
-          {!searchQuery && (
-            <div className="max-w-md mx-auto w-full mt-4 relative z-10">
-              <QuestLog variant={isAuthenticated ? "full" : "slim"} />
+            <div className="mt-6 relative z-10">
+              <HeroCarousel />
             </div>
-          )}
-
-          {/* Build Your Own CTA */}
-          {!searchQuery && (
-            <motion.div
-              style={{ y: ctaY, opacity: ctaOpacity }}
-              className="max-w-md mx-auto w-full -mt-4 mb-4 relative z-0"
-            >
-              <a
-                href="#suggest-game"
-                onClick={(e) => { e.preventDefault(); document.getElementById('suggest-game')?.scrollIntoView({ behavior: 'smooth' }); }}
-                className="block rounded-xl border border-primary/30 bg-gradient-to-r from-primary/10 via-accent/5 to-secondary/10 p-4 hover:border-primary/50 transition-colors group cursor-pointer"
-              >
-                <div className="flex items-center gap-4">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/20 border border-primary/30 shrink-0">
-                    <Wand2 className="h-6 w-6 text-primary" />
-                  </div>
-                  <div className="flex-1 min-w-0 space-y-0.5">
-                    <p className="font-display text-sm font-bold tracking-wide text-foreground">
-                      Build a Game. Challenge Friends.
-                    </p>
-                    <p className="text-[10px] text-muted-foreground/70 font-display tracking-wider">
-                      No coding needed · Share instantly · Earn gems
-                    </p>
-                  </div>
-                  <ArrowRight className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
-                </div>
-              </a>
-            </motion.div>
           )}
         </div>
       </section>
