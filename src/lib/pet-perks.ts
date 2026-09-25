@@ -70,7 +70,9 @@ export function computePetPerks(args: {
   happiness: number;
   cravingMatch: boolean;
 }): PetPerks {
-  const energy = Math.round((args.nourishment + args.rest) / 2);
+  // Energy leans on food (the stat the player can top up any time) with rest
+  // as a secondary factor, so a well-fed pet can realistically reach the perk.
+  const energy = Math.round(args.nourishment * 0.7 + args.rest * 0.3);
   const happiness = Math.round(args.happiness);
 
   const energyPerk = energy >= PERK_THRESHOLD;
