@@ -82,6 +82,7 @@ Deno.serve(async (req) => {
     ${wagerLabel ? `- Wager: "${wagerLabel}"` : ""}
     ${wagerGems > 0 ? `- "${wagerGems} gems at stake"` : ""}
     ${petLine}
+    ${challenge.challenger_message ? `- Trash talk quote in a speech bubble: "${String(challenge.challenger_message).slice(0, 80)}"` : ""}
     - "CAN YOU BEAT THIS?" as a call to action
     - "GameZoo" branding in the corner
     Dark background with neon cyan/magenta accents, gaming/arcade style. Clean and readable text.`;
