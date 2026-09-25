@@ -10,6 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { motion, AnimatePresence } from "framer-motion";
 import { fireConfetti } from "@/lib/confetti";
 import { toast } from "sonner";
+import PetShowcasePod from "@/components/home-pet/PetShowcasePod";
 
 function TypewriterLoop({ text, speed = 50, pause = 2000 }: { text: string; speed?: number; pause?: number }) {
   const [displayed, setDisplayed] = useState("");
@@ -114,7 +115,7 @@ export default function ChallengePage() {
         // Fetch profile, pet, and attempts in parallel
         const [profileRes, petRes, attemptsRes] = await Promise.all([
           supabase.from("profiles").select("username, avatar_url").eq("user_id", challengeData.challenger_id).single(),
-          supabase.from("home_pets").select("emoji, name, species").eq("user_id", challengeData.challenger_id).maybeSingle(),
+          supabase.rpc("get_challenger_pet", { _challenge_id: challengeData.id }),
           supabase.from("challenge_attempts").select("*").eq("challenge_id", challengeData.id).order("score", { ascending: false }).limit(20),
         ]);
         setChallengerProfile(profileRes.data);
@@ -163,9 +164,10 @@ export default function ChallengePage() {
         challengeId: challenge.id,
         scoreToBeat: challenge.challenger_score,
         challengerName: challengerProfile?.username || "Challenger",
+        challengerPet,
       },
     });
-  }, [challenge, isAuthenticated, user, acceptChallenge, navigate, challengerProfile]);
+  }, [challenge, isAuthenticated, user, acceptChallenge, navigate, challengerProfile, challengerPet]);
 
   const handlePlayAnonymous = useCallback(() => {
     if (!challenge || !game) return;
@@ -177,9 +179,10 @@ export default function ChallengePage() {
         scoreToBeat: challenge.challenger_score,
         challengerName: challengerProfile?.username || "Challenger",
         anonymousChallenge: true,
+        challengerPet,
       },
     });
-  }, [challenge, game, navigate, challengerProfile]);
+  }, [challenge, game, navigate, challengerProfile, challengerPet]);
 
   if (authLoading || loading) {
     return (
@@ -230,6 +233,21 @@ export default function ChallengePage() {
               <p className="text-[10px] text-muted-foreground">challenges you!</p>
             </div>
           </div>
+
+          {challengerPet?.species && (
+            <div className="flex flex-col items-center gap-1">
+              <PetShowcasePod
+                species={challengerPet.species}
+                rarity={challengerPet.rarity}
+                mood={challengerPet.mood ?? null}
+                size={64}
+                stats={{ nourishment: 90, happiness: 90, cleanliness: 90, rest: 90 }}
+              />
+              <p className="font-display text-[10px] tracking-widest text-secondary">
+                {String(challengerPet.name).toUpperCase()} · LV {challengerPet.level ?? 1} · SPECTATING
+              </p>
+            </div>
+          )}
 
           {/* Trash talk — typewriter loop */}
           {challenge.challenger_message && (

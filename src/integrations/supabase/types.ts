@@ -1062,6 +1062,7 @@ export type Database = {
       conjure_card_for_ultra: { Args: { _user_id: string }; Returns: Json }
       get_admin_metrics: { Args: { days?: number }; Returns: Json }
       get_admin_pending_counts: { Args: never; Returns: Json }
+      get_challenger_pet: { Args: { _challenge_id: string }; Returns: Json }
       get_game_stats: {
         Args: never
         Returns: {
