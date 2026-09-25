@@ -21,6 +21,7 @@ interface Props {
   rarity: string;
   mood?: string | null;
   energy: number;
+  stats: { nourishment: number; happiness: number; cleanliness: number; rest: number };
   look?: Record<string, string>;
   /** Renders the trigger button; the dialog is managed internally. */
   className?: string;
@@ -28,7 +29,7 @@ interface Props {
 
 interface Loot { gems: number; bonus: string | null }
 
-export default function ScavengeRun({ petId, petName, species, rarity, mood, energy, look }: Props) {
+export default function ScavengeRun({ petId, petName, species, rarity, mood, energy, look, stats }: Props) {
   const navigate = useNavigate();
   const { refreshProfile } = useAuth();
   const [open, setOpen] = useState(false);
@@ -101,7 +102,7 @@ export default function ScavengeRun({ petId, petName, species, rarity, mood, ene
                 <motion.div key="dig" className="flex flex-col items-center gap-2"
                   animate={{ x: [0, -50, 50, -20, 0], rotate: [0, -8, 8, 0] }}
                   transition={{ duration: 2.4 }}>
-                  <PetShowcasePod species={species} rarity={rarity} mood={mood} size={96} look={look} />
+                  <PetShowcasePod species={species} rarity={rarity} mood={mood} size={96} look={look} stats={stats} />
                   <p className="font-display text-[10px] tracking-widest text-muted-foreground">SNIFFING AROUND…</p>
                 </motion.div>
               ) : phase === 'reveal' && loot ? (
@@ -116,7 +117,7 @@ export default function ScavengeRun({ petId, petName, species, rarity, mood, ene
                 </motion.div>
               ) : (
                 <motion.div key="idle" className="flex flex-col items-center gap-2">
-                  <PetShowcasePod species={species} rarity={rarity} mood={mood} size={96} look={look} />
+                  <PetShowcasePod species={species} rarity={rarity} mood={mood} size={96} look={look} stats={stats} />
                   <p className="text-sm text-foreground">
                     {ready ? `${petName} is ready to explore!` : `Back in ${formatCountdown(remaining)}`}
                   </p>

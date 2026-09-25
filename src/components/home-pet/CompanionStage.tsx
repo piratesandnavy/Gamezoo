@@ -198,7 +198,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
   );
   const scavengeBtn = pet.id ? (
     <ScavengeRun petId={pet.id} petName={petName} species={pet.species} rarity={pet.rarity}
-      mood={pet.dominantMood} energy={energy} look={petLook} />
+      mood={pet.dominantMood} energy={energy} look={petLook} stats={statsProp} />
   ) : null;
   const craving = bounty ? (bounty.done ? 'That hit the spot. Same time tomorrow!' : bounty.line) : null;
 
