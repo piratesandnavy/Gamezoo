@@ -4,7 +4,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Lightbulb, Mic, MicOff, Send } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getRecentGamesFromStorage } from "@/hooks/use-game-session";
-import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/lib/auth-context";
 import { GAMES, getCategory, type Game } from "@/lib/games-data";
 import GameCard from "@/components/GameCard";
@@ -861,7 +861,6 @@ function HeroCarousel() {
 export default function Index() {
   const { isAuthenticated, user } = useAuth();
   const isMobile = useIsMobile();
-  const { scrollY } = useScroll();
   const [sortBy, setSortBy] = useState<SortOption>("popular");
   const [visibleCount, setVisibleCount] = useState(6);
   const [searchQuery, setSearchQuery] = useState("");
