@@ -700,11 +700,9 @@ function HeroCarousel() {
     },
   });
 
-  // Logical slide list: hero, ...featured, ai-builder
+  // Logical slide list: ...featured, ai-builder
   const logicalSlides = useMemo(() => {
-    const list: Array<{ key: string; type: "hero" | "game" | "ai"; game?: typeof GAMES[number] }> = [
-      { key: "hero", type: "hero" },
-    ];
+    const list: Array<{ key: string; type: "game" | "ai"; game?: typeof GAMES[number] }> = [];
     (featuredGames ?? []).forEach((g) => list.push({ key: `game-${g.id}`, type: "game", game: g }));
     list.push({ key: "ai-builder", type: "ai" });
     return list;
