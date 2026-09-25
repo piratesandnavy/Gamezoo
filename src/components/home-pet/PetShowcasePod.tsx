@@ -26,7 +26,7 @@ interface PetShowcasePodProps {
 export default function PetShowcasePod({
   species, rarity, mood, stats, size = 128, floatToken = null,
 }: PetShowcasePodProps) {
-  const sprite = getAnimalById(species);
+  const sprite = getAnimalById(species) ?? null;
   const expression = getExpression({ ...stats, mood });
   const vis = mood && MOOD_VISUALS[mood as MoodKey] ? MOOD_VISUALS[mood as MoodKey] : null;
   const [hopping, setHopping] = useState(false);
