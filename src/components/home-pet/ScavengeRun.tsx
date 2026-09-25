@@ -82,13 +82,13 @@ export default function ScavengeRun({ petId, petName, species, rarity, mood, ene
   return (
     <>
       <button
-        aria-label="Scavenge Run"
+        aria-label="Sniff"
         onClick={openDialog}
         className={`relative flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border px-2 text-sm active:scale-95 ${
           ready ? 'border-primary/50 bg-primary/10 text-primary' : 'border-border/50 bg-muted/40 text-muted-foreground'
         }`}
       >
-        🧭<span className="ml-1 hidden text-xs md:inline">Scavenge</span>
+        🧭<span className="ml-1 hidden text-xs md:inline">Sniff</span>
         {ready && <span className="absolute -right-0.5 -top-0.5 h-2 w-2 animate-pulse rounded-full bg-accent" />}
       </button>
 
