@@ -228,7 +228,26 @@ export function useGameSession() {
           xpAwarded,
           capNotice: null,
           normalizedScore: 0,
+          petBonus: null,
         };
+      }
+
+      // 4b. Companion XP bonus — the trigger only knows the raw score, so the
+      // happiness/craving XP boost is credited on top of the profile points.
+      if (bonusXp > 0) {
+        try {
+          const { data: p } = await supabase
+            .from("profiles")
+            .select("points")
+            .eq("user_id", user.id)
+            .maybeSingle();
+          if (p) {
+            await supabase
+              .from("profiles")
+              .update({ points: (p.points ?? 0) + bonusXp })
+              .eq("user_id", user.id);
+          }
+        } catch {/* no-op */}
       }
 
       // 5. Refresh profile to pick up trigger-updated points/streak/level
