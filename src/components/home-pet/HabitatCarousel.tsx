@@ -49,6 +49,13 @@ export default function HabitatCarousel({
   const [redeemPetId, setRedeemPetId] = useState<string | null>(null);
   const [bulkOpen, setBulkOpen] = useState(false);
 
+  // Collection cards elsewhere on the page can ask us to open the awaken flow
+  useEffect(() => {
+    const open = () => setAwakenOpen(true);
+    window.addEventListener('gamezoo:open-awaken', open);
+    return () => window.removeEventListener('gamezoo:open-awaken', open);
+  }, []);
+
   const awakenedIds = useMemo(
     () => new Set(pets.map(p => p.collectibleId).filter(Boolean) as string[]),
     [pets],
