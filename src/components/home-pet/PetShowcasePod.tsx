@@ -7,6 +7,8 @@ import PetEmotionRig from './PetEmotionRig';
 import { getExpression, type ExpressionInput } from './pet-expression';
 import { MOOD_VISUALS, type MoodKey } from './mood-config';
 import { playSelect } from '@/lib/game-sounds';
+import PetCosmeticLayer from './PetCosmeticLayer';
+import type { PetLook } from './pet-cosmetics';
 
 interface PetShowcasePodProps {
   species: string;
@@ -17,6 +19,8 @@ interface PetShowcasePodProps {
   size?: number;
   /** Floating tokens pushed in by the parent, e.g. "+40 🍎" */
   floatToken?: { id: number; label: string } | null;
+  /** Equipped pixel accessories */
+  look?: PetLook;
 }
 
 /**
@@ -24,7 +28,7 @@ interface PetShowcasePodProps {
  * a procedural emotion overlay and spring-physics tap reactions.
  */
 export default function PetShowcasePod({
-  species, rarity, mood, stats, size = 128, floatToken = null,
+  species, rarity, mood, stats, size = 128, floatToken = null, look,
 }: PetShowcasePodProps) {
   const sprite = getAnimalById(species) ?? null;
   const expression = getExpression({ ...stats, mood });
@@ -81,6 +85,7 @@ export default function PetShowcasePod({
         ) : (
           <span className="text-5xl">🥚</span>
         )}
+        {look && sprite && <PetCosmeticLayer sprite={sprite} scale={scale} look={look} />}
         <PetEmotionRig sprite={sprite} size={rendered} expression={expression} />
       </motion.button>
 
