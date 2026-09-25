@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { getSpeciesConfig } from './species-config';
+import PixelAnimal from '@/components/collectibles/PixelAnimal';
+import { getAnimalById } from '@/lib/pixel-animals';
 import { playPetMunch, playPetPurr } from '@/lib/game-sounds';
 import { fireConfetti } from '@/lib/confetti';
 
@@ -95,6 +97,7 @@ export default function TreatToss({ open, onClose, species, petName, onReward }:
 
   const begin = () => { caughtRef.current = 0; setCaught(0); treats.current = []; petX.current = 0.5; setPhase('play'); };
   const emoji = getSpeciesConfig(species).emoji;
+  const sprite = getAnimalById(species) ?? null;
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
@@ -117,7 +120,11 @@ export default function TreatToss({ open, onClose, species, petName, onReward }:
               {tr.emoji}
             </span>
           ))}
-          <div ref={petRef} className="pointer-events-none absolute bottom-3 -translate-x-1/2 text-5xl" style={{ left: '50%' }}>{emoji}</div>
+          <div ref={petRef} className="pointer-events-none absolute bottom-3 -translate-x-1/2" style={{ left: '50%' }}>
+            {sprite
+              ? <PixelAnimal sprite={sprite} scale={2} />
+              : <span className="text-5xl">{emoji}</span>}
+          </div>
 
           {phase !== 'play' && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/70 p-4 text-center backdrop-blur-sm">
