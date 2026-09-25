@@ -39,6 +39,13 @@ export interface SaveSessionResult {
   capNotice: string | null;
   /** Per-game normalized score actually written to DB (drives the trigger). */
   normalizedScore: number;
+  /** Companion perk breakdown (bonus gems/XP from the home pet's care stats). */
+  petBonus?: {
+    petName: string;
+    bonusGems: number;
+    bonusXp: number;
+    labels: string[];
+  } | null;
 }
 
 /**
@@ -147,8 +154,15 @@ export function useGameSession() {
       }
 
       const tune = getGamePayout(gameId);
-      const grossGems = gemsFromScore(score, tune.scoreToGems);
-      const xpAwarded = xpFromSession(score, tune.baseXP);
+      const baseGems = gemsFromScore(score, tune.scoreToGems);
+      const baseXp = xpFromSession(score, tune.baseXP);
+
+      // Companion perks — a well-cared-for pet boosts gems and XP.
+      const { fetchPetPerks } = await import("@/lib/pet-perks");
+      const perks = await fetchPetPerks(user?.id, gameId);
+      const grossGems = Math.floor(baseGems * perks.gemMultiplier);
+      const xpAwarded = Math.floor(baseXp * perks.xpMultiplier);
+      const bonusXp = xpAwarded - baseXp;
 
       // Guest path — no DB write, but still return computed values for receipt
       if (!user?.id) {
@@ -158,8 +172,11 @@ export function useGameSession() {
           xpAwarded,
           capNotice: null,
           normalizedScore: score,
+          petBonus: null,
         };
       }
+
+      const bonusGems = Math.max(0, grossGems - baseGems);
 
       // 2. Cap enforcement (per-game + total)
       const { totalGems, perGameGems } = await getTodaysGemTotals(user.id);
@@ -186,6 +203,9 @@ export function useGameSession() {
         raw_score: score,
         gems_awarded: allowedGems,
         cap_notice: capNotice ?? null,
+        pet_bonus_gems: bonusGems,
+        pet_bonus_xp: bonusXp,
+        pet_perks: perks.labels,
       };
 
       const { error } = await supabase.from("game_sessions").insert([
@@ -208,7 +228,26 @@ export function useGameSession() {
           xpAwarded,
           capNotice: null,
           normalizedScore: 0,
+          petBonus: null,
         };
+      }
+
+      // 4b. Companion XP bonus — the trigger only knows the raw score, so the
+      // happiness/craving XP boost is credited on top of the profile points.
+      if (bonusXp > 0) {
+        try {
+          const { data: p } = await supabase
+            .from("profiles")
+            .select("points")
+            .eq("user_id", user.id)
+            .maybeSingle();
+          if (p) {
+            await supabase
+              .from("profiles")
+              .update({ points: (p.points ?? 0) + bonusXp })
+              .eq("user_id", user.id);
+          }
+        } catch {/* no-op */}
       }
 
       // 5. Refresh profile to pick up trigger-updated points/streak/level
@@ -240,6 +279,15 @@ export function useGameSession() {
         xpAwarded,
         capNotice,
         normalizedScore: score,
+        petBonus:
+          perks.hasPet && (bonusGems > 0 || bonusXp > 0)
+            ? {
+                petName: perks.petName,
+                bonusGems: Math.min(bonusGems, allowedGems),
+                bonusXp,
+                labels: perks.labels,
+              }
+            : null,
       };
     },
     [user?.id, queryClient, refreshProfile],

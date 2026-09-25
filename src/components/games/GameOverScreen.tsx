@@ -277,6 +277,7 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
   const [petSpecies, setPetSpecies] = useState<string | undefined>(undefined);
   const [seizedPet, setSeizedPet] = useState<{ name: string; emoji: string; serviceRemaining: number; serviceTotal: number } | null>(null);
   const [showHomecoming, setShowHomecoming] = useState(false);
+  const [petBonus, setPetBonus] = useState<{ petName: string; bonusGems: number; bonusXp: number; labels: string[] } | null>(null);
   // Track fullscreen state so we can emphasize the challenge CTA
   const [isFullscreen, setIsFullscreen] = useState(false);
   useEffect(() => {
@@ -292,7 +293,8 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
 
     const run = async () => {
       // 1. Save game session first
-      await saveSession({ gameId, score, isWin, durationSeconds });
+      const result = await saveSession({ gameId, score, isWin, durationSeconds });
+      if (result?.petBonus) setPetBonus(result.petBonus);
 
       if (!user?.id) return;
 
@@ -485,6 +487,25 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
             </motion.p>
 
             <PetGameReaction celebrate={isWin || (personalBest !== null && score > personalBest)} />
+
+            {petBonus && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.3 }}
+                className="mx-auto w-fit rounded-lg border border-neon-green/40 bg-neon-green/10 px-3 py-1.5"
+              >
+                <p className="font-display text-[10px] tracking-[0.15em] text-neon-green">
+                  🐾 {petBonus.petName.toUpperCase()} BONUS
+                </p>
+                <p className="text-[11px] text-foreground/80">
+                  {[
+                    petBonus.bonusGems > 0 ? `+${petBonus.bonusGems} 💎` : null,
+                    petBonus.bonusXp > 0 ? `+${petBonus.bonusXp} XP` : null,
+                  ].filter(Boolean).join("  ·  ")}
+                </p>
+              </motion.div>
+            )}
 
 
             <motion.p
