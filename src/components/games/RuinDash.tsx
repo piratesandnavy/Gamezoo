@@ -143,7 +143,11 @@ export default function RuinDash({ onGameOver }: GameComponentProps) {
       // player
       const playerProj = project(st.lane, 40);
       const py = playerProj.y + st.playerY * 2;
-      ctx.font = "28px sans-serif"; ctx.fillText("🏃", playerProj.x - 14, py);
+      if (petFramesRef.current) {
+        drawPet(ctx, petFramesRef.current, st.timer, playerProj.x, py - 16, 40, { speed: st.jumping ? 20 : 6 });
+      } else {
+        ctx.font = "28px sans-serif"; ctx.fillText("🏃", playerProj.x - 14, py);
+      }
 
       // HUD
       ctx.fillStyle = "#fff"; ctx.font = "bold 14px monospace";

@@ -86,6 +86,9 @@ export default function FlapDash({ onGameOver }: GameComponentProps) {
         ctx.fillStyle = "#2e7d32"; ctx.fillRect(p.x - 3, p.gapY + p.gapH, 46, 15);
       });
 
+      if (petFramesRef.current) {
+        drawPet(ctx, petFramesRef.current, st.timer, st.birdX, st.birdY, 36, { rotate: st.birdAngle, speed: st.vy < 0 ? 3 : 10 });
+      } else {
       ctx.save(); ctx.translate(st.birdX, st.birdY); ctx.rotate(st.birdAngle);
       ctx.fillStyle = "#ffd600"; ctx.beginPath(); ctx.ellipse(0, 0, 14, 11, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(6, -3, 5, 0, Math.PI * 2); ctx.fill();
@@ -95,6 +98,7 @@ export default function FlapDash({ onGameOver }: GameComponentProps) {
       const wingY = Math.sin(st.timer * 0.3) * 3;
       ctx.beginPath(); ctx.ellipse(-5, 4 + wingY, 8, 5, -0.3, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
+      }
 
       // score + difficulty label
       ctx.fillStyle = "#fff"; ctx.font = "bold 28px monospace";

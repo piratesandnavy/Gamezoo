@@ -483,6 +483,9 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
               {isWin ? "YOU WIN" : "GAME OVER"}
             </motion.p>
 
+            <PetGameReaction celebrate={isWin || (personalBest !== null && score > personalBest)} />
+
+
             <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
