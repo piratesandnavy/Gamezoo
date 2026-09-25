@@ -1,4 +1,5 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { playSelect } from '@/lib/game-sounds';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Swords, Play, Sparkles, Check } from 'lucide-react';
@@ -69,9 +70,21 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
     setTimeout(() => setToken(null), 1000);
   }, []);
 
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const [collapsed, setCollapsed] = useState(false);
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setCollapsed(!e.isIntersecting && e.boundingClientRect.top < 0));
+    io.observe(el);
+    return () => io.disconnect();
+  }, [pet?.id, loading]);
+
   const care = useCallback(
     async (stat: 'nourishment' | 'happiness' | 'rest' | 'cleanliness', label: string) => {
       showToken(label);
+      try { playSelect(); } catch { /* audio optional */ }
+      try { navigator.vibrate?.(15); } catch { /* haptics optional */ }
       await interactStat(stat);
     },
     [interactStat, showToken],
@@ -129,117 +142,133 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
   }
 
   const species = getSpeciesConfig(pet.species);
+  const energy = Math.round((pet.nourishmentValue + pet.restValue) / 2);
+  const stageLabel = STAGE_LABEL[pet.stage] ?? pet.stage;
+  const statsProp = {
+    nourishment: pet.nourishmentValue,
+    happiness: pet.happinessValue,
+    cleanliness: pet.cleanlinessValue,
+    rest: pet.restValue,
+  };
+  const playBounty = () => bounty && !bounty.done && navigate(`/game/${bounty.gameId}`);
+  const quickCare = [
+    { key: 'nourishment' as const, emoji: '🍎', label: 'Feed', token: '+20 🍎' },
+    { key: 'happiness' as const, emoji: '🐾', label: 'Pet', token: '+15 ❤️' },
+  ];
+  const craving = bounty ? (bounty.done ? 'That hit the spot. Same time tomorrow!' : bounty.line) : null;
 
   return (
     <>
       <div
-        className="relative mx-auto w-full max-w-3xl overflow-hidden rounded-2xl border border-primary/30 bg-card/60 backdrop-blur-md"
+        ref={stageRef}
+        className="relative mx-auto w-full max-w-5xl overflow-hidden rounded-2xl border border-primary/30 bg-card/60 backdrop-blur-md"
         style={{ boxShadow: vis ? vis.auraGlow : '0 0 30px hsl(var(--primary)/0.15)' }}
       >
-        {/* Scanline wash */}
         <div
           className="pointer-events-none absolute inset-0 opacity-[0.06]"
           style={{ backgroundImage: 'repeating-linear-gradient(0deg, hsl(var(--foreground)) 0px, hsl(var(--foreground)) 1px, transparent 1px, transparent 4px)' }}
         />
 
-        <div className="relative flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-5">
-          {/* Showcase pod */}
-          <div className="flex shrink-0 justify-center sm:w-[170px]">
-            <PetShowcasePod
-              species={pet.species}
-              rarity={pet.rarity}
-              mood={pet.dominantMood}
-              size={112}
-              floatToken={token}
-              stats={{
-                nourishment: pet.nourishmentValue,
-                happiness: pet.happinessValue,
-                cleanliness: pet.cleanlinessValue,
-                rest: pet.restValue,
-              }}
-            />
+        {/* MOBILE — compact horizontal card */}
+        <div className="relative flex items-center gap-2 p-2.5 md:hidden">
+          <div className="shrink-0">
+            <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={64} floatToken={token} stats={statsProp} />
           </div>
-
-          {/* Dossier */}
-          <div className="min-w-0 flex-1 space-y-2.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <Link to="/profile" className="font-display text-sm tracking-wide text-foreground hover:text-primary">
-                {species.emoji} {petName}
-              </Link>
-              <span className="rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 font-display text-[9px] tracking-widest text-primary">
-                {STAGE_LABEL[pet.stage] ?? pet.stage}
-              </span>
-              <span className="rounded-full border border-accent/30 bg-accent/10 px-2 py-0.5 font-display text-[9px] uppercase tracking-widest text-accent">
-                {pet.rarity}
-              </span>
-              {vis && (
-                <span className="font-display text-[9px] tracking-widest text-muted-foreground">
-                  MOOD: {vis.label} · {expression?.label}
-                </span>
-              )}
-            </div>
-
-            <div className="space-y-1.5">
-              <StatBar label="ENERGY" value={pet.nourishmentValue} tone="hsl(var(--neon-green, 145 90% 50%))" />
-              <StatBar label="HAPPINESS" value={pet.happinessValue} tone="hsl(var(--secondary))" />
-            </div>
-
-            {/* Craving bubble */}
-            {bounty && (
-              <div className="rounded-xl border border-border/40 bg-muted/30 px-3 py-2">
-                <p className="text-xs text-foreground">
-                  <span className="mr-1">💬</span>
-                  {bounty.done ? `That hit the spot. Same time tomorrow!` : bounty.line}
-                </p>
-                {!bounty.done && (
-                  <p className="mt-0.5 font-display text-[9px] tracking-widest text-neon-yellow">
-                    REWARD +{BOUNTY_XP} XP · +15 💎
-                  </p>
-                )}
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <div className="flex items-center gap-1.5">
+              <Link to="/profile" className="truncate font-display text-xs text-foreground">{petName}</Link>
+              <span className="shrink-0 font-display text-[9px] tracking-widest text-primary">{stageLabel}</span>
+              <div className="ml-auto flex shrink-0 gap-1">
+                {quickCare.map((a) => (
+                  <button key={a.key} aria-label={a.label} onClick={() => care(a.key, a.token)}
+                    className="flex h-11 w-11 items-center justify-center rounded-lg border border-border/50 bg-muted/40 text-base active:scale-95">
+                    {a.emoji}
+                  </button>
+                ))}
               </div>
-            )}
+            </div>
+            {craving && <p className="truncate text-[11px] text-muted-foreground">💬 {craving}</p>}
+            <div className="flex gap-1.5">
+              {bounty && (
+                <Button onClick={playBounty} disabled={bounty.done} className="h-11 flex-1 font-display text-[10px] tracking-widest">
+                  {bounty.done ? <Check className="mr-1 h-3.5 w-3.5" /> : <Play className="mr-1 h-3.5 w-3.5" />}
+                  {bounty.done ? 'DONE' : 'PLAY NOW'}
+                </Button>
+              )}
+              <Button variant="outline" onClick={() => setDuelOpen(true)}
+                className="h-11 flex-1 border-secondary/40 font-display text-[10px] tracking-widest text-secondary">
+                <Swords className="mr-1 h-3.5 w-3.5" /> DUEL
+              </Button>
+            </div>
+          </div>
+        </div>
 
-            {/* Care micro-actions */}
-            <div className="flex flex-wrap gap-1.5">
-              {[
-                { key: 'nourishment' as const, emoji: '🍎', label: 'Feed', token: '+40 🍎' },
-                { key: 'happiness' as const, emoji: '🐾', label: 'Pet', token: '+45 ❤️' },
-                { key: 'cleanliness' as const, emoji: '🫧', label: 'Wash', token: '+35 ✨' },
-                { key: 'rest' as const, emoji: '💤', label: 'Rest', token: '+50 💤' },
-              ].map((a) => (
-                <button
-                  key={a.key}
-                  onClick={() => care(a.key, a.token)}
-                  className="min-h-[38px] rounded-lg border border-border/50 bg-muted/40 px-3 text-xs text-foreground transition-colors hover:border-primary/50 hover:bg-muted/70"
-                >
+        {/* DESKTOP — 2-column banner */}
+        <div className="relative hidden min-h-[220px] items-center gap-6 p-4 md:flex">
+          <div className="flex w-[190px] shrink-0 flex-col items-center gap-2">
+            <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={112} floatToken={token} stats={statsProp} />
+            <div className="flex gap-1.5">
+              {quickCare.map((a) => (
+                <button key={a.key} onClick={() => care(a.key, a.token)}
+                  className="min-h-[44px] rounded-lg border border-border/50 bg-muted/40 px-3 text-xs text-foreground transition-colors hover:border-primary/50 hover:bg-muted/70 active:scale-95">
                   <span className="mr-1">{a.emoji}</span>{a.label}
                 </button>
               ))}
             </div>
+          </div>
 
-            {/* Primary actions */}
-            <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="min-w-0 flex-1 space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <Link to="/profile" className="font-display text-base tracking-wide text-foreground hover:text-primary">
+                {species.emoji} {petName}
+              </Link>
+              <span className="rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 font-display text-[9px] tracking-widest text-primary">{stageLabel}</span>
+              <span className="rounded-full border border-accent/30 bg-accent/10 px-2 py-0.5 font-display text-[9px] uppercase tracking-widest text-accent">★ {pet.rarity}</span>
+              {vis && <span className="font-display text-[9px] tracking-widest text-muted-foreground">{vis.label} · {expression?.label}</span>}
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <StatBar label="⚡ ENERGY" value={energy} tone="hsl(var(--neon-green, 145 90% 50%))" />
+              <StatBar label="❤️ HAPPY" value={pet.happinessValue} tone="hsl(var(--secondary))" />
+            </div>
+
+            {craving && (
+              <div className="rounded-xl border border-border/40 bg-muted/30 px-3 py-2">
+                <p className="text-sm text-foreground">💬 {craving}</p>
+              </div>
+            )}
+
+            <div className="flex gap-2">
               {bounty && (
-                <Button
-                  onClick={() => navigate(`/game/${bounty.gameId}`)}
-                  disabled={bounty.done}
-                  className="h-10 flex-1 font-display text-[10px] tracking-widest disabled:opacity-50"
-                >
+                <Button onClick={playBounty} disabled={bounty.done} className="h-11 flex-1 font-display text-[10px] tracking-widest disabled:opacity-50">
                   {bounty.done ? <Check className="mr-1 h-3.5 w-3.5" /> : <Play className="mr-1 h-3.5 w-3.5" />}
-                  {bounty.done ? 'CRAVING SATISFIED' : `PLAY ${bounty.gameTitle.toUpperCase()}`}
+                  {bounty.done ? 'CRAVING SATISFIED' : `PLAY BOUNTY (+${BOUNTY_XP} XP)`}
                 </Button>
               )}
-              <Button
-                variant="outline"
-                onClick={() => setDuelOpen(true)}
-                className="h-10 flex-1 border-secondary/40 font-display text-[10px] tracking-widest text-secondary hover:bg-secondary/10"
-              >
-                <Swords className="mr-1 h-3.5 w-3.5" /> DUEL A FRIEND
+              <Button variant="outline" onClick={() => setDuelOpen(true)}
+                className="h-11 flex-1 border-secondary/40 font-display text-[10px] tracking-widest text-secondary hover:bg-secondary/10">
+                <Swords className="mr-1 h-3.5 w-3.5" /> DUEL FRIEND WITH PET
               </Button>
             </div>
           </div>
         </div>
       </div>
+
+      {/* Sticky mini chip once the stage scrolls away */}
+      {collapsed && (
+        <motion.button
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          onClick={() => (bounty && !bounty.done ? playBounty() : stageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }))}
+          className="fixed left-1/2 top-16 z-40 flex -translate-x-1/2 items-center gap-2 rounded-full border border-primary/40 bg-card/90 px-3 py-1.5 backdrop-blur-md"
+          style={{ boxShadow: '0 0 16px hsl(var(--primary)/0.3)' }}
+        >
+          <span className="text-sm">{species.emoji}</span>
+          <span className="font-display text-[10px] tracking-widest text-foreground">{petName}</span>
+          <span className="font-display text-[9px] text-muted-foreground">⚡{energy}% ❤️{Math.round(pet.happinessValue)}%</span>
+          {bounty && !bounty.done && <span className="font-display text-[9px] tracking-widest text-primary">▶ PLAY</span>}
+        </motion.button>
+      )}
 
       <PetDuelModal
         open={duelOpen}
