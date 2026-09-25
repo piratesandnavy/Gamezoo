@@ -1,3 +1,4 @@
+import { stageDecayFactor } from '@/lib/pet-stage-perks';
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth-context';
@@ -96,14 +97,14 @@ function isNightWindow(): boolean {
   return h >= 22 || h < 6;
 }
 
-function calculateRestStat(storedValue: number, updatedAt: string): number {
+function calculateRestStat(storedValue: number, updatedAt: string, factor = 1): number {
   const now = new Date();
   const h = now.getHours();
   if (h >= 6 && h < 22) {
     return Math.min(100, storedValue);
   }
   const elapsed = (Date.now() - new Date(updatedAt).getTime()) / (1000 * 60 * 60);
-  return Math.max(0, storedValue - elapsed * (100 / 8));
+  return Math.max(0, storedValue - elapsed * (100 / 8) * factor);
 }
 
 function getNeglectTier(stats: { nourishment: number; happiness: number; cleanliness: number; rest: number }, strikes: number): NeglectTier {
@@ -232,21 +233,22 @@ export function useHomePet() {
         const nourishment = calculateDecayedStat(
           Number(data.nourishment_value ?? 100),
           data.nourishment_updated_at ?? new Date().toISOString(),
-          DEPLETION_RATES.nourishment,
+          DEPLETION_RATES.nourishment * stageDecayFactor(data.stage),
         );
         const happiness = calculateDecayedStat(
           Number(data.happiness_value ?? 100),
           data.happiness_updated_at ?? new Date().toISOString(),
-          DEPLETION_RATES.happiness,
+          DEPLETION_RATES.happiness * stageDecayFactor(data.stage),
         );
         const cleanliness = calculateDecayedStat(
           Number(data.cleanliness_value ?? 100),
           data.cleanliness_updated_at ?? new Date().toISOString(),
-          DEPLETION_RATES.cleanliness,
+          DEPLETION_RATES.cleanliness * stageDecayFactor(data.stage),
         );
         const rest = calculateRestStat(
           Number(data.rest_value ?? 100),
           data.rest_updated_at ?? new Date().toISOString(),
+          stageDecayFactor(data.stage),
         );
 
         // Check neglect
@@ -632,10 +634,10 @@ export function useHomePet() {
         if (!prev) return prev;
         const updated = {
           ...prev,
-          nourishmentValue: calculateDecayedStat(prev.nourishmentValue, prev.nourishmentUpdatedAt, DEPLETION_RATES.nourishment),
-          happinessValue: calculateDecayedStat(prev.happinessValue, prev.happinessUpdatedAt, DEPLETION_RATES.happiness),
-          cleanlinessValue: calculateDecayedStat(prev.cleanlinessValue, prev.cleanlinessUpdatedAt, DEPLETION_RATES.cleanliness),
-          restValue: calculateRestStat(prev.restValue, prev.restUpdatedAt),
+          nourishmentValue: calculateDecayedStat(prev.nourishmentValue, prev.nourishmentUpdatedAt, DEPLETION_RATES.nourishment * stageDecayFactor(prev.stage)),
+          happinessValue: calculateDecayedStat(prev.happinessValue, prev.happinessUpdatedAt, DEPLETION_RATES.happiness * stageDecayFactor(prev.stage)),
+          cleanlinessValue: calculateDecayedStat(prev.cleanlinessValue, prev.cleanlinessUpdatedAt, DEPLETION_RATES.cleanliness * stageDecayFactor(prev.stage)),
+          restValue: calculateRestStat(prev.restValue, prev.restUpdatedAt, stageDecayFactor(prev.stage)),
         };
         // Update neglect tier on decay
         const tier = getNeglectTier({
