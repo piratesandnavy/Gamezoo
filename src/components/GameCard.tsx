@@ -21,7 +21,7 @@ const tierBadge: Record<string, { label: string; cls: string }> = {
   ultra: { label: "ULTRA", cls: "bg-accent/20 text-accent" },
 };
 
-export default function GameCard({ game, index, showRank = false, isHidden = false }: { game: Game; index: number; showRank?: boolean; isHidden?: boolean }) {
+export default function GameCard({ game, index, showRank = false, isHidden = false, craved = false }: { game: Game; index: number; showRank?: boolean; isHidden?: boolean; craved?: boolean }) {
   const { user, isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const { data: liveStats } = useGameLiveStats();
@@ -86,6 +86,17 @@ export default function GameCard({ game, index, showRank = false, isHidden = fal
         <div className="absolute top-2 left-2 z-10 rounded-full bg-neon-yellow/20 backdrop-blur px-2 py-0.5 text-[9px] font-display tracking-widest text-neon-yellow flex items-center gap-1">
           <CircleDot className="h-2.5 w-2.5" /> TESLA
         </div>
+      )}
+
+      {/* Pet craving badge */}
+      {craved && (
+        <motion.div
+          animate={{ opacity: [0.75, 1, 0.75], scale: [1, 1.04, 1] }}
+          transition={{ duration: 1.8, repeat: Infinity }}
+          className="absolute bottom-2 right-2 z-10 rounded-full bg-primary/20 backdrop-blur px-2 py-0.5 text-[9px] font-display tracking-widest text-primary border border-primary/40"
+        >
+          PET CRAVES THIS 🔥
+        </motion.div>
       )}
 
       {/* Emoji hero */}
