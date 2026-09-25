@@ -665,14 +665,19 @@ export default function Profile() {
                         if (pixelSprite) {
                           const config = RARITY_CONFIG[pixelSprite.rarity];
                           return (
-                            <div
+                            <button
                               key={c.id}
-                              className="rounded-xl p-3 text-center space-y-1 border overflow-hidden"
+                              type="button"
+                              onClick={() => {
+                                window.dispatchEvent(new CustomEvent("gamezoo:open-awaken", { detail: { collectibleId: c.id } }));
+                              }}
+                              className="w-full rounded-xl p-3 text-center space-y-1 border overflow-hidden transition-transform hover:scale-[1.03]"
                               style={{
                                 background: `linear-gradient(145deg, ${config.bgFrom}, ${config.bgTo})`,
                                 borderColor: config.borderColor,
                                 boxShadow: `0 0 12px ${config.glowColor}`
                               }}>
+                              
                               
                               <div className="flex justify-center">
                                 <PixelAnimal sprite={pixelSprite} scale={2.5} />
