@@ -11,6 +11,9 @@ import { MOOD_VISUALS, type MoodKey } from './mood-config';
 import { getExpression } from './pet-expression';
 import { getPetBounty, BOUNTY_EVENT, BOUNTY_XP, type PetBounty } from '@/lib/pet-bounties';
 import { getSpeciesConfig } from './species-config';
+import EvolutionCelebration from './EvolutionCelebration';
+import { fireConfetti } from '@/lib/confetti';
+import { FIRST_GAME_KEY } from '@/components/onboarding/FirstGameBanner';
 
 const STAGE_LABEL: Record<string, string> = {
   dormant: 'Dormant',
@@ -18,6 +21,7 @@ const STAGE_LABEL: Record<string, string> = {
   playful: 'Playful',
   bonded: 'Bonded',
 };
+const STAGE_ORDER = ['dormant', 'awake', 'playful', 'bonded'];
 
 interface StatBarProps { label: string; value: number; tone: string }
 function StatBar({ label, value, tone }: StatBarProps) {
@@ -80,6 +84,32 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
     return () => io.disconnect();
   }, [pet?.id, loading]);
 
+  // Lobby return celebration after a satisfied craving
+  useEffect(() => {
+    if (!pet) return;
+    if (localStorage.getItem('gz_bounty_lobby_celebrate') !== '1') return;
+    localStorage.removeItem('gz_bounty_lobby_celebrate');
+    const t = setTimeout(() => {
+      fireConfetti(stageRef.current ?? undefined);
+      setToken({ id: Date.now(), label: `+${BOUNTY_XP} XP ✨` });
+      setTimeout(() => setToken(null), 1400);
+    }, 400);
+    return () => clearTimeout(t);
+  }, [pet?.id]);
+
+  // Stage promotion detection
+  const [evo, setEvo] = useState<{ from: string; to: string } | null>(null);
+  useEffect(() => {
+    if (!pet?.id || !pet.stage) return;
+    const key = `gz_pet_stage_${pet.id}`;
+    const prev = localStorage.getItem(key);
+    localStorage.setItem(key, pet.stage);
+    if (prev && prev !== pet.stage && STAGE_ORDER.indexOf(pet.stage) > STAGE_ORDER.indexOf(prev)) {
+      setEvo({ from: STAGE_LABEL[prev] ?? prev, to: STAGE_LABEL[pet.stage] ?? pet.stage });
+      try { fireConfetti(); } catch { /* visual */ }
+    }
+  }, [pet?.id, pet?.stage]);
+
   const care = useCallback(
     async (stat: 'nourishment' | 'happiness' | 'rest' | 'cleanliness', label: string) => {
       showToken(label);
@@ -116,6 +146,8 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
     return (
       <Link
         to={isAuthenticated ? '/profile' : '/game/flap-dash'}
+        onClick={() => { if (!isAuthenticated) sessionStorage.setItem(FIRST_GAME_KEY, '1'); }}
+
         className="relative mx-auto block w-full max-w-5xl overflow-hidden rounded-2xl border border-primary/30 bg-card/60 p-4 backdrop-blur-md transition-colors hover:border-primary/60"
       >
         <div className="flex items-center gap-4">
@@ -266,6 +298,17 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
           {bounty && !bounty.done && <span className="font-display text-[9px] tracking-widest text-primary">▶ PLAY</span>}
         </motion.button>
       )}
+
+      <EvolutionCelebration
+        open={!!evo}
+        onClose={() => setEvo(null)}
+        petName={petName}
+        species={pet.species}
+        rarity={pet.rarity}
+        mood={pet.dominantMood ?? null}
+        from={evo?.from ?? ''}
+        to={evo?.to ?? ''}
+      />
 
       <PetDuelModal
         open={duelOpen}
