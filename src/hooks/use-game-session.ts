@@ -279,6 +279,15 @@ export function useGameSession() {
         xpAwarded,
         capNotice,
         normalizedScore: score,
+        petBonus:
+          perks.hasPet && (bonusGems > 0 || bonusXp > 0)
+            ? {
+                petName: perks.petName,
+                bonusGems: Math.min(bonusGems, allowedGems),
+                bonusXp,
+                labels: perks.labels,
+              }
+            : null,
       };
     },
     [user?.id, queryClient, refreshProfile],
