@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import PetShowcasePod from './PetShowcasePod';
 import { LIVE_SCORE_EVENT } from '@/lib/live-score';
 
-export interface SpectatorPet { name: string; species: string; rarity: string; level?: number; mood?: string | null }
+export interface SpectatorPet { name: string; species: string; rarity: string; level?: number; mood?: string | null; look?: Record<string, string> }
 
 const TAUNTS = [
   'My human is watching… 👀',
@@ -93,6 +93,7 @@ export default function PetSpectator() {
         rarity={pet.rarity}
         mood={pet.mood ?? null}
         size={48}
+        look={pet.look}
         stats={{ nourishment: 90, happiness: 90, cleanliness: 90, rest: 90 }}
       />
     </motion.div>
