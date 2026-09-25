@@ -71,8 +71,20 @@ Deno.serve(async (req) => {
       .eq("user_id", challenge.challenger_id)
       .eq("is_active", true)
       .maybeSingle();
+    let wearing = "";
+    if (pet) {
+      const { data: cosmetics } = await supabase
+        .from("user_active_cosmetics")
+        .select("slot, gem_store_items(name)")
+        .eq("user_id", challenge.challenger_id)
+        .in("slot", ["pet_head", "pet_face"]);
+      const names = (cosmetics ?? [])
+        .map((c: any) => c.gem_store_items?.name)
+        .filter(Boolean);
+      if (names.length) wearing = ` wearing a ${names.join(" and ")}`;
+    }
     const petLine = pet
-      ? `- A cute 32x32 pixel-art ${pet.species} companion (named "${pet.name || pet.species}", ${pet.rarity} rarity, level ${pet.bond_level ?? 1}) standing on a glowing neon cyan pedestal beside the score, with a speech bubble saying "My human is unbeatable. Try us."`
+      ? `- A cute 32x32 pixel-art ${pet.species} companion${wearing} (named "${pet.name || pet.species}", ${pet.rarity} rarity, level ${pet.bond_level ?? 1}) standing on a glowing neon cyan pedestal beside the score, with a speech bubble saying "My human is unbeatable. Try us."`
       : "";
     const prompt = `Create a gaming challenge scorecard image, 1200x630 pixels, dark gaming aesthetic with neon accents. 
     Show prominently:
