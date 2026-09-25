@@ -115,7 +115,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
   if (!pet) {
     return (
       <Link
-        to={isAuthenticated ? '/profile' : '/login'}
+        to={isAuthenticated ? '/profile' : '/game/flap-dash'}
         className="relative mx-auto block w-full max-w-5xl overflow-hidden rounded-2xl border border-primary/30 bg-card/60 p-4 backdrop-blur-md transition-colors hover:border-primary/60"
       >
         <div className="flex items-center gap-4">
