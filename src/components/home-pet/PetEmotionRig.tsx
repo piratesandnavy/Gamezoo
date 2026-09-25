@@ -12,7 +12,7 @@ interface PetEmotionRigProps {
 
 interface Bounds { minX: number; maxX: number; minY: number; maxY: number }
 
-function spriteBounds(sprite: PixelAnimalSprite | null): Bounds {
+export function spriteBounds(sprite: PixelAnimalSprite | null): Bounds {
   if (!sprite) return { minX: 6, maxX: 26, minY: 4, maxY: 28 };
   let minX = 32, maxX = 0, minY = 32, maxY = 0;
   sprite.pixels.forEach((row, y) => {

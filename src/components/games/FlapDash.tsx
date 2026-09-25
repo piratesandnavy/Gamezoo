@@ -1,3 +1,4 @@
+import { emitLiveScore } from '@/lib/live-score';
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
@@ -68,7 +69,7 @@ export default function FlapDash({ onGameOver }: GameComponentProps) {
             if (!st.over) { st.over = true; playGameOver(); setGameOver(true); if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); } }
           }
         }
-        if (!p.passed && p.x + 40 < st.birdX) { p.passed = true; st.score++; playScore(); setScore(st.score); }
+        if (!p.passed && p.x + 40 < st.birdX) { p.passed = true; st.score++; playScore(); setScore(st.score); emitLiveScore(st.score); }
       });
 
       if (st.birdY > H - 20 || st.birdY < 10) {

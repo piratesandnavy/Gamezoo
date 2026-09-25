@@ -1,3 +1,4 @@
+import { emitLiveScore } from '@/lib/live-score';
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
@@ -89,12 +90,12 @@ export default function RuinDash({ onGameOver }: GameComponentProps) {
       });
       st.coins.forEach(co => {
         if (!co.collected && co.z > 20 && co.z < 60 && co.lane === st.lane && st.playerY < 5) {
-          co.collected = true; st.score += 25; playScore(); setScore(st.score);
+          co.collected = true; st.score += 25; playScore(); setScore(st.score); emitLiveScore(st.score);
         }
       });
 
       st.speed = 4 + st.distance * 0.005;
-      if (st.timer % 15 === 0) { st.score++; setScore(st.score); }
+      if (st.timer % 15 === 0) { st.score++; setScore(st.score); emitLiveScore(st.score); }
 
       // draw - perspective
       const grad = ctx.createLinearGradient(0, 0, 0, H);
