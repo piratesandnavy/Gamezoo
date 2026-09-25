@@ -691,7 +691,10 @@ export default function Profile() {
                                 
                                 {config.label}
                               </p>
-                            </div>);
+                              <p className="text-[9px] font-display tracking-widest uppercase text-primary">
+                                Tap to awaken
+                              </p>
+                            </button>);
 
                         }
 
