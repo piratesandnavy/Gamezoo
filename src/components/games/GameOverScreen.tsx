@@ -292,7 +292,8 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
 
     const run = async () => {
       // 1. Save game session first
-      await saveSession({ gameId, score, isWin, durationSeconds });
+      const result = await saveSession({ gameId, score, isWin, durationSeconds });
+      if (result?.petBonus) setPetBonus(result.petBonus);
 
       if (!user?.id) return;
 
