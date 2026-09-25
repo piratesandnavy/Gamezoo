@@ -6,7 +6,7 @@ import CyberPedestal from './CyberPedestal';
 import PetEmotionRig from './PetEmotionRig';
 import { getExpression, type ExpressionInput } from './pet-expression';
 import { MOOD_VISUALS, type MoodKey } from './mood-config';
-import { playSelect } from '@/lib/game-sounds';
+import { playPetChirp } from '@/lib/game-sounds';
 import PetCosmeticLayer from './PetCosmeticLayer';
 import type { PetLook } from './pet-cosmetics';
 
@@ -40,7 +40,7 @@ export default function PetShowcasePod({
   const rendered = 32 * scale;
 
   const poke = useCallback(() => {
-    playSelect();
+    playPetChirp();
     navigator.vibrate?.(20);
     setHopping(true);
     clearTimeout(hopTimer.current);

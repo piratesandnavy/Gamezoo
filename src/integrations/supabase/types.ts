@@ -505,6 +505,7 @@ export type Database = {
           dominant_mood: string | null
           donated_at: string | null
           emoji: string
+          exhibit_since: string | null
           feed_lifetime: number | null
           feed_today: number | null
           games_played_count: number
@@ -562,6 +563,7 @@ export type Database = {
           dominant_mood?: string | null
           donated_at?: string | null
           emoji: string
+          exhibit_since?: string | null
           feed_lifetime?: number | null
           feed_today?: number | null
           games_played_count?: number
@@ -619,6 +621,7 @@ export type Database = {
           dominant_mood?: string | null
           donated_at?: string | null
           emoji?: string
+          exhibit_since?: string | null
           feed_lifetime?: number | null
           feed_today?: number | null
           games_played_count?: number
@@ -1059,6 +1062,10 @@ export type Database = {
         Returns: Json
       }
       cancel_challenge: { Args: { challenge_id: string }; Returns: undefined }
+      collect_pet_exhibit: {
+        Args: { _end?: boolean; _pet_id: string }
+        Returns: Json
+      }
       conjure_card_for_ultra: { Args: { _user_id: string }; Returns: Json }
       get_admin_metrics: { Args: { days?: number }; Returns: Json }
       get_admin_pending_counts: { Args: never; Returns: Json }
@@ -1083,6 +1090,7 @@ export type Database = {
         Returns: boolean
       }
       resolve_challenge: { Args: { challenge_id: string }; Returns: undefined }
+      start_pet_exhibit: { Args: { _pet_id: string }; Returns: string }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"

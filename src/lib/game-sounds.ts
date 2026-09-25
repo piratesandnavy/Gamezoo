@@ -501,3 +501,43 @@ export function playPetRest() {
   osc("sine", 262, 0.06, 2.5, t);
   osc("sine", 524, 0.02, 2.0, t + 0.1);
 }
+
+// ═══════════════════════════════════════════════════════════════
+//  PET SOUNDS
+// ═══════════════════════════════════════════════════════════════
+
+/** Cute two-blip chirp — pet poked */
+export function playPetChirp() {
+  if (_muted) return;
+  const t = ctx().currentTime;
+  osc("triangle", 900, 0.09, 0.07, t, 1500, 0.06);
+  osc("triangle", 1100, 0.08, 0.08, t + 0.09, 1800, 0.07);
+}
+
+/** Low rumbling purr — pet petted */
+export function playPetPurr() {
+  if (_muted) return;
+  const t = ctx().currentTime;
+  for (let i = 0; i < 6; i++) osc("sawtooth", 70 + (i % 2) * 8, 0.05, 0.09, t + i * 0.08);
+}
+
+/** Crunchy munch ×3 — pet fed */
+export function playPetMunch() {
+  if (_muted) return;
+  const t = ctx().currentTime;
+  for (let i = 0; i < 3; i++) osc("square", 220 - i * 20, 0.06, 0.05, t + i * 0.13, 120, 0.04);
+}
+
+/** Soft splash — pet washed */
+export function playPetSplash() {
+  if (_muted) return;
+  const t = ctx().currentTime;
+  osc("sine", 1200, 0.07, 0.25, t, 300, 0.22);
+}
+
+/** Descending sleepy yawn — pet rests */
+export function playPetYawn() {
+  if (_muted) return;
+  const t = ctx().currentTime;
+  osc("sine", 500, 0.08, 0.5, t, 200, 0.45);
+}
