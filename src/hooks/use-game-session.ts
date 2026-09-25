@@ -39,6 +39,13 @@ export interface SaveSessionResult {
   capNotice: string | null;
   /** Per-game normalized score actually written to DB (drives the trigger). */
   normalizedScore: number;
+  /** Companion perk breakdown (bonus gems/XP from the home pet's care stats). */
+  petBonus?: {
+    petName: string;
+    bonusGems: number;
+    bonusXp: number;
+    labels: string[];
+  } | null;
 }
 
 /**
