@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { useActivePet, buildPetFrames, drawPet } from "@/lib/pet-sprite";
 import { playCoin, playGameOver, playHit, playJump, playScore } from "@/lib/game-sounds";
 
 const W = 350, H = 400;
@@ -11,6 +12,9 @@ interface Coin { lane: number; z: number; collected: boolean }
 
 export default function RuinDash({ onGameOver }: GameComponentProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const activePet = useActivePet();
+  const petFramesRef = useRef<HTMLCanvasElement[] | null>(null);
+  useEffect(() => { petFramesRef.current = buildPetFrames(activePet?.species); }, [activePet?.species]);
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started, setStarted] = useState(false);
@@ -143,7 +147,11 @@ export default function RuinDash({ onGameOver }: GameComponentProps) {
       // player
       const playerProj = project(st.lane, 40);
       const py = playerProj.y + st.playerY * 2;
-      ctx.font = "28px sans-serif"; ctx.fillText("🏃", playerProj.x - 14, py);
+      if (petFramesRef.current) {
+        drawPet(ctx, petFramesRef.current, st.timer, playerProj.x, py - 16, 40, { speed: st.jumping ? 20 : 6 });
+      } else {
+        ctx.font = "28px sans-serif"; ctx.fillText("🏃", playerProj.x - 14, py);
+      }
 
       // HUD
       ctx.fillStyle = "#fff"; ctx.font = "bold 14px monospace";
