@@ -95,7 +95,7 @@ export default function GameCard({ game, index, showRank = false, isHidden = fal
           transition={{ duration: 1.8, repeat: Infinity }}
           className="absolute bottom-2 right-2 z-10 rounded-full bg-primary/20 backdrop-blur px-2 py-0.5 text-[9px] font-display tracking-widest text-primary border border-primary/40"
         >
-          PET CRAVES THIS 🔥 +50 XP
+          PET CRAVES THIS 🔥 (+50 XP)
         </motion.div>
       )}
 

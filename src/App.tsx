@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import PetCelebration from "@/components/home-pet/PetCelebration";
+import FirstGameBanner from "@/components/onboarding/FirstGameBanner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/lib/auth-context";
@@ -68,6 +69,7 @@ function AppShell({ seasonBanner }: { seasonBanner: string | null }) {
       )}
       <Navbar />
       <QuestActiveBar />
+      <FirstGameBanner />
       <main className="flex-1">
         <Routes>
           <Route path="/" element={<Index />} />
