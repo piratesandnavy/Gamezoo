@@ -203,6 +203,9 @@ export function useGameSession() {
         raw_score: score,
         gems_awarded: allowedGems,
         cap_notice: capNotice ?? null,
+        pet_bonus_gems: bonusGems,
+        pet_bonus_xp: bonusXp,
+        pet_perks: perks.labels,
       };
 
       const { error } = await supabase.from("game_sessions").insert([
