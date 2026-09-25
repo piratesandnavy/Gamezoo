@@ -221,6 +221,12 @@ export function useGameSession() {
         if (derivedWin) emitQuestComplete("rung2_first_win", `+${allowedGems} 💎`);
       } catch {/* no-op */}
 
+      // 5c. Pay out the pet's daily craving if this was the craved game.
+      try {
+        const { completePetBountyIfMatch } = await import("@/lib/pet-bounties");
+        await completePetBountyIfMatch(gameId, user.id);
+      } catch {/* no-op */}
+
       // 6. Soft-invalidate queries
       queryClient.invalidateQueries({ queryKey: ["popular-games"] });
       queryClient.invalidateQueries({ queryKey: ["recently-played", user.id] });

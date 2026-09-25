@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Plus, Loader2, Sparkles, Diamond, AlertTriangle } from 'lucide-react';
 import PixelAnimal from '@/components/collectibles/PixelAnimal';
@@ -48,6 +48,13 @@ export default function HabitatCarousel({
   const [awakenOpen, setAwakenOpen] = useState(false);
   const [redeemPetId, setRedeemPetId] = useState<string | null>(null);
   const [bulkOpen, setBulkOpen] = useState(false);
+
+  // Collection cards elsewhere on the page can ask us to open the awaken flow
+  useEffect(() => {
+    const open = () => setAwakenOpen(true);
+    window.addEventListener('gamezoo:open-awaken', open);
+    return () => window.removeEventListener('gamezoo:open-awaken', open);
+  }, []);
 
   const awakenedIds = useMemo(
     () => new Set(pets.map(p => p.collectibleId).filter(Boolean) as string[]),
