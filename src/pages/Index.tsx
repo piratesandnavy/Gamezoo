@@ -4,14 +4,12 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Lightbulb, Mic, MicOff, Send } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getRecentGamesFromStorage } from "@/hooks/use-game-session";
-import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/lib/auth-context";
 import { GAMES, getCategory, type Game } from "@/lib/games-data";
 import GameCard from "@/components/GameCard";
 import SuggestGameForm from "@/components/SuggestGameForm";
 import BugReportForm from "@/components/BugReportForm";
-import DailyChallenge from "@/components/DailyChallenge";
-import QuestLog from "@/components/onboarding/QuestLog";
 import CategoryPills, { CATEGORY_ALL, loadStoredCategory, persistCategory } from "@/components/CategoryPills";
 import CompanionStage from "@/components/home-pet/CompanionStage";
 import { useTypewriterPhrases } from "@/hooks/use-typewriter";
@@ -644,7 +642,43 @@ function HeroAIBuilderSlide() {
   );
 }
 
-function HeroCarousel({ isAuthenticated }: { isAuthenticated: boolean }) {
+function HeroIntro({ isAuthenticated }: { isAuthenticated: boolean }) {
+  return (
+    <div className="text-center space-y-6 px-2">
+      <BannerPill />
+      <GlitchHero />
+      <HeroSubtitle />
+      {!isAuthenticated && (
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3, duration: 0.5 }}
+          className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full max-w-md mx-auto"
+        >
+          <Link to="/login?mode=signup" className="w-full sm:w-auto">
+            <Button
+              size="lg"
+              className="w-full font-display text-sm tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan"
+            >
+              <Gamepad2 className="mr-2 h-4 w-4" /> GET STARTED
+            </Button>
+          </Link>
+          <Link to="/subscribe" className="w-full sm:w-auto">
+            <Button
+              size="lg"
+              variant="outline"
+              className="w-full font-display text-sm tracking-wider border-secondary/40 text-secondary hover:bg-secondary/10"
+            >
+              VIEW PLANS
+            </Button>
+          </Link>
+        </motion.div>
+      )}
+    </div>
+  );
+}
+
+function HeroCarousel() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [activeSlide, setActiveSlide] = useState(0); // logical index 0..realCount-1
   const isAdjusting = useRef(false);
@@ -664,11 +698,9 @@ function HeroCarousel({ isAuthenticated }: { isAuthenticated: boolean }) {
     },
   });
 
-  // Logical slide list: hero, ...featured, ai-builder
+  // Logical slide list: ...featured, ai-builder
   const logicalSlides = useMemo(() => {
-    const list: Array<{ key: string; type: "hero" | "game" | "ai"; game?: typeof GAMES[number] }> = [
-      { key: "hero", type: "hero" },
-    ];
+    const list: Array<{ key: string; type: "game" | "ai"; game?: typeof GAMES[number] }> = [];
     (featuredGames ?? []).forEach((g) => list.push({ key: `game-${g.id}`, type: "game", game: g }));
     list.push({ key: "ai-builder", type: "ai" });
     return list;
@@ -743,41 +775,6 @@ function HeroCarousel({ isAuthenticated }: { isAuthenticated: boolean }) {
   }, [realCount]);
 
   const renderSlide = (slide: typeof logicalSlides[number], keySuffix: string) => {
-    if (slide.type === "hero") {
-      return (
-        <div key={`hero-${keySuffix}`} className="w-full shrink-0 snap-start text-center space-y-6 px-2">
-          <BannerPill />
-          <GlitchHero />
-          <HeroSubtitle />
-          {!isAuthenticated && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3, duration: 0.5 }}
-              className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full max-w-md mx-auto"
-            >
-              <Link to="/login?mode=signup" className="w-full sm:w-auto">
-                <Button
-                  size="lg"
-                  className="w-full font-display text-sm tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan"
-                >
-                  <Gamepad2 className="mr-2 h-4 w-4" /> GET STARTED
-                </Button>
-              </Link>
-              <Link to="/subscribe" className="w-full sm:w-auto">
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="w-full font-display text-sm tracking-wider border-secondary/40 text-secondary hover:bg-secondary/10"
-                >
-                  VIEW PLANS
-                </Button>
-              </Link>
-            </motion.div>
-          )}
-        </div>
-      );
-    }
     if (slide.type === "game" && slide.game) {
       const game = slide.game;
       return (
@@ -864,11 +861,6 @@ function HeroCarousel({ isAuthenticated }: { isAuthenticated: boolean }) {
 export default function Index() {
   const { isAuthenticated, user } = useAuth();
   const isMobile = useIsMobile();
-  const { scrollY } = useScroll();
-  const dailyY = useTransform(scrollY, [0, 150], [-20, 0]);
-  const dailyOpacity = useTransform(scrollY, [0, 120], [0.5, 1]);
-  const ctaY = useTransform(scrollY, [0, 200], [-20, 8]);
-  const ctaOpacity = useTransform(scrollY, [30, 150], [0.2, 1]);
   const [sortBy, setSortBy] = useState<SortOption>("popular");
   const [visibleCount, setVisibleCount] = useState(6);
   const [searchQuery, setSearchQuery] = useState("");
@@ -1114,8 +1106,8 @@ export default function Index() {
         </div>
 
         <div className="container relative">
-          {/* Manga-style horizontal carousel */}
-          <HeroCarousel isAuthenticated={isAuthenticated} />
+          {/* Hero identity — name + slogan only */}
+          <HeroIntro isAuthenticated={isAuthenticated} />
 
           {/* Top Companion Stage — your pet as the lobby hero */}
           {!searchQuery && (
@@ -1124,8 +1116,7 @@ export default function Index() {
             </div>
           )}
 
-
-          {/* Search bar below carousel */}
+          {/* Search bar */}
           <div className="max-w-md mx-auto w-full mt-6 relative z-10">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
@@ -1142,50 +1133,11 @@ export default function Index() {
             </div>
           </div>
 
-          {/* Daily challenge below search */}
+          {/* Featured games carousel below the search bar */}
           {!searchQuery && (
-            <motion.div
-              style={{ y: dailyY, opacity: dailyOpacity }}
-              className="max-w-md mx-auto w-full mt-4 relative z-10"
-            >
-              <DailyChallenge />
-            </motion.div>
-          )}
-
-          {/* Onboarding ladder — slim guest banner / authed compact log */}
-          {!searchQuery && (
-            <div className="max-w-md mx-auto w-full mt-4 relative z-10">
-              <QuestLog variant={isAuthenticated ? "full" : "slim"} />
+            <div className="mt-6 relative z-10">
+              <HeroCarousel />
             </div>
-          )}
-
-          {/* Build Your Own CTA */}
-          {!searchQuery && (
-            <motion.div
-              style={{ y: ctaY, opacity: ctaOpacity }}
-              className="max-w-md mx-auto w-full -mt-4 mb-4 relative z-0"
-            >
-              <a
-                href="#suggest-game"
-                onClick={(e) => { e.preventDefault(); document.getElementById('suggest-game')?.scrollIntoView({ behavior: 'smooth' }); }}
-                className="block rounded-xl border border-primary/30 bg-gradient-to-r from-primary/10 via-accent/5 to-secondary/10 p-4 hover:border-primary/50 transition-colors group cursor-pointer"
-              >
-                <div className="flex items-center gap-4">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/20 border border-primary/30 shrink-0">
-                    <Wand2 className="h-6 w-6 text-primary" />
-                  </div>
-                  <div className="flex-1 min-w-0 space-y-0.5">
-                    <p className="font-display text-sm font-bold tracking-wide text-foreground">
-                      Build a Game. Challenge Friends.
-                    </p>
-                    <p className="text-[10px] text-muted-foreground/70 font-display tracking-wider">
-                      No coding needed · Share instantly · Earn gems
-                    </p>
-                  </div>
-                  <ArrowRight className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
-                </div>
-              </a>
-            </motion.div>
           )}
         </div>
       </section>
