@@ -94,7 +94,7 @@ export default function ScavengeRun({ petId, petName, species, rarity, mood, ene
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="top-[10%] max-w-md translate-y-0 border-primary/40 bg-card/95 p-5 text-center">
-          <DialogTitle className="font-display text-sm tracking-widest text-primary">🧭 SCAVENGE RUN</DialogTitle>
+          <DialogTitle className="font-display text-sm tracking-widest text-primary">🧭 SNIFF</DialogTitle>
 
           <div className="relative flex h-[170px] items-center justify-center">
             <AnimatePresence mode="wait">
@@ -142,7 +142,7 @@ export default function ScavengeRun({ petId, petName, species, rarity, mood, ene
           ) : (
             <Button disabled={!ready || phase === 'digging'} onClick={run}
               className="font-display text-[10px] tracking-widest disabled:opacity-50">
-              {phase === 'digging' ? 'DIGGING…' : ready ? 'SEND ON A SCAVENGE RUN' : `READY IN ${formatCountdown(remaining)}`}
+              {phase === 'digging' ? 'DIGGING…' : ready ? 'SEND ON A SNIFF' : `READY IN ${formatCountdown(remaining)}`}
             </Button>
           )}
         </DialogContent>
