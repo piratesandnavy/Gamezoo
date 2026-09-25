@@ -154,8 +154,15 @@ export function useGameSession() {
       }
 
       const tune = getGamePayout(gameId);
-      const grossGems = gemsFromScore(score, tune.scoreToGems);
-      const xpAwarded = xpFromSession(score, tune.baseXP);
+      const baseGems = gemsFromScore(score, tune.scoreToGems);
+      const baseXp = xpFromSession(score, tune.baseXP);
+
+      // Companion perks — a well-cared-for pet boosts gems and XP.
+      const { fetchPetPerks } = await import("@/lib/pet-perks");
+      const perks = await fetchPetPerks(user?.id, gameId);
+      const grossGems = Math.floor(baseGems * perks.gemMultiplier);
+      const xpAwarded = Math.floor(baseXp * perks.xpMultiplier);
+      const bonusXp = xpAwarded - baseXp;
 
       // Guest path — no DB write, but still return computed values for receipt
       if (!user?.id) {
