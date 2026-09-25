@@ -266,6 +266,12 @@ export function useGameSession() {
         await completePetBountyIfMatch(gameId, user.id);
       } catch {/* no-op */}
 
+      // 5d. Pay out the scavenge clue mission if this run hit its target.
+      try {
+        const { completeClueIfMatch } = await import("@/lib/pet-scavenge");
+        await completeClueIfMatch(gameId, score, user.id);
+      } catch {/* no-op */}
+
       // 6. Soft-invalidate queries
       queryClient.invalidateQueries({ queryKey: ["popular-games"] });
       queryClient.invalidateQueries({ queryKey: ["recently-played", user.id] });

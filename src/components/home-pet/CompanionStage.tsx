@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { playPetMunch, playPetPurr, playPetSplash, playPetYawn } from '@/lib/game-sounds';
 import PetExhibitStrip from './PetExhibitStrip';
 import TreatToss from './TreatToss';
+import ScavengeRun from './ScavengeRun';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Swords, Play, Sparkles, Check } from 'lucide-react';
@@ -195,6 +196,10 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
       🍬<span className="ml-1 hidden text-xs md:inline">Toss</span>
     </button>
   );
+  const scavengeBtn = pet.id ? (
+    <ScavengeRun petId={pet.id} petName={petName} species={pet.species} rarity={pet.rarity}
+      mood={pet.dominantMood} energy={energy} look={petLook} />
+  ) : null;
   const craving = bounty ? (bounty.done ? 'That hit the spot. Same time tomorrow!' : bounty.line) : null;
 
   return (
@@ -226,6 +231,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
                   </button>
                 ))}
                 {tossBtn}
+                {scavengeBtn}
               </div>
             </div>
             {craving && <p className="truncate text-[11px] text-muted-foreground">💬 {craving}</p>}
@@ -256,6 +262,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
                 </button>
               ))}
               {tossBtn}
+              {scavengeBtn}
             </div>
           </div>
 
