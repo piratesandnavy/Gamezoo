@@ -65,6 +65,15 @@ Deno.serve(async (req) => {
   }
 
   try {
+    const { data: pet } = await supabase
+      .from("home_pets")
+      .select("name, species, rarity, bond_level")
+      .eq("user_id", challenge.challenger_id)
+      .eq("is_active", true)
+      .maybeSingle();
+    const petLine = pet
+      ? `- A cute 32x32 pixel-art ${pet.species} companion (named "${pet.name || pet.species}", ${pet.rarity} rarity, level ${pet.bond_level ?? 1}) standing on a glowing neon cyan pedestal beside the score, with a speech bubble saying "My human is unbeatable. Try us."`
+      : "";
     const prompt = `Create a gaming challenge scorecard image, 1200x630 pixels, dark gaming aesthetic with neon accents. 
     Show prominently:
     - "@${username}" as the challenger name in bold neon yellow text
@@ -72,9 +81,10 @@ Deno.serve(async (req) => {
     - Game: "${gameId}" 
     ${wagerLabel ? `- Wager: "${wagerLabel}"` : ""}
     ${wagerGems > 0 ? `- "${wagerGems} gems at stake"` : ""}
+    ${petLine}
     - "CAN YOU BEAT THIS?" as a call to action
     - "GameZoo" branding in the corner
-    Dark background with neon green/yellow accents, gaming/arcade style. Clean and readable text.`;
+    Dark background with neon cyan/magenta accents, gaming/arcade style. Clean and readable text.`;
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",

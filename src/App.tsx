@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
+import PetCelebration from "@/components/home-pet/PetCelebration";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/lib/auth-context";
@@ -43,6 +44,7 @@ const App = () => {
       <TooltipProvider>
         <Toaster />
         <Sonner />
+        <PetCelebration />
         <AuthProvider>
           <BrowserRouter>
             <AppShell seasonBanner={seasonBanner} />
