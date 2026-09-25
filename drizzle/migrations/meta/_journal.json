@@ -8,6 +8,13 @@
       "when": 1790318837469,
       "tag": "0000_get_challenger_pet",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1790320349715,
+      "tag": "0001_pet_exhibit",
+      "breakpoints": true
     }
   ]
 }
