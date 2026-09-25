@@ -109,15 +109,18 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
 
   // ── Guest / no-pet capsule ─────────────────────────────────────────
   if (loading) {
-    return <div className="mx-auto h-[190px] w-full max-w-3xl animate-pulse rounded-2xl border border-border/40 bg-card/40" />;
+    return <div className="mx-auto h-[96px] w-full max-w-5xl md:h-[220px] animate-pulse rounded-2xl border border-border/40 bg-card/40" />;
   }
 
   if (!pet) {
     return (
-      <div className="relative mx-auto w-full max-w-3xl overflow-hidden rounded-2xl border border-primary/30 bg-card/60 p-5 backdrop-blur-md">
+      <Link
+        to={isAuthenticated ? '/profile' : '/login'}
+        className="relative mx-auto block w-full max-w-5xl overflow-hidden rounded-2xl border border-primary/30 bg-card/60 p-4 backdrop-blur-md transition-colors hover:border-primary/60"
+      >
         <div className="flex items-center gap-4">
           <motion.div
-            className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border border-primary/40 bg-primary/10 text-4xl"
+            className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-primary/40 bg-primary/10 text-3xl"
             animate={{ scale: [1, 1.06, 1], boxShadow: ['0 0 12px hsl(var(--primary)/0.3)', '0 0 28px hsl(var(--primary)/0.5)', '0 0 12px hsl(var(--primary)/0.3)'] }}
             transition={{ duration: 2.4, repeat: Infinity }}
           >
@@ -126,18 +129,12 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
           <div className="min-w-0 flex-1 space-y-1">
             <p className="font-display text-sm tracking-wide text-foreground">Your companion is waiting to hatch</p>
             <p className="text-xs text-muted-foreground">
-              {isAuthenticated
-                ? 'Open your collection and tap a card to awaken your first pet.'
-                : 'Sign in, play one game, and claim the animal card that starts your zoo.'}
+              {isAuthenticated ? 'Tap your animal card to awaken your first pet!' : 'Play 1 game to awaken your first pet card!'}
             </p>
-            <Button asChild size="sm" className="mt-1 font-display text-[10px] tracking-widest">
-              <Link to={isAuthenticated ? '/profile' : '/login'}>
-                <Sparkles className="mr-1 h-3 w-3" /> {isAuthenticated ? 'AWAKEN A PET' : 'START MY ZOO'}
-              </Link>
-            </Button>
           </div>
+          <Sparkles className="h-5 w-5 shrink-0 text-primary" />
         </div>
-      </div>
+      </Link>
     );
   }
 
