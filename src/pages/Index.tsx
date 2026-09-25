@@ -10,8 +10,6 @@ import { GAMES, getCategory, type Game } from "@/lib/games-data";
 import GameCard from "@/components/GameCard";
 import SuggestGameForm from "@/components/SuggestGameForm";
 import BugReportForm from "@/components/BugReportForm";
-import DailyChallenge from "@/components/DailyChallenge";
-import QuestLog from "@/components/onboarding/QuestLog";
 import CategoryPills, { CATEGORY_ALL, loadStoredCategory, persistCategory } from "@/components/CategoryPills";
 import CompanionStage from "@/components/home-pet/CompanionStage";
 import { useTypewriterPhrases } from "@/hooks/use-typewriter";
