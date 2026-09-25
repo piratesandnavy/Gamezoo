@@ -29,6 +29,13 @@
       "when": 1790321282113,
       "tag": "0003_stage_perks",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1790360140990,
+      "tag": "0004_pet_scavenge_run",
+      "breakpoints": true
     }
   ]
 }

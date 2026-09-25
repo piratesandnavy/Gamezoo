@@ -515,6 +515,7 @@ export type Database = {
           id: string
           interaction_day_reset: string | null
           is_active: boolean
+          last_scavenge_at: string | null
           last_visit: string | null
           mood_log: Json
           mutation_traits: Json | null
@@ -573,6 +574,7 @@ export type Database = {
           id?: string
           interaction_day_reset?: string | null
           is_active?: boolean
+          last_scavenge_at?: string | null
           last_visit?: string | null
           mood_log?: Json
           mutation_traits?: Json | null
@@ -631,6 +633,7 @@ export type Database = {
           id?: string
           interaction_day_reset?: string | null
           is_active?: boolean
+          last_scavenge_at?: string | null
           last_visit?: string | null
           mood_log?: Json
           mutation_traits?: Json | null
@@ -1062,6 +1065,7 @@ export type Database = {
         Returns: Json
       }
       cancel_challenge: { Args: { challenge_id: string }; Returns: undefined }
+      claim_pet_scavenge: { Args: { _pet_id: string }; Returns: Json }
       collect_pet_exhibit: {
         Args: { _end?: boolean; _pet_id: string }
         Returns: Json
