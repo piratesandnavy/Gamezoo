@@ -36,7 +36,7 @@ export default function EvolutionCelebration({ open, onClose, petName, species, 
             onClick={(e) => e.stopPropagation()}
           >
             <p className="font-display text-[11px] tracking-[0.3em] text-primary">EVOLUTION!</p>
-            <PetShowcasePod species={species} rarity={rarity} mood={mood} size={144} />
+            <PetShowcasePod species={species} rarity={rarity} mood={mood} size={144} stats={{ nourishment: 100, happiness: 100, cleanliness: 100, rest: 100 }} />
             <h2 className="font-display text-xl text-foreground">{petName} evolved</h2>
             <p className="font-display text-xs tracking-widest text-muted-foreground">
               {from.toUpperCase()} <span className="text-primary">→</span> <span className="text-secondary">{to.toUpperCase()}</span>
