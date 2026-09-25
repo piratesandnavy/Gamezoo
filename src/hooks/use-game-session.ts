@@ -172,8 +172,11 @@ export function useGameSession() {
           xpAwarded,
           capNotice: null,
           normalizedScore: score,
+          petBonus: null,
         };
       }
+
+      const bonusGems = Math.max(0, grossGems - baseGems);
 
       // 2. Cap enforcement (per-game + total)
       const { totalGems, perGameGems } = await getTodaysGemTotals(user.id);
