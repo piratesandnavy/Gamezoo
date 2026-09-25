@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { playSelect } from '@/lib/game-sounds';
+import { playPetMunch, playPetPurr, playPetSplash, playPetYawn } from '@/lib/game-sounds';
+import PetExhibitStrip from './PetExhibitStrip';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Swords, Play, Sparkles, Check } from 'lucide-react';
@@ -115,7 +116,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
   const care = useCallback(
     async (stat: 'nourishment' | 'happiness' | 'rest' | 'cleanliness', label: string) => {
       showToken(label);
-      try { playSelect(); } catch { /* audio optional */ }
+      try { ({ nourishment: playPetMunch, happiness: playPetPurr, cleanliness: playPetSplash, rest: playPetYawn })[stat](); } catch { /* audio optional */ }
       try { navigator.vibrate?.(15); } catch { /* haptics optional */ }
       await interactStat(stat);
     },
@@ -283,6 +284,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
             </div>
           </div>
         </div>
+        {pet.id && <PetExhibitStrip petId={pet.id} petName={petName} />}
       </div>
 
       {/* Sticky mini chip once the stage scrolls away */}
