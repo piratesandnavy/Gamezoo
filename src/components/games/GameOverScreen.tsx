@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import { Diamond, Swords } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import PetGameReaction from "@/components/home-pet/PetGameReaction";
 import { useAuth } from "@/lib/auth-context";
 import { GAMES } from "@/lib/games-data";
 import { checkAchievements, type AchievementDef } from "@/lib/achievements";

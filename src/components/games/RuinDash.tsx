@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { useActivePet, buildPetFrames, drawPet } from "@/lib/pet-sprite";
 import { playCoin, playGameOver, playHit, playJump, playScore } from "@/lib/game-sounds";
 
 const W = 350, H = 400;
@@ -11,6 +12,9 @@ interface Coin { lane: number; z: number; collected: boolean }
 
 export default function RuinDash({ onGameOver }: GameComponentProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const activePet = useActivePet();
+  const petFramesRef = useRef<HTMLCanvasElement[] | null>(null);
+  useEffect(() => { petFramesRef.current = buildPetFrames(activePet?.species); }, [activePet?.species]);
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started, setStarted] = useState(false);

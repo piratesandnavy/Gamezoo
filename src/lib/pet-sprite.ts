@@ -44,7 +44,7 @@ export function buildPetFrames(species: string | undefined | null): HTMLCanvasEl
     const ctx = c.getContext('2d')!;
     rows.forEach((row, y) => {
       for (let x = 0; x < row.length; x++) {
-        const idx = parseInt(row[x], 36);
+        const idx = parseInt(row[x], 16);
         if (!idx) continue;
         const color = sprite.palette[idx];
         if (!color || color === 'transparent') continue;

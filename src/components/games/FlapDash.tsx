@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { useActivePet, buildPetFrames, drawPet } from "@/lib/pet-sprite";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
 import { playGameOver, playHit, playScore } from "@/lib/game-sounds";
@@ -11,6 +12,9 @@ interface Pipe { x: number; gapY: number; gapH: number; passed: boolean }
 
 export default function FlapDash({ onGameOver }: GameComponentProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const activePet = useActivePet();
+  const petFramesRef = useRef<HTMLCanvasElement[] | null>(null);
+  useEffect(() => { petFramesRef.current = buildPetFrames(activePet?.species); }, [activePet?.species]);
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started, setStarted] = useState(false);
