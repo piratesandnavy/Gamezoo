@@ -1,0 +1,109 @@
+import { useState, useCallback, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import PixelAnimal from '@/components/collectibles/PixelAnimal';
+import { getAnimalById } from '@/lib/pixel-animals';
+import CyberPedestal from './CyberPedestal';
+import PetEmotionRig from './PetEmotionRig';
+import { getExpression, type ExpressionInput } from './pet-expression';
+import { MOOD_VISUALS, type MoodKey } from './mood-config';
+import { playSelect } from '@/lib/game-sounds';
+
+interface PetShowcasePodProps {
+  species: string;
+  rarity: string;
+  mood: string | null;
+  stats: Omit<ExpressionInput, 'mood'>;
+  /** Rendered sprite size in px (multiple of 32 keeps pixels crisp) */
+  size?: number;
+  /** Floating tokens pushed in by the parent, e.g. "+40 🍎" */
+  floatToken?: { id: number; label: string } | null;
+}
+
+/**
+ * Cyber-Tamagotchi Showcase — the pet on a neon isometric pedestal with
+ * a procedural emotion overlay and spring-physics tap reactions.
+ */
+export default function PetShowcasePod({
+  species, rarity, mood, stats, size = 128, floatToken = null,
+}: PetShowcasePodProps) {
+  const sprite = getAnimalById(species);
+  const expression = getExpression({ ...stats, mood });
+  const vis = mood && MOOD_VISUALS[mood as MoodKey] ? MOOD_VISUALS[mood as MoodKey] : null;
+  const [hopping, setHopping] = useState(false);
+  const hopTimer = useRef<ReturnType<typeof setTimeout>>();
+
+  const scale = Math.max(2, Math.round(size / 32));
+  const rendered = 32 * scale;
+
+  const poke = useCallback(() => {
+    playSelect();
+    navigator.vibrate?.(20);
+    setHopping(true);
+    clearTimeout(hopTimer.current);
+    hopTimer.current = setTimeout(() => setHopping(false), 520);
+  }, []);
+
+  return (
+    <div className="relative flex select-none flex-col items-center justify-end">
+      {/* Mood aura */}
+      {vis && (
+        <div
+          className="pointer-events-none absolute left-1/2 top-2 -translate-x-1/2 rounded-full blur-2xl"
+          style={{ width: rendered, height: rendered, background: vis.auraColor }}
+        />
+      )}
+
+      {/* Expression chip */}
+      <div className="relative z-10 mb-1 rounded-full border border-primary/30 bg-card/80 px-2.5 py-0.5 backdrop-blur-sm">
+        <span className="font-display text-[10px] tracking-widest text-primary">{expression.face}</span>
+      </div>
+
+      {/* Sprite + rig */}
+      <motion.button
+        type="button"
+        onClick={poke}
+        aria-label="Poke your pet"
+        className="relative z-10 cursor-pointer bg-transparent"
+        style={{ width: rendered, height: rendered }}
+        animate={
+          hopping
+            ? { y: [-0, -18, 0], scaleY: [1, 1.18, 0.86, 1], scaleX: [1, 0.88, 1.12, 1] }
+            : { y: [0, -expression.bobDistance, 0] }
+        }
+        transition={
+          hopping
+            ? { duration: 0.5, ease: 'easeOut' }
+            : { duration: expression.bobDuration, repeat: Infinity, ease: 'easeInOut' }
+        }
+      >
+        {sprite ? (
+          <PixelAnimal sprite={sprite} scale={scale} mood={mood ?? undefined} />
+        ) : (
+          <span className="text-5xl">🥚</span>
+        )}
+        <PetEmotionRig sprite={sprite} size={rendered} expression={expression} />
+      </motion.button>
+
+      {/* Floating reward token */}
+      <AnimatePresence>
+        {floatToken && (
+          <motion.span
+            key={floatToken.id}
+            initial={{ opacity: 0, y: 0, scale: 0.8 }}
+            animate={{ opacity: 1, y: -46, scale: 1 }}
+            exit={{ opacity: 0, y: -70 }}
+            transition={{ duration: 0.9 }}
+            className="pointer-events-none absolute bottom-16 z-20 font-display text-xs tracking-widest text-neon-yellow"
+          >
+            {floatToken.label}
+          </motion.span>
+        )}
+      </AnimatePresence>
+
+      {/* Pedestal */}
+      <div className="-mt-3">
+        <CyberPedestal mood={mood} width={rendered * 1.15} intensity={rarity === 'legendary' ? 1.4 : 1} />
+      </div>
+    </div>
+  );
+}
