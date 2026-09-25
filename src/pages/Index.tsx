@@ -13,6 +13,7 @@ import BugReportForm from "@/components/BugReportForm";
 import DailyChallenge from "@/components/DailyChallenge";
 import QuestLog from "@/components/onboarding/QuestLog";
 import CategoryPills, { CATEGORY_ALL, loadStoredCategory, persistCategory } from "@/components/CategoryPills";
+import CompanionStage from "@/components/home-pet/CompanionStage";
 import { useTypewriterPhrases } from "@/hooks/use-typewriter";
 
 import { Textarea } from "@/components/ui/textarea";
@@ -871,6 +872,7 @@ export default function Index() {
   const [sortBy, setSortBy] = useState<SortOption>("popular");
   const [visibleCount, setVisibleCount] = useState(6);
   const [searchQuery, setSearchQuery] = useState("");
+  const [cravedGameId, setCravedGameId] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [gamesCollapsed, setGamesCollapsed] = useState(false);
   const [bugReportOpen, setBugReportOpen] = useState(false);
@@ -1115,6 +1117,14 @@ export default function Index() {
           {/* Manga-style horizontal carousel */}
           <HeroCarousel isAuthenticated={isAuthenticated} />
 
+          {/* Top Companion Stage — your pet as the lobby hero */}
+          {!searchQuery && (
+            <div className="relative z-10 mt-6">
+              <CompanionStage onBountyChange={setCravedGameId} />
+            </div>
+          )}
+
+
           {/* Search bar below carousel */}
           <div className="max-w-md mx-auto w-full mt-6 relative z-10">
             <div className="relative">
@@ -1189,7 +1199,7 @@ export default function Index() {
               className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3"
             >
               {sortedGames.slice(0, visibleCount).map((game, i) => (
-                <GameCard key={game.id} game={game} index={i} isHidden={hiddenSet.has(game.id)} />
+                <GameCard key={game.id} game={game} index={i} isHidden={hiddenSet.has(game.id)} craved={game.id === cravedGameId} />
               ))}
             </motion.div>
             {visibleCount < sortedGames.length && (
@@ -1314,7 +1324,7 @@ export default function Index() {
               </div>
               <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
                 {sortedGames.slice(0, visibleCount).map((game, i) => (
-                  <GameCard key={game.id} game={game} index={i} isHidden={hiddenSet.has(game.id)} />
+                  <GameCard key={game.id} game={game} index={i} isHidden={hiddenSet.has(game.id)} craved={game.id === cravedGameId} />
                 ))}
               </div>
 
