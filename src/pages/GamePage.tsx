@@ -118,6 +118,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import BugReportForm from "@/components/BugReportForm";
 import ShareButton from "@/components/ShareButton";
 import ChallengeBanner from "@/components/ChallengeBanner";
+import PetPerkPill from "@/components/home-pet/PetPerkPill";
 import CommunityGameRenderer from "@/components/games/CommunityGameRenderer";
 
 import { useGameSession } from "@/hooks/use-game-session";
@@ -818,6 +819,9 @@ export default function GamePage() {
             </p>
           </div>
         </div>
+
+        {/* Companion perk pill */}
+        <PetPerkPill gameId={effectiveGame.id} />
 
         {/* Challenge banner */}
         <ChallengeBanner />
