@@ -862,10 +862,6 @@ export default function Index() {
   const { isAuthenticated, user } = useAuth();
   const isMobile = useIsMobile();
   const { scrollY } = useScroll();
-  const dailyY = useTransform(scrollY, [0, 150], [-20, 0]);
-  const dailyOpacity = useTransform(scrollY, [0, 120], [0.5, 1]);
-  const ctaY = useTransform(scrollY, [0, 200], [-20, 8]);
-  const ctaOpacity = useTransform(scrollY, [30, 150], [0.2, 1]);
   const [sortBy, setSortBy] = useState<SortOption>("popular");
   const [visibleCount, setVisibleCount] = useState(6);
   const [searchQuery, setSearchQuery] = useState("");
