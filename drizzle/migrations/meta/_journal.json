@@ -22,6 +22,13 @@
       "when": 1790320776412,
       "tag": "0002_challenger_pet_cosmetics",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1790321282113,
+      "tag": "0003_stage_perks",
+      "breakpoints": true
     }
   ]
 }

@@ -4,12 +4,13 @@ import { useAuth } from '@/lib/auth-context';
 import { toast } from '@/hooks/use-toast';
 import { playCoin } from '@/lib/game-sounds';
 
-const RATE = 3; // gems per hour
+import { getStagePerk, stagePerkLabels } from '@/lib/pet-stage-perks';
 const CAP_H = 24;
 
 /** Pocket Zoo loan bridge — exhibit the home pet for passive gems. */
-export default function PetExhibitStrip({ petId, petName }: { petId: string; petName: string }) {
+export default function PetExhibitStrip({ petId, petName, stage }: { petId: string; petName: string; stage?: string }) {
   const { refreshProfile } = useAuth();
+  const RATE = getStagePerk(stage).exhibitRate;
   const [since, setSince] = useState<string | null>(null);
   const [now, setNow] = useState(Date.now());
   const [busy, setBusy] = useState(false);
@@ -35,7 +36,7 @@ export default function PetExhibitStrip({ petId, petName }: { petId: string; pet
     if (error) return toast({ title: 'Could not exhibit', description: error.message, variant: 'destructive' });
     setSince(data as string); setNow(Date.now());
     toast({ title: `🎟️ ${petName} is on exhibit in Pocket Zoo`, description: `Earns ${RATE} 💎/hour, up to ${RATE * CAP_H} per day.` });
-  }, [petId, petName]);
+  }, [petId, petName, RATE]);
 
   const collect = useCallback(async (end: boolean) => {
     setBusy(true);
@@ -75,6 +76,9 @@ export default function PetExhibitStrip({ petId, petName }: { petId: string; pet
           </button>
         </>
       )}
+      <span className="basis-full font-display text-[9px] tracking-widest text-muted-foreground">
+        STAGE PERKS · {stagePerkLabels(stage).join(' · ')}{stage !== 'bonded' ? ' · evolve for more' : ''}
+      </span>
     </div>
   );
 }

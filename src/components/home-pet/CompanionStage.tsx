@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { playPetMunch, playPetPurr, playPetSplash, playPetYawn } from '@/lib/game-sounds';
 import PetExhibitStrip from './PetExhibitStrip';
+import TreatToss from './TreatToss';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Swords, Play, Sparkles, Check } from 'lucide-react';
@@ -54,6 +55,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
   const petLook = usePetLook();
   const [token, setToken] = useState<{ id: number; label: string } | null>(null);
   const [duelOpen, setDuelOpen] = useState(false);
+  const [tossOpen, setTossOpen] = useState(false);
   const [bounty, setBounty] = useState<PetBounty | null>(null);
 
   const petName = pet?.name || pet?.species || 'Your pet';
@@ -187,6 +189,12 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
     { key: 'nourishment' as const, emoji: '🍎', label: 'Feed', token: '+20 🍎' },
     { key: 'happiness' as const, emoji: '🐾', label: 'Pet', token: '+15 ❤️' },
   ];
+  const tossBtn = (
+    <button aria-label="Treat Toss" onClick={() => setTossOpen(true)}
+      className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-accent/50 bg-accent/10 px-2 text-sm text-accent active:scale-95">
+      🍬<span className="ml-1 hidden text-xs md:inline">Toss</span>
+    </button>
+  );
   const craving = bounty ? (bounty.done ? 'That hit the spot. Same time tomorrow!' : bounty.line) : null;
 
   return (
@@ -217,6 +225,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
                     {a.emoji}
                   </button>
                 ))}
+                {tossBtn}
               </div>
             </div>
             {craving && <p className="truncate text-[11px] text-muted-foreground">💬 {craving}</p>}
@@ -246,6 +255,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
                   <span className="mr-1">{a.emoji}</span>{a.label}
                 </button>
               ))}
+              {tossBtn}
             </div>
           </div>
 
@@ -284,7 +294,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
             </div>
           </div>
         </div>
-        {pet.id && <PetExhibitStrip petId={pet.id} petName={petName} />}
+        {pet.id && <PetExhibitStrip petId={pet.id} petName={petName} stage={pet.stage} />}
       </div>
 
       {/* Sticky mini chip once the stage scrolls away */}
@@ -313,6 +323,12 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
         from={evo?.from ?? ''}
         to={evo?.to ?? ''}
       />
+
+      <TreatToss open={tossOpen} onClose={() => setTossOpen(false)} species={pet.species} petName={petName}
+        onReward={async (caught) => {
+          if (caught >= 3) await interactStat('nourishment');
+          if (caught >= 8) await interactStat('happiness');
+        }} />
 
       <PetDuelModal
         open={duelOpen}

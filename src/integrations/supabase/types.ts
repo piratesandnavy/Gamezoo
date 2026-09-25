@@ -1089,6 +1089,8 @@ export type Database = {
         }
         Returns: boolean
       }
+      pet_stage_duel_bonus: { Args: { _user_id: string }; Returns: number }
+      pet_stage_exhibit_rate: { Args: { _stage: string }; Returns: number }
       resolve_challenge: { Args: { challenge_id: string }; Returns: undefined }
       start_pet_exhibit: { Args: { _pet_id: string }; Returns: string }
     }
