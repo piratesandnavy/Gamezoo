@@ -89,6 +89,7 @@ export function GemShopContent({ sharedData }: { sharedData?: ReturnType<typeof 
 
       if (item.category === "cosmetic" && item.sub_category) {
         await equipCosmetic(user.id, item.id, item.sub_category as CosmeticSlot, item.game_id || undefined);
+        window.dispatchEvent(new Event('gamezoo:pet-cosmetics-changed'));
       }
     } else {
       toast({ title: "Purchase failed", description: result.error, variant: "destructive" });

@@ -14,6 +14,7 @@ import { getSpeciesConfig } from './species-config';
 import EvolutionCelebration from './EvolutionCelebration';
 import { fireConfetti } from '@/lib/confetti';
 import { FIRST_GAME_KEY } from '@/components/onboarding/FirstGameBanner';
+import { usePetLook } from './pet-cosmetics';
 
 const STAGE_LABEL: Record<string, string> = {
   dormant: 'Dormant',
@@ -49,6 +50,7 @@ function StatBar({ label, value, tone }: StatBarProps) {
 export default function CompanionStage({ onBountyChange }: { onBountyChange?: (gameId: string | null) => void }) {
   const navigate = useNavigate();
   const { pet, loading, interactStat, isAuthenticated } = useHomePet();
+  const petLook = usePetLook();
   const [token, setToken] = useState<{ id: number; label: string } | null>(null);
   const [duelOpen, setDuelOpen] = useState(false);
   const [bounty, setBounty] = useState<PetBounty | null>(null);
@@ -201,7 +203,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
         {/* MOBILE — compact horizontal card */}
         <div className="relative flex items-center gap-2 p-2.5 md:hidden">
           <div className="shrink-0">
-            <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={64} floatToken={token} stats={statsProp} />
+            <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={64} floatToken={token} stats={statsProp} look={petLook} />
           </div>
           <div className="min-w-0 flex-1 space-y-1.5">
             <div className="flex items-center gap-1.5">
@@ -235,7 +237,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
         {/* DESKTOP — 2-column banner */}
         <div className="relative hidden min-h-[220px] items-center gap-6 p-4 md:flex">
           <div className="flex w-[190px] shrink-0 flex-col items-center gap-2">
-            <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={112} floatToken={token} stats={statsProp} />
+            <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={112} floatToken={token} stats={statsProp} look={petLook} />
             <div className="flex gap-1.5">
               {quickCare.map((a) => (
                 <button key={a.key} onClick={() => care(a.key, a.token)}
