@@ -220,7 +220,7 @@ function GlitchHero() {
       transition={{ delay: 0.1, duration: 0.5 }}
       className="font-display text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-black tracking-tight relative"
     >
-      {GLITCH_LINES.map((line, i) => {
+      {lines.map((line, i) => {
         const isChinese = getIsChinese(i);
         const text = isChinese ? line.zh : line.en;
         return (
