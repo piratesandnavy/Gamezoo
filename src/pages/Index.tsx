@@ -226,6 +226,7 @@ const HERO_PHRASES = [
   "The internet's weirdest games.",
   "One subscription. Endless fun!",
   "Track progress across all games.",
+  "Learn to bond with your pet 🐉",
 ];
 
 // Typewriter version — kept for future use
@@ -246,8 +247,8 @@ const HERO_PHRASES = [
 function HeroSubtitle() {
   const [isChinese, setIsChinese] = useState(false);
   const en =
-    "Welcome to the internet's weirdest games! Track your progress across all games you play--One subscription, endless fun!";
-  const zh = "欢迎来到全网最怪趣的游戏世界！追踪你在所有游玩游戏中的进度——一次订阅，无限欢乐！";
+    "Learn to bond with your pet and train it to become your dragon 🐉";
+  const zh = "学会与你的宠物建立羁绊，把它训练成你的巨龙 🐉";
   return (
     <motion.p
       initial={{ opacity: 0, y: 20 }}
