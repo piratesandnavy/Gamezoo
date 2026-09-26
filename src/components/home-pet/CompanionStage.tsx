@@ -232,7 +232,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
     <>
       <div
         ref={stageRef}
-        className="relative mx-auto w-full max-w-5xl overflow-hidden rounded-2xl border border-primary/30 bg-card/60 backdrop-blur-md"
+        className="relative mx-auto w-full max-w-5xl overflow-hidden rounded-2xl border border-primary/30 bg-card md:bg-card/60 md:backdrop-blur-md"
         style={{ boxShadow: vis ? vis.auraGlow : '0 0 30px hsl(var(--primary)/0.15)' }}
       >
         <div
