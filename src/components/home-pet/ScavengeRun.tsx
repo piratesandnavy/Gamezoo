@@ -9,6 +9,7 @@ import { toast } from '@/hooks/use-toast';
 import { playCoin, playPetPurr } from '@/lib/game-sounds';
 import { fireConfetti } from '@/lib/confetti';
 import PetShowcasePod from './PetShowcasePod';
+import { Compass } from 'lucide-react';
 import {
   BONUS_LABELS, SCAVENGE_COOLDOWN_MS, CLUE_GEMS,
   formatCountdown, rollClue, type ArcadeClue,
@@ -91,7 +92,7 @@ export default function ScavengeRun({ petId, petName, species, rarity, mood, ene
           ready ? 'border-primary/50 bg-primary/10 text-primary' : 'border-border/50 bg-muted/40 text-muted-foreground'
         }`}
       >
-        <span className="leading-none" aria-hidden="true">🧭</span>
+        <Compass className="h-5 w-5" aria-hidden="true" />
         <span className={`${showLabel ? '' : 'hidden md:inline md:ml-1'} font-display text-[9px] tracking-widest`}>SNIFF</span>
         {ready && <span className="absolute -right-0.5 -top-0.5 h-2 w-2 animate-pulse rounded-full bg-accent" />}
       </Button>

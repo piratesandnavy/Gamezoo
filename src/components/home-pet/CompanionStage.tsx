@@ -5,7 +5,7 @@ import TreatToss from './TreatToss';
 import ScavengeRun from './ScavengeRun';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Swords, Play, Sparkles, Check } from 'lucide-react';
+import { Apple, Candy, Check, Heart, MessageCircle, PawPrint, Play, Sparkles, Swords, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useHomePet } from './useHomePet';
 import PetShowcasePod from './PetShowcasePod';
@@ -187,8 +187,8 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
   };
   const playBounty = () => bounty && !bounty.done && navigate(`/game/${bounty.gameId}`);
   const quickCare = [
-    { key: 'nourishment' as const, emoji: '🍎', label: 'Feed', token: '+20 🍎' },
-    { key: 'happiness' as const, emoji: '🐾', label: 'Pet', token: '+15 ❤️' },
+    { key: 'nourishment' as const, emoji: '🍎', icon: Apple, label: 'Feed', token: '+20 food' },
+    { key: 'happiness' as const, emoji: '🐾', icon: PawPrint, label: 'Pet', token: '+15 happy' },
   ];
   const tossBtn = (
     <button aria-label="Treat Toss" onClick={() => setTossOpen(true)}
@@ -208,7 +208,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
       onClick={() => setTossOpen(true)}
       className="h-14 min-w-0 flex-col gap-1 border-accent/40 bg-accent/10 px-1 text-accent active:scale-95"
     >
-      <span className="text-lg leading-none" aria-hidden="true">🍬</span>
+      <Candy className="h-5 w-5" aria-hidden="true" />
       <span className="font-display text-[9px] tracking-widest">TOSS</span>
     </Button>
   );
@@ -248,14 +248,16 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
                 {petName}
               </Link>
               <p className="mt-1 font-display text-[9px] uppercase tracking-widest text-muted-foreground">
-                {species.emoji} {pet.rarity} pet
+                {pet.rarity} pet
               </p>
             </div>
             <div className="shrink-0 text-right">
               <span className="inline-flex rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 font-display text-[9px] uppercase tracking-widest text-primary">
                 {stageLabel}
               </span>
-              <p className="mt-1.5 font-display text-[9px] text-muted-foreground">⚡ {energy}% · ❤️ {Math.round(pet.happinessValue)}%</p>
+              <p className="mt-1.5 flex items-center justify-end gap-1 font-display text-[9px] text-muted-foreground">
+                <Zap className="h-3 w-3" aria-hidden="true" /> {energy}% <span>·</span> <Heart className="h-3 w-3" aria-hidden="true" /> {Math.round(pet.happinessValue)}%
+              </p>
             </div>
           </div>
 
@@ -270,12 +272,14 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
 
           {craving && (
             <div className="mt-3 border-l-2 border-primary bg-muted/30 px-3 py-2.5 text-left">
-              <p className="text-xs leading-relaxed text-foreground">💬 {craving}</p>
+              <p className="flex gap-2 text-xs leading-relaxed text-foreground"><MessageCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />{craving}</p>
             </div>
           )}
 
           <div className="mt-3 grid grid-cols-4 gap-2">
-            {quickCare.map((a) => (
+            {quickCare.map((a) => {
+              const CareIcon = a.icon;
+              return (
               <Button
                 key={a.key}
                 type="button"
@@ -284,10 +288,11 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
                 onClick={() => care(a.key, a.token)}
                 className="h-14 min-w-0 flex-col gap-1 border-border/60 bg-muted/30 px-1 active:scale-95"
               >
-                <span className="text-lg leading-none" aria-hidden="true">{a.emoji}</span>
+                <CareIcon className="h-5 w-5" aria-hidden="true" />
                 <span className="font-display text-[9px] tracking-widest">{a.label.toUpperCase()}</span>
               </Button>
-            ))}
+              );
+            })}
             {mobileTossBtn}
             {mobileScavengeBtn}
           </div>
