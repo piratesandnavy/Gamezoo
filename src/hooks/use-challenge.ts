@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { awardDuelWinRewards } from "@/lib/duel-rewards";
 
 export interface Challenge {
   id: string;
@@ -170,6 +171,13 @@ export function useChallenge() {
           } as any]);
         } catch (e) {
           console.warn("Challenge bonus rescue session insert failed", e);
+        }
+
+        // Duel victory rewards: bonus XP + pet progression for the winner.
+        const xp = await awardDuelWinRewards(user.id);
+        if (xp > 0) {
+          toast.success(`Duel won! +${xp} XP for you and your pet 🏆`);
+          await refreshProfile();
         }
       }
 

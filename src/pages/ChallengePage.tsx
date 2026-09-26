@@ -10,7 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { motion, AnimatePresence } from "framer-motion";
 import { fireConfetti } from "@/lib/confetti";
 import { toast } from "sonner";
-import PetShowcasePod from "@/components/home-pet/PetShowcasePod";
+import DuelFaceoff from "@/components/home-pet/DuelFaceoff";
 
 function TypewriterLoop({ text, speed = 50, pause = 2000 }: { text: string; speed?: number; pause?: number }) {
   const [displayed, setDisplayed] = useState("");
@@ -83,6 +83,23 @@ export default function ChallengePage() {
   const [playerScore, setPlayerScore] = useState<number | null>(null);
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [GameComponent, setGameComponent] = useState<React.ComponentType<any> | null>(null);
+  const [yourBest, setYourBest] = useState<number | null>(null);
+
+  // Viewer's personal best on the challenged game (powers the faceoff card)
+  useEffect(() => {
+    if (!user || !challenge?.game_id) { setYourBest(null); return; }
+    (async () => {
+      const { data } = await supabase
+        .from("game_sessions")
+        .select("score")
+        .eq("user_id", user.id)
+        .eq("game_id", challenge.game_id)
+        .order("score", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      setYourBest(data?.score ?? null);
+    })();
+  }, [user, challenge?.game_id]);
 
   // Resolve challenge from either UUID or username/gameSlug
   useEffect(() => {
@@ -234,21 +251,13 @@ export default function ChallengePage() {
             </div>
           </div>
 
-          {challengerPet?.species && (
-            <div className="flex flex-col items-center gap-1">
-              <PetShowcasePod
-                species={challengerPet.species}
-                rarity={challengerPet.rarity}
-                mood={challengerPet.mood ?? null}
-                size={64}
-                look={challengerPet.look ?? undefined}
-                stats={{ nourishment: 90, happiness: 90, cleanliness: 90, rest: 90 }}
-              />
-              <p className="font-display text-[10px] tracking-widest text-secondary">
-                {String(challengerPet.name).toUpperCase()} · LV {challengerPet.level ?? 1} · SPECTATING
-              </p>
-            </div>
-          )}
+          <DuelFaceoff
+            challengerName={challengerName}
+            challengerPet={challengerPet ?? null}
+            scoreToBeat={scoreToBeat}
+            yourBest={yourBest}
+            isAuthenticated={isAuthenticated}
+          />
 
           {/* Trash talk — typewriter loop */}
           {challenge.challenger_message && (
@@ -265,12 +274,6 @@ export default function ChallengePage() {
           </div>
 
           {/* Score to beat */}
-          {scoreToBeat != null && (
-            <div className="rounded-xl bg-neon-yellow/5 border border-neon-yellow/20 p-4 space-y-1">
-              <p className="font-display text-[10px] tracking-widest text-muted-foreground">SCORE TO BEAT</p>
-              <p className="font-display text-5xl font-bold text-neon-yellow">{scoreToBeat}</p>
-            </div>
-          )}
 
           {/* Wager info */}
           <div className="flex flex-col items-center gap-1.5">
