@@ -10,7 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { motion, AnimatePresence } from "framer-motion";
 import { fireConfetti } from "@/lib/confetti";
 import { toast } from "sonner";
-import PetShowcasePod from "@/components/home-pet/PetShowcasePod";
+import DuelFaceoff from "@/components/home-pet/DuelFaceoff";
 
 function TypewriterLoop({ text, speed = 50, pause = 2000 }: { text: string; speed?: number; pause?: number }) {
   const [displayed, setDisplayed] = useState("");
@@ -257,12 +257,6 @@ export default function ChallengePage() {
           </div>
 
           {/* Score to beat */}
-          {scoreToBeat != null && (
-            <div className="rounded-xl bg-neon-yellow/5 border border-neon-yellow/20 p-4 space-y-1">
-              <p className="font-display text-[10px] tracking-widest text-muted-foreground">SCORE TO BEAT</p>
-              <p className="font-display text-5xl font-bold text-neon-yellow">{scoreToBeat}</p>
-            </div>
-          )}
 
           {/* Wager info */}
           <div className="flex flex-col items-center gap-1.5">
