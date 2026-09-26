@@ -1,9 +1,9 @@
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Swords, Search, Sparkles } from 'lucide-react';
+import { Swords, Search, Sparkles, History, Flame } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { GAMES } from '@/lib/games-data';
+import { GAMES, type Game } from '@/lib/games-data';
+import { getRecentGamesFromStorage } from '@/hooks/use-game-session';
 
 interface PetDuelModalProps {
   open: boolean;
@@ -14,9 +14,27 @@ interface PetDuelModalProps {
   bountyGameTitle?: string;
 }
 
+const FREE_GAMES = GAMES.filter((g) => g.tier === 'free' && !g.externalUrl);
+
+/** Curated duel-friendly picks (fast, score-driven classics). */
+const SUGGESTED_IDS = ['flap-dash', 'ruin-dash', 'pixel-snake', 'space-invaders', 'chomper', 'asteroids'];
+
+function GameTile({ game, onPick }: { game: Game; onPick: (id: string) => void }) {
+  return (
+    <button
+      onClick={() => onPick(game.id)}
+      className="flex min-h-[44px] items-center gap-2 rounded-lg border border-border/40 bg-card/60 px-3 py-2.5 text-left transition-colors hover:border-primary/50 hover:bg-card active:scale-[0.98]"
+    >
+      <span className="text-lg">{game.emoji}</span>
+      <span className="truncate text-xs text-foreground">{game.title}</span>
+    </button>
+  );
+}
+
 /**
- * Upfront duel launcher: pick a game (or let the pet choose), then land on
- * the game page with the challenge sheet already open.
+ * One-tap duel launcher: Pet's Choice first, then Recently Played and
+ * Suggested picks — most duels start without typing. Search sits at the
+ * bottom for everything else.
  */
 export default function PetDuelModal({
   open, onOpenChange, petName, bountyGameId, bountyGameTitle,
@@ -24,11 +42,35 @@ export default function PetDuelModal({
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
 
-  const results = useMemo(() => {
-    const base = GAMES.filter((g) => g.tier === 'free' && !g.externalUrl);
+  const recentGames = useMemo(() => {
+    const ids = getRecentGamesFromStorage();
+    return ids
+      .map((id) => FREE_GAMES.find((g) => g.id === id))
+      .filter((g): g is Game => !!g)
+      .filter((g) => g.id !== bountyGameId)
+      .slice(0, 4);
+  }, [open, bountyGameId]);
+
+  const suggested = useMemo(() => {
+    const recentIds = new Set(recentGames.map((g) => g.id));
+    const curated = SUGGESTED_IDS
+      .map((id) => FREE_GAMES.find((g) => g.id === id))
+      .filter((g): g is Game => !!g)
+      .filter((g) => g.id !== bountyGameId && !recentIds.has(g.id));
+    // Fill up to 6 with popular free games if curated ones are taken
+    if (curated.length < 6) {
+      for (const g of FREE_GAMES) {
+        if (curated.length >= 6) break;
+        if (g.id !== bountyGameId && !recentIds.has(g.id) && !curated.includes(g)) curated.push(g);
+      }
+    }
+    return curated.slice(0, 6);
+  }, [recentGames, bountyGameId]);
+
+  const searchResults = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = q ? base.filter((g) => g.title.toLowerCase().includes(q)) : base;
-    return list.slice(0, 24);
+    if (!q) return [];
+    return FREE_GAMES.filter((g) => g.title.toLowerCase().includes(q)).slice(0, 12);
   }, [query]);
 
   const launch = (gameId: string) => {
@@ -46,42 +88,63 @@ export default function PetDuelModal({
           </DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-3 overflow-y-auto px-4 pb-4 scrollbar-hide">
+        <div className="space-y-4 overflow-y-auto px-4 pb-4 pt-3 scrollbar-hide">
+          {/* 1. Pet's Choice — the star of the show */}
           {bountyGameId && (
-            <Button
+            <button
               onClick={() => launch(bountyGameId)}
-              className="mt-3 h-12 w-full justify-start gap-2 bg-gradient-to-r from-primary/20 to-secondary/20 font-display text-[11px] tracking-widest text-foreground hover:from-primary/30 hover:to-secondary/30"
+              className="flex h-14 w-full items-center justify-start gap-3 rounded-lg border border-primary/40 bg-gradient-to-r from-primary/20 to-secondary/20 px-4 font-display text-[11px] tracking-widest text-foreground transition-colors hover:from-primary/30 hover:to-secondary/30 active:scale-[0.99]"
             >
-              <Sparkles className="h-4 w-4 text-primary" />
-              PET'S CHOICE — {bountyGameTitle}
-            </Button>
+              <Sparkles className="h-5 w-5 shrink-0 text-primary" />
+              <span className="flex flex-col items-start gap-0.5">
+                <span className="text-[9px] text-primary">PET'S CHOICE 🔥</span>
+                <span>{bountyGameTitle}</span>
+              </span>
+            </button>
           )}
 
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search a game to duel in..."
-              className="h-11 w-full rounded-lg border border-border/50 bg-muted/40 pl-9 pr-3 text-base text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:outline-none"
-            />
+          {/* 2. Recently played — zero typing, instant rematch */}
+          {recentGames.length > 0 && (
+            <div className="space-y-2">
+              <p className="flex items-center gap-1.5 font-display text-[10px] tracking-widest text-muted-foreground">
+                <History className="h-3 w-3" /> YOUR RECENT GAMES
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                {recentGames.map((g) => <GameTile key={g.id} game={g} onPick={launch} />)}
+              </div>
+            </div>
+          )}
+
+          {/* 3. Suggested duel classics */}
+          <div className="space-y-2">
+            <p className="flex items-center gap-1.5 font-display text-[10px] tracking-widest text-muted-foreground">
+              <Flame className="h-3 w-3 text-secondary" /> GREAT FOR DUELS
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              {suggested.map((g) => <GameTile key={g.id} game={g} onPick={launch} />)}
+            </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
-            {results.map((g) => (
-              <button
-                key={g.id}
-                onClick={() => launch(g.id)}
-                className="flex items-center gap-2 rounded-lg border border-border/40 bg-card/60 px-3 py-2.5 text-left transition-colors hover:border-primary/50 hover:bg-card"
-              >
-                <span className="text-lg">{g.emoji}</span>
-                <span className="truncate text-xs text-foreground">{g.title}</span>
-              </button>
-            ))}
+          {/* 4. Search — for everything else */}
+          <div className="space-y-2 border-t border-border/30 pt-3">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search all games..."
+                className="h-11 w-full rounded-lg border border-border/50 bg-muted/40 pl-9 pr-3 text-base text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:outline-none"
+              />
+            </div>
+            {query.trim() && (
+              <div className="grid grid-cols-2 gap-2">
+                {searchResults.map((g) => <GameTile key={g.id} game={g} onPick={launch} />)}
+                {searchResults.length === 0 && (
+                  <p className="col-span-2 py-4 text-center text-xs text-muted-foreground">No games match that search.</p>
+                )}
+              </div>
+            )}
           </div>
-          {results.length === 0 && (
-            <p className="py-6 text-center text-xs text-muted-foreground">No games match that search.</p>
-          )}
         </div>
       </DialogContent>
     </Dialog>
