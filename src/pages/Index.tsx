@@ -153,6 +153,20 @@ const GLITCH_LINES = [
   { en: "ALL THE FUN!", zh: "火 力 全 開" },
 ];
 
+function buildSignedInLines(username: string, streak: number) {
+  const name = (username || "PLAYER").toUpperCase();
+  const streakLine =
+    streak > 1
+      ? { en: `${streak} DAY STREAK!`, zh: `連 續 ${streak} 天` }
+      : { en: "START YOUR STREAK!", zh: "開 啟 連 勝" };
+  return [
+    { en: "WELCOME BACK.", zh: "歡 迎 回 來" },
+    { en: name, zh: username || "玩 家" },
+    streakLine,
+  ];
+}
+
+
 const LINE_STYLES: React.CSSProperties[] = [
   {}, // line 1: plain foreground
   {
@@ -174,8 +188,17 @@ const LINE_STYLES: React.CSSProperties[] = [
 ];
 
 function GlitchHero() {
+  const { user, isAuthenticated } = useAuth();
+  const lines = useMemo(
+    () =>
+      isAuthenticated && user
+        ? buildSignedInLines(user.username, user.streak ?? 0)
+        : GLITCH_LINES,
+    [isAuthenticated, user?.username, user?.streak],
+  );
   // 6 steps: 0-2 = lines flip to chinese one by one, 3-5 = lines flip back to english one by one
   const [step, setStep] = useState(0);
+
 
   useEffect(() => {
     const id = setInterval(() => setStep((s) => (s + 1) % 6), 2500);
@@ -197,7 +220,7 @@ function GlitchHero() {
       transition={{ delay: 0.1, duration: 0.5 }}
       className="font-display text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-black tracking-tight relative"
     >
-      {GLITCH_LINES.map((line, i) => {
+      {lines.map((line, i) => {
         const isChinese = getIsChinese(i);
         const text = isChinese ? line.zh : line.en;
         return (
