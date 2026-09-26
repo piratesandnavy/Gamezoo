@@ -70,7 +70,10 @@ export default function PetExhibitStrip({ petId, petName, stage }: { petId: stri
         </>
       ) : (
         <>
-          <span className="min-w-0 flex-1 text-xs leading-relaxed text-muted-foreground">Pocket Zoo · earn <span className="text-foreground">{RATE} 💎/hour</span> while you play.</span>
+          <span className="min-w-0 flex-1 text-xs leading-relaxed text-muted-foreground">
+            <span className="md:hidden">Pocket Zoo · earn <span className="text-foreground">{RATE} 💎/hour</span> while you play.</span>
+            <span className="hidden md:inline">Lend {petName} to Pocket Zoo — earn {RATE} 💎/hour while you play.</span>
+          </span>
           <Button variant="outline" disabled={busy} onClick={start}
             className="min-h-11 shrink-0 border-accent/40 px-3 font-display text-[9px] tracking-widest text-accent disabled:opacity-40 md:min-h-[36px] md:text-[10px]">
             🎟️ EXHIBIT
