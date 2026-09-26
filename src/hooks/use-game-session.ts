@@ -232,9 +232,13 @@ export function useGameSession() {
         };
       }
 
-      // 4b. Companion XP bonus — the trigger only knows the raw score, so the
-      // happiness/craving XP boost is credited on top of the profile points.
-      if (bonusXp > 0) {
+      // 4b. Companion XP bonus + subscriber points multiplier (Pro 2x, Ultra 5x).
+      // The trigger only credits the raw score, so extras are added on top.
+      const tier = (user as any).isSubscribed ? ((user as any).subscriptionTier ?? "free") : "free";
+      const tierMult = tier === "ultra" ? 5 : tier === "pro" ? 2 : 1;
+      const tierBonus = Math.max(0, Math.floor(score) * (tierMult - 1));
+      const extraPoints = bonusXp + tierBonus;
+      if (extraPoints > 0) {
         try {
           const { data: p } = await supabase
             .from("profiles")
@@ -244,7 +248,7 @@ export function useGameSession() {
           if (p) {
             await supabase
               .from("profiles")
-              .update({ points: (p.points ?? 0) + bonusXp })
+              .update({ points: (p.points ?? 0) + extraPoints })
               .eq("user_id", user.id);
           }
         } catch {/* no-op */}
