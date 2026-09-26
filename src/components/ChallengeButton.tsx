@@ -360,7 +360,7 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
               ) : (
                 /* Step 2 — Share */
                 <div className="space-y-4">
-                  <div className="rounded-lg bg-neon-yellow/10 border border-neon-yellow/30 p-3 text-center space-y-3">
+                  <div className="glow-border-travel rounded-lg bg-neon-yellow/10 border border-neon-yellow/30 p-3 text-center space-y-3">
                     <p className="font-display text-xs tracking-widest text-neon-yellow flex items-center justify-center gap-2">
                       <Swords className="h-4 w-4" /> CHALLENGE CREATED!
                     </p>
