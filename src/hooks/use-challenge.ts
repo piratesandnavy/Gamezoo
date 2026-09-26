@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { awardDuelWinRewards } from "@/lib/duel-rewards";
 
 export interface Challenge {
   id: string;
