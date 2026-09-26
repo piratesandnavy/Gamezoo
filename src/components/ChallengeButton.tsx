@@ -158,7 +158,7 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
                   {/* Gem wager grid */}
                   <div className="space-y-2">
                     <p className="font-display text-[10px] tracking-widest text-muted-foreground">WAGER GEMS</p>
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-4 gap-2">
                       {WAGER_OPTIONS.map((w) => (
                         <button
                           key={w}
