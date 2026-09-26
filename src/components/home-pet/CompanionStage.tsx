@@ -165,7 +165,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
             🥚
           </motion.div>
           <div className="min-w-0 flex-1 space-y-1">
-            <p className="font-display text-sm tracking-wide text-foreground">Your companion is waiting to hatch</p>
+            <p className="font-display text-sm tracking-wide text-foreground">Your pet is waiting to hatch</p>
             <p className="text-xs text-muted-foreground">
               {isAuthenticated ? 'Tap your animal card to awaken your first pet!' : 'Play 1 game to awaken your first pet card!'}
             </p>
