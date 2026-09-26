@@ -48,7 +48,7 @@ export const DEFAULT_SCORE_TO_GEMS = 100;
 
 /** Anti-grind caps. After these, XP still flows; gems do not. */
 export const DAILY_GEM_CAP_PER_GAME = 50;
-export const DAILY_GEM_CAP_TOTAL = 150;
+export const DAILY_GEM_CAP_TOTAL = 250;
 
 /** Friendly copy for the receipt when a cap is hit. */
 export const CAP_HIT_MESSAGES = {

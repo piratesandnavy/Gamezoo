@@ -46,26 +46,37 @@ export interface Game {
  *   - AI-built / community   : 200 / 5  (handled separately by id prefix)
  */
 const GAME_PAYOUT_TUNING: Record<string, { scoreToGems: number; baseXP: number }> = {
-  // Quick arcade
-  snake: { scoreToGems: 150, baseXP: 8 },
-  tetris: { scoreToGems: 150, baseXP: 8 },
-  pong: { scoreToGems: 150, baseXP: 8 },
-  breakout: { scoreToGems: 150, baseXP: 8 },
-  "space-invaders": { scoreToGems: 150, baseXP: 8 },
-  asteroids: { scoreToGems: 150, baseXP: 8 },
-  centipede: { scoreToGems: 150, baseXP: 8 },
-  galaga: { scoreToGems: 150, baseXP: 8 },
-  "missile-command": { scoreToGems: 150, baseXP: 8 },
-  frogger: { scoreToGems: 150, baseXP: 8 },
-  pacman: { scoreToGems: 150, baseXP: 8 },
-  bomberman: { scoreToGems: 150, baseXP: 8 },
-  "duck-hunt": { scoreToGems: 150, baseXP: 8 },
-  qbert: { scoreToGems: 150, baseXP: 8 },
-  "dig-dug": { scoreToGems: 150, baseXP: 8 },
-  "donkey-kong": { scoreToGems: 150, baseXP: 8 },
-  pinball: { scoreToGems: 150, baseXP: 8 },
-  "super-mario": { scoreToGems: 150, baseXP: 8 },
-  pitfall: { scoreToGems: 150, baseXP: 8 },
+  // Low-score arcade — every point is hard-won (a great run is 30–80)
+  "flap-dash": { scoreToGems: 2, baseXP: 8 },
+  pong: { scoreToGems: 1, baseXP: 8 },
+  frogger: { scoreToGems: 2, baseXP: 8 },
+  qbert: { scoreToGems: 10, baseXP: 8 },
+  "infinite-button": { scoreToGems: 5, baseXP: 5 },
+
+  // Mid-score arcade (hundreds to low thousands)
+  snake: { scoreToGems: 25, baseXP: 8 },
+  "pixel-snake": { scoreToGems: 25, baseXP: 8 },
+  breakout: { scoreToGems: 25, baseXP: 8 },
+  "space-invaders": { scoreToGems: 25, baseXP: 8 },
+  asteroids: { scoreToGems: 25, baseXP: 8 },
+  centipede: { scoreToGems: 25, baseXP: 8 },
+  galaga: { scoreToGems: 25, baseXP: 8 },
+  "missile-command": { scoreToGems: 25, baseXP: 8 },
+  pacman: { scoreToGems: 25, baseXP: 8 },
+  chomper: { scoreToGems: 25, baseXP: 8 },
+  bomberman: { scoreToGems: 25, baseXP: 8 },
+  "duck-hunt": { scoreToGems: 25, baseXP: 8 },
+  "dig-dug": { scoreToGems: 25, baseXP: 8 },
+  "donkey-kong": { scoreToGems: 25, baseXP: 8 },
+  "super-mario": { scoreToGems: 25, baseXP: 8 },
+  pitfall: { scoreToGems: 25, baseXP: 8 },
+  "dot-burst": { scoreToGems: 25, baseXP: 5 },
+
+  // High-score games (thousands per run)
+  tetris: { scoreToGems: 250, baseXP: 10 },
+  "slide-2048": { scoreToGems: 250, baseXP: 10 },
+  pinball: { scoreToGems: 250, baseXP: 10 },
+  solitaire: { scoreToGems: 250, baseXP: 25 },
 
   // Mid puzzles — slower, more thinking
   sudoku: { scoreToGems: 80, baseXP: 15 },
@@ -76,13 +87,7 @@ const GAME_PAYOUT_TUNING: Record<string, { scoreToGems: number; baseXP: number }
   // Long strategy — high commitment per session
   chess: { scoreToGems: 60, baseXP: 25 },
   backgammon: { scoreToGems: 60, baseXP: 25 },
-  solitaire: { scoreToGems: 60, baseXP: 25 },
   checkers: { scoreToGems: 60, baseXP: 25 },
-
-  // Tap / score-explosive games
-  "flap-dash": { scoreToGems: 200, baseXP: 5 },
-  "dot-burst": { scoreToGems: 200, baseXP: 5 },
-  "infinite-button": { scoreToGems: 200, baseXP: 5 },
 
   // Quiz / RNG
   "quiz-blitz": { scoreToGems: 120, baseXP: 10 },

@@ -7,10 +7,10 @@ export interface StagePerk {
 }
 
 export const STAGE_PERKS: Record<string, StagePerk> = {
-  dormant: { exhibitRate: 3, decayFactor: 1, duelBonus: 0 },
-  awake: { exhibitRate: 3, decayFactor: 1, duelBonus: 0 },
-  playful: { exhibitRate: 4, decayFactor: 0.85, duelBonus: 0.1 },
-  bonded: { exhibitRate: 5, decayFactor: 0.7, duelBonus: 0.2 },
+  dormant: { exhibitRate: 1, decayFactor: 1, duelBonus: 0 },
+  awake: { exhibitRate: 1, decayFactor: 1, duelBonus: 0 },
+  playful: { exhibitRate: 1.5, decayFactor: 0.85, duelBonus: 0.1 },
+  bonded: { exhibitRate: 2, decayFactor: 0.7, duelBonus: 0.2 },
 };
 
 export const getStagePerk = (stage?: string | null): StagePerk =>

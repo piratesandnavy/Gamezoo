@@ -1277,6 +1277,7 @@ export function useHomePet() {
     error,
     namePet,
     interactStat,
+    reloadPet: loadPet,
     checkAwakening,
     wakeFromHibernation,
     activeItemAnim,

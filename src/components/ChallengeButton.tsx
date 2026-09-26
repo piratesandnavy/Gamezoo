@@ -7,7 +7,7 @@ import { useChallenge } from "@/hooks/use-challenge";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 
-const WAGER_OPTIONS = [10, 25, 50, 100, 1000, 10000];
+const WAGER_OPTIONS = [10, 25, 50, 100, 250, 500, 1000];
 
 const TRASH_TALK = [
   "Not even close 💀",
@@ -158,7 +158,7 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
                   {/* Gem wager grid */}
                   <div className="space-y-2">
                     <p className="font-display text-[10px] tracking-widest text-muted-foreground">WAGER GEMS</p>
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-4 gap-2">
                       {WAGER_OPTIONS.map((w) => (
                         <button
                           key={w}
