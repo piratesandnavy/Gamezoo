@@ -114,7 +114,7 @@ export default function DuelFaceoff({
           species: pet.species,
           rarity: pet.rarity,
           mood: pet.dominantMood,
-          level: pet.bondLevel,
+          level: Math.max(1, Math.floor((pet.gamesPlayedCount ?? 0) / 5) + 1),
           look: yourLook,
         }
       : null;
