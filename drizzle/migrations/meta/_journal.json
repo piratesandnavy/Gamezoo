@@ -36,6 +36,13 @@
       "when": 1790360140990,
       "tag": "0004_pet_scavenge_run",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1790399790032,
+      "tag": "0005_economy_rebalance",
+      "breakpoints": true
     }
   ]
 }

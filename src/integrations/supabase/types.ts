@@ -1064,6 +1064,7 @@ export type Database = {
         Args: { _amount: number; _reason: string; _user_id: string }
         Returns: Json
       }
+      buy_pet_treat_pack: { Args: { _pet_id: string }; Returns: Json }
       cancel_challenge: { Args: { challenge_id: string }; Returns: undefined }
       claim_pet_scavenge: { Args: { _pet_id: string }; Returns: Json }
       collect_pet_exhibit: {
