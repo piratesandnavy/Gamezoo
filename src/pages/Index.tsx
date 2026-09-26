@@ -4,7 +4,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Lightbulb, Mic, MicOff, Send } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getRecentGamesFromStorage } from "@/hooks/use-game-session";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useAuth } from "@/lib/auth-context";
 import { GAMES, getCategory, type Game } from "@/lib/games-data";
 import GameCard from "@/components/GameCard";
@@ -246,19 +246,55 @@ const HERO_PHRASES = [
 
 function HeroSubtitle() {
   const [isChinese, setIsChinese] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
   const en =
     "Learn to bond with your pet and train it to become your dragon 🐉";
   const zh = "学会与你的宠物建立羁绊，把它训练成你的巨龙 🐉";
+
+  useEffect(() => {
+    if (isPaused) return;
+
+    const timer = window.setTimeout(() => {
+      setIsChinese((current) => !current);
+    }, 5500);
+
+    return () => window.clearTimeout(timer);
+  }, [isChinese, isPaused]);
+
   return (
-    <motion.p
+    <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.2, duration: 0.5 }}
-      className={`mx-auto max-w-md text-muted-foreground text-sm text-center cursor-pointer select-none ${isChinese ? "font-display-zh" : ""}`}
-      onClick={() => setIsChinese((c) => !c)}
+      className="mx-auto flex min-h-12 max-w-md items-center justify-center overflow-hidden text-center sm:min-h-7"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onFocusCapture={() => setIsPaused(true)}
+      onBlurCapture={() => setIsPaused(false)}
     >
-      {isChinese ? zh : en}
-    </motion.p>
+      <Button
+        type="button"
+        variant="ghost"
+        className="h-auto min-h-11 w-full whitespace-normal px-1 py-1 text-sm font-normal text-muted-foreground hover:bg-transparent hover:text-foreground"
+        onClick={() => setIsChinese((current) => !current)}
+        aria-label={`Show slogan in ${isChinese ? "English" : "Mandarin"}`}
+      >
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.span
+            key={isChinese ? "zh" : "en"}
+            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10, filter: "blur(2px)" }}
+            animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, filter: "blur(0px)" }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -10, filter: "blur(2px)" }}
+            transition={{ duration: prefersReducedMotion ? 0.15 : 0.35, ease: [0.33, 1, 0.68, 1] }}
+            className={`block ${isChinese ? "font-display-zh" : ""}`}
+            lang={isChinese ? "zh-Hans" : "en"}
+          >
+            {isChinese ? zh : en}
+          </motion.span>
+        </AnimatePresence>
+      </Button>
+    </motion.div>
   );
 }
 
