@@ -18,6 +18,7 @@ import EvolutionCelebration from './EvolutionCelebration';
 import { fireConfetti } from '@/lib/confetti';
 import { FIRST_GAME_KEY } from '@/components/onboarding/FirstGameBanner';
 import { usePetLook } from './pet-cosmetics';
+import { useAuth } from '@/lib/auth-context';
 
 const STAGE_LABEL: Record<string, string> = {
   dormant: 'Dormant',
@@ -53,6 +54,7 @@ function StatBar({ label, value, tone }: StatBarProps) {
 export default function CompanionStage({ onBountyChange }: { onBountyChange?: (gameId: string | null) => void }) {
   const navigate = useNavigate();
   const { pet, loading, interactStat, isAuthenticated, reloadPet } = useHomePet();
+  const { refreshProfile } = useAuth();
   const petLook = usePetLook();
   const [token, setToken] = useState<{ id: number; label: string } | null>(null);
   const [duelOpen, setDuelOpen] = useState(false);
@@ -405,7 +407,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
           playPetMunch();
           toast({ title: `🍱 ${petName} is stuffed and happy!`, description: '-30 💎' });
           await reloadPet();
-          await refreshProfile?.();
+          await refreshProfile();
           setTossOpen(false);
         } : undefined} />
 
