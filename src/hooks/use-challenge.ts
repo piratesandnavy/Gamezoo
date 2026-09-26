@@ -171,6 +171,13 @@ export function useChallenge() {
         } catch (e) {
           console.warn("Challenge bonus rescue session insert failed", e);
         }
+
+        // Duel victory rewards: bonus XP + pet progression for the winner.
+        const xp = await awardDuelWinRewards(user.id);
+        if (xp > 0) {
+          toast.success(`Duel won! +${xp} XP for you and your pet 🏆`);
+          await refreshProfile();
+        }
       }
 
       if (resolved) {

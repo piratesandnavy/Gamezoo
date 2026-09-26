@@ -83,6 +83,23 @@ export default function ChallengePage() {
   const [playerScore, setPlayerScore] = useState<number | null>(null);
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [GameComponent, setGameComponent] = useState<React.ComponentType<any> | null>(null);
+  const [yourBest, setYourBest] = useState<number | null>(null);
+
+  // Viewer's personal best on the challenged game (powers the faceoff card)
+  useEffect(() => {
+    if (!user || !challenge?.game_id) { setYourBest(null); return; }
+    (async () => {
+      const { data } = await supabase
+        .from("game_sessions")
+        .select("score")
+        .eq("user_id", user.id)
+        .eq("game_id", challenge.game_id)
+        .order("score", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      setYourBest(data?.score ?? null);
+    })();
+  }, [user, challenge?.game_id]);
 
   // Resolve challenge from either UUID or username/gameSlug
   useEffect(() => {
