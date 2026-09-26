@@ -92,16 +92,16 @@ export default function PetDuelModal({
         <div className="space-y-4 overflow-y-auto px-4 pb-4 pt-3 scrollbar-hide">
           {/* 1. Pet's Choice — the star of the show */}
           {bountyGameId && (
-            <Button
+            <button
               onClick={() => launch(bountyGameId)}
-              className="h-14 w-full justify-start gap-3 bg-gradient-to-r from-primary/20 to-secondary/20 font-display text-[11px] tracking-widest text-foreground hover:from-primary/30 hover:to-secondary/30"
+              className="flex h-14 w-full items-center justify-start gap-3 rounded-lg border border-primary/40 bg-gradient-to-r from-primary/20 to-secondary/20 px-4 font-display text-[11px] tracking-widest text-foreground transition-colors hover:from-primary/30 hover:to-secondary/30 active:scale-[0.99]"
             >
-              <Sparkles className="h-5 w-5 text-primary" />
+              <Sparkles className="h-5 w-5 shrink-0 text-primary" />
               <span className="flex flex-col items-start gap-0.5">
                 <span className="text-[9px] text-primary">PET'S CHOICE 🔥</span>
                 <span>{bountyGameTitle}</span>
               </span>
-            </Button>
+            </button>
           )}
 
           {/* 2. Recently played — zero typing, instant rematch */}
