@@ -153,6 +153,20 @@ const GLITCH_LINES = [
   { en: "ALL THE FUN!", zh: "火 力 全 開" },
 ];
 
+function buildSignedInLines(username: string, streak: number) {
+  const name = (username || "PLAYER").toUpperCase();
+  const streakLine =
+    streak > 1
+      ? { en: `${streak} DAY STREAK!`, zh: `連 續 ${streak} 天` }
+      : { en: "START YOUR STREAK!", zh: "開 啟 連 勝" };
+  return [
+    { en: "WELCOME BACK.", zh: "歡 迎 回 來" },
+    { en: name, zh: username || "玩 家" },
+    streakLine,
+  ];
+}
+
+
 const LINE_STYLES: React.CSSProperties[] = [
   {}, // line 1: plain foreground
   {
