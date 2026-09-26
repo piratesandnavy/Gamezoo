@@ -234,21 +234,13 @@ export default function ChallengePage() {
             </div>
           </div>
 
-          {challengerPet?.species && (
-            <div className="flex flex-col items-center gap-1">
-              <PetShowcasePod
-                species={challengerPet.species}
-                rarity={challengerPet.rarity}
-                mood={challengerPet.mood ?? null}
-                size={64}
-                look={challengerPet.look ?? undefined}
-                stats={{ nourishment: 90, happiness: 90, cleanliness: 90, rest: 90 }}
-              />
-              <p className="font-display text-[10px] tracking-widest text-secondary">
-                {String(challengerPet.name).toUpperCase()} · LV {challengerPet.level ?? 1} · SPECTATING
-              </p>
-            </div>
-          )}
+          <DuelFaceoff
+            challengerName={challengerName}
+            challengerPet={challengerPet ?? null}
+            scoreToBeat={scoreToBeat}
+            yourBest={yourBest}
+            isAuthenticated={isAuthenticated}
+          />
 
           {/* Trash talk — typewriter loop */}
           {challenge.challenger_message && (
