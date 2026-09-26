@@ -413,7 +413,7 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
                     className="w-full font-display text-xs tracking-wider bg-neon-yellow/20 text-neon-yellow border border-neon-yellow/40 hover:bg-neon-yellow/30"
                   >
                     <Swords className="h-4 w-4 mr-2" />
-                    {score != null ? "DONE" : "PLAY NOW ⚔️"}
+                    {score != null ? "DONE" : "PLAY YOUR TURN"}
                   </Button>
                 </div>
               )}
