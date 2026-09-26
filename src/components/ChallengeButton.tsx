@@ -360,10 +360,12 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
               ) : (
                 /* Step 2 — Share */
                 <div className="space-y-4">
-                  <div className="rounded-lg bg-neon-green/10 border border-neon-green/30 p-3 text-center space-y-3">
-                    <p className="font-display text-xs tracking-widest text-neon-green">CHALLENGE CREATED!</p>
+                  <div className="rounded-lg bg-neon-yellow/10 border border-neon-yellow/30 p-3 text-center space-y-3">
+                    <p className="font-display text-xs tracking-widest text-neon-yellow flex items-center justify-center gap-2">
+                      <Swords className="h-4 w-4" /> CHALLENGE CREATED!
+                    </p>
                     <img
-                      src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(vanityLink || challengeLink!)}&bgcolor=0a0a0a&color=4ade80&format=png`}
+                      src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(vanityLink || challengeLink!)}&bgcolor=0a0a0a&color=facc15&format=png`}
                       alt="Challenge QR Code"
                       className="mx-auto rounded-lg w-[120px] h-[120px]"
                     />
@@ -371,16 +373,20 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
                   </div>
 
                   <div className="flex gap-2">
-                    <div className="flex-1 rounded-lg bg-background/60 border border-border/40 px-3 py-2 text-xs text-muted-foreground font-mono truncate">
+                    <div className="flex-1 rounded-lg bg-muted/40 border border-border/30 px-3 py-2 text-xs text-muted-foreground font-mono truncate">
                       {vanityLink || challengeLink}
                     </div>
-                    <Button onClick={copyLink} size="sm" className="shrink-0 font-display text-xs tracking-wider">
+                    <Button
+                      onClick={copyLink}
+                      size="sm"
+                      className="shrink-0 font-display text-xs tracking-wider bg-neon-yellow/20 text-neon-yellow border border-neon-yellow/40 hover:bg-neon-yellow/30"
+                    >
                       <Copy className="h-3 w-3 sm:mr-1" /> <span className="hidden sm:inline">COPY</span>
                     </Button>
                     <Button
                       size="icon"
                       variant="outline"
-                      className="shrink-0 h-9 w-9"
+                      className="shrink-0 h-9 w-9 border-neon-yellow/40 text-neon-yellow hover:bg-neon-yellow/10"
                       onClick={async () => {
                         if (navigator.share) {
                           try {
@@ -404,10 +410,10 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
 
                   <Button
                     onClick={() => setOpen(false)}
-                    variant="outline"
-                    className="w-full font-display text-xs tracking-wider animate-pulse"
+                    className="w-full font-display text-xs tracking-wider bg-neon-yellow/20 text-neon-yellow border border-neon-yellow/40 hover:bg-neon-yellow/30"
                   >
-                    {score != null ? "DONE" : "PLAY NOW"}
+                    <Swords className="h-4 w-4 mr-2" />
+                    {score != null ? "DONE" : "PLAY NOW ⚔️"}
                   </Button>
                 </div>
               )}
