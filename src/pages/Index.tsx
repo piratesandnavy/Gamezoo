@@ -1333,6 +1333,11 @@ export default function Index() {
         </section>
       )}
 
+      <section id="suggest-game" className="container pb-16 space-y-4 max-w-2xl mx-auto">
+        <BugReportForm externalOpen={bugReportOpen} />
+        <SuggestGameForm />
+      </section>
+
       {/* Ultra Early Access Teaser */}
       {!searchQuery && (
         <section className="container pb-12">
@@ -1381,11 +1386,6 @@ export default function Index() {
           </div>
         </section>
       )}
-
-      <section id="suggest-game" className="container pb-16 space-y-4 max-w-2xl mx-auto">
-        <BugReportForm externalOpen={bugReportOpen} />
-        <SuggestGameForm />
-      </section>
     </div>
   );
 }
