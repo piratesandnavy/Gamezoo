@@ -1383,8 +1383,8 @@ export default function Index() {
       )}
 
       <section id="suggest-game" className="container pb-16 space-y-4 max-w-2xl mx-auto">
-        <SuggestGameForm />
         <BugReportForm externalOpen={bugReportOpen} />
+        <SuggestGameForm />
       </section>
     </div>
   );
