@@ -20,10 +20,12 @@ interface Props {
   species: string;
   petName: string;
   onReward: (caught: number) => Promise<void> | void;
+  /** Optional gem sink: instantly refill food + happiness. */
+  onBuyPack?: () => Promise<void> | void;
 }
 
 /** 15-second catch minigame: drag your pet to catch falling treats. */
-export default function TreatToss({ open, onClose, species, petName, onReward }: Props) {
+export default function TreatToss({ open, onClose, species, petName, onReward, onBuyPack }: Props) {
   const areaRef = useRef<HTMLDivElement | null>(null);
   const petRef = useRef<HTMLDivElement | null>(null);
   const petX = useRef(0.5);
@@ -135,6 +137,12 @@ export default function TreatToss({ open, onClose, species, petName, onReward }:
                     {onCooldown ? 'Just for fun — rewards recharge hourly.' : '3+ treats: fed 🍎 · 8+ treats: also happy ❤️'}
                   </p>
                   <Button onClick={begin} className="font-display text-[10px] tracking-widest">START</Button>
+                  {onBuyPack && (
+                    <Button variant="outline" onClick={() => onBuyPack()} className="font-display text-[10px] tracking-widest border-accent/50 text-accent">
+                      🍱 TREAT PACK · 30 💎
+                    </Button>
+                  )}
+                  {onBuyPack && <p className="text-[11px] text-muted-foreground">Instantly fills food and happiness.</p>}
                 </>
               ) : (
                 <>

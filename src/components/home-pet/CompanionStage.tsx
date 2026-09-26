@@ -52,7 +52,7 @@ function StatBar({ label, value, tone }: StatBarProps) {
  */
 export default function CompanionStage({ onBountyChange }: { onBountyChange?: (gameId: string | null) => void }) {
   const navigate = useNavigate();
-  const { pet, loading, interactStat, isAuthenticated } = useHomePet();
+  const { pet, loading, interactStat, isAuthenticated, reloadPet } = useHomePet();
   const petLook = usePetLook();
   const [token, setToken] = useState<{ id: number; label: string } | null>(null);
   const [duelOpen, setDuelOpen] = useState(false);
@@ -396,7 +396,18 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
         onReward={async (caught) => {
           if (caught >= 3) await interactStat('nourishment');
           if (caught >= 8) await interactStat('happiness');
-        }} />
+        }}
+        onBuyPack={pet.id ? async () => {
+          const { supabase } = await import('@/integrations/supabase/client');
+          const { toast } = await import('@/hooks/use-toast');
+          const { error } = await supabase.rpc('buy_pet_treat_pack', { _pet_id: pet.id });
+          if (error) { toast({ title: 'Treat Pack failed', description: error.message, variant: 'destructive' }); return; }
+          playPetMunch();
+          toast({ title: `🍱 ${petName} is stuffed and happy!`, description: '-30 💎' });
+          await reloadPet();
+          await refreshProfile?.();
+          setTossOpen(false);
+        } : undefined} />
 
       <PetDuelModal
         open={duelOpen}
