@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth-context';
 import { toast } from '@/hooks/use-toast';
 import { playCoin } from '@/lib/game-sounds';
+import { Button } from '@/components/ui/button';
 
 import { getStagePerk, stagePerkLabels } from '@/lib/pet-stage-perks';
 const CAP_H = 24;
@@ -51,32 +52,32 @@ export default function PetExhibitStrip({ petId, petName, stage }: { petId: stri
   }, [petId, petName, refreshProfile]);
 
   return (
-    <div className="flex flex-wrap items-center gap-2 border-t border-border/40 px-4 py-2">
+    <div className="flex flex-wrap items-center gap-2 border-t border-border/40 px-4 py-3 md:py-2">
       {since ? (
         <>
           <span className="rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 font-display text-[9px] tracking-widest text-accent">🎟️ VIP EXHIBIT</span>
           <span className="flex-1 text-xs text-muted-foreground">
             {petName} is drawing crowds · <span className="text-foreground">{pending} 💎</span> ready{hrs >= CAP_H ? ' (full)' : ''}
           </span>
-          <button disabled={busy || pending < 1} onClick={() => collect(false)}
-            className="min-h-[36px] rounded-lg border border-primary/40 px-3 font-display text-[10px] tracking-widest text-primary disabled:opacity-40">
+          <Button variant="outline" disabled={busy || pending < 1} onClick={() => collect(false)}
+            className="min-h-11 border-primary/40 px-3 font-display text-[9px] tracking-widest text-primary disabled:opacity-40 md:min-h-[36px] md:text-[10px]">
             COLLECT
-          </button>
-          <button disabled={busy} onClick={() => collect(true)}
-            className="min-h-[36px] rounded-lg border border-border/50 px-3 font-display text-[10px] tracking-widest text-muted-foreground">
+          </Button>
+          <Button variant="outline" disabled={busy} onClick={() => collect(true)}
+            className="min-h-11 border-border/50 px-3 font-display text-[9px] tracking-widest text-muted-foreground md:min-h-[36px] md:text-[10px]">
             BRING HOME
-          </button>
+          </Button>
         </>
       ) : (
         <>
-          <span className="flex-1 text-xs text-muted-foreground">Lend {petName} to Pocket Zoo — earn {RATE} 💎/hour while you play.</span>
-          <button disabled={busy} onClick={start}
-            className="min-h-[36px] rounded-lg border border-accent/40 px-3 font-display text-[10px] tracking-widest text-accent disabled:opacity-40">
+          <span className="min-w-0 flex-1 text-xs leading-relaxed text-muted-foreground">Pocket Zoo · earn <span className="text-foreground">{RATE} 💎/hour</span> while you play.</span>
+          <Button variant="outline" disabled={busy} onClick={start}
+            className="min-h-11 shrink-0 border-accent/40 px-3 font-display text-[9px] tracking-widest text-accent disabled:opacity-40 md:min-h-[36px] md:text-[10px]">
             🎟️ EXHIBIT
-          </button>
+          </Button>
         </>
       )}
-      <span className="basis-full font-display text-[9px] tracking-widest text-muted-foreground">
+      <span className="basis-full border-t border-border/30 pt-2 font-display text-[8px] leading-relaxed tracking-widest text-muted-foreground md:border-0 md:pt-0 md:text-[9px]">
         STAGE PERKS · {stagePerkLabels(stage).join(' · ')}{stage !== 'bonded' ? ' · evolve for more' : ''}
       </span>
     </div>

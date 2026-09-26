@@ -25,11 +25,12 @@ interface Props {
   look?: Record<string, string>;
   /** Renders the trigger button; the dialog is managed internally. */
   className?: string;
+  showLabel?: boolean;
 }
 
 interface Loot { gems: number; bonus: string | null }
 
-export default function ScavengeRun({ petId, petName, species, rarity, mood, energy, look, stats }: Props) {
+export default function ScavengeRun({ petId, petName, species, rarity, mood, energy, look, stats, className = '', showLabel = false }: Props) {
   const navigate = useNavigate();
   const { refreshProfile } = useAuth();
   const [open, setOpen] = useState(false);
@@ -81,16 +82,19 @@ export default function ScavengeRun({ petId, petName, species, rarity, mood, ene
 
   return (
     <>
-      <button
+      <Button
+        type="button"
+        variant="outline"
         aria-label="Sniff"
         onClick={openDialog}
-        className={`relative flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border px-2 text-sm active:scale-95 ${
+        className={`relative flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border text-sm active:scale-95 ${className} ${
           ready ? 'border-primary/50 bg-primary/10 text-primary' : 'border-border/50 bg-muted/40 text-muted-foreground'
         }`}
       >
-        🧭<span className="ml-1 hidden text-xs md:inline">Sniff</span>
+        <span className="leading-none" aria-hidden="true">🧭</span>
+        <span className={`${showLabel ? '' : 'hidden md:inline md:ml-1'} font-display text-[9px] tracking-widest`}>SNIFF</span>
         {ready && <span className="absolute -right-0.5 -top-0.5 h-2 w-2 animate-pulse rounded-full bg-accent" />}
-      </button>
+      </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="top-[10%] max-w-md translate-y-0 border-primary/40 bg-card/95 p-5 text-center">
