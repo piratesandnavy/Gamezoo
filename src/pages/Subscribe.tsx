@@ -14,7 +14,7 @@ const plans = [
     color: "primary",
     border: "neon-border",
     glow: "",
-    features: ["Access to free games", "Basic profile & stats", "Community leaderboards", "Limited collectibles"],
+    features: ["Access to 85+ free games", "Basic profile & stats", "Community leaderboards", "2 pet habitat slots"],
   },
   {
     id: "pro",
@@ -26,7 +26,7 @@ const plans = [
     border: "neon-border-magenta",
     glow: "glow-magenta",
     popular: true,
-    features: ["All free games + PRO games", "Priority matchmaking", "Exclusive collectibles", "2x points multiplier", "Custom profile themes"],
+    features: ["All free games + PRO games", "AI Game Creator", "2x points multiplier", "5 pet habitat slots", "Pro pet activities"],
   },
   {
     id: "ultra",
@@ -37,7 +37,7 @@ const plans = [
     color: "accent",
     border: "border border-accent/30",
     glow: "glow-purple",
-    features: ["All games unlocked", "Early access to new games", "Legendary collectibles", "5x points multiplier", "Custom profile themes", "VIP Club & Discord role"],
+    features: ["All games unlocked", "AI Game Creator", "5x points multiplier", "Unlimited pet habitat slots", "VIP Club: daily spin & legendary shop", "Community Discord"],
   },
 ];
 
