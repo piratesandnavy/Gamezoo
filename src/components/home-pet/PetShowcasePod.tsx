@@ -59,6 +59,11 @@ export default function PetShowcasePod({
     hopTimer.current = setTimeout(() => setHopping(false), 520);
   }, []);
 
+  useEffect(() => () => {
+    clearTimeout(tickleTimer.current);
+    clearTimeout(hopTimer.current);
+  }, []);
+
   return (
     <div className="relative flex select-none flex-col items-center justify-end">
       {/* Mood aura */}
