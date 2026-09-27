@@ -537,9 +537,11 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
                 transition={{ delay: 0.3 }}
                 className="mx-auto flex w-fit items-center gap-3 rounded-lg border border-neon-yellow/30 bg-neon-yellow/5 px-3 py-1.5"
               >
-                <span className="flex items-center gap-1 font-display text-xs text-neon-yellow">
-                  <Diamond className="h-3.5 w-3.5" /> +{rewards.gems}
-                </span>
+                {rewards.gems > 0 && (
+                  <span className="flex items-center gap-1 font-display text-xs text-neon-yellow">
+                    <Diamond className="h-3.5 w-3.5" /> +{rewards.gems}
+                  </span>
+                )}
                 <span className="font-display text-xs text-primary">+{rewards.xp} XP</span>
               </motion.div>
             )}
