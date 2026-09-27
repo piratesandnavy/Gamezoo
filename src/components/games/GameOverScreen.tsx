@@ -13,6 +13,7 @@ import { Progress } from "@/components/ui/progress";
 import ResultCard from "./ResultCard";
 import AchievementPopup from "./AchievementPopup";
 import ChallengeButton from "@/components/ChallengeButton";
+import { isDuelReady } from "@/lib/games-data";
 import PetHomecoming from "@/components/home-pet/PetHomecoming";
 import ScoreComparison from "./ScoreComparison";
 import { Trophy, Star, Share2, X as XIcon } from "lucide-react";
@@ -675,7 +676,7 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
                   {isWin ? "PLAY AGAIN" : "TRY AGAIN"}
                 </button>
 
-            {gameData && (
+            {gameData && isDuelReady(gameId) && (
                   <ChallengeButton
                     gameId={gameId}
                     gameTitle={gameData.title}
