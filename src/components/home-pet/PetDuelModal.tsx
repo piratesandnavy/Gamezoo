@@ -4,6 +4,9 @@ import { Swords, Search, Sparkles, History, Flame } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { GAMES, type Game } from '@/lib/games-data';
 import { getRecentGamesFromStorage } from '@/hooks/use-game-session';
+import PetShowcasePod from './PetShowcasePod';
+import type { MoodKey } from './mood-config';
+import type { PetLook } from './pet-cosmetics';
 
 interface PetDuelModalProps {
   open: boolean;
@@ -12,6 +15,10 @@ interface PetDuelModalProps {
   /** The pet's craved game — offered as "Pet's Choice" */
   bountyGameId?: string;
   bountyGameTitle?: string;
+  species?: string;
+  rarity?: string;
+  mood?: MoodKey | null;
+  look?: PetLook;
 }
 
 const FREE_GAMES = GAMES.filter((g) => g.tier === 'free' && !g.externalUrl);
@@ -37,7 +44,7 @@ function GameTile({ game, onPick }: { game: Game; onPick: (id: string) => void }
  * bottom for everything else.
  */
 export default function PetDuelModal({
-  open, onOpenChange, petName, bountyGameId, bountyGameTitle,
+  open, onOpenChange, petName, bountyGameId, bountyGameTitle, species, rarity, mood, look,
 }: PetDuelModalProps) {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
@@ -87,6 +94,21 @@ export default function PetDuelModal({
             DUEL WITH {petName.toUpperCase()}
           </DialogTitle>
         </DialogHeader>
+
+        {/* Your champion — the pet that fights for you */}
+        {species && (
+          <div className="flex flex-col items-center gap-1 border-b border-border/30 pb-2 pt-1">
+            <PetShowcasePod
+              species={species}
+              rarity={rarity ?? 'common'}
+              mood={mood ?? null}
+              size={72}
+              look={look}
+              stats={{ nourishment: 100, happiness: 100, cleanliness: 100, rest: 100 }}
+            />
+            <p className="font-display text-[9px] tracking-widest text-muted-foreground">YOUR CHAMPION</p>
+          </div>
+        )}
 
         <div className="space-y-4 overflow-y-auto px-4 pb-4 pt-3 scrollbar-hide">
           {/* 1. Pet's Choice — the star of the show */}
