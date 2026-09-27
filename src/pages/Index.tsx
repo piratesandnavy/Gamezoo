@@ -228,7 +228,7 @@ function GlitchHero() {
                 animate={{ opacity: 1, y: "0%", filter: "blur(0px)" }}
                 exit={{ opacity: 0, y: "-100%", filter: "blur(2px)" }}
                 transition={{ duration: 0.25, ease: [0.33, 1, 0.68, 1] }}
-                className={`inline-block animate-glitch-text ${isChinese ? "font-display-zh" : "text-[clamp(1.05rem,5vw,1.5rem)] sm:text-4xl md:text-6xl lg:text-7xl"}`}
+                className={`inline-block animate-glitch-text ${isChinese ? "font-display-zh" : "text-[clamp(1.4rem,7vw,1.875rem)] sm:text-5xl md:text-6xl lg:text-7xl"}`}
                 style={LINE_STYLES[i] || {}}
               >
                 {text}
