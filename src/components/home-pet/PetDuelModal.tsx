@@ -6,6 +6,7 @@ import { GAMES, type Game } from '@/lib/games-data';
 import { getRecentGamesFromStorage } from '@/hooks/use-game-session';
 import PetShowcasePod from './PetShowcasePod';
 import type { MoodKey } from './mood-config';
+import type { PetLook } from './pet-cosmetics';
 
 interface PetDuelModalProps {
   open: boolean;
@@ -17,7 +18,7 @@ interface PetDuelModalProps {
   species?: string;
   rarity?: string;
   mood?: MoodKey | null;
-  look?: Partial<Record<string, string>>;
+  look?: PetLook;
 }
 
 const FREE_GAMES = GAMES.filter((g) => g.tier === 'free' && !g.externalUrl);
@@ -97,7 +98,14 @@ export default function PetDuelModal({
         {/* Your champion — the pet that fights for you */}
         {species && (
           <div className="flex flex-col items-center gap-1 border-b border-border/30 pb-2 pt-1">
-            <PetShowcasePod species={species} rarity={rarity ?? 'common'} mood={mood ?? undefined} size={72} look={look} />
+            <PetShowcasePod
+              species={species}
+              rarity={rarity ?? 'common'}
+              mood={mood ?? null}
+              size={72}
+              look={look}
+              stats={{ nourishment: 100, happiness: 100, cleanliness: 100, rest: 100 }}
+            />
             <p className="font-display text-[9px] tracking-widest text-muted-foreground">YOUR CHAMPION</p>
           </div>
         )}
