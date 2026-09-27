@@ -111,6 +111,7 @@ const SORT_LABELS: Record<SortOption, string> = {
 const BANNER_TEXTS = ["Web's Weirdest Games", "異   世   界   遊   戲   檔   案"] as const;
 
 function BannerPill() {
+  const { user, isAuthenticated } = useAuth();
   const isAsianTz = useMemo(() => {
     try {
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -119,7 +120,20 @@ function BannerPill() {
       return false;
     }
   }, []);
-  const [idx, setIdx] = useState(isAsianTz ? 1 : 0);
+
+  const texts = useMemo(() => {
+    if (isAuthenticated && user) {
+      const name = user.username || "Player";
+      const streak = user.streak ?? 0;
+      return [
+        `Welcome back, ${name}!`,
+        streak > 1 ? `🔥 ${streak} Day Streak!` : "🔥 Start Your Streak!",
+      ];
+    }
+    return [BANNER_TEXTS[0], BANNER_TEXTS[1]];
+  }, [isAuthenticated, user?.username, user?.streak]);
+
+  const [idx, setIdx] = useState(isAsianTz && !isAuthenticated ? 1 : 0);
   useEffect(() => {
     const id = setInterval(() => setIdx((i) => (i + 1) % 2), 5000);
     return () => clearInterval(id);
@@ -134,37 +148,26 @@ function BannerPill() {
       <Sparkles className="h-3 w-3 shrink-0" />
       <AnimatePresence mode="wait">
         <motion.span
-          key={idx}
+          key={texts[idx]}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.4 }}
         >
-          {BANNER_TEXTS[idx]}
+          {texts[idx]}
         </motion.span>
       </AnimatePresence>
     </motion.div>
   );
 }
 
+
 const GLITCH_LINES = [
-  { en: "ONE PORTAL.", zh: "一 個 入 口" },
-  { en: "INFINITE GAMES.", zh: "無 限 遊 戲" },
-  { en: "ALL THE FUN!", zh: "火 力 全 開" },
+  { en: "CARE FOR THE PET", zh: "照 顧 你 的 寵 物" },
+  { en: "FEED & TRAIN IT TO", zh: "餵 養 並 訓 練 牠" },
+  { en: "BECOME YOUR DRAGON.", zh: "成 為 你 的 巨 龍" },
 ];
 
-function buildSignedInLines(username: string, streak: number) {
-  const name = (username || "PLAYER").toUpperCase();
-  const streakLine =
-    streak > 1
-      ? { en: `${streak} DAY STREAK!`, zh: `連 續 ${streak} 天` }
-      : { en: "START YOUR STREAK!", zh: "開 啟 連 勝" };
-  return [
-    { en: "WELCOME BACK.", zh: "歡 迎 回 來" },
-    { en: name, zh: username || "玩 家" },
-    streakLine,
-  ];
-}
 
 
 const LINE_STYLES: React.CSSProperties[] = [
@@ -188,14 +191,8 @@ const LINE_STYLES: React.CSSProperties[] = [
 ];
 
 function GlitchHero() {
-  const { user, isAuthenticated } = useAuth();
-  const lines = useMemo(
-    () =>
-      isAuthenticated && user
-        ? buildSignedInLines(user.username, user.streak ?? 0)
-        : GLITCH_LINES,
-    [isAuthenticated, user?.username, user?.streak],
-  );
+  const lines = GLITCH_LINES;
+
   // 6 steps: 0-2 = lines flip to chinese one by one, 3-5 = lines flip back to english one by one
   const [step, setStep] = useState(0);
 
