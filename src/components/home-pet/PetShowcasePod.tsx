@@ -80,7 +80,7 @@ export default function PetShowcasePod({
       </div>
 
       {/* Sprite + rig — lowered into the pedestal so the visible feet meet its centre. */}
-      <div className="relative z-10 translate-y-5">
+      <div className="relative z-10 translate-y-14">
         <motion.button
           type="button"
           onClick={poke}
