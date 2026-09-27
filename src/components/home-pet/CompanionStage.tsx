@@ -506,11 +506,11 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
                 </div>
               </div>
             </div>
-      </motion.div>
+          </div>
         </div>
 
         {pet.id && <PetExhibitStrip petId={pet.id} petName={petName} stage={pet.stage} />}
-      </div>
+      </motion.div>
 
       {/* Sticky mini chip once the stage scrolls away */}
       {collapsed && (
