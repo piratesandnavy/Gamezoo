@@ -5,15 +5,9 @@ import { Diamond, Swords } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import PetGameReaction from "@/components/home-pet/PetGameReaction";
 import { useAuth } from "@/lib/auth-context";
-import { GAMES } from "@/lib/games-data";
-import { checkAchievements, type AchievementDef } from "@/lib/achievements";
-import { CONSUMABLES, spendGemsOnConsumable, type ConsumableKey } from "@/lib/gem-store";
-import { useGameSession } from "@/hooks/use-game-session";
-import { Progress } from "@/components/ui/progress";
-import ResultCard from "./ResultCard";
-import AchievementPopup from "./AchievementPopup";
-import ChallengeButton from "@/components/ChallengeButton";
-import { isDuelReady } from "@/lib/games-data";
+import { GAMES, isDuelReady } from "@/lib/games-data";
+...
+
 import PetHomecoming from "@/components/home-pet/PetHomecoming";
 import ScoreComparison from "./ScoreComparison";
 import { Trophy, Star, Share2, X as XIcon } from "lucide-react";
