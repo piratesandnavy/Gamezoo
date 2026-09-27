@@ -134,7 +134,7 @@ export default function Navbar() {
               {location.pathname === "/profile" ? (
                 <>
                   <Link to="/">
-                    <Button size="sm" className="gap-1 sm:gap-1.5 font-display text-[10px] sm:text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan glow-border-travel px-2 sm:px-3">
+                    <Button size="sm" className="gap-1 sm:gap-1.5 font-display text-[10px] sm:text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan glow-border-travel w-10 justify-center px-1 sm:w-auto sm:px-3">
                       <Joystick className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                       <span className="hidden sm:inline">PLAY</span>
                     </Button>
@@ -143,7 +143,7 @@ export default function Navbar() {
               ) : (
                 <>
                   <Link to="/profile">
-                    <Button variant="ghost" size="sm" className="gap-1 px-1 sm:gap-2 sm:px-2 text-muted-foreground hover:text-foreground">
+                    <Button variant="ghost" size="sm" className="gap-1 px-1 w-10 justify-center sm:gap-2 sm:px-2 sm:w-auto text-muted-foreground hover:text-foreground">
                       <span className="relative">
                         {user.avatarUrl ? (
                           <img src={user.avatarUrl} alt={user.username} className="h-8 w-8 rounded-full border border-border object-cover" />
