@@ -85,15 +85,15 @@ export default function PetShowcasePod({
           tickled
             ? { rotate: 180, x: [0, -5, 5, -5, 5, 0], y: 0 }
             : hopping
-            ? { rotate: 0, y: [-0, -18, 0], scaleY: [1, 1.18, 0.86, 1], scaleX: [1, 0.88, 1.12, 1] }
-            : { rotate: 0, y: [0, -expression.bobDistance, 0] }
+            ? { rotate: 0, x: 0, y: [-0, -18, 0], scaleY: [1, 1.18, 0.86, 1], scaleX: [1, 0.88, 1.12, 1] }
+            : { rotate: 0, x: 0, y: [0, -expression.bobDistance, 0] }
         }
         transition={
           tickled
             ? { rotate: { type: 'spring', stiffness: 260, damping: 14 }, x: { duration: 0.5, repeat: Infinity } }
             : hopping
-            ? { duration: 0.5, ease: 'easeOut' }
-            : { duration: expression.bobDuration, repeat: Infinity, ease: 'easeInOut' }
+            ? { duration: 0.5, ease: 'easeOut', x: { duration: 0.2 } }
+            : { duration: expression.bobDuration, repeat: Infinity, ease: 'easeInOut', x: { duration: 0.2, repeat: 0 }, rotate: { duration: 0.3 } }
         }
       >
         {sprite ? (
