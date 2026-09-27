@@ -1,7 +1,7 @@
 import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { Lightbulb, Mic, MicOff, Send } from "lucide-react";
+import { Lightbulb, Mic, MicOff, Send, Coffee, Archive, ChevronDown } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getRecentGamesFromStorage } from "@/hooks/use-game-session";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
@@ -924,6 +924,7 @@ export default function Index() {
   const [cravedGameId, setCravedGameId] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [gamesCollapsed, setGamesCollapsed] = useState(false);
+  const [vaultOpen, setVaultOpen] = useState(false);
   const [bugReportOpen, setBugReportOpen] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState<string>(() => loadStoredCategory());
 
@@ -1025,11 +1026,24 @@ export default function Index() {
 
   // Filter games based on visibility
   const visibleGames = useMemo(() => {
-    const base = isAdmin ? GAMES : GAMES.filter((g) => !hiddenSet.has(g.id));
+    const base = GAMES.filter((g) => g.status !== "vaulted" && (isAdmin || !hiddenSet.has(g.id)));
     // Append community games
     const community = (communityGames ?? []) as (Game & { isCommunity?: boolean })[];
     return [...base, ...community];
   }, [isAdmin, hiddenSet, communityGames]);
+
+  const shelves = useMemo(() => {
+    const byRating = (a: Game, b: Game) => (liveStats?.[b.id]?.avgRating ?? b.rating) - (liveStats?.[a.id]?.avgRating ?? a.rating);
+    const pool = visibleGames.filter((g) => !(g as any).isCommunity);
+    return [
+      { key: "duel", title: "PET DUEL ARENA", sub: "Certified fair, fast & skill-only", Icon: Swords, games: pool.filter((g) => g.isDuelReady) },
+      { key: "originals", title: "GAMEZOO ORIGINALS", sub: "Our flagship, most polished games", Icon: Gem, games: pool.filter((g) => g.isOriginal) },
+      { key: "relax", title: "RELAX WITH PET", sub: "Puzzles, cards & cozy games — no timers", Icon: Coffee, games: pool.filter((g) => g.isSolo && ["Puzzle", "Casual", "Card & Board", "Trivia"].includes(getCategory(g))).sort(byRating).slice(0, 12) },
+      { key: "strategy", title: "BRAINY & STRATEGIC", sub: "Take your time and think", Icon: Lightbulb, games: pool.filter((g) => g.isSolo && ["Strategy", "Adventure"].includes(getCategory(g))).sort(byRating).slice(0, 12) },
+    ].filter((sh) => sh.games.length > 0);
+  }, [visibleGames, liveStats]);
+
+  const vaultedGames = useMemo(() => GAMES.filter((g) => g.status === "vaulted"), []);
 
   const getPlays = (g: (typeof GAMES)[0]) => liveStats?.[g.id]?.totalPlays ?? g.totalPlays;
   const getRating = (g: (typeof GAMES)[0]) => liveStats?.[g.id]?.avgRating ?? g.rating;
@@ -1226,6 +1240,27 @@ export default function Index() {
         </section>
       )}
 
+      {/* Curated shelves */}
+      {!searchQuery && shelves.map((sh) => (
+        <section key={sh.key} className="container pt-4 pb-8">
+          <div className="mb-4 flex items-end gap-2">
+            <sh.Icon className="h-5 w-5 text-primary shrink-0" />
+            <div className="min-w-0">
+              <h2 className="font-display text-base sm:text-xl font-bold tracking-wide text-foreground">{sh.title}</h2>
+              <p className="text-xs text-muted-foreground">{sh.sub}</p>
+            </div>
+            <span className="ml-auto font-display text-[10px] tracking-widest text-muted-foreground">{sh.games.length}</span>
+          </div>
+          <div className="flex gap-4 overflow-x-auto pb-3 snap-x snap-mandatory scrollbar-hide">
+            {sh.games.map((game, i) => (
+              <div key={game.id} className="w-[220px] sm:w-[260px] snap-start shrink-0">
+                <GameCard game={game} index={i} isHidden={hiddenSet.has(game.id)} craved={game.id === cravedGameId} />
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+
       {/* Popular Games */}
       {!searchQuery && (
         <section className="container pt-4 pb-12">
@@ -1349,6 +1384,27 @@ export default function Index() {
                 </div>
               )}
             </>
+          )}
+        </section>
+      )}
+
+      {/* Arcade Vault — unlisted archive */}
+      {!searchQuery && vaultedGames.length > 0 && (
+        <section className="container pb-12">
+          <button
+            onClick={() => setVaultOpen((v) => !v)}
+            className="flex min-h-11 w-full items-center gap-2 rounded-lg border border-dashed border-border/50 px-4 text-left text-muted-foreground hover:border-primary/40 hover:text-foreground transition-colors"
+          >
+            <Archive className="h-4 w-4" />
+            <span className="font-display text-xs tracking-widest">ARCADE VAULT · {vaultedGames.length} RETIRED GAMES</span>
+            <ChevronDown className={`ml-auto h-4 w-4 transition-transform ${vaultOpen ? "rotate-180" : ""}`} />
+          </button>
+          {vaultOpen && (
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3 opacity-70">
+              {vaultedGames.map((game, i) => (
+                <GameCard key={game.id} game={game} index={i} />
+              ))}
+            </div>
           )}
         </section>
       )}

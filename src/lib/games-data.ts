@@ -24,6 +24,14 @@ export interface Game {
   externalUrl?: string;
   /** Search aliases — original game names, alternate spellings, etc. */
   keywords?: string[];
+  /** Certified for async pet duels (skill-only, short, fair scoring). */
+  isDuelReady?: boolean;
+  /** Solo / chill lane — never offered in duel challenges. */
+  isSolo?: boolean;
+  /** 'vaulted' games are unlisted: playable by direct link, hidden from discovery. */
+  status?: "active" | "vaulted";
+  /** Flagship GameZoo Originals shelf. */
+  isOriginal?: boolean;
   /** Optimized for Tesla steering wheel / gamepad controls */
   teslaOptimized?: boolean;
   /** Per-game payout tuning. gems = floor(score / scoreToGems). Default 100. */
@@ -1469,10 +1477,46 @@ const _GAMES: Game[] = [
   },
 ];
 
-// Apply teslaOptimized flag to games that support useTeslaInput
-export const GAMES: Game[] = _GAMES.map(g =>
-  TESLA_OPTIMIZED_IDS.has(g.id) ? { ...g, teslaOptimized: true } : g
-);
+export const DUEL_READY_IDS = new Set([
+  "flap-dash", "snake", "pong", "breakout", "space-invaders", "pacman", "asteroids",
+  "ruin-dash", "stack-snap", "slice-storm", "frogger", "galaga", "beat-block", "pick-lock",
+]);
+
+export const VAULTED_IDS = new Set([
+  "tower-rise-2", "candy-links", "crystal-chain", "pipe-dream", "tomb-sprint", "merge-mania",
+  "cannon-critters", "chop-blitz", "thread-drop", "ring-fall", "star-stick", "hue-hop",
+  "dot-burst", "dot-link", "hill-dive", "slope-surf", "wave-rider", "hill-glider",
+  "bounce-lift", "sketch-hop", "sky-hopper", "scribble-leap", "thrust-run", "jet-blitz",
+  "street-dash", "wave-surfer", "roof-leap", "glass-run", "office-toss", "dart-fling",
+  "vortex-run", "zoo-keeper", "life-lottery", "rich-or-dead",
+]);
+
+export const ORIGINAL_IDS = new Set([
+  "flap-dash", "ruin-dash", "beat-block", "stack-snap", "slice-storm",
+  "zoo-keeper-reborn", "push-the-rock", "pick-lock",
+]);
+
+// Apply roster tags + teslaOptimized flag
+export const GAMES: Game[] = _GAMES.map((g) => {
+  const vaulted = VAULTED_IDS.has(g.id);
+  const duel = !vaulted && DUEL_READY_IDS.has(g.id);
+  return {
+    ...g,
+    ...(TESLA_OPTIMIZED_IDS.has(g.id) ? { teslaOptimized: true } : {}),
+    status: vaulted ? "vaulted" : "active",
+    isDuelReady: duel,
+    isSolo: !vaulted && !duel,
+    isOriginal: ORIGINAL_IDS.has(g.id),
+  };
+});
+
+/** Discoverable catalogue (vaulted games excluded). */
+export const ACTIVE_GAMES = GAMES.filter((g) => g.status === "active");
+/** The only games allowed in pet duels / challenges. */
+export const DUEL_READY_GAMES = GAMES.filter((g) => g.isDuelReady && !g.externalUrl);
+/** Unlisted archive. */
+export const VAULTED_GAMES = GAMES.filter((g) => g.status === "vaulted");
+export const isDuelReady = (id?: string | null) => !!id && DUEL_READY_IDS.has(id) && !VAULTED_IDS.has(id);
 
 export const GENRE_CATEGORY: Record<string, string> = {
   Arcade: "Arcade",
