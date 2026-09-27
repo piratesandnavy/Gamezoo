@@ -440,6 +440,16 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
         bountyGameId={bounty?.gameId}
         bountyGameTitle={bounty?.gameTitle}
       />
+
+      <PetShopDialog
+        open={shopOpen}
+        onOpenChange={setShopOpen}
+        species={pet.species}
+        rarity={pet.rarity}
+        mood={pet.dominantMood ?? null}
+        petName={petName}
+        stats={statsProp}
+      />
     </>
   );
 }
