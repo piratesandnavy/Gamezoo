@@ -71,7 +71,7 @@ export function computeAnchors(sprite: PixelAnimalSprite | null): Anchors {
       eyeY = row; eyeCx = (minX + maxX + 1) / 2; eyeSpan = maxX - minX + 1;
     }
   }
-  return { headTop: b.minY, headCx, headW: Math.max(headW, 3), eyeY, eyeCx, eyeSpan };
+  return { headTop: b.minY, headCx, headW: Math.max(headW, 3), eyeY, eyeCx, eyeSpan, neckY: b.minY + Math.round(h * 0.55), faceW: Math.max(faceW, 3) };
 }
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -93,6 +93,11 @@ export default function PetCosmeticLayer({ sprite, scale, look }: { sprite: Pixe
           f = clamp((a.headW * 0.9) / w, 0.7, 2.4);
           left = a.headCx - (w * f) / 2;
           top = a.headTop - h * f + Math.max(1, f * 0.8);
+        } else if (key === 'bandana') {
+          // neckerchief: wraps the neck below the head, sized to face width
+          f = clamp((a.faceW * 1.05) / w, 0.7, 2.6);
+          left = a.headCx - (w * f) / 2;
+          top = a.neckY - f * 0.5;
         } else {
           // lenses (row 1) cover both eyes with a 1px margin each side
           f = clamp((a.eyeSpan + 3) / w, 0.7, 2.6);
