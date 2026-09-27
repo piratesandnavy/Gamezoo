@@ -43,6 +43,13 @@
       "when": 1790399790032,
       "tag": "0005_economy_rebalance",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1790470784545,
+      "tag": "0006_duel_win_rewards_server",
+      "breakpoints": true
     }
   ]
 }

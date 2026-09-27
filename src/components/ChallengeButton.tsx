@@ -3,7 +3,7 @@ import { Swords, Copy, Gem, Loader2, ShoppingCart, ArrowLeft, Share2, ChevronDow
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth-context";
-import { useChallenge } from "@/hooks/use-challenge";
+import { useChallenge, setActiveChallengeId } from "@/hooks/use-challenge";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -70,6 +70,8 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
     setCreating(true);
     const result = await createChallenge(gameId, wager, score ?? undefined, message || undefined, wagerLabel || undefined);
     if (result) {
+      // No locked score yet: link the creator's next run to this challenge.
+      if (score == null) setActiveChallengeId(result.id);
       const username = user?.username || "player";
       const vanityUrl = `https://www.gamezoo.app/challenge/${username}/${gameId}`;
       const shareUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/challenge-share?slug=${encodeURIComponent(result.slug)}`;
