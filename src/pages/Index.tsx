@@ -163,23 +163,11 @@ function BannerPill() {
 
 
 const GLITCH_LINES = [
-  { en: "ONE PORTAL.", zh: "一 個 入 口" },
-  { en: "INFINITE GAMES.", zh: "無 限 遊 戲" },
-  { en: "ALL THE FUN!", zh: "火 力 全 開" },
+  { en: "CARE FOR THE PET", zh: "照 顧 你 的 寵 物" },
+  { en: "FEED & TRAIN IT TO", zh: "餵 養 並 訓 練 牠" },
+  { en: "BECOME YOUR DRAGON.", zh: "成 為 你 的 巨 龍" },
 ];
 
-function buildSignedInLines(username: string, streak: number) {
-  const name = (username || "PLAYER").toUpperCase();
-  const streakLine =
-    streak > 1
-      ? { en: `${streak} DAY STREAK!`, zh: `連 續 ${streak} 天` }
-      : { en: "START YOUR STREAK!", zh: "開 啟 連 勝" };
-  return [
-    { en: "WELCOME BACK.", zh: "歡 迎 回 來" },
-    { en: name, zh: username || "玩 家" },
-    streakLine,
-  ];
-}
 
 
 const LINE_STYLES: React.CSSProperties[] = [
