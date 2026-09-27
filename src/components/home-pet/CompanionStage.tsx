@@ -290,8 +290,12 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
 
   return (
     <>
-      <div
+      <motion.div
+        key={`stage-${revealKey}`}
         ref={stageRef}
+        initial={revealKey ? { opacity: 0, x: 0, filter: 'brightness(2.2) hue-rotate(90deg) blur(2px)' } : false}
+        animate={revealKey ? { opacity: [0, 1, 0.4, 1, 0.8, 1], x: [0, -6, 5, -3, 2, 0], filter: ['brightness(2.2) hue-rotate(90deg) blur(2px)', 'brightness(1.6) hue-rotate(-60deg) blur(0px)', 'brightness(1.8) hue-rotate(40deg) blur(1px)', 'brightness(1) hue-rotate(0deg) blur(0px)'] } : undefined}
+        transition={{ duration: 0.7, ease: 'easeOut' }}
         className="relative mx-auto w-full max-w-5xl overflow-hidden rounded-2xl border border-primary/30 bg-card md:bg-card/60 md:backdrop-blur-md"
         style={{ boxShadow: vis ? vis.auraGlow : '0 0 30px hsl(var(--primary)/0.15)' }}
       >
