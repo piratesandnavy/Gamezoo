@@ -451,7 +451,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
                 </div>
               </div>
             </div>
-          </div>
+      </motion.div>
         </div>
 
         {pet.id && <PetExhibitStrip petId={pet.id} petName={petName} stage={pet.stage} />}
