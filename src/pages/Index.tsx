@@ -215,7 +215,7 @@ function GlitchHero() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.1, duration: 0.5 }}
-      className="font-display text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-black tracking-tight relative"
+      className="font-display text-2xl sm:text-4xl md:text-6xl lg:text-7xl font-black tracking-tight relative leading-tight"
     >
       {lines.map((line, i) => {
         const isChinese = getIsChinese(i);
@@ -701,10 +701,10 @@ function HeroAIBuilderSlide() {
 
 function HeroIntro({ isAuthenticated }: { isAuthenticated: boolean }) {
   return (
-    <div className="text-center space-y-6 px-2">
+    <div className="text-center space-y-3 sm:space-y-6 px-2">
       <BannerPill />
       <GlitchHero />
-      <HeroSubtitle />
+      <div className="hidden sm:block"><HeroSubtitle /></div>
       {!isAuthenticated && (
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -1168,7 +1168,7 @@ export default function Index() {
 
           {/* Top Companion Stage — your pet as the lobby hero */}
           {!searchQuery && (
-            <div className="relative z-10 mt-6">
+            <div className="relative z-10 mt-3 sm:mt-6">
               <CompanionStage onBountyChange={setCravedGameId} />
             </div>
           )}
