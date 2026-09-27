@@ -298,7 +298,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
             </div>
           )}
 
-          <div className="mt-3 grid grid-cols-4 gap-2">
+          <div className="mt-3 grid grid-cols-5 gap-2">
             {quickCare.map((a) => {
               const CareIcon = a.icon;
               return (
@@ -317,6 +317,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
             })}
             {mobileTossBtn}
             {mobileScavengeBtn}
+            {mobileShopBtn}
           </div>
 
           <div className="mt-3 flex gap-2">
@@ -346,6 +347,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
               ))}
               {tossBtn}
               {scavengeBtn}
+              {shopBtn}
             </div>
           </div>
 
