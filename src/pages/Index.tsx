@@ -191,14 +191,8 @@ const LINE_STYLES: React.CSSProperties[] = [
 ];
 
 function GlitchHero() {
-  const { user, isAuthenticated } = useAuth();
-  const lines = useMemo(
-    () =>
-      isAuthenticated && user
-        ? buildSignedInLines(user.username, user.streak ?? 0)
-        : GLITCH_LINES,
-    [isAuthenticated, user?.username, user?.streak],
-  );
+  const lines = GLITCH_LINES;
+
   // 6 steps: 0-2 = lines flip to chinese one by one, 3-5 = lines flip back to english one by one
   const [step, setStep] = useState(0);
 
