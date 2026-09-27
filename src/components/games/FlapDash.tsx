@@ -124,7 +124,11 @@ export default function FlapDash({ onGameOver }: GameComponentProps) {
         if (!p.passed && p.x + 40 < st.birdX) { p.passed = true; st.score++; playScore(); setScore(st.score); emitLiveScore(st.score); }
       });
 
-      if (st.birdY > H - 20 || st.birdY < 10) end();
+      if (grace) {
+        // Soft-bounce off floor/ceiling during the opening runway
+        if (st.birdY > H - 30) { st.birdY = H - 30; st.vy = FLAP * 0.8; }
+        if (st.birdY < 14) { st.birdY = 14; st.vy = 0; }
+      } else if (st.birdY > H - 20 || st.birdY < 10) end();
 
       drawBackground(ctx);
       st.pipes.forEach(p => {
