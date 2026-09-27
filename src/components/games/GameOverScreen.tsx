@@ -312,9 +312,12 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
     hasSavedSession.current = true;
 
     const run = async () => {
-      // 1. Save game session first
-      const result = await saveSession({ gameId, score, isWin, durationSeconds });
-      if (result?.petBonus) setPetBonus(result.petBonus);
+      // 1. Save game session first (unless the host page already did)
+      if (!skipSave) {
+        const result = await saveSession({ gameId, score, isWin, durationSeconds });
+        if (result?.petBonus) setPetBonus(result.petBonus);
+        if (result) setRewards({ gems: result.gemsAwarded, xp: result.xpAwarded, capNotice: result.capNotice });
+      }
 
       if (!user?.id) return;
 
