@@ -1168,7 +1168,7 @@ export default function Index() {
 
           {/* Top Companion Stage — your pet as the lobby hero */}
           {!searchQuery && (
-            <div className="relative z-10 mt-6">
+            <div className="relative z-10 mt-3 sm:mt-6">
               <CompanionStage onBountyChange={setCravedGameId} />
             </div>
           )}
