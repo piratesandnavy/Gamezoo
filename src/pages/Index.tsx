@@ -184,9 +184,8 @@ const LINE_STYLES: React.CSSProperties[] = [
     backgroundClip: "text",
     WebkitTextFillColor: "transparent",
     color: "transparent",
-    backgroundImage: "linear-gradient(135deg, hsl(230 25% 12%), hsl(230 25% 25%), hsl(230 25% 8%))",
-    WebkitTextStroke: "1px hsl(43 70% 50% / 0.35)",
-    filter: "drop-shadow(0 0 6px hsl(43 80% 50% / 0.25)) drop-shadow(0 1px 2px hsl(0 0% 100% / 0.1))",
+    backgroundImage: "linear-gradient(135deg, hsl(45 95% 60%), hsl(35 95% 58%), hsl(18 88% 52%))",
+    filter: "drop-shadow(0 0 10px hsl(40 90% 55% / 0.45)) drop-shadow(0 1px 2px hsl(0 0% 100% / 0.12))",
   },
 ];
 
