@@ -135,15 +135,31 @@ export function useChallenge() {
       .eq("id", challengeId)
       .single();
 
-    if (!c || c.status !== "accepted") return null;
+    if (!c) return null;
 
     const isChallenger = c.challenger_id === user.id;
+
+    // Creator playing their first turn on a scoreless challenge (open or accepted).
+    if (isChallenger && c.challenger_score === null && (c.status === "open" || c.status === "accepted")) {
+      await supabase.from("challenges").update({ challenger_score: score }).eq("id", challengeId);
+      if (c.status === "open" || c.opponent_score === null) {
+        toast.success("Score locked in! Waiting for your friend...");
+        setActiveChallengeId(null);
+        queryClient.invalidateQueries({ queryKey: ["my-challenges"] });
+        return null;
+      }
+    } else {
+      if (c.status !== "accepted") return null;
+    }
+
     const updateField = isChallenger ? "challenger_score" : "opponent_score";
 
-    await supabase
-      .from("challenges")
-      .update({ [updateField]: score })
-      .eq("id", challengeId);
+    if (!(isChallenger && c.challenger_score === null)) {
+      await supabase
+        .from("challenges")
+        .update({ [updateField]: score })
+        .eq("id", challengeId);
+    }
 
     const otherScore = isChallenger ? c.opponent_score : c.challenger_score;
     if (otherScore !== null) {
@@ -157,8 +173,6 @@ export function useChallenge() {
         .single();
 
       // Pet rescue: a challenge win counts as 2 wins toward the shelter counter.
-      // We insert one extra winning session row (the original score row was already
-      // saved by use-game-session). Source tagged via metadata for telemetry.
       if (resolved && resolved.winner_id === user.id) {
         try {
           await supabase.from("game_sessions").insert([{
@@ -173,12 +187,11 @@ export function useChallenge() {
           console.warn("Challenge bonus rescue session insert failed", e);
         }
 
-        // Duel victory rewards: bonus XP + pet progression for the winner.
+        // Duel XP + pet progress are credited server-side in resolve_challenge
+        // (so the winner gets it even when they weren't the last to play).
         const xp = await awardDuelWinRewards(user.id);
-        if (xp > 0) {
-          toast.success(`Duel won! +${xp} XP for you and your pet 🏆`);
-          await refreshProfile();
-        }
+        toast.success(`Duel won! +${xp} XP for you and your pet 🏆`);
+        await refreshProfile();
       }
 
       if (resolved) {

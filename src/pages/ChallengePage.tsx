@@ -300,7 +300,7 @@ export default function ChallengePage() {
               <p className="text-sm text-muted-foreground">This is your challenge. Share the link!</p>
               {challenge.challenger_score === null && (
                 <Button asChild className="w-full font-display text-xs tracking-wider bg-neon-yellow/20 text-neon-yellow border border-neon-yellow/40 hover:bg-neon-yellow/30">
-                  <Link to={`/game/${challenge.game_id}`}>PLAY NOW</Link>
+                  <Link to={`/game/${challenge.game_id}`} onClick={() => setActiveChallengeId(challenge.id)}>PLAY NOW</Link>
                 </Button>
               )}
             </div>
