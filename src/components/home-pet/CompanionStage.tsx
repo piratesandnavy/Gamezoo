@@ -409,7 +409,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
                     <span className="rounded-full border border-border/60 bg-muted/30 px-3 py-1 font-display text-[9px] uppercase tracking-widest text-muted-foreground">{expression.label}</span>
                   )}
                 </div>
-                {vis && <p className="mt-2 font-display text-[9px] uppercase tracking-widest text-muted-foreground">{vis.label} · {expression?.label}</p>}
+                {vis && <p className="mt-2 font-display text-[9px] uppercase tracking-widest text-muted-foreground">{vis.label} mood</p>}
               </div>
 
               <div className="grid w-[440px] shrink-0 grid-cols-2 gap-8">
