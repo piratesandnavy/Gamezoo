@@ -6,6 +6,7 @@ import { useActivePet, buildPetFrames, drawPet } from "@/lib/pet-sprite";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import { useSpaceStart } from "@/hooks/use-space-start";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
+import GameOverScreen from "@/components/games/GameOverScreen";
 import { playGameOver, playScore } from "@/lib/game-sounds";
 
 const W = 300, H = 450, G = 0.35, FLAP = -5.5;
@@ -161,28 +162,34 @@ export default function FlapDash({ onGameOver }: GameComponentProps) {
     return () => { cancelAnimationFrame(raf); c.removeEventListener("pointerdown", flap); window.removeEventListener("keydown", onKey); };
   }, [started, gameOver, onGameOver]);
 
-  const showOverlay = !started || gameOver;
-
   return (
-    <div className="relative mx-auto w-full max-w-[360px] touch-none select-none" style={{ aspectRatio: `${W}/${H}`, maxHeight: "70vh" }}>
-      <canvas ref={canvasRef} width={W} height={H} className="absolute inset-0 h-full w-full rounded-lg border border-border" />
-      {showOverlay && (
-        <motion.div
-          initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-          className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 rounded-b-lg bg-background/80 p-4 text-center backdrop-blur-sm"
-        >
-          {gameOver ? (
-            <p className="font-display text-lg text-foreground">Score: {score}</p>
-          ) : (
-            <>
-              <p className="text-sm text-foreground">Tap or press Space to flap through the pipes</p>
-              <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} />
-            </>
-          )}
-          <button onClick={begin} className="min-h-11 rounded-lg bg-primary px-8 py-2 font-display text-primary-foreground shadow-lg">
-            {gameOver ? "PLAY AGAIN" : "START"}
-          </button>
-        </motion.div>
+    <div className="mx-auto w-full max-w-[360px]">
+      <div className="relative w-full touch-none select-none" style={{ aspectRatio: `${W}/${H}`, maxHeight: "70vh" }}>
+        <canvas ref={canvasRef} width={W} height={H} className="absolute inset-0 h-full w-full rounded-lg border border-border" />
+        {!started && !gameOver && (
+          <motion.div
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+            className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 rounded-b-lg bg-background/80 p-4 text-center backdrop-blur-sm"
+          >
+            <p className="text-sm text-foreground">Tap or press Space to flap through the pipes</p>
+            <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} />
+            <button onClick={begin} className="min-h-11 rounded-lg bg-primary px-8 py-2 font-display text-primary-foreground shadow-lg">
+              START
+            </button>
+          </motion.div>
+        )}
+      </div>
+
+      {gameOver && (
+        <div className="mt-3">
+          <GameOverScreen
+            gameId="flap-dash"
+            score={score}
+            statLine={`${score} pipe${score === 1 ? "" : "s"} cleared`}
+            onRestart={begin}
+            skipSave
+          />
+        </div>
       )}
     </div>
   );

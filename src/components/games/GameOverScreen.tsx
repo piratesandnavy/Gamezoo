@@ -259,9 +259,15 @@ interface GameOverScreenProps {
   onRestart: () => void;
   onRevive?: () => void;
   durationSeconds?: number;
+  /**
+   * When true the screen does NOT write the session itself — the host page
+   * already saved it (GamePage.handleGameOver) and broadcasts the result via
+   * the "gamezoo:session-saved" event. Prevents double gem payouts.
+   */
+  skipSave?: boolean;
 }
 
-export default function GameOverScreen({ gameId, score, isWin = false, statLine, onRestart, onRevive, durationSeconds }: GameOverScreenProps) {
+export default function GameOverScreen({ gameId, score, isWin = false, statLine, onRestart, onRevive, durationSeconds, skipSave = false }: GameOverScreenProps) {
   const { user, refreshProfile } = useAuth();
   const { saveSession } = useGameSession();
   const gameData = GAMES.find((g) => g.id === gameId);
@@ -278,6 +284,20 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
   const [seizedPet, setSeizedPet] = useState<{ name: string; emoji: string; serviceRemaining: number; serviceTotal: number } | null>(null);
   const [showHomecoming, setShowHomecoming] = useState(false);
   const [petBonus, setPetBonus] = useState<{ petName: string; bonusGems: number; bonusXp: number; labels: string[] } | null>(null);
+  const [rewards, setRewards] = useState<{ gems: number; xp: number; capNotice: string | null } | null>(null);
+
+  // When the host page saved the session, listen for its broadcast result.
+  useEffect(() => {
+    if (!skipSave) return;
+    const handler = (e: Event) => {
+      const d = (e as CustomEvent).detail;
+      if (!d) return;
+      setRewards({ gems: d.gemsAwarded ?? 0, xp: d.xpAwarded ?? 0, capNotice: d.capNotice ?? null });
+      if (d.petBonus) setPetBonus(d.petBonus);
+    };
+    window.addEventListener("gamezoo:session-saved", handler);
+    return () => window.removeEventListener("gamezoo:session-saved", handler);
+  }, [skipSave]);
   // Track fullscreen state so we can emphasize the challenge CTA
   const [isFullscreen, setIsFullscreen] = useState(false);
   useEffect(() => {
@@ -292,9 +312,12 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
     hasSavedSession.current = true;
 
     const run = async () => {
-      // 1. Save game session first
-      const result = await saveSession({ gameId, score, isWin, durationSeconds });
-      if (result?.petBonus) setPetBonus(result.petBonus);
+      // 1. Save game session first (unless the host page already did)
+      if (!skipSave) {
+        const result = await saveSession({ gameId, score, isWin, durationSeconds });
+        if (result?.petBonus) setPetBonus(result.petBonus);
+        if (result) setRewards({ gems: result.gemsAwarded, xp: result.xpAwarded, capNotice: result.capNotice });
+      }
 
       if (!user?.id) return;
 
@@ -505,6 +528,25 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
                   ].filter(Boolean).join("  ·  ")}
                 </p>
               </motion.div>
+            )}
+
+            {rewards && (rewards.gems > 0 || rewards.xp > 0) && (
+              <motion.div
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 }}
+                className="mx-auto flex w-fit items-center gap-3 rounded-lg border border-neon-yellow/30 bg-neon-yellow/5 px-3 py-1.5"
+              >
+                {rewards.gems > 0 && (
+                  <span className="flex items-center gap-1 font-display text-xs text-neon-yellow">
+                    <Diamond className="h-3.5 w-3.5" /> +{rewards.gems}
+                  </span>
+                )}
+                <span className="font-display text-xs text-primary">+{rewards.xp} XP</span>
+              </motion.div>
+            )}
+            {rewards?.capNotice && (
+              <p className="text-[10px] text-muted-foreground/70">{rewards.capNotice}</p>
             )}
 
 

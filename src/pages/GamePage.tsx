@@ -485,7 +485,10 @@ export default function GamePage() {
 
   const handleGameOver = useCallback(async (score: number, durationSeconds?: number) => {
     if (!gameId) return;
-    saveSession({ gameId, score, durationSeconds, deviceType: getDeviceType() });
+    void saveSession({ gameId, score, durationSeconds, deviceType: getDeviceType() }).then((result) => {
+      // Broadcast so end screens (skipSave) can show gems/XP without saving twice.
+      window.dispatchEvent(new CustomEvent("gamezoo:session-saved", { detail: result }));
+    }).catch(() => {});
 
     // Check if this is a challenge game
     const activeChallengeId = getActiveChallengeId();
