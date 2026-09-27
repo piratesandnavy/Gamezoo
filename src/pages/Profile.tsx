@@ -40,7 +40,8 @@ import {
   Footprints,
   Gauge,
   Activity,
-  MessageCircle } from
+  MessageCircle,
+  Flame } from
 "lucide-react";
 import StatsBar from "@/components/StatsBar";
 import ActiveChallenges from "@/components/ActiveChallenges";
