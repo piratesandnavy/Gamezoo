@@ -53,7 +53,9 @@ export default function PetExhibitStrip({ petId, petName, stage }: { petId: stri
   }, [petId, petName, refreshProfile]);
 
   return (
-    <div className="flex flex-wrap items-center gap-2 border-t border-border/40 px-4 py-3 md:py-2">
+    <div className="relative flex flex-wrap items-center gap-2 border-t border-dashed border-accent/30 px-4 py-3 md:py-2.5 md:bg-accent/[0.04]">
+      <span aria-hidden="true" className="absolute -left-2 top-1/2 hidden h-4 w-4 -translate-y-1/2 rounded-full border border-accent/30 bg-background md:block" />
+      <span aria-hidden="true" className="absolute -right-2 top-1/2 hidden h-4 w-4 -translate-y-1/2 rounded-full border border-accent/30 bg-background md:block" />
       {since ? (
         <>
           <span className="inline-flex items-center gap-1 rounded-full border border-accent/40 bg-accent/10 px-2 py-1 font-display text-[9px] tracking-widest text-accent"><Ticket className="h-3 w-3" aria-hidden="true" /> VIP EXHIBIT</span>
