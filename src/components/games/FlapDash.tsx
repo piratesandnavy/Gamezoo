@@ -146,6 +146,11 @@ export default function FlapDash({ onGameOver }: GameComponentProps) {
       ctx.strokeStyle = "rgba(0,0,0,0.3)"; ctx.lineWidth = 3;
       ctx.strokeText(`${st.score}`, W / 2 - 10, 50);
       ctx.fillText(`${st.score}`, W / 2 - 10, 50);
+      if (grace && st.timer > 10) {
+        ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.font = "bold 16px monospace";
+        ctx.strokeText("GET READY!", W / 2 - 55, H / 2 - 40);
+        ctx.fillText("GET READY!", W / 2 - 55, H / 2 - 40);
+      }
       ctx.fillStyle = diff.level === "insane" ? "#f44" : diff.level === "hard" ? "#f90" : diff.level === "normal" ? "#ff0" : "#4f4";
       ctx.font = "bold 10px monospace";
       ctx.fillText(diff.label.replace(/./u, "").trim(), W - 70, 20);
