@@ -35,6 +35,9 @@ export default function PetShowcasePod({
   const vis = mood && MOOD_VISUALS[mood as MoodKey] ? MOOD_VISUALS[mood as MoodKey] : null;
   const [hopping, setHopping] = useState(false);
   const hopTimer = useRef<ReturnType<typeof setTimeout>>();
+  const [tickled, setTickled] = useState(false);
+  const tapTimes = useRef<number[]>([]);
+  const tickleTimer = useRef<ReturnType<typeof setTimeout>>();
 
   const scale = Math.max(2, Math.round(size / 32));
   const rendered = 32 * scale;
@@ -42,6 +45,15 @@ export default function PetShowcasePod({
   const poke = useCallback(() => {
     playPetChirp();
     navigator.vibrate?.(20);
+    const now = Date.now();
+    tapTimes.current = [...tapTimes.current.filter((t) => now - t < 1500), now];
+    if (tapTimes.current.length >= 4) {
+      setTickled(true);
+      navigator.vibrate?.([15, 30, 15]);
+      clearTimeout(tickleTimer.current);
+      tickleTimer.current = setTimeout(() => { setTickled(false); tapTimes.current = []; }, 1000);
+      return;
+    }
     setHopping(true);
     clearTimeout(hopTimer.current);
     hopTimer.current = setTimeout(() => setHopping(false), 520);
@@ -70,12 +82,16 @@ export default function PetShowcasePod({
         className="relative z-10 cursor-pointer bg-transparent"
         style={{ width: rendered, height: rendered }}
         animate={
-          hopping
-            ? { y: [-0, -18, 0], scaleY: [1, 1.18, 0.86, 1], scaleX: [1, 0.88, 1.12, 1] }
-            : { y: [0, -expression.bobDistance, 0] }
+          tickled
+            ? { rotate: 180, x: [0, -5, 5, -5, 5, 0], y: 0 }
+            : hopping
+            ? { rotate: 0, y: [-0, -18, 0], scaleY: [1, 1.18, 0.86, 1], scaleX: [1, 0.88, 1.12, 1] }
+            : { rotate: 0, y: [0, -expression.bobDistance, 0] }
         }
         transition={
-          hopping
+          tickled
+            ? { rotate: { type: 'spring', stiffness: 260, damping: 14 }, x: { duration: 0.5, repeat: Infinity } }
+            : hopping
             ? { duration: 0.5, ease: 'easeOut' }
             : { duration: expression.bobDuration, repeat: Infinity, ease: 'easeInOut' }
         }
