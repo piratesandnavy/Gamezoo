@@ -184,9 +184,8 @@ const LINE_STYLES: React.CSSProperties[] = [
     backgroundClip: "text",
     WebkitTextFillColor: "transparent",
     color: "transparent",
-    backgroundImage: "linear-gradient(135deg, hsl(230 25% 12%), hsl(230 25% 25%), hsl(230 25% 8%))",
-    WebkitTextStroke: "1px hsl(43 70% 50% / 0.35)",
-    filter: "drop-shadow(0 0 6px hsl(43 80% 50% / 0.25)) drop-shadow(0 1px 2px hsl(0 0% 100% / 0.1))",
+    backgroundImage: "linear-gradient(135deg, hsl(45 95% 60%), hsl(35 95% 58%), hsl(18 88% 52%))",
+    filter: "drop-shadow(0 0 10px hsl(40 90% 55% / 0.45)) drop-shadow(0 1px 2px hsl(0 0% 100% / 0.12))",
   },
 ];
 
@@ -215,7 +214,7 @@ function GlitchHero() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.1, duration: 0.5 }}
-      className="font-display text-2xl sm:text-4xl md:text-6xl lg:text-7xl font-black tracking-tight relative leading-tight"
+      className="font-display text-[clamp(1.5rem,6vw,1.75rem)] sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-tight relative leading-[1.1]"
     >
       {lines.map((line, i) => {
         const isChinese = getIsChinese(i);
@@ -229,7 +228,7 @@ function GlitchHero() {
                 animate={{ opacity: 1, y: "0%", filter: "blur(0px)" }}
                 exit={{ opacity: 0, y: "-100%", filter: "blur(2px)" }}
                 transition={{ duration: 0.25, ease: [0.33, 1, 0.68, 1] }}
-                className={`inline-block animate-glitch-text ${isChinese ? "font-display-zh" : "text-[clamp(1.05rem,5vw,1.5rem)] sm:text-4xl md:text-6xl lg:text-7xl"}`}
+                className={`inline-block animate-glitch-text whitespace-nowrap ${isChinese ? "font-display-zh" : ""}`}
                 style={LINE_STYLES[i] || {}}
               >
                 {text}
@@ -701,7 +700,7 @@ function HeroAIBuilderSlide() {
 
 function HeroIntro({ isAuthenticated }: { isAuthenticated: boolean }) {
   return (
-    <div className="text-center space-y-3 sm:space-y-6 px-2">
+    <div className="text-center space-y-2 sm:space-y-5 -mx-6 px-4 sm:mx-0 sm:px-2">
       <BannerPill />
       <GlitchHero />
       <div className="hidden sm:block"><HeroSubtitle /></div>
