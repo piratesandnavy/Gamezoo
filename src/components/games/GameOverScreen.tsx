@@ -259,6 +259,12 @@ interface GameOverScreenProps {
   onRestart: () => void;
   onRevive?: () => void;
   durationSeconds?: number;
+  /**
+   * When true the screen does NOT write the session itself — the host page
+   * already saved it (GamePage.handleGameOver) and broadcasts the result via
+   * the "gamezoo:session-saved" event. Prevents double gem payouts.
+   */
+  skipSave?: boolean;
 }
 
 export default function GameOverScreen({ gameId, score, isWin = false, statLine, onRestart, onRevive, durationSeconds }: GameOverScreenProps) {
