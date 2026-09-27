@@ -5,7 +5,7 @@ import { Diamond, Swords } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import PetGameReaction from "@/components/home-pet/PetGameReaction";
 import { useAuth } from "@/lib/auth-context";
-import { GAMES } from "@/lib/games-data";
+import { GAMES, isDuelReady } from "@/lib/games-data";
 import { checkAchievements, type AchievementDef } from "@/lib/achievements";
 import { CONSUMABLES, spendGemsOnConsumable, type ConsumableKey } from "@/lib/gem-store";
 import { useGameSession } from "@/hooks/use-game-session";
@@ -675,7 +675,7 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
                   {isWin ? "PLAY AGAIN" : "TRY AGAIN"}
                 </button>
 
-            {gameData && (
+            {gameData && isDuelReady(gameId) && (
                   <ChallengeButton
                     gameId={gameId}
                     gameTitle={gameData.title}

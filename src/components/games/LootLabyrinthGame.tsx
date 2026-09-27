@@ -5,6 +5,7 @@ import type { GameComponentProps } from "@/pages/GamePage";
 import { playGameOver, playHit, playScore } from "@/lib/game-sounds";
 import GameOverScreen from "./GameOverScreen";
 import ControlHint from "./ControlHint";
+import { useSpaceStart } from "@/hooks/use-space-start";
 
 const W = 640, H = 480;
 const TILE = 20;
@@ -464,14 +465,50 @@ export default function LootLabyrinthGame({ onGameOver }: GameComponentProps) {
   }, [started, gameOver, won, onGameOver, init]);
 
   const isPlaying = started && !gameOver && !won;
+  const showStart = !started && !gameOver && !won;
+
+  useSpaceStart(() => setStarted(true), showStart);
+
+  // Attract screen: render a torch-lit preview maze before START
+  useEffect(() => {
+    if (!showStart) return;
+    const c = canvasRef.current; if (!c) return;
+    const ctx = c.getContext("2d")!;
+    const { grid } = generateMaze(0);
+    let raf = 0, t = 0;
+    const offX = (W - COLS * TILE) / 2, offY = (H - ROWS * TILE) / 2;
+    const draw = () => {
+      t++;
+      ctx.fillStyle = "#0a0a0a"; ctx.fillRect(0, 0, W, H);
+      ctx.save(); ctx.translate(offX, offY);
+      for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+        const px = x * TILE, py = y * TILE, cell = grid[y][x];
+        if (cell === "wall") { ctx.fillStyle = "#3e2723"; ctx.fillRect(px, py, TILE, TILE); ctx.fillStyle = "#4e342e"; ctx.fillRect(px + 1, py + 1, TILE - 2, TILE - 4); }
+        else { ctx.fillStyle = (x + y) % 2 === 0 ? "#1a1410" : "#1e1814"; ctx.fillRect(px, py, TILE, TILE); }
+        if (cell === "key") { ctx.fillStyle = "#ffd600"; ctx.fillRect(px + 6, py + 4, 8, 4); ctx.fillRect(px + 6, py + 8, 3, 8); }
+        if (cell === "chest") { ctx.fillStyle = "#8d6e63"; ctx.fillRect(px + 3, py + 6, TILE - 6, TILE - 8); ctx.fillStyle = "#ffd600"; ctx.fillRect(px + 8, py + 9, 4, 4); }
+        if (cell === "door") { ctx.fillStyle = "#795548"; ctx.fillRect(px + 2, py + 1, TILE - 4, TILE - 2); }
+        if (cell === "exit") { ctx.fillStyle = `hsl(${t * 2 % 360}, 70%, 60%)`; ctx.fillRect(px + 2, py + 2, TILE - 4, TILE - 4); }
+      }
+      // wandering torch
+      const cx = (COLS * TILE) / 2 + Math.sin(t * 0.01) * 200, cy = (ROWS * TILE) / 2 + Math.cos(t * 0.013) * 120;
+      const g = ctx.createRadialGradient(cx, cy, 30, cx, cy, 260);
+      g.addColorStop(0, "rgba(255,190,90,0.12)"); g.addColorStop(0.5, "rgba(0,0,0,0.45)"); g.addColorStop(1, "rgba(0,0,0,0.85)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, COLS * TILE, ROWS * TILE);
+      ctx.restore();
+      raf = requestAnimationFrame(draw);
+    };
+    raf = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(raf);
+  }, [showStart]);
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <div className="relative">
+      <div className="relative w-full max-w-[560px]">
         <canvas
           ref={canvasRef}
           width={W} height={H}
-          className="rounded-lg border border-border w-full max-w-[560px] aspect-[4/3] bg-black touch-none"
+          className="rounded-lg border border-border w-full aspect-[4/3] bg-black touch-none"
         />
         {isPlaying && (
           <ControlHint
@@ -479,18 +516,23 @@ export default function LootLabyrinthGame({ onGameOver }: GameComponentProps) {
             teslaControls="Scroll to move · Collect keys · Find the exit"
           />
         )}
+        {showStart && (
+          <motion.button
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+            onClick={() => setStarted(true)}
+            className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-lg bg-background/40 px-4 text-center"
+          >
+            <span className="font-display text-2xl sm:text-4xl text-neon-yellow tracking-wider drop-shadow-lg">LOOT LABYRINTH</span>
+            <span className="text-xs sm:text-sm text-foreground/90 max-w-xs">
+              3 floors. Grab keys, open doors, dodge spikes and monsters, find the exit.
+            </span>
+            <span className="min-h-11 inline-flex items-center rounded-lg bg-primary px-8 py-2 font-display text-primary-foreground shadow-lg animate-pulse">
+              ▶ START
+            </span>
+            <span className="text-[10px] text-muted-foreground">Tap or press Space</span>
+          </motion.button>
+        )}
       </div>
-
-      {!started && !gameOver && !won && (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center space-y-2">
-          <p className="text-muted-foreground text-sm">
-            3 floors of increasing danger. Collect keys 🔑, dodge traps, avoid monsters, and escape!
-          </p>
-          <button onClick={() => setStarted(true)} className="px-6 py-2 bg-primary text-primary-foreground rounded-lg font-display">
-            START
-          </button>
-        </motion.div>
-      )}
 
       {won && (
         <div className="space-y-2 text-center">
