@@ -63,7 +63,15 @@ export default function ScavengeRun({ petId, petName, species, rarity, mood, ene
     ]);
     if (error) {
       setPhase('idle');
-      return toast({ title: 'Scavenge failed', description: error.message, variant: 'destructive' });
+      const msg = error.message || '';
+      if (msg.includes('Pet not found')) {
+        return toast({
+          title: `${petName} can't go right now`,
+          description: 'Your pet is at the shelter — bring them home first!',
+          variant: 'destructive',
+        });
+      }
+      return toast({ title: 'Scavenge failed', description: msg, variant: 'destructive' });
     }
     const d = data as any;
     setLoot({ gems: d.gems, bonus: d.bonus ?? null });
