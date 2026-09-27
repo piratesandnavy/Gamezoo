@@ -102,11 +102,12 @@ export default function FlapDash({ onGameOver }: GameComponentProps) {
     const loop = () => {
       const diff = diffRef.current;
       st.timer++;
+      const grace = st.timer < 110; // ~1.8s runway: no pipes, no floor/ceiling death
       st.vy += G; st.birdY += st.vy;
       st.birdAngle = Math.min(Math.PI / 4, Math.max(-Math.PI / 4, st.vy * 0.08));
 
       const spawnRate = Math.max(40, Math.round(90 / diff.speedMultiplier));
-      if (st.timer % spawnRate === 0) {
+      if (!grace && st.timer % spawnRate === 0) {
         const gapH = Math.max(70, 130 - st.score * 2 - diff.index * 10);
         st.pipes.push({ x: W + 20, gapY: 80 + Math.random() * (H - 200), gapH, passed: false });
       }
