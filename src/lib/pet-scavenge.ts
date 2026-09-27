@@ -38,7 +38,7 @@ function writeClue(c: ArcadeClue) {
 
 /** Picks a fresh arcade mission and stores it locally. */
 export function rollClue(): ArcadeClue {
-  const pool = GAMES.filter((g) => g.tier === 'free' && !g.externalUrl);
+  const pool = GAMES.filter((g) => g.tier === 'free' && !g.externalUrl && g.status !== 'vaulted');
   const pick = pool[Math.floor(Math.random() * pool.length)] ?? GAMES[0];
   const clue: ArcadeClue = {
     gameId: pick.id,

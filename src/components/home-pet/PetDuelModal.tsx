@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Swords, Search, Sparkles, History, Flame } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { GAMES, type Game } from '@/lib/games-data';
+import { DUEL_READY_GAMES, isDuelReady, type Game } from '@/lib/games-data';
 import { getRecentGamesFromStorage } from '@/hooks/use-game-session';
 import PetShowcasePod from './PetShowcasePod';
 import type { MoodKey } from './mood-config';
@@ -21,10 +21,11 @@ interface PetDuelModalProps {
   look?: PetLook;
 }
 
-const FREE_GAMES = GAMES.filter((g) => g.tier === 'free' && !g.externalUrl);
+/** Only certified Duel-Ready games can be picked for a duel. */
+const FREE_GAMES = DUEL_READY_GAMES;
 
 /** Curated duel-friendly picks (fast, score-driven classics). */
-const SUGGESTED_IDS = ['flap-dash', 'ruin-dash', 'pixel-snake', 'space-invaders', 'chomper', 'asteroids'];
+const SUGGESTED_IDS = ['flap-dash', 'ruin-dash', 'snake', 'space-invaders', 'stack-snap', 'asteroids'];
 
 function GameTile({ game, onPick }: { game: Game; onPick: (id: string) => void }) {
   return (
@@ -47,6 +48,7 @@ export default function PetDuelModal({
   open, onOpenChange, petName, bountyGameId, bountyGameTitle, species, rarity, mood, look,
 }: PetDuelModalProps) {
   const navigate = useNavigate();
+  const duelBounty = isDuelReady(bountyGameId) ? bountyGameId : undefined;
   const [query, setQuery] = useState('');
 
   const recentGames = useMemo(() => {
@@ -112,9 +114,9 @@ export default function PetDuelModal({
 
         <div className="space-y-4 overflow-y-auto px-4 pb-4 pt-3 scrollbar-hide">
           {/* 1. Pet's Choice — the star of the show */}
-          {bountyGameId && (
+          {duelBounty && (
             <button
-              onClick={() => launch(bountyGameId)}
+              onClick={() => launch(duelBounty)}
               className="flex h-14 w-full items-center justify-start gap-3 rounded-lg border border-primary/40 bg-gradient-to-r from-primary/20 to-secondary/20 px-4 font-display text-[11px] tracking-widest text-foreground transition-colors hover:from-primary/30 hover:to-secondary/30 active:scale-[0.99]"
             >
               <Sparkles className="h-5 w-5 shrink-0 text-primary" />
@@ -154,7 +156,7 @@ export default function PetDuelModal({
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search all games..."
+                placeholder="Search duel games..."
                 className="h-11 w-full rounded-lg border border-border/50 bg-muted/40 pl-9 pr-3 text-base text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:outline-none"
               />
             </div>

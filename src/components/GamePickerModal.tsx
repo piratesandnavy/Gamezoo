@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { GAMES } from "@/lib/games-data";
+import { ACTIVE_GAMES, DUEL_READY_GAMES } from "@/lib/games-data";
 import { cn } from "@/lib/utils";
 import { Search } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
@@ -18,6 +18,7 @@ export default function GamePickerModal({ open, onOpenChange, mode = "play" }: G
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
 
+  const GAMES = mode === "challenge" ? DUEL_READY_GAMES : ACTIVE_GAMES;
   const filtered = useMemo(() => {
     if (!search.trim()) return GAMES;
     const q = search.toLowerCase();
@@ -28,7 +29,7 @@ export default function GamePickerModal({ open, onOpenChange, mode = "play" }: G
         g.emoji.includes(q) ||
         g.keywords?.some((k) => k.toLowerCase().includes(q))
     );
-  }, [search]);
+  }, [search, GAMES]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

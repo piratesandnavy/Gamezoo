@@ -19,7 +19,7 @@ function getDailyChallenge(hiddenIds: Set<string>) {
   }
 
   // Filter to playable (non-external, non-hidden) games only
-  const playable = GAMES.filter((g) => !g.externalUrl && !hiddenIds.has(g.id));
+  const playable = GAMES.filter((g) => !g.externalUrl && g.status !== 'vaulted' && !hiddenIds.has(g.id));
   if (playable.length === 0) {
     // Fallback: use all non-external games if everything is hidden
     const fallback = GAMES.filter((g) => !g.externalUrl);

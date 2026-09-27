@@ -65,8 +65,8 @@ export function getPetBounty(mood: string | null, petName: string): PetBounty | 
   if (existing && existing.mood === (mood ?? null)) return existing;
 
   const cats = MOOD_CATEGORIES[mood ?? 'chaotic'] ?? MOOD_CATEGORIES.chaotic;
-  const pool: Game[] = GAMES.filter((g) => g.tier === 'free' && !g.externalUrl && cats.includes(getCategory(g)));
-  const list = pool.length > 0 ? pool : GAMES.filter((g) => g.tier === 'free' && !g.externalUrl);
+  const pool: Game[] = GAMES.filter((g) => g.tier === 'free' && !g.externalUrl && g.status !== 'vaulted' && cats.includes(getCategory(g)));
+  const list = pool.length > 0 ? pool : GAMES.filter((g) => g.tier === 'free' && !g.externalUrl && g.status !== 'vaulted');
   if (list.length === 0) return null;
 
   const pick = list[hash(todayKey() + (mood ?? 'x') + petName) % list.length];
