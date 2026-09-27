@@ -34,7 +34,14 @@ import {
   Swords,
   Award,
   Diamond,
-  ShoppingBag } from
+  ShoppingBag,
+  LayoutDashboard,
+  LibraryBig,
+  Footprints,
+  Gauge,
+  Activity,
+  MessageCircle,
+  Flame } from
 "lucide-react";
 import StatsBar from "@/components/StatsBar";
 import ActiveChallenges from "@/components/ActiveChallenges";
@@ -56,6 +63,15 @@ const rarityColors: Record<string, string> = {
   legendary: "bg-accent/10 text-accent border border-accent/30"
 };
 
+const achievementIcons: Record<string, React.ElementType> = {
+  first_play: Footprints,
+  score_100: Star,
+  score_500: Flame,
+  score_1000: Crown,
+  speed_demon: Gauge,
+  marathon: Activity
+};
+
 const tierConfig: Record<string, {label: string;icon: React.ElementType;next: string | null;nextLabel: string;}> = {
   free: { label: "FREE", icon: Zap, next: "pro", nextLabel: "Upgrade to PRO" },
   pro: { label: "PRO", icon: Rocket, next: "ultra", nextLabel: "Upgrade to ULTRA" },
@@ -71,6 +87,7 @@ export default function Profile() {
   const [claimingMilestone, setClaimingMilestone] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [activeChallengeCount, setActiveChallengeCount] = useState(0);
+  const [profileTab, setProfileTab] = useState<"overview" | "collection" | "duels">("overview");
   const [missingPet, setMissingPet] = useState<{ name: string; emoji: string; reason: 'seized' | 'donated' } | null>(null);
 
   useEffect(() => {
@@ -287,6 +304,13 @@ export default function Profile() {
     reader.readAsDataURL(file);
   };
 
+  const openProfileSection = (tab: "overview" | "collection" | "duels", sectionId: string) => {
+    setProfileTab(tab);
+    window.setTimeout(() => {
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 0);
+  };
+
   if (loading)
   return (
     <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center text-muted-foreground">Loading...</div>);
@@ -382,7 +406,7 @@ export default function Profile() {
             <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} />
             {petEmoji &&
             <div
-              onClick={() => document.getElementById("pet-widget-section")?.scrollIntoView({ behavior: "smooth", block: "center" })}
+              onClick={() => openProfileSection("overview", "pet-widget-section")}
               className={`absolute -bottom-4 -right-1 h-10 w-10 rounded-full flex items-center justify-center text-xl bg-background border-[3px] z-10 cursor-pointer ${petEmoji.species === "fish" ? "bg-sky-100/20" : ""}`}
               style={{
                 "--pet-attn-color": petAttentionColor ?? "hsl(25 80% 55%)",
@@ -502,7 +526,7 @@ export default function Profile() {
             <span className="text-2xl grayscale opacity-70 missing-pet-silhouette">{missingPet.emoji}</span>
             <div className="flex-1 min-w-0">
               <p className="font-display text-xs sm:text-sm tracking-wide text-destructive truncate">
-                🐾 {missingPet.name} is at the shelter
+                {missingPet.name} is at the shelter
               </p>
               <p className="text-[10px] sm:text-xs text-muted-foreground truncate">
                 Win a game — or beat a friend (counts as 2 wins) — to bring them home
@@ -512,7 +536,7 @@ export default function Profile() {
               <Button
                 size="sm"
                 variant="outline"
-                onClick={() => document.getElementById("pet-widget-section")?.scrollIntoView({ behavior: "smooth", block: "center" })}
+                onClick={() => openProfileSection("overview", "pet-widget-section")}
                 className="font-display text-[10px] tracking-widest border-destructive/50 text-destructive hover:bg-destructive/20 h-7"
               >
                 RESCUE
@@ -520,47 +544,57 @@ export default function Profile() {
               <Button
                 size="sm"
                 variant="ghost"
-                onClick={() => document.getElementById("challenges-section")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                onClick={() => openProfileSection("duels", "challenges-section")}
                 className="font-display text-[9px] tracking-widest text-neon-yellow hover:bg-neon-yellow/10 h-6 px-2"
               >
-                ⚔️ CHALLENGE
+                <Swords className="mr-1 h-3 w-3" /> CHALLENGE
               </Button>
             </div>
           </motion.div>
         )}
 
         {/* Stats */}
-        <StatsBar />
+        <StatsBar hideCenterAvatar />
 
+        <Tabs value={profileTab} onValueChange={(value) => setProfileTab(value as "overview" | "collection" | "duels")} className="w-full space-y-6">
+          <div className="sticky top-16 z-30 -mx-1 rounded-xl border border-border/50 bg-background/95 p-1 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-background/80">
+            <TabsList className="grid h-auto w-full grid-cols-3 gap-1 bg-transparent p-0">
+              <TabsTrigger
+                value="overview"
+                className="min-h-11 gap-1.5 px-2 font-display text-[10px] tracking-wider data-[state=active]:bg-primary/15 data-[state=active]:text-primary sm:text-xs"
+              >
+                <LayoutDashboard className="h-4 w-4 shrink-0" />
+                <span>OVERVIEW</span>
+              </TabsTrigger>
+              <TabsTrigger
+                value="collection"
+                className="min-h-11 gap-1.5 px-2 font-display text-[10px] tracking-wider data-[state=active]:bg-primary/15 data-[state=active]:text-primary sm:text-xs"
+              >
+                <LibraryBig className="h-4 w-4 shrink-0" />
+                <span className="sm:hidden">COLLECTION</span>
+                <span className="hidden sm:inline">COLLECTION & SHOP</span>
+              </TabsTrigger>
+              <TabsTrigger
+                value="duels"
+                className="relative min-h-11 gap-1.5 px-2 font-display text-[10px] tracking-wider data-[state=active]:bg-neon-yellow/10 data-[state=active]:text-neon-yellow sm:text-xs"
+              >
+                <Swords className="h-4 w-4 shrink-0" />
+                <span className="sm:hidden">DUELS</span>
+                <span className="hidden sm:inline">DUELS & QUESTS</span>
+                {activeChallengeCount > 0 && (
+                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[9px] text-destructive-foreground">
+                    {activeChallengeCount > 9 ? "9+" : activeChallengeCount}
+                  </span>
+                )}
+              </TabsTrigger>
+            </TabsList>
+          </div>
+
+          <TabsContent value="overview" className="mt-0 space-y-8 focus-visible:outline-none">
         {/* Pet Sticker Widget */}
         <div id="pet-widget-section">
           <PetStickerWidget />
         </div>
-
-        {/* Active Challenges */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-        >
-          <QuestLog />
-        </motion.div>
-
-        <motion.div
-          id="challenges-section"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15 }}
-          className="space-y-3">
-          
-          <h2 className="font-display text-lg font-bold tracking-wide text-foreground flex items-center gap-2">
-            <Swords className="h-5 w-5 text-neon-yellow" /> CHALLENGES
-            {activeChallengeCount > 0 && <span className="h-3 w-3 rounded-full bg-destructive animate-pulse" />}
-          </h2>
-          <div className="rounded-2xl gradient-card neon-border p-4">
-            <ActiveChallenges />
-          </div>
-        </motion.div>
 
         {/* Continue Playing */}
         {recentGames.length > 0 && (
@@ -584,6 +618,56 @@ export default function Profile() {
         )}
 
 
+        {/* Achievements */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.25 }}
+          className="space-y-4">
+          
+          <h2 className="font-display text-lg font-bold tracking-wide text-foreground flex items-center gap-2">
+            <Award className="h-5 w-5 text-neon-yellow" />
+            ACHIEVEMENTS
+            {userAchievements.length > 0 &&
+            <span className="text-xs text-muted-foreground font-normal">({userAchievements.length} unlocked)</span>
+            }
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {ACHIEVEMENTS.map((a) => {
+              const unlocked = userAchievements.some((ua: any) => ua.achievement_key === a.key);
+              const AchievementIcon = achievementIcons[a.key] || Award;
+              const gameIds = userAchievements.
+              filter((ua: any) => ua.achievement_key === a.key).
+              map((ua: any) => ua.game_id);
+              const gameCount = new Set(gameIds).size;
+              return (
+                <div
+                  key={a.key}
+                  className={`rounded-xl p-4 text-center space-y-1 border transition-colors ${
+                  unlocked ? "bg-neon-yellow/5 border-neon-yellow/30" : "bg-muted/30 border-border/30 opacity-50"}`
+                  }>
+                  
+                  <AchievementIcon className={`mx-auto h-6 w-6 ${unlocked ? "text-neon-yellow" : "text-muted-foreground"}`} />
+                  <p
+                    className={`text-sm font-display font-bold tracking-wide ${unlocked ? "text-foreground" : "text-muted-foreground"}`}>
+                    
+                    {a.label}
+                  </p>
+                  <p className="text-[10px] text-muted-foreground">{a.description}</p>
+                  {unlocked && gameCount > 0 &&
+                  <p className="text-[9px] font-display tracking-widest text-neon-yellow">
+                      {gameCount} GAME{gameCount > 1 ? "S" : ""}
+                    </p>
+                  }
+                </div>);
+
+            })}
+          </div>
+        </motion.div>
+
+          </TabsContent>
+
+          <TabsContent value="collection" className="mt-0 focus-visible:outline-none">
         {/* Collectibles & Shop */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -728,49 +812,31 @@ export default function Profile() {
           </Tabs>
         </motion.div>
 
-        {/* Achievements */}
+          </TabsContent>
+
+          <TabsContent value="duels" className="mt-0 space-y-8 focus-visible:outline-none">
+        {/* Active Challenges */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.25 }}
-          className="space-y-4">
+          transition={{ delay: 0.1 }}
+        >
+          <QuestLog />
+        </motion.div>
+
+        <motion.div
+          id="challenges-section"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.15 }}
+          className="space-y-3">
           
           <h2 className="font-display text-lg font-bold tracking-wide text-foreground flex items-center gap-2">
-            <Award className="h-5 w-5 text-neon-yellow" />
-            ACHIEVEMENTS
-            {userAchievements.length > 0 &&
-            <span className="text-xs text-muted-foreground font-normal">({userAchievements.length} unlocked)</span>
-            }
+            <Swords className="h-5 w-5 text-neon-yellow" /> CHALLENGES
+            {activeChallengeCount > 0 && <span className="h-3 w-3 rounded-full bg-destructive animate-pulse" />}
           </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            {ACHIEVEMENTS.map((a) => {
-              const unlocked = userAchievements.some((ua: any) => ua.achievement_key === a.key);
-              const gameIds = userAchievements.
-              filter((ua: any) => ua.achievement_key === a.key).
-              map((ua: any) => ua.game_id);
-              const gameCount = new Set(gameIds).size;
-              return (
-                <div
-                  key={a.key}
-                  className={`rounded-xl p-4 text-center space-y-1 border transition-colors ${
-                  unlocked ? "bg-neon-yellow/5 border-neon-yellow/30" : "bg-muted/30 border-border/30 opacity-50"}`
-                  }>
-                  
-                  <span className="text-2xl">{a.emoji}</span>
-                  <p
-                    className={`text-sm font-display font-bold tracking-wide ${unlocked ? "text-foreground" : "text-muted-foreground"}`}>
-                    
-                    {a.label}
-                  </p>
-                  <p className="text-[10px] text-muted-foreground">{a.description}</p>
-                  {unlocked && gameCount > 0 &&
-                  <p className="text-[9px] font-display tracking-widest text-neon-yellow">
-                      {gameCount} GAME{gameCount > 1 ? "S" : ""}
-                    </p>
-                  }
-                </div>);
-
-            })}
+          <div className="rounded-2xl gradient-card neon-border p-4">
+            <ActiveChallenges />
           </div>
         </motion.div>
 
@@ -789,21 +855,21 @@ export default function Profile() {
               transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
               className="absolute top-4 right-6 text-neon-yellow text-2xl opacity-60">
               
-              ✨
+              <Sparkles className="h-6 w-6" />
             </motion.div>
             <motion.div
               animate={{ y: [3, -3, 3], rotate: [0, -8, 0] }}
               transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
               className="absolute top-12 right-16 text-secondary text-lg opacity-50">
               
-              🎁
+              <Gift className="h-5 w-5" />
             </motion.div>
             <motion.div
               animate={{ scale: [1, 1.15, 1] }}
               transition={{ duration: 2, repeat: Infinity, ease: "easeInOut", delay: 1 }}
               className="absolute bottom-6 right-8 text-primary text-xl opacity-40">
               
-              💎
+              <Gem className="h-5 w-5" />
             </motion.div>
 
             {/* Header */}
@@ -965,7 +1031,7 @@ export default function Profile() {
                   );
                 }}>
                 
-                💬 WHATSAPP
+                <MessageCircle className="mr-1 h-3 w-3" /> WHATSAPP
               </Button>
               <Button
                 variant="outline"
@@ -1026,6 +1092,8 @@ export default function Profile() {
             })()}
           </div>
         </motion.div>
+          </TabsContent>
+        </Tabs>
       </div>
       {/* Global Leaderboard Dialog */}
       <Dialog open={showLeaderboard} onOpenChange={setShowLeaderboard}>
