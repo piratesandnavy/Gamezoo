@@ -25,7 +25,7 @@ const GEM_PACKS = [
   { amount: 1200, price: "$7.99", priceId: "price_1T9wSCJ1lLcvh7oP77yH7uXi", popular: false, emoji: "💎💎💎" },
 ];
 
-export default function StatsBar({ compact = false }: { compact?: boolean }) {
+export default function StatsBar({ compact = false, hideCenterAvatar = false }: { compact?: boolean; hideCenterAvatar?: boolean }) {
   const { user, isAuthenticated } = useAuth();
   const [showLevels, setShowLevels] = useState(false);
   const [showGemShop, setShowGemShop] = useState(false);
@@ -107,7 +107,7 @@ export default function StatsBar({ compact = false }: { compact?: boolean }) {
         animate={{ opacity: 1, y: 0 }}
         className={compact ? "flex items-center gap-2 justify-center" : "relative grid grid-cols-2 md:grid-cols-4 gap-3"}
       >
-        {!compact && (
+        {!compact && !hideCenterAvatar && (
           <div className="absolute inset-0 flex items-center justify-center z-10 md:hidden">
             <div
               onClick={handleOpenLeaderboard}

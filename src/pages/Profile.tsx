@@ -36,7 +36,11 @@ import {
   Diamond,
   ShoppingBag,
   LayoutDashboard,
-  LibraryBig } from
+  LibraryBig,
+  Footprints,
+  Gauge,
+  Activity,
+  MessageCircle } from
 "lucide-react";
 import StatsBar from "@/components/StatsBar";
 import ActiveChallenges from "@/components/ActiveChallenges";
@@ -56,6 +60,15 @@ const rarityColors: Record<string, string> = {
   rare: "bg-primary/10 text-primary neon-border",
   epic: "bg-secondary/10 text-secondary neon-border-magenta",
   legendary: "bg-accent/10 text-accent border border-accent/30"
+};
+
+const achievementIcons: Record<string, React.ElementType> = {
+  first_play: Footprints,
+  score_100: Star,
+  score_500: Flame,
+  score_1000: Crown,
+  speed_demon: Gauge,
+  marathon: Activity
 };
 
 const tierConfig: Record<string, {label: string;icon: React.ElementType;next: string | null;nextLabel: string;}> = {
@@ -512,7 +525,7 @@ export default function Profile() {
             <span className="text-2xl grayscale opacity-70 missing-pet-silhouette">{missingPet.emoji}</span>
             <div className="flex-1 min-w-0">
               <p className="font-display text-xs sm:text-sm tracking-wide text-destructive truncate">
-                🐾 {missingPet.name} is at the shelter
+                {missingPet.name} is at the shelter
               </p>
               <p className="text-[10px] sm:text-xs text-muted-foreground truncate">
                 Win a game — or beat a friend (counts as 2 wins) — to bring them home
@@ -533,14 +546,14 @@ export default function Profile() {
                 onClick={() => openProfileSection("duels", "challenges-section")}
                 className="font-display text-[9px] tracking-widest text-neon-yellow hover:bg-neon-yellow/10 h-6 px-2"
               >
-                ⚔️ CHALLENGE
+                <Swords className="mr-1 h-3 w-3" /> CHALLENGE
               </Button>
             </div>
           </motion.div>
         )}
 
         {/* Stats */}
-        <StatsBar />
+        <StatsBar hideCenterAvatar />
 
         <Tabs value={profileTab} onValueChange={(value) => setProfileTab(value as "overview" | "collection" | "duels")} className="w-full space-y-6">
           <div className="sticky top-16 z-30 -mx-1 rounded-xl border border-border/50 bg-background/95 p-1 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-background/80">
@@ -621,6 +634,7 @@ export default function Profile() {
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {ACHIEVEMENTS.map((a) => {
               const unlocked = userAchievements.some((ua: any) => ua.achievement_key === a.key);
+              const AchievementIcon = achievementIcons[a.key] || Award;
               const gameIds = userAchievements.
               filter((ua: any) => ua.achievement_key === a.key).
               map((ua: any) => ua.game_id);
@@ -632,7 +646,7 @@ export default function Profile() {
                   unlocked ? "bg-neon-yellow/5 border-neon-yellow/30" : "bg-muted/30 border-border/30 opacity-50"}`
                   }>
                   
-                  <span className="text-2xl">{a.emoji}</span>
+                  <AchievementIcon className={`mx-auto h-6 w-6 ${unlocked ? "text-neon-yellow" : "text-muted-foreground"}`} />
                   <p
                     className={`text-sm font-display font-bold tracking-wide ${unlocked ? "text-foreground" : "text-muted-foreground"}`}>
                     
@@ -840,21 +854,21 @@ export default function Profile() {
               transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
               className="absolute top-4 right-6 text-neon-yellow text-2xl opacity-60">
               
-              ✨
+              <Sparkles className="h-6 w-6" />
             </motion.div>
             <motion.div
               animate={{ y: [3, -3, 3], rotate: [0, -8, 0] }}
               transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
               className="absolute top-12 right-16 text-secondary text-lg opacity-50">
               
-              🎁
+              <Gift className="h-5 w-5" />
             </motion.div>
             <motion.div
               animate={{ scale: [1, 1.15, 1] }}
               transition={{ duration: 2, repeat: Infinity, ease: "easeInOut", delay: 1 }}
               className="absolute bottom-6 right-8 text-primary text-xl opacity-40">
               
-              💎
+              <Gem className="h-5 w-5" />
             </motion.div>
 
             {/* Header */}
@@ -1016,7 +1030,7 @@ export default function Profile() {
                   );
                 }}>
                 
-                💬 WHATSAPP
+                <MessageCircle className="mr-1 h-3 w-3" /> WHATSAPP
               </Button>
               <Button
                 variant="outline"
