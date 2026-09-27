@@ -700,7 +700,7 @@ function HeroAIBuilderSlide() {
 
 function HeroIntro({ isAuthenticated }: { isAuthenticated: boolean }) {
   return (
-    <div className="text-center space-y-2 sm:space-y-5 px-2">
+    <div className="text-center space-y-2 sm:space-y-5 -mx-6 px-4 sm:mx-0 sm:px-2">
       <BannerPill />
       <GlitchHero />
       <div className="hidden sm:block"><HeroSubtitle /></div>
