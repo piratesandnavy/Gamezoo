@@ -21,6 +21,8 @@ interface PetShowcasePodProps {
   floatToken?: { id: number; label: string } | null;
   /** Equipped pixel accessories */
   look?: PetLook;
+  /** When false, the expression chip is not rendered above the sprite (parent renders it). */
+  showExpression?: boolean;
 }
 
 /**
