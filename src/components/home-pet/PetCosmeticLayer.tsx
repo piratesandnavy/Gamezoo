@@ -6,6 +6,7 @@ import { PET_OVERLAYS, type PetLook } from './pet-cosmetics';
 interface Anchors {
   headTop: number; headCx: number; headW: number;
   eyeY: number; eyeCx: number; eyeSpan: number;
+  neckY: number; faceW: number;
 }
 
 const lum = (hex: string) => {
@@ -22,6 +23,7 @@ export function computeAnchors(sprite: PixelAnimalSprite | null): Anchors {
   const fallback: Anchors = {
     headTop: b.minY, headCx: (b.minX + b.maxX + 1) / 2, headW: (b.maxX - b.minX + 1) * 0.7,
     eyeY: b.minY + Math.round(h * 0.3), eyeCx: (b.minX + b.maxX + 1) / 2, eyeSpan: (b.maxX - b.minX + 1) * 0.5,
+    neckY: b.minY + Math.round(h * 0.55), faceW: (b.maxX - b.minX + 1) * 0.7,
   };
   if (!sprite) return fallback;
   const px = sprite.pixels;
