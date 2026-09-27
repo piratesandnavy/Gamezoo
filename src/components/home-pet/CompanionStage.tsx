@@ -231,10 +231,17 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
   ];
   const tossBtn = (
     <button aria-label="Treat Toss" onClick={() => setTossOpen(true)}
-      className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-accent/50 bg-accent/10 px-2 text-sm text-accent active:scale-95">
-      🍬<span className="ml-1 hidden text-xs md:inline">Toss</span>
+      className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-accent/50 bg-accent/10 px-2.5 text-sm text-accent shadow-[0_3px_0_hsl(var(--accent)/0.35)] transition-all hover:bg-accent/20 active:translate-y-[3px] active:shadow-none">
+      🍬<span className="ml-1 hidden font-display text-[10px] tracking-widest md:inline">TOSS</span>
     </button>
   );
+  const shopBtn = (
+    <button aria-label="Pet Shop" onClick={() => setShopOpen(true)}
+      className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-primary/50 bg-primary/10 px-2.5 text-sm text-primary shadow-[0_3px_0_hsl(var(--primary)/0.35)] transition-all hover:bg-primary/20 active:translate-y-[3px] active:shadow-none">
+      <ShoppingBag className="h-4 w-4" aria-hidden="true" /><span className="ml-1 hidden font-display text-[10px] tracking-widest md:inline">SHOP</span>
+    </button>
+  );
+
   const shopBtn = (
     <button aria-label="Pet Shop" onClick={() => setShopOpen(true)}
       className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-primary/50 bg-primary/10 px-2 text-sm text-primary active:scale-95">
