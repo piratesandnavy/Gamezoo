@@ -1492,8 +1492,7 @@ export const VAULTED_IDS = new Set([
 ]);
 
 export const ORIGINAL_IDS = new Set([
-  "flap-dash", "ruin-dash", "beat-block", "stack-snap", "slice-storm",
-  "zoo-keeper-reborn", "push-the-rock", "pick-lock",
+  "sudoflow", "peg-pop", "pacman", "snake", "chess", "solitaire", "backgammon",
 ]);
 
 // Apply roster tags + teslaOptimized flag
