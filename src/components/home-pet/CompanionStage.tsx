@@ -322,7 +322,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
         <div className="relative px-4 pb-4 pt-4 md:hidden">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.08] [background-image:radial-gradient(circle,hsl(var(--primary))_1px,transparent_1px)] [background-size:24px_24px]" />
           <div className="relative flex items-start justify-between gap-3">
-            <div className="flex min-w-0 flex-nowrap items-center gap-2 overflow-hidden">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
               <Link to="/profile" className="block truncate font-display text-lg uppercase tracking-wide text-foreground transition-colors hover:text-primary">
                 {petName}
               </Link>
@@ -332,17 +332,12 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
               <span className="inline-flex rounded-full border border-border/60 bg-muted/30 px-2.5 py-1 font-display text-[9px] uppercase tracking-widest text-muted-foreground">
                 {pet.rarity}
               </span>
-              {expression && (
-                <span className="inline-flex rounded-full border border-border/60 bg-muted/30 px-2.5 py-1 font-display text-[9px] uppercase tracking-widest text-muted-foreground">
-                  {expression.label}
-                </span>
-              )}
             </div>
           </div>
 
           <div className="relative flex justify-center py-3">
             <div aria-hidden="true" className="absolute bottom-2 h-8 w-32 rounded-[50%] bg-primary/10 blur-xl" />
-            <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={104} floatToken={token} stats={statsProp} look={petLook} showExpression={false} />
+            <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={104} floatToken={token} stats={statsProp} look={petLook} />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
@@ -405,11 +400,8 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
                   </Link>
                   <span className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 font-display text-[9px] uppercase tracking-widest text-primary">{stageLabel}</span>
                   <span className="rounded-full border border-border/60 bg-muted/30 px-3 py-1 font-display text-[9px] uppercase tracking-widest text-muted-foreground">{pet.rarity}</span>
-                  {expression && (
-                    <span className="rounded-full border border-border/60 bg-muted/30 px-3 py-1 font-display text-[9px] uppercase tracking-widest text-muted-foreground">{expression.label}</span>
-                  )}
                 </div>
-                {vis && <p className="mt-2 font-display text-[9px] uppercase tracking-widest text-muted-foreground">{vis.label} mood</p>}
+                {vis && <p className="mt-2 font-display text-[9px] uppercase tracking-widest text-muted-foreground">{vis.label} · {expression?.label}</p>}
               </div>
 
               <div className="grid w-[440px] shrink-0 grid-cols-2 gap-8">
@@ -421,9 +413,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
             <div className="mt-4 grid grid-cols-[260px_minmax(0,1fr)] items-center gap-10">
               <div className="relative flex h-[230px] items-center justify-center">
                 <div aria-hidden="true" className="absolute bottom-7 h-16 w-52 rounded-[50%] bg-primary/10 blur-2xl" />
-                <div className="translate-y-5">
-                  <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={160} floatToken={token} stats={statsProp} look={petLook} showExpression={false} />
-                </div>
+                <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={160} floatToken={token} stats={statsProp} look={petLook} />
               </div>
 
               <div className="min-w-0 space-y-4">
