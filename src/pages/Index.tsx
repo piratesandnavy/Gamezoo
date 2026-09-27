@@ -111,6 +111,7 @@ const SORT_LABELS: Record<SortOption, string> = {
 const BANNER_TEXTS = ["Web's Weirdest Games", "異   世   界   遊   戲   檔   案"] as const;
 
 function BannerPill() {
+  const { user, isAuthenticated } = useAuth();
   const isAsianTz = useMemo(() => {
     try {
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -119,7 +120,20 @@ function BannerPill() {
       return false;
     }
   }, []);
-  const [idx, setIdx] = useState(isAsianTz ? 1 : 0);
+
+  const texts = useMemo(() => {
+    if (isAuthenticated && user) {
+      const name = user.username || "Player";
+      const streak = user.streak ?? 0;
+      return [
+        `Welcome back, ${name}!`,
+        streak > 1 ? `🔥 ${streak} Day Streak!` : "🔥 Start Your Streak!",
+      ];
+    }
+    return [BANNER_TEXTS[0], BANNER_TEXTS[1]];
+  }, [isAuthenticated, user?.username, user?.streak]);
+
+  const [idx, setIdx] = useState(isAsianTz && !isAuthenticated ? 1 : 0);
   useEffect(() => {
     const id = setInterval(() => setIdx((i) => (i + 1) % 2), 5000);
     return () => clearInterval(id);
@@ -134,18 +148,19 @@ function BannerPill() {
       <Sparkles className="h-3 w-3 shrink-0" />
       <AnimatePresence mode="wait">
         <motion.span
-          key={idx}
+          key={texts[idx]}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.4 }}
         >
-          {BANNER_TEXTS[idx]}
+          {texts[idx]}
         </motion.span>
       </AnimatePresence>
     </motion.div>
   );
 }
+
 
 const GLITCH_LINES = [
   { en: "ONE PORTAL.", zh: "一 個 入 口" },
