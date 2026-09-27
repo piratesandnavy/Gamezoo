@@ -29,26 +29,7 @@ const STAGE_LABEL: Record<string, string> = {
 };
 const STAGE_ORDER = ['dormant', 'awake', 'playful', 'bonded'];
 
-interface StatBarProps { label: string; value: number; tone: string }
-function StatBar({ label, value, tone }: StatBarProps) {
-  return (
-    <div className="flex items-center gap-2">
-      <span className="w-16 shrink-0 font-display text-[9px] tracking-widest text-muted-foreground">{label}</span>
-      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted/50">
-        <motion.div
-          className="h-full rounded-full"
-          style={{ background: tone }}
-          initial={{ width: 0 }}
-          animate={{ width: `${Math.max(0, Math.min(100, value))}%` }}
-          transition={{ duration: 0.6 }}
-        />
-      </div>
-      <span className="w-8 text-right font-display text-[9px] text-muted-foreground">{Math.round(value)}%</span>
-    </div>
-  );
-}
-
-/** Desktop vitality meter — intentionally monochrome to keep the stage calm. */
+/** Vitality meter — intentionally monochrome to keep the stage calm. Shared by mobile + desktop. */
 function DesktopMeter({ label, value, icon: Icon }: { label: string; value: number; icon: typeof Zap }) {
   const v = Math.max(0, Math.min(100, value));
   const low = v < 30;
@@ -299,34 +280,12 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
       <ShoppingBag className="h-4 w-4" aria-hidden="true" /><span className="font-display text-[9px] tracking-widest">SHOP</span>
     </Button>
   );
-  const mobileShopBtn = (
-    <Button
-      type="button"
-      variant="outline"
-      aria-label="Pet Shop"
-      onClick={() => setShopOpen(true)}
-      className="h-14 min-w-0 flex-col gap-1 border-primary/40 bg-primary/10 px-1 text-primary active:scale-95"
-    >
-      <ShoppingBag className="h-5 w-5" aria-hidden="true" />
-      <span className="font-display text-[9px] tracking-widest">SHOP</span>
-    </Button>
-  );
+  const mobileShopBtn = shopBtn;
   const scavengeBtn = pet.id ? (
     <ScavengeRun petId={pet.id} petName={petName} species={pet.species} rarity={pet.rarity}
       mood={pet.dominantMood} energy={energy} look={petLook} stats={statsProp} />
   ) : null;
-  const mobileTossBtn = (
-    <Button
-      type="button"
-      variant="outline"
-      aria-label="Treat Toss"
-      onClick={() => setTossOpen(true)}
-      className="h-14 min-w-0 flex-col gap-1 border-accent/40 bg-accent/10 px-1 text-accent active:scale-95"
-    >
-      <Candy className="h-5 w-5" aria-hidden="true" />
-      <span className="font-display text-[9px] tracking-widest">TOSS</span>
-    </Button>
-  );
+  const mobileTossBtn = tossBtn;
   const mobileScavengeBtn = pet.id ? (
     <ScavengeRun
       petId={pet.id}
