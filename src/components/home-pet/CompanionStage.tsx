@@ -200,6 +200,24 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
       🍬<span className="ml-1 hidden text-xs md:inline">Toss</span>
     </button>
   );
+  const shopBtn = (
+    <button aria-label="Pet Shop" onClick={() => setShopOpen(true)}
+      className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-primary/50 bg-primary/10 px-2 text-sm text-primary active:scale-95">
+      <ShoppingBag className="h-4 w-4" aria-hidden="true" /><span className="ml-1 hidden text-xs md:inline">Shop</span>
+    </button>
+  );
+  const mobileShopBtn = (
+    <Button
+      type="button"
+      variant="outline"
+      aria-label="Pet Shop"
+      onClick={() => setShopOpen(true)}
+      className="h-14 min-w-0 flex-col gap-1 border-primary/40 bg-primary/10 px-1 text-primary active:scale-95"
+    >
+      <ShoppingBag className="h-5 w-5" aria-hidden="true" />
+      <span className="font-display text-[9px] tracking-widest">SHOP</span>
+    </Button>
+  );
   const scavengeBtn = pet.id ? (
     <ScavengeRun petId={pet.id} petName={petName} species={pet.species} rarity={pet.rarity}
       mood={pet.dominantMood} energy={energy} look={petLook} stats={statsProp} />
