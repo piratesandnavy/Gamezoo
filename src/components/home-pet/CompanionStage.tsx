@@ -5,11 +5,12 @@ import TreatToss from './TreatToss';
 import ScavengeRun from './ScavengeRun';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Apple, Candy, Check, Heart, MessageCircle, PawPrint, Play, Sparkles, Swords, Zap } from 'lucide-react';
+import { Apple, Candy, Check, Heart, MessageCircle, PawPrint, Play, ShoppingBag, Sparkles, Swords, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useHomePet } from './useHomePet';
 import PetShowcasePod from './PetShowcasePod';
 import PetDuelModal from './PetDuelModal';
+import PetShopDialog from './PetShopDialog';
 import { MOOD_VISUALS, type MoodKey } from './mood-config';
 import { getExpression } from './pet-expression';
 import { getPetBounty, BOUNTY_EVENT, BOUNTY_XP, type PetBounty } from '@/lib/pet-bounties';
@@ -59,6 +60,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
   const [token, setToken] = useState<{ id: number; label: string } | null>(null);
   const [duelOpen, setDuelOpen] = useState(false);
   const [tossOpen, setTossOpen] = useState(false);
+  const [shopOpen, setShopOpen] = useState(false);
   const [bounty, setBounty] = useState<PetBounty | null>(null);
 
   const petName = pet?.name || pet?.species || 'Your pet';
@@ -198,6 +200,24 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
       🍬<span className="ml-1 hidden text-xs md:inline">Toss</span>
     </button>
   );
+  const shopBtn = (
+    <button aria-label="Pet Shop" onClick={() => setShopOpen(true)}
+      className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-primary/50 bg-primary/10 px-2 text-sm text-primary active:scale-95">
+      <ShoppingBag className="h-4 w-4" aria-hidden="true" /><span className="ml-1 hidden text-xs md:inline">Shop</span>
+    </button>
+  );
+  const mobileShopBtn = (
+    <Button
+      type="button"
+      variant="outline"
+      aria-label="Pet Shop"
+      onClick={() => setShopOpen(true)}
+      className="h-14 min-w-0 flex-col gap-1 border-primary/40 bg-primary/10 px-1 text-primary active:scale-95"
+    >
+      <ShoppingBag className="h-5 w-5" aria-hidden="true" />
+      <span className="font-display text-[9px] tracking-widest">SHOP</span>
+    </Button>
+  );
   const scavengeBtn = pet.id ? (
     <ScavengeRun petId={pet.id} petName={petName} species={pet.species} rarity={pet.rarity}
       mood={pet.dominantMood} energy={energy} look={petLook} stats={statsProp} />
@@ -278,7 +298,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
             </div>
           )}
 
-          <div className="mt-3 grid grid-cols-4 gap-2">
+          <div className="mt-3 grid grid-cols-5 gap-2">
             {quickCare.map((a) => {
               const CareIcon = a.icon;
               return (
@@ -297,6 +317,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
             })}
             {mobileTossBtn}
             {mobileScavengeBtn}
+            {mobileShopBtn}
           </div>
 
           <div className="mt-3 flex gap-2">
@@ -326,6 +347,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
               ))}
               {tossBtn}
               {scavengeBtn}
+              {shopBtn}
             </div>
           </div>
 
@@ -417,6 +439,16 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
         petName={petName}
         bountyGameId={bounty?.gameId}
         bountyGameTitle={bounty?.gameTitle}
+      />
+
+      <PetShopDialog
+        open={shopOpen}
+        onOpenChange={setShopOpen}
+        species={pet.species}
+        rarity={pet.rarity}
+        mood={pet.dominantMood ?? null}
+        petName={petName}
+        stats={statsProp}
       />
     </>
   );
