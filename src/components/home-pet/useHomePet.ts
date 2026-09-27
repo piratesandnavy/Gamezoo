@@ -939,65 +939,53 @@ export function useHomePet() {
     await loadPet(); // Refresh state
   }, [pet, user, loadPet]);
 
-  // --- Check community service progress ---
+  // --- Check community service progress (ALL sheltered pets, not just active) ---
   const checkCommunityService = useCallback(async () => {
-    if (!pet || !user) return;
-    const referenceDate = pet.seizedAt || pet.donatedAt;
-    if (!referenceDate) return; // Only run for seized/donated pets
-
-    // Count WINS since seizure/donation (only wins count toward community service)
-    const { count } = await supabase
-      .from('game_sessions')
-      .select('id', { count: 'exact', head: true })
-      .eq('user_id', user.id)
-      .eq('is_win', true)
-      .gte('played_at', referenceDate);
-
-    const winsPlayed = count ?? 0;
-    // Use dynamic service_total from DB
-    const { data: petData } = await supabase
+    if (!user) return;
+    const { data: rows } = await supabase
       .from('home_pets')
-      .select('service_total')
-      .eq('id', pet.id)
-      .single();
-    const serviceTotal = (petData as any)?.service_total ?? 1;
-    const remaining = Math.max(0, serviceTotal - winsPlayed);
+      .select('id, species, seized_at, donated_at, service_total, community_service_remaining')
+      .eq('user_id', user.id)
+      .or('seized_at.not.is.null,donated_at.not.is.null');
 
-    if (remaining !== pet.communityServiceRemaining) {
-      await supabase.from('home_pets').update({
-        community_service_remaining: remaining,
-      }).eq('id', pet.id);
+    let activeRemaining: number | undefined;
+    let changed = false;
+    for (const r of (rows ?? []) as any[]) {
+      // Service only counts once the fine is paid (remaining > 0)
+      if ((r.community_service_remaining ?? 0) <= 0) continue;
+      const referenceDate = r.seized_at || r.donated_at;
+      const { count } = await supabase
+        .from('game_sessions')
+        .select('id', { count: 'exact', head: true })
+        .eq('user_id', user.id)
+        .eq('is_win', true)
+        .gte('played_at', referenceDate);
+      const serviceTotal = r.service_total ?? 1;
+      const remaining = Math.max(0, serviceTotal - (count ?? 0));
+      if (r.id === pet?.id) activeRemaining = remaining;
 
-      setPet(prev => prev ? { ...prev, communityServiceRemaining: remaining } : null);
+      if (remaining === 0) {
+        const now = new Date().toISOString();
+        await supabase.from('home_pets').update({
+          seized_at: null, seized_reason: null, donated_at: null,
+          neglect_strikes: 0, community_service_remaining: 0,
+          nourishment_value: 50, happiness_value: 50, cleanliness_value: 50, rest_value: 50,
+          nourishment_updated_at: now, happiness_updated_at: now,
+          cleanliness_updated_at: now, rest_updated_at: now,
+        }).eq('id', r.id);
+        await supabase.from('zoo_residents').update({ rescued_at: now })
+          .eq('original_owner_id', user.id)
+          .eq('species', r.species)
+          .is('rescued_at', null);
+        changed = true;
+      } else if (remaining !== r.community_service_remaining) {
+        await supabase.from('home_pets').update({ community_service_remaining: remaining }).eq('id', r.id);
+        changed = true;
+      }
     }
-
-    // Auto-complete redemption when service is fulfilled (inline to avoid TDZ)
-    if (remaining === 0 && winsPlayed >= serviceTotal) {
-      const now = new Date().toISOString();
-      await supabase.from('home_pets').update({
-        seized_at: null,
-        seized_reason: null,
-        donated_at: null,
-        neglect_strikes: 0,
-        community_service_remaining: 0,
-        nourishment_value: 50,
-        happiness_value: 50,
-        cleanliness_value: 50,
-        rest_value: 50,
-        nourishment_updated_at: now,
-        happiness_updated_at: now,
-        cleanliness_updated_at: now,
-        rest_updated_at: now,
-      }).eq('id', pet.id);
-      await supabase.from('zoo_residents').update({ rescued_at: now })
-        .eq('original_owner_id', user.id)
-        .eq('species', pet.species)
-        .is('rescued_at', null);
-      await loadPet();
-    }
-
-    return remaining;
-  }, [pet, user, loadPet]);
+    if (changed) await Promise.all([loadAllPets(), loadPet()]);
+    return activeRemaining;
+  }, [pet?.id, user, loadPet, loadAllPets]);
 
   // --- Complete community service / welcome home ---
   const completeRedemption = useCallback(async () => {
@@ -1225,14 +1213,10 @@ export function useHomePet() {
     }
   }, [pet?.id, pet?.stage]);
 
-  // Check community service on mount — runs whenever pet is seized/donated,
-  // even if remaining is 0 (so auto-redemption can fire for backfilled wins)
+  // Check community service for every sheltered pet on mount / pet change
   useEffect(() => {
-    const referenceDate = pet?.seizedAt || pet?.donatedAt;
-    if (referenceDate) {
-      checkCommunityService();
-    }
-  }, [pet?.id, pet?.seizedAt, pet?.donatedAt]);
+    if (user?.id) void checkCommunityService().catch(() => {});
+  }, [user?.id, pet?.id, pet?.seizedAt, pet?.donatedAt]);
 
   const dismissRareMood = useCallback(async () => {
     // Don't immediately wipe persistence — only clear the cinematic flag.
