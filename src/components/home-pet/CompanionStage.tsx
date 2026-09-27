@@ -5,11 +5,12 @@ import TreatToss from './TreatToss';
 import ScavengeRun from './ScavengeRun';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Apple, Candy, Check, Heart, MessageCircle, PawPrint, Play, Sparkles, Swords, Zap } from 'lucide-react';
+import { Apple, Candy, Check, Heart, MessageCircle, PawPrint, Play, ShoppingBag, Sparkles, Swords, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useHomePet } from './useHomePet';
 import PetShowcasePod from './PetShowcasePod';
 import PetDuelModal from './PetDuelModal';
+import PetShopDialog from './PetShopDialog';
 import { MOOD_VISUALS, type MoodKey } from './mood-config';
 import { getExpression } from './pet-expression';
 import { getPetBounty, BOUNTY_EVENT, BOUNTY_XP, type PetBounty } from '@/lib/pet-bounties';
@@ -59,6 +60,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
   const [token, setToken] = useState<{ id: number; label: string } | null>(null);
   const [duelOpen, setDuelOpen] = useState(false);
   const [tossOpen, setTossOpen] = useState(false);
+  const [shopOpen, setShopOpen] = useState(false);
   const [bounty, setBounty] = useState<PetBounty | null>(null);
 
   const petName = pet?.name || pet?.species || 'Your pet';
