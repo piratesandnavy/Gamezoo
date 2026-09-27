@@ -21,6 +21,8 @@ interface PetShowcasePodProps {
   floatToken?: { id: number; label: string } | null;
   /** Equipped pixel accessories */
   look?: PetLook;
+  /** When false, the expression chip is not rendered above the sprite (parent renders it). */
+  showExpression?: boolean;
 }
 
 /**
@@ -28,7 +30,7 @@ interface PetShowcasePodProps {
  * a procedural emotion overlay and spring-physics tap reactions.
  */
 export default function PetShowcasePod({
-  species, rarity, mood, stats, size = 128, floatToken = null, look,
+  species, rarity, mood, stats, size = 128, floatToken = null, look, showExpression = true,
 }: PetShowcasePodProps) {
   const sprite = getAnimalById(species) ?? null;
   const expression = getExpression({ ...stats, mood });
@@ -57,10 +59,12 @@ export default function PetShowcasePod({
         />
       )}
 
-      {/* Expression chip */}
-      <div className="relative z-10 mb-1 rounded-full border border-primary/30 bg-card/80 px-2.5 py-0.5 backdrop-blur-sm">
-        <span className="font-display text-[10px] tracking-widest text-primary">{expression.face}</span>
-      </div>
+      {/* Expression chip — shown above the sprite unless the parent renders it inline */}
+      {showExpression && (
+        <div className="relative z-10 mb-1 rounded-full border border-primary/30 bg-card/80 px-2.5 py-0.5 backdrop-blur-sm">
+          <span className="font-display text-[10px] tracking-widest text-primary">{expression.face}</span>
+        </div>
+      )}
 
       {/* Sprite + rig */}
       <motion.button
