@@ -171,6 +171,20 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
     [pet],
   );
 
+  // Summon ritual (while loading) + glitch reveal once data lands
+  const [summonTosses, setSummonTosses] = useState(0);
+  const summonToss = useCallback(() => {
+    setSummonTosses((n) => n + 1);
+    try { playPetMunch(); } catch { /* audio optional */ }
+    try { navigator.vibrate?.(12); } catch { /* haptics optional */ }
+  }, []);
+  const wasLoading = useRef(loading);
+  const [revealKey, setRevealKey] = useState(0);
+  useEffect(() => {
+    if (wasLoading.current && !loading) setRevealKey((k) => k + 1);
+    wasLoading.current = loading;
+  }, [loading]);
+
   // ── Standby stage: toss treats to summon the pet while data loads ──
   if (loading) {
     return <StandbyStage tosses={summonTosses} onToss={summonToss} />;
