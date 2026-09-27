@@ -48,6 +48,41 @@ function StatBar({ label, value, tone }: StatBarProps) {
   );
 }
 
+/** Desktop-only arcade vitality capsule — chunky segmented neon gauge. */
+function HoloCapsule({ label, value, tone, icon: Icon }: { label: string; value: number; tone: string; icon: typeof Zap }) {
+  const v = Math.max(0, Math.min(100, value));
+  const low = v < 30;
+  return (
+    <div className="min-w-0">
+      <div className="mb-1 flex items-center justify-between gap-2">
+        <span className="flex items-center gap-1 font-display text-[9px] tracking-[0.2em] text-muted-foreground">
+          <Icon className="h-3 w-3" style={{ color: tone }} aria-hidden="true" /> {label}
+        </span>
+        <span className="font-display text-[11px] tabular-nums" style={{ color: tone }}>{Math.round(v)}%</span>
+      </div>
+      <div
+        className="relative h-3 overflow-hidden rounded-full border border-border/60 bg-background/70"
+        style={{ boxShadow: `inset 0 0 8px hsl(var(--background))` }}
+      >
+        <motion.div
+          className="h-full rounded-full"
+          style={{
+            background: `linear-gradient(90deg, ${tone}, ${tone})`,
+            boxShadow: `0 0 12px ${tone}`,
+          }}
+          initial={{ width: 0 }}
+          animate={{ width: `${v}%`, opacity: low ? [1, 0.45, 1] : 1 }}
+          transition={{ width: { duration: 0.6 }, opacity: { duration: 1.2, repeat: low ? Infinity : 0 } }}
+        />
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{ backgroundImage: 'repeating-linear-gradient(90deg, hsl(var(--background)/0.55) 0px, hsl(var(--background)/0.55) 2px, transparent 2px, transparent 7px)' }}
+        />
+      </div>
+    </div>
+  );
+}
+
 /**
  * Top Companion Stage — the pet as the homepage hero: showcase pod on the
  * left, dossier + daily craving + duel launcher on the right.
