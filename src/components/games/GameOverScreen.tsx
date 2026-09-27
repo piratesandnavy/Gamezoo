@@ -284,6 +284,20 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
   const [seizedPet, setSeizedPet] = useState<{ name: string; emoji: string; serviceRemaining: number; serviceTotal: number } | null>(null);
   const [showHomecoming, setShowHomecoming] = useState(false);
   const [petBonus, setPetBonus] = useState<{ petName: string; bonusGems: number; bonusXp: number; labels: string[] } | null>(null);
+  const [rewards, setRewards] = useState<{ gems: number; xp: number; capNotice: string | null } | null>(null);
+
+  // When the host page saved the session, listen for its broadcast result.
+  useEffect(() => {
+    if (!skipSave) return;
+    const handler = (e: Event) => {
+      const d = (e as CustomEvent).detail;
+      if (!d) return;
+      setRewards({ gems: d.gemsAwarded ?? 0, xp: d.xpAwarded ?? 0, capNotice: d.capNotice ?? null });
+      if (d.petBonus) setPetBonus(d.petBonus);
+    };
+    window.addEventListener("gamezoo:session-saved", handler);
+    return () => window.removeEventListener("gamezoo:session-saved", handler);
+  }, [skipSave]);
   // Track fullscreen state so we can emphasize the challenge CTA
   const [isFullscreen, setIsFullscreen] = useState(false);
   useEffect(() => {
