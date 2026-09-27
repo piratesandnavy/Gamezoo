@@ -53,12 +53,10 @@ export default function PetExhibitStrip({ petId, petName, stage }: { petId: stri
   }, [petId, petName, refreshProfile]);
 
   return (
-    <div className="relative flex flex-wrap items-center gap-2 border-t border-dashed border-accent/30 px-4 py-3 md:py-2.5 md:bg-accent/[0.04]">
-      <span aria-hidden="true" className="absolute -left-2 top-1/2 hidden h-4 w-4 -translate-y-1/2 rounded-full border border-accent/30 bg-background md:block" />
-      <span aria-hidden="true" className="absolute -right-2 top-1/2 hidden h-4 w-4 -translate-y-1/2 rounded-full border border-accent/30 bg-background md:block" />
+    <div className="relative flex flex-wrap items-center gap-2 border-t border-border/40 px-4 py-3 md:px-10 md:py-3">
       {since ? (
         <>
-          <span className="inline-flex items-center gap-1 rounded-full border border-accent/40 bg-accent/10 px-2 py-1 font-display text-[9px] tracking-widest text-accent"><Ticket className="h-3 w-3" aria-hidden="true" /> VIP EXHIBIT</span>
+          <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2 py-1 font-display text-[9px] tracking-widest text-primary"><Ticket className="h-3 w-3" aria-hidden="true" /> EXHIBITING</span>
           <span className="min-w-0 flex-1 text-right text-xs leading-relaxed text-muted-foreground md:text-left">
             {petName} is drawing crowds<br className="md:hidden" /> · <span className="text-foreground">{pending} gems</span> ready{hrs >= CAP_H ? ' (full)' : ''}
           </span>
@@ -80,7 +78,7 @@ export default function PetExhibitStrip({ petId, petName, stage }: { petId: stri
             <span className="hidden md:inline">Lend {petName} to Pocket Zoo — earn {RATE} gems/hour while you play.</span>
           </span>
           <Button variant="outline" disabled={busy} onClick={start}
-            className="min-h-11 shrink-0 border-accent/40 px-3 font-display text-[9px] tracking-widest text-accent disabled:opacity-40 md:min-h-[36px] md:text-[10px]">
+            className="min-h-11 shrink-0 border-border/60 px-3 font-display text-[9px] tracking-widest text-muted-foreground hover:border-primary/40 hover:text-primary disabled:opacity-40 md:min-h-[36px] md:text-[10px]">
             <Ticket className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" /> EXHIBIT
           </Button>
         </>
