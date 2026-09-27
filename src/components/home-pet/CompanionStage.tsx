@@ -412,9 +412,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
             <div className="mt-4 grid grid-cols-[260px_minmax(0,1fr)] items-center gap-10">
               <div className="relative flex h-[230px] items-center justify-center">
                 <div aria-hidden="true" className="absolute bottom-7 h-16 w-52 rounded-[50%] bg-primary/10 blur-2xl" />
-                <div className="translate-y-5">
-                  <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={160} floatToken={token} stats={statsProp} look={petLook} />
-                </div>
+                <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={160} floatToken={token} stats={statsProp} look={petLook} />
               </div>
 
               <div className="min-w-0 space-y-4">

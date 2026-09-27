@@ -79,36 +79,38 @@ export default function PetShowcasePod({
         <span className="font-display text-[10px] tracking-widest text-primary">{expression.face}</span>
       </div>
 
-      {/* Sprite + rig */}
-      <motion.button
-        type="button"
-        onClick={poke}
-        aria-label="Poke your pet"
-        className="relative z-10 cursor-pointer bg-transparent"
-        style={{ width: rendered, height: rendered }}
-        animate={
-          tickled
-            ? { rotate: 180, x: [0, -5, 5, -5, 5, 0], y: 0 }
-            : hopping
-            ? { rotate: 0, x: 0, y: [-0, -18, 0], scaleY: [1, 1.18, 0.86, 1], scaleX: [1, 0.88, 1.12, 1] }
-            : { rotate: 0, x: 0, y: [0, -expression.bobDistance, 0] }
-        }
-        transition={
-          tickled
-            ? { rotate: { type: 'spring', stiffness: 260, damping: 14 }, x: { duration: 0.5, repeat: Infinity } }
-            : hopping
-            ? { duration: 0.5, ease: 'easeOut', x: { duration: 0.2 } }
-            : { duration: expression.bobDuration, repeat: Infinity, ease: 'easeInOut', x: { duration: 0.2, repeat: 0 }, rotate: { duration: 0.3 } }
-        }
-      >
-        {sprite ? (
-          <PixelAnimal sprite={sprite} scale={scale} mood={mood ?? undefined} />
-        ) : (
-          <span className="text-5xl">🥚</span>
-        )}
-        {look && sprite && <PetCosmeticLayer sprite={sprite} scale={scale} look={look} />}
-        <PetEmotionRig sprite={sprite} size={rendered} expression={expression} />
-      </motion.button>
+      {/* Sprite + rig — lowered into the pedestal so the visible feet meet its centre. */}
+      <div className="relative z-10 translate-y-14">
+        <motion.button
+          type="button"
+          onClick={poke}
+          aria-label="Poke your pet"
+          className="relative cursor-pointer bg-transparent"
+          style={{ width: rendered, height: rendered }}
+          animate={
+            tickled
+              ? { rotate: 180, x: [0, -5, 5, -5, 5, 0], y: 0 }
+              : hopping
+              ? { rotate: 0, x: 0, y: [-0, -18, 0], scaleY: [1, 1.18, 0.86, 1], scaleX: [1, 0.88, 1.12, 1] }
+              : { rotate: 0, x: 0, y: [0, -expression.bobDistance, 0] }
+          }
+          transition={
+            tickled
+              ? { rotate: { type: 'spring', stiffness: 260, damping: 14 }, x: { duration: 0.5, repeat: Infinity } }
+              : hopping
+              ? { duration: 0.5, ease: 'easeOut', x: { duration: 0.2 } }
+              : { duration: expression.bobDuration, repeat: Infinity, ease: 'easeInOut', x: { duration: 0.2, repeat: 0 }, rotate: { duration: 0.3 } }
+          }
+        >
+          {sprite ? (
+            <PixelAnimal sprite={sprite} scale={scale} mood={mood ?? undefined} />
+          ) : (
+            <span className="text-5xl">🥚</span>
+          )}
+          {look && sprite && <PetCosmeticLayer sprite={sprite} scale={scale} look={look} />}
+          <PetEmotionRig sprite={sprite} size={rendered} expression={expression} />
+        </motion.button>
+      </div>
 
       {/* Floating reward token */}
       <AnimatePresence>
