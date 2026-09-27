@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import PixelAnimal from '@/components/collectibles/PixelAnimal';
 import { getAnimalById } from '@/lib/pixel-animals';
