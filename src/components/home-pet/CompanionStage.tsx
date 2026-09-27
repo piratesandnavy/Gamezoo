@@ -72,6 +72,61 @@ function DesktopMeter({ label, value, icon: Icon }: { label: string; value: numb
   );
 }
 
+/** Standby chassis shown while pet data loads. Only TOSS is live — treats summon the pet. */
+function StandbyStage({ tosses, onToss }: { tosses: number; onToss: () => void }) {
+  const lockedBtn = 'h-14 min-w-0 flex-col gap-1 rounded-lg border border-border/40 bg-muted/10 px-1 text-muted-foreground/40';
+  const locked = [
+    { icon: Apple, label: 'FEED' },
+    { icon: PawPrint, label: 'PET' },
+    { icon: Sparkles, label: 'SNIFF' },
+    { icon: ShoppingBag, label: 'SHOP' },
+  ];
+  const hint = tosses === 0 ? 'Toss a treat to summon your pet' : tosses < 3 ? 'Something stirs in the grid…' : 'Signal locked — materializing…';
+  const lockedBtns = (list: typeof locked) => list.map(({ icon: I, label }) => (
+    <Button key={label} type="button" variant="ghost" disabled className={lockedBtn}><I className="h-5 w-5" aria-hidden="true" /><span className="font-display text-[9px] tracking-widest">{label}</span></Button>
+  ));
+  return (
+    <div className="relative mx-auto w-full max-w-5xl overflow-hidden rounded-2xl border border-primary/30 bg-card p-4 md:bg-card/60 md:p-8 md:backdrop-blur-md" style={{ boxShadow: '0 0 30px hsl(var(--primary)/0.15)' }}>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.06]" style={{ backgroundImage: 'repeating-linear-gradient(0deg, hsl(var(--foreground)) 0px, hsl(var(--foreground)) 1px, transparent 1px, transparent 4px)' }} />
+      <div className="relative flex items-start justify-between gap-3">
+        <div className="space-y-2">
+          <div className="h-5 w-32 rounded bg-muted/40 md:h-7 md:w-48" />
+          <div className="h-3 w-20 rounded bg-muted/30" />
+        </div>
+        <div className="grid w-32 gap-2 md:w-[360px] md:grid-cols-2 md:gap-6">
+          <div className="h-1.5 rounded-full bg-muted/40" />
+          <div className="h-1.5 rounded-full bg-muted/40" />
+        </div>
+      </div>
+      <div className="relative flex h-[150px] flex-col items-center justify-center gap-3 md:h-[220px]">
+        <div aria-hidden="true" className="absolute bottom-6 h-10 w-40 rounded-[50%] bg-primary/10 blur-xl" />
+        <motion.div
+          key={tosses}
+          className="relative h-20 w-20 rounded-full border border-dashed border-primary/40 md:h-28 md:w-28"
+          initial={{ scale: tosses ? 1.25 : 1, opacity: 0.5 }}
+          animate={{ scale: 1, opacity: [0.5, 0.9, 0.5] }}
+          transition={{ scale: { duration: 0.35 }, opacity: { duration: 2.4, repeat: Infinity } }}
+        >
+          {tosses > 0 && (
+            <motion.span className="absolute inset-0 flex items-center justify-center" initial={{ y: -60, opacity: 0 }} animate={{ y: 0, opacity: [0, 1, 0] }} transition={{ duration: 0.6 }}>
+              <Candy className="h-6 w-6 text-accent" aria-hidden="true" />
+            </motion.span>
+          )}
+        </motion.div>
+        <p className="font-display text-[10px] uppercase tracking-widest text-primary" aria-live="polite">{hint}</p>
+      </div>
+      <div className="relative grid grid-cols-5 gap-2">
+        {lockedBtns(locked.slice(0, 2))}
+        <Button type="button" variant="outline" aria-label="Toss a treat" onClick={onToss}
+          className="h-14 min-w-0 flex-col gap-1 border-accent/60 bg-accent/10 px-1 text-accent shadow-[0_0_14px_hsl(var(--accent)/0.4)] active:scale-95">
+          <Candy className="h-5 w-5" aria-hidden="true" /><span className="font-display text-[9px] tracking-widest">TOSS</span>
+        </Button>
+        {lockedBtns(locked.slice(2))}
+      </div>
+    </div>
+  );
+}
+
 /**
  * Top Companion Stage — the pet as the homepage hero: showcase pod on the
  * left, dossier + daily craving + duel launcher on the right.
@@ -171,9 +226,23 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
     [pet],
   );
 
-  // ── Guest / no-pet capsule ─────────────────────────────────────────
+  // Summon ritual (while loading) + glitch reveal once data lands
+  const [summonTosses, setSummonTosses] = useState(0);
+  const summonToss = useCallback(() => {
+    setSummonTosses((n) => n + 1);
+    try { playPetMunch(); } catch { /* audio optional */ }
+    try { navigator.vibrate?.(12); } catch { /* haptics optional */ }
+  }, []);
+  const wasLoading = useRef(loading);
+  const [revealKey, setRevealKey] = useState(0);
+  useEffect(() => {
+    if (wasLoading.current && !loading) setRevealKey((k) => k + 1);
+    wasLoading.current = loading;
+  }, [loading]);
+
+  // ── Standby stage: toss treats to summon the pet while data loads ──
   if (loading) {
-    return <div className="mx-auto h-[96px] w-full max-w-5xl md:h-[220px] animate-pulse rounded-2xl border border-border/40 bg-card/40" />;
+    return <StandbyStage tosses={summonTosses} onToss={summonToss} />;
   }
 
   if (!pet) {
@@ -276,8 +345,12 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
 
   return (
     <>
-      <div
+      <motion.div
+        key={`stage-${revealKey}`}
         ref={stageRef}
+        initial={revealKey ? { opacity: 0, x: 0, filter: 'brightness(2.2) hue-rotate(90deg) blur(2px)' } : false}
+        animate={revealKey ? { opacity: [0, 1, 0.4, 1, 0.8, 1], x: [0, -6, 5, -3, 2, 0], filter: ['brightness(2.2) hue-rotate(90deg) blur(2px)', 'brightness(1.6) hue-rotate(-60deg) blur(0px)', 'brightness(1.8) hue-rotate(40deg) blur(1px)', 'brightness(1) hue-rotate(0deg) blur(0px)'] } : undefined}
+        transition={{ duration: 0.7, ease: 'easeOut' }}
         className="relative mx-auto w-full max-w-5xl overflow-hidden rounded-2xl border border-primary/30 bg-card md:bg-card/60 md:backdrop-blur-md"
         style={{ boxShadow: vis ? vis.auraGlow : '0 0 30px hsl(var(--primary)/0.15)' }}
       >
@@ -437,7 +510,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
         </div>
 
         {pet.id && <PetExhibitStrip petId={pet.id} petName={petName} stage={pet.stage} />}
-      </div>
+      </motion.div>
 
       {/* Sticky mini chip once the stage scrolls away */}
       {collapsed && (
