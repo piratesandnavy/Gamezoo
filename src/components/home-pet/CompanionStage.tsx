@@ -241,13 +241,6 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
       <ShoppingBag className="h-4 w-4" aria-hidden="true" /><span className="ml-1 hidden font-display text-[10px] tracking-widest md:inline">SHOP</span>
     </button>
   );
-
-  const shopBtn = (
-    <button aria-label="Pet Shop" onClick={() => setShopOpen(true)}
-      className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-primary/50 bg-primary/10 px-2 text-sm text-primary active:scale-95">
-      <ShoppingBag className="h-4 w-4" aria-hidden="true" /><span className="ml-1 hidden text-xs md:inline">Shop</span>
-    </button>
-  );
   const mobileShopBtn = (
     <Button
       type="button"
