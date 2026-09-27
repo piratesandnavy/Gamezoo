@@ -6,6 +6,7 @@ import { useActivePet, buildPetFrames, drawPet } from "@/lib/pet-sprite";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import { useSpaceStart } from "@/hooks/use-space-start";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
+import GameOverScreen from "@/components/games/GameOverScreen";
 import { playGameOver, playScore } from "@/lib/game-sounds";
 
 const W = 300, H = 450, G = 0.35, FLAP = -5.5;
