@@ -401,7 +401,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
               >
                 <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={112} floatToken={token} stats={statsProp} look={petLook} />
               </div>
-              <div className="flex gap-1.5">
+              <div className="grid w-full grid-cols-3 justify-items-stretch gap-1.5 [&>*]:w-full">
                 {quickCare.map((a) => (
                   <button key={a.key} onClick={() => care(a.key, a.token)}
                     className="min-h-[44px] rounded-xl border border-border/60 bg-muted/40 px-3 font-display text-[10px] tracking-widest text-foreground shadow-[0_3px_0_hsl(var(--border))] transition-all hover:border-primary/50 hover:bg-muted/70 active:translate-y-[3px] active:shadow-none">
