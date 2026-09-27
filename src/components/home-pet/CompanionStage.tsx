@@ -248,7 +248,6 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
               {isAuthenticated ? 'Tap your animal card to awaken your first pet!' : 'Play 1 game to awaken your first pet card!'}
             </p>
           </div>
-          <Sparkles className="h-5 w-5 shrink-0 text-primary" />
         </div>
       </Link>
     );
