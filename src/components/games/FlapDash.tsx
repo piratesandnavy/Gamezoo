@@ -102,11 +102,12 @@ export default function FlapDash({ onGameOver }: GameComponentProps) {
     const loop = () => {
       const diff = diffRef.current;
       st.timer++;
+      const grace = st.timer < 110; // ~1.8s runway: no pipes, no floor/ceiling death
       st.vy += G; st.birdY += st.vy;
       st.birdAngle = Math.min(Math.PI / 4, Math.max(-Math.PI / 4, st.vy * 0.08));
 
       const spawnRate = Math.max(40, Math.round(90 / diff.speedMultiplier));
-      if (st.timer % spawnRate === 0) {
+      if (!grace && st.timer % spawnRate === 0) {
         const gapH = Math.max(70, 130 - st.score * 2 - diff.index * 10);
         st.pipes.push({ x: W + 20, gapY: 80 + Math.random() * (H - 200), gapH, passed: false });
       }
@@ -123,7 +124,11 @@ export default function FlapDash({ onGameOver }: GameComponentProps) {
         if (!p.passed && p.x + 40 < st.birdX) { p.passed = true; st.score++; playScore(); setScore(st.score); emitLiveScore(st.score); }
       });
 
-      if (st.birdY > H - 20 || st.birdY < 10) end();
+      if (grace) {
+        // Soft-bounce off floor/ceiling during the opening runway
+        if (st.birdY > H - 30) { st.birdY = H - 30; st.vy = FLAP * 0.8; }
+        if (st.birdY < 14) { st.birdY = 14; st.vy = 0; }
+      } else if (st.birdY > H - 20 || st.birdY < 10) end();
 
       drawBackground(ctx);
       st.pipes.forEach(p => {
@@ -141,6 +146,11 @@ export default function FlapDash({ onGameOver }: GameComponentProps) {
       ctx.strokeStyle = "rgba(0,0,0,0.3)"; ctx.lineWidth = 3;
       ctx.strokeText(`${st.score}`, W / 2 - 10, 50);
       ctx.fillText(`${st.score}`, W / 2 - 10, 50);
+      if (grace && st.timer > 10) {
+        ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.font = "bold 16px monospace";
+        ctx.strokeText("GET READY!", W / 2 - 55, H / 2 - 40);
+        ctx.fillText("GET READY!", W / 2 - 55, H / 2 - 40);
+      }
       ctx.fillStyle = diff.level === "insane" ? "#f44" : diff.level === "hard" ? "#f90" : diff.level === "normal" ? "#ff0" : "#4f4";
       ctx.font = "bold 10px monospace";
       ctx.fillText(diff.label.replace(/./u, "").trim(), W - 70, 20);
