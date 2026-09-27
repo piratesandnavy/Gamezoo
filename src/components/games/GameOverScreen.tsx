@@ -267,7 +267,7 @@ interface GameOverScreenProps {
   skipSave?: boolean;
 }
 
-export default function GameOverScreen({ gameId, score, isWin = false, statLine, onRestart, onRevive, durationSeconds }: GameOverScreenProps) {
+export default function GameOverScreen({ gameId, score, isWin = false, statLine, onRestart, onRevive, durationSeconds, skipSave = false }: GameOverScreenProps) {
   const { user, refreshProfile } = useAuth();
   const { saveSession } = useGameSession();
   const gameData = GAMES.find((g) => g.id === gameId);
