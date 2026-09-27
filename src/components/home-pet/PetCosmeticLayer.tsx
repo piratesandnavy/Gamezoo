@@ -16,7 +16,7 @@ const lum = (hex: string) => {
 };
 
 /** Measures each sprite's head and eyes so accessories fit any species. */
-function computeAnchors(sprite: PixelAnimalSprite | null): Anchors {
+export function computeAnchors(sprite: PixelAnimalSprite | null): Anchors {
   const b = spriteBounds(sprite);
   const h = b.maxY - b.minY + 1;
   const fallback: Anchors = {
