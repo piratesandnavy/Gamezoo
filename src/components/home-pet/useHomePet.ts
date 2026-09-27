@@ -389,9 +389,9 @@ export function useHomePet() {
         }
       }
 
-      // Load postcards + menagerie
-      await loadPostcards();
-      await loadAllPets();
+      // Load postcards + menagerie in the background so the pet reveals sooner
+      void loadPostcards().catch(() => {});
+      void loadAllPets().catch(() => {});
     } catch (e: any) {
       setError(e.message);
     } finally {

@@ -171,9 +171,9 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
     [pet],
   );
 
-  // ── Guest / no-pet capsule ─────────────────────────────────────────
+  // ── Standby stage: toss treats to summon the pet while data loads ──
   if (loading) {
-    return <div className="mx-auto h-[96px] w-full max-w-5xl md:h-[220px] animate-pulse rounded-2xl border border-border/40 bg-card/40" />;
+    return <StandbyStage tosses={summonTosses} onToss={summonToss} />;
   }
 
   if (!pet) {
