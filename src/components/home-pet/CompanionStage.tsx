@@ -322,7 +322,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
         <div className="relative px-4 pb-4 pt-4 md:hidden">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.08] [background-image:radial-gradient(circle,hsl(var(--primary))_1px,transparent_1px)] [background-size:24px_24px]" />
           <div className="relative flex items-start justify-between gap-3">
-            <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <div className="flex min-w-0 flex-nowrap items-center gap-2 overflow-hidden">
               <Link to="/profile" className="block truncate font-display text-lg uppercase tracking-wide text-foreground transition-colors hover:text-primary">
                 {petName}
               </Link>
