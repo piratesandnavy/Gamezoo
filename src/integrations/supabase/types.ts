@@ -504,6 +504,7 @@ export type Database = {
           current_streak: number | null
           dominant_mood: string | null
           donated_at: string | null
+          duel_rating: number
           emoji: string
           exhibit_since: string | null
           feed_lifetime: number | null
@@ -563,6 +564,7 @@ export type Database = {
           current_streak?: number | null
           dominant_mood?: string | null
           donated_at?: string | null
+          duel_rating?: number
           emoji: string
           exhibit_since?: string | null
           feed_lifetime?: number | null
@@ -622,6 +624,7 @@ export type Database = {
           current_streak?: number | null
           dominant_mood?: string | null
           donated_at?: string | null
+          duel_rating?: number
           emoji?: string
           exhibit_since?: string | null
           feed_lifetime?: number | null
@@ -1072,9 +1075,24 @@ export type Database = {
         Returns: Json
       }
       conjure_card_for_ultra: { Args: { _user_id: string }; Returns: Json }
+      duel_rank_tier: { Args: { _rating: number }; Returns: string }
       get_admin_metrics: { Args: { days?: number }; Returns: Json }
       get_admin_pending_counts: { Args: never; Returns: Json }
       get_challenger_pet: { Args: { _challenge_id: string }; Returns: Json }
+      get_duel_ladder: {
+        Args: { _limit?: number }
+        Returns: {
+          losses: number
+          pet_name: string
+          rarity: string
+          rating: number
+          species: string
+          tier: string
+          user_id: string
+          username: string
+          wins: number
+        }[]
+      }
       get_game_stats: {
         Args: never
         Returns: {

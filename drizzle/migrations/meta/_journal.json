@@ -71,6 +71,13 @@
       "when": 1790741035998,
       "tag": "0009_duel_pet_power_rewards",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1790741200559,
+      "tag": "0010_duel_ranked_ladder",
+      "breakpoints": true
     }
   ]
 }
