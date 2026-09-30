@@ -73,22 +73,23 @@ function AppShell({ seasonBanner }: { seasonBanner: string | null }) {
       <FirstGameBanner />
       <PetSpectator />
       <main className="flex-1">
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/subscribe" element={<Subscribe />} />
-          <Route path="/vip-club" element={<VipClub />} />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/game/:gameId" element={<GamePage />} />
-          <Route path="/admin" element={<AdminDashboard />} />
-          <Route path="/admin/bugs" element={<Navigate to="/admin?tab=bugs" replace />} />
-          <Route path="/payment-success" element={<PaymentSuccess />} />
-          <Route path="/invite/:username" element={<InvitePage />} />
-          <Route path="/challenge/:challengeId" element={<ChallengePage />} />
-          <Route path="/challenge/:username/:gameSlug" element={<ChallengePage />} />
-          {/* /home-pet route removed — pet widget is on Profile */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        <Suspense fallback={<div className="py-20 text-center text-muted-foreground text-sm">Loading…</div>}>
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/subscribe" element={<Subscribe />} />
+            <Route path="/vip-club" element={<VipClub />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/game/:gameId" element={<GamePage />} />
+            <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/admin/bugs" element={<Navigate to="/admin?tab=bugs" replace />} />
+            <Route path="/payment-success" element={<PaymentSuccess />} />
+            <Route path="/invite/:username" element={<InvitePage />} />
+            <Route path="/challenge/:challengeId" element={<ChallengePage />} />
+            <Route path="/challenge/:username/:gameSlug" element={<ChallengePage />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
       </main>
       <Footer />
       <InstallBanner />
