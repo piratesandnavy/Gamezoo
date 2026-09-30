@@ -26,7 +26,7 @@ const ChallengePage = lazy(() => import("./pages/ChallengePage"));
 import InstallBanner from "@/components/InstallBanner";
 import CollectibleReveal from "@/components/collectibles/CollectibleReveal";
 import QuestActiveBar from "@/components/onboarding/QuestActiveBar";
-import { useEffect, useState } from "react";
+import { useEffect, useState, lazy, Suspense } from "react";
 import { useScreenShake } from "@/hooks/use-screen-shake";
 
 const queryClient = new QueryClient();
