@@ -10,6 +10,7 @@ import { playPetChirp } from '@/lib/game-sounds';
 import PetCosmeticLayer from './PetCosmeticLayer';
 import type { PetLook } from './pet-cosmetics';
 import CelestialWyrm from './CelestialWyrm';
+import DragonTraitLayer from './DragonTraitLayer';
 
 interface PetShowcasePodProps {
   species: string;
@@ -26,6 +27,8 @@ interface PetShowcasePodProps {
   ascended?: boolean;
   /** Lost last duel — shows pixel bandages, scratches, droopy bob */
   wounded?: boolean;
+  /** Dragon DNA 0–100: horns, slit eyes, spines, wings slot in as it climbs */
+  dragonProgress?: number;
 }
 
 /**
@@ -33,7 +36,7 @@ interface PetShowcasePodProps {
  * a procedural emotion overlay and spring-physics tap reactions.
  */
 export default function PetShowcasePod({
-  species, rarity, mood, stats, size = 128, floatToken = null, look, ascended = false, wounded = false,
+  species, rarity, mood, stats, size = 128, floatToken = null, look, ascended = false, wounded = false, dragonProgress = 0,
 }: PetShowcasePodProps) {
   const sprite = getAnimalById(species) ?? null;
   const expression = getExpression({ ...stats, mood });
@@ -111,6 +114,7 @@ export default function PetShowcasePod({
               : { duration: expression.bobDuration, repeat: Infinity, ease: 'easeInOut', x: { duration: 0.2, repeat: 0 }, rotate: { duration: 0.3 } }
           }
         >
+          {!ascended && <DragonTraitLayer sprite={sprite} size={rendered} progress={dragonProgress} layer="back" />}
           {sprite ? (
             <PixelAnimal sprite={sprite} scale={scale} mood={mood ?? undefined} />
           ) : (
@@ -118,6 +122,7 @@ export default function PetShowcasePod({
           )}
           {look && sprite && <PetCosmeticLayer sprite={sprite} scale={scale} look={look} />}
           <PetEmotionRig sprite={sprite} size={rendered} expression={expression} />
+          {!ascended && <DragonTraitLayer sprite={sprite} size={rendered} progress={dragonProgress} layer="front" />}
           {wounded && sprite && <BattleWounds size={rendered} />}
         </motion.button>
       </div>

@@ -9,6 +9,7 @@ import { readMutationState, rollDuelMutation, PET_TRIAGE_EVENT, type MutationRol
 import { fireConfetti } from '@/lib/confetti';
 import PetShowcasePod from './PetShowcasePod';
 import CelestialWyrm from './CelestialWyrm';
+import { DRAGON_TRAIT_STAGES } from './DragonTraitLayer';
 
 interface Reveal extends MutationRoll { reason: 'duel_victory' | 'triage'; name: string; species: string; rarity: string; mood: string | null }
 
@@ -65,6 +66,7 @@ export default function MutationReveal() {
     return () => clearTimeout(t);
   }, [reveal]);
 
+  const newTrait = reveal ? DRAGON_TRAIT_STAGES.filter((t) => reveal.before < t.at && reveal.after >= t.at).pop() : undefined;
   const sprite = reveal ? getAnimalById(reveal.species) ?? null : null;
   const label = reveal?.ascended ? 'METAMORPHOSIS!' : reveal?.anomaly ? 'ANOMALOUS LEAP!' : reveal?.reason === 'triage' ? 'SCARS AWAKEN DRAGON DNA' : 'DRAGON DNA AWAKENS';
 
@@ -102,7 +104,7 @@ export default function MutationReveal() {
                   animate={phase === 'spin' ? { x: [0, -3, 3, -2, 2, 0], filter: ['hue-rotate(0deg)', 'hue-rotate(180deg)', 'hue-rotate(360deg)'] } : { x: 0 }}
                   transition={phase === 'spin' ? { duration: 0.35, repeat: Infinity } : {}}
                 >
-                  <PetShowcasePod species={reveal.species} rarity={reveal.rarity} mood="happy" size={96}
+                  <PetShowcasePod species={reveal.species} rarity={reveal.rarity} mood="happy" size={96} dragonProgress={phase === 'spin' ? reveal.before : reveal.after}
                     stats={{ nourishment: 100, happiness: 100, cleanliness: 100, rest: 100 }} />
                 </motion.div>
               )}
@@ -129,7 +131,7 @@ export default function MutationReveal() {
                 <p className="text-sm text-muted-foreground">
                   {reveal.ascended
                     ? 'Your dragon now coils around its pedestal on the homepage.'
-                    : `${100 - reveal.after}% to go until ${reveal.name} transforms. Keep winning duels!`}
+                    : newTrait ? `${reveal.name} grew ${newTrait.label.toLowerCase()}! ${100 - reveal.after}% to go until the Celestial Wyrm.` : `${100 - reveal.after}% to go until ${reveal.name} transforms. Keep winning duels!`}
                 </p>
               </motion.div>
             )}
