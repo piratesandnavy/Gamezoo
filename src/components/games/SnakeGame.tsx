@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import type { GameComponentProps } from "@/pages/GamePage";
 import GameOverScreen from "@/components/games/GameOverScreen";
+import { getDragonBuffs } from '@/lib/dragon-buffs';
 import ControlHint from "@/components/games/ControlHint";
 import ScorePop from "@/components/games/ScorePop";
 import { useSpaceStart } from "@/hooks/use-space-start";
@@ -470,7 +471,7 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
           bestComboRef.current = Math.max(bestComboRef.current, comboRef.current);
           movesSinceFoodRef.current = 0;
 
-          const comboMult = comboRef.current >= 3 ? 2 : comboRef.current >= 2 ? 1.5 : 1;
+          const comboMult = (comboRef.current >= 3 ? 2 : comboRef.current >= 2 ? 1.5 : 1) + (comboRef.current >= 2 ? getDragonBuffs().comboBonus : 0);
           const points = Math.round(basePoints * comboMult);
           scoreRef.current += points;
           setScore(scoreRef.current);
