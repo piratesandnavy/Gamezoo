@@ -28,7 +28,7 @@ export default function MutationReveal() {
         const { data: pet } = await supabase
           .from('home_pets')
           .select('id, name, species, rarity, dominant_mood, mutation_traits')
-          .eq('user_id', session.user.id).eq('is_active', true).is('seized_at', null).maybeSingle();
+          .eq('user_id', session.user.id).eq('is_active', true).limit(1).maybeSingle();
         if (!pet) return;
         const prev = (pet.mutation_traits as Record<string, any>) ?? {};
         if (readMutationState(prev).isDragonAscended) return;
