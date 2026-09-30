@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef, useEffect, useMemo } from "react";
+import React, { useState, useCallback, useRef, useEffect, useMemo, lazy, Suspense } from "react";
 import { useParams, Navigate, Link, useLocation, useSearchParams, useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/auth-context";
 import { GAMES } from "@/lib/games-data";
@@ -11,82 +11,27 @@ import { toast } from "sonner";
 import ResolutionCard, { type ResolvedChallenge } from "@/components/games/ResolutionCard";
 import InlineRatingPopover from "@/components/games/InlineRatingPopover";
 
-import PixelDungeonGame from "@/components/games/PixelDungeonGame";
-import NeonRacersGame from "@/components/games/NeonRacersGame";
-import SkyWarriorsGame from "@/components/games/SkyWarriorsGame";
-import QuizBlitzGame from "@/components/games/QuizBlitzGame";
-import BlockBuilderGame from "@/components/games/BlockBuilderGame";
-import ShadowQuestGame from "@/components/games/ShadowQuestGame";
-import TetrisGame from "@/components/games/TetrisGame";
-import MinesweeperGame from "@/components/games/MinesweeperGame";
-import MahjongGame from "@/components/games/MahjongGame";
-import PacManGame from "@/components/games/PacManGame";
-import SpaceInvadersGame from "@/components/games/SpaceInvadersGame";
-import DonkeyKongGame from "@/components/games/DonkeyKongGame";
-import GalagaGame from "@/components/games/GalagaGame";
-import FroggerGame from "@/components/games/FroggerGame";
-import CentipedeGame from "@/components/games/CentipedeGame";
-import AsteroidsGame from "@/components/games/AsteroidsGame";
-import BreakoutGame from "@/components/games/BreakoutGame";
-import PongGame from "@/components/games/PongGame";
-import MissileCommandGame from "@/components/games/MissileCommandGame";
-import QbertGame from "@/components/games/QbertGame";
-import DigDugGame from "@/components/games/DigDugGame";
-import SuperMarioGame from "@/components/games/SuperMarioGame";
-import SnakeGame from "@/components/games/SnakeGame";
-import BombermanGame from "@/components/games/BombermanGame";
-import DuckHuntGame from "@/components/games/DuckHuntGame";
-import PitfallGame from "@/components/games/PitfallGame";
-import PinballGame from "@/components/games/PinballGame";
-import SolitaireGame from "@/components/games/SolitaireGame";
-import ChessGame from "@/components/games/ChessGame";
-import CheckersGame from "@/components/games/CheckersGame";
-import BackgammonGame from "@/components/games/BackgammonGame";
-import SudokuGame from "@/components/games/SudokuGame";
-import CrosswordGame from "@/components/games/CrosswordGame";
-import PushTheRockGame from "@/components/games/PushTheRockGame";
-import FuriousFlings from "@/components/games/FuriousFlings";
 import CannonCritters from "@/components/games/CannonCritters";
 import ScribbleLeap from "@/components/games/ScribbleLeap";
 import SkyHopper from "@/components/games/SkyHopper";
-import SliceStorm from "@/components/games/SliceStorm";
 import ChopBlitz from "@/components/games/ChopBlitz";
-import SnipSnack from "@/components/games/SnipSnack";
 import ThreadDrop from "@/components/games/ThreadDrop";
-import GardenGuard from "@/components/games/GardenGuard";
-import FortFauna from "@/components/games/FortFauna";
 import HillGlider from "@/components/games/HillGlider";
 import WaveRider from "@/components/games/WaveRider";
 import OfficeToss from "@/components/games/OfficeToss";
 import DartFling from "@/components/games/DartFling";
-import GemSwap from "@/components/games/GemSwap";
 import CrystalChain from "@/components/games/CrystalChain";
-import PegPop from "@/components/games/PegPop";
-import BounceBlitz from "@/components/games/BounceBlitz";
-import SpiralDrop from "@/components/games/SpiralDrop";
 import RingFall from "@/components/games/RingFall";
-import StackSnap from "@/components/games/StackSnap";
-import TowerRise from "@/components/games/TowerRise";
 import TowerRise2 from "@/components/games/TowerRise2";
-import BladeSpin from "@/components/games/BladeSpin";
 import StarStick from "@/components/games/StarStick";
-import ColorGate from "@/components/games/ColorGate";
 import HueHop from "@/components/games/HueHop";
-import FlapDash from "@/components/games/FlapDash";
 import PipeDream from "@/components/games/PipeDream";
-import Slide2048 from "@/components/games/Slide2048";
 import MergeMania from "@/components/games/MergeMania";
-import GeoRunner from "@/components/games/GeoRunner";
-import BeatBlock from "@/components/games/BeatBlock";
-import HexSpin from "@/components/games/HexSpin";
 import VortexRun from "@/components/games/VortexRun";
-import SugarSmash from "@/components/games/SugarSmash";
 import CandyLinks from "@/components/games/CandyLinks";
-import RuinDash from "@/components/games/RuinDash";
 import TombSprint from "@/components/games/TombSprint";
 import DotLink from "@/components/games/DotLink";
 import DotBurst from "@/components/games/DotBurst";
-import RailRush from "@/components/games/RailRush";
 import StreetDash from "@/components/games/StreetDash";
 import JetBlitz from "@/components/games/JetBlitz";
 import ThrustRun from "@/components/games/ThrustRun";
@@ -96,24 +41,10 @@ import SlopeSurf from "@/components/games/SlopeSurf";
 import HillDive from "@/components/games/HillDive";
 import RoofLeap from "@/components/games/RoofLeap";
 import GlassRun from "@/components/games/GlassRun";
-import DungeonCrawlGame from "@/components/games/DungeonCrawlGame";
-import DragonsKeepGame from "@/components/games/DragonsKeepGame";
-import LootLabyrinthGame from "@/components/games/LootLabyrinthGame";
-import NitroSprintGame from "@/components/games/NitroSprintGame";
-import DriftKingsGame from "@/components/games/DriftKingsGame";
 import WaveSurferGame from "@/components/games/WaveSurferGame";
-import HistoryHuntGame from "@/components/games/HistoryHuntGame";
-import CodeCrackerGame from "@/components/games/CodeCrackerGame";
 import ZooKeeperGame from "@/components/games/ZooKeeperGame";
-import ZooKeeperRebornGame from "@/components/games/ZooKeeperRebornGame";
-import PickLockGame from "@/components/games/PickLockGame";
 import LifeLotteryGame from "@/components/games/LifeLotteryGame";
 import RichOrDeadGame from "@/components/games/RichOrDeadGame";
-import InfiniteButtonGame from "@/components/games/InfiniteButtonGame";
-import DotConnectGame from "@/components/games/DotConnectGame";
-import SudoFlowGame from "@/components/games/SudoFlowGame";
-import PixelPetGame from "@/components/games/PixelPetGame";
-import GalaxySwarmUltraGame from "@/components/games/GalaxySwarmUltraGame";
 import { useIsMobile } from "@/hooks/use-mobile";
 import BugReportForm from "@/components/BugReportForm";
 import ShareButton from "@/components/ShareButton";
@@ -133,110 +64,76 @@ export interface GameComponentProps {
   onGameOver: (score: number, durationSeconds?: number) => void;
 }
 
-const GAME_COMPONENTS: Record<string, React.ComponentType<GameComponentProps>> = {
-  game1: PixelDungeonGame,
-  game2: NeonRacersGame,
-  game3: SkyWarriorsGame,
-  game4: QuizBlitzGame,
-  game5: BlockBuilderGame,
-  game6: ShadowQuestGame,
-  tetris: TetrisGame,
-  minesweeper: MinesweeperGame,
-  mahjong: MahjongGame,
-  pacman: PacManGame,
-  "space-invaders": SpaceInvadersGame,
-  "donkey-kong": DonkeyKongGame,
-  galaga: GalagaGame,
-  frogger: FroggerGame,
-  centipede: CentipedeGame,
-  asteroids: AsteroidsGame,
-  breakout: BreakoutGame,
-  pong: PongGame,
-  "missile-command": MissileCommandGame,
-  qbert: QbertGame,
-  "dig-dug": DigDugGame,
-  "super-mario": SuperMarioGame,
-  snake: SnakeGame,
-  bomberman: BombermanGame,
-  "duck-hunt": DuckHuntGame,
-  pitfall: PitfallGame,
-  pinball: PinballGame,
-  solitaire: SolitaireGame,
-  chess: ChessGame,
-  checkers: CheckersGame,
-  backgammon: BackgammonGame,
-  sudoku: SudokuGame,
-  crossword: CrosswordGame,
-  "push-the-rock": PushTheRockGame,
-  "furious-flings": FuriousFlings,
-  "cannon-critters": CannonCritters,
-  "scribble-leap": ScribbleLeap,
-  "sky-hopper": SkyHopper,
-  "slice-storm": SliceStorm,
-  "chop-blitz": ChopBlitz,
-  "snip-snack": SnipSnack,
-  "thread-drop": ThreadDrop,
-  "garden-guard": GardenGuard,
-  "fort-fauna": FortFauna,
-  "hill-glider": HillGlider,
-  "wave-rider": WaveRider,
-  "office-toss": OfficeToss,
-  "dart-fling": DartFling,
-  "gem-swap": GemSwap,
-  "crystal-chain": CrystalChain,
-  "peg-pop": PegPop,
-  "bounce-blitz": BounceBlitz,
-  "spiral-drop": SpiralDrop,
-  "ring-fall": RingFall,
-  "stack-snap": StackSnap,
-  "tower-rise": TowerRise,
-  "tower-rise-2": TowerRise2,
-  "blade-spin": BladeSpin,
-  "star-stick": StarStick,
-  "color-gate": ColorGate,
-  "hue-hop": HueHop,
-  "flap-dash": FlapDash,
-  "pipe-dream": PipeDream,
-  "slide-2048": Slide2048,
-  "merge-mania": MergeMania,
-  "geo-runner": GeoRunner,
-  "beat-block": BeatBlock,
-  "hex-spin": HexSpin,
-  "vortex-run": VortexRun,
-  "sugar-smash": SugarSmash,
-  "candy-links": CandyLinks,
-  "ruin-dash": RuinDash,
-  "tomb-sprint": TombSprint,
-  "dot-link": DotLink,
-  "dot-burst": DotBurst,
-  "rail-rush": RailRush,
-  "street-dash": StreetDash,
-  "jet-blitz": JetBlitz,
-  "thrust-run": ThrustRun,
-  "bounce-lift": BounceLift,
-  "sketch-hop": SketchHop,
-  "slope-surf": SlopeSurf,
-  "hill-dive": HillDive,
-  "roof-leap": RoofLeap,
-  "glass-run": GlassRun,
-  "dungeon-crawl": DungeonCrawlGame,
-  "dragons-keep": DragonsKeepGame,
-  "loot-labyrinth": LootLabyrinthGame,
-  "nitro-sprint": NitroSprintGame,
-  "drift-kings": DriftKingsGame,
-  "wave-surfer": WaveSurferGame,
-  "history-hunt": HistoryHuntGame,
-  "code-cracker": CodeCrackerGame,
-  "zoo-keeper": ZooKeeperGame,
-  "zoo-keeper-reborn": ZooKeeperRebornGame,
-  "pick-lock": PickLockGame,
-  "life-lottery": LifeLotteryGame,
-  "rich-or-dead": RichOrDeadGame,
-  "infinite-button": InfiniteButtonGame,
-  "dot-connect": DotConnectGame,
-  "sudoflow": SudoFlowGame,
-  "pixel-pet": PixelPetGame,
-  "galaxy-swarm-ultra": GalaxySwarmUltraGame,
+const GAME_COMPONENTS: Record<string, React.LazyExoticComponent<React.ComponentType<GameComponentProps>>> = {
+  game1: lazy(() => import("@/components/games/PixelDungeonGame")),
+  game2: lazy(() => import("@/components/games/NeonRacersGame")),
+  game3: lazy(() => import("@/components/games/SkyWarriorsGame")),
+  game4: lazy(() => import("@/components/games/QuizBlitzGame")),
+  game5: lazy(() => import("@/components/games/BlockBuilderGame")),
+  game6: lazy(() => import("@/components/games/ShadowQuestGame")),
+  tetris: lazy(() => import("@/components/games/TetrisGame")),
+  minesweeper: lazy(() => import("@/components/games/MinesweeperGame")),
+  mahjong: lazy(() => import("@/components/games/MahjongGame")),
+  pacman: lazy(() => import("@/components/games/PacManGame")),
+  "space-invaders": lazy(() => import("@/components/games/SpaceInvadersGame")),
+  "donkey-kong": lazy(() => import("@/components/games/DonkeyKongGame")),
+  galaga: lazy(() => import("@/components/games/GalagaGame")),
+  frogger: lazy(() => import("@/components/games/FroggerGame")),
+  centipede: lazy(() => import("@/components/games/CentipedeGame")),
+  asteroids: lazy(() => import("@/components/games/AsteroidsGame")),
+  breakout: lazy(() => import("@/components/games/BreakoutGame")),
+  pong: lazy(() => import("@/components/games/PongGame")),
+  "missile-command": lazy(() => import("@/components/games/MissileCommandGame")),
+  qbert: lazy(() => import("@/components/games/QbertGame")),
+  "dig-dug": lazy(() => import("@/components/games/DigDugGame")),
+  "super-mario": lazy(() => import("@/components/games/SuperMarioGame")),
+  snake: lazy(() => import("@/components/games/SnakeGame")),
+  bomberman: lazy(() => import("@/components/games/BombermanGame")),
+  "duck-hunt": lazy(() => import("@/components/games/DuckHuntGame")),
+  pitfall: lazy(() => import("@/components/games/PitfallGame")),
+  pinball: lazy(() => import("@/components/games/PinballGame")),
+  solitaire: lazy(() => import("@/components/games/SolitaireGame")),
+  chess: lazy(() => import("@/components/games/ChessGame")),
+  checkers: lazy(() => import("@/components/games/CheckersGame")),
+  backgammon: lazy(() => import("@/components/games/BackgammonGame")),
+  sudoku: lazy(() => import("@/components/games/SudokuGame")),
+  crossword: lazy(() => import("@/components/games/CrosswordGame")),
+  "push-the-rock": lazy(() => import("@/components/games/PushTheRockGame")),
+  "furious-flings": lazy(() => import("@/components/games/FuriousFlings")),
+  "slice-storm": lazy(() => import("@/components/games/SliceStorm")),
+  "snip-snack": lazy(() => import("@/components/games/SnipSnack")),
+  "garden-guard": lazy(() => import("@/components/games/GardenGuard")),
+  "fort-fauna": lazy(() => import("@/components/games/FortFauna")),
+  "gem-swap": lazy(() => import("@/components/games/GemSwap")),
+  "peg-pop": lazy(() => import("@/components/games/PegPop")),
+  "bounce-blitz": lazy(() => import("@/components/games/BounceBlitz")),
+  "spiral-drop": lazy(() => import("@/components/games/SpiralDrop")),
+  "stack-snap": lazy(() => import("@/components/games/StackSnap")),
+  "tower-rise": lazy(() => import("@/components/games/TowerRise")),
+  "blade-spin": lazy(() => import("@/components/games/BladeSpin")),
+  "color-gate": lazy(() => import("@/components/games/ColorGate")),
+  "flap-dash": lazy(() => import("@/components/games/FlapDash")),
+  "slide-2048": lazy(() => import("@/components/games/Slide2048")),
+  "geo-runner": lazy(() => import("@/components/games/GeoRunner")),
+  "beat-block": lazy(() => import("@/components/games/BeatBlock")),
+  "hex-spin": lazy(() => import("@/components/games/HexSpin")),
+  "sugar-smash": lazy(() => import("@/components/games/SugarSmash")),
+  "ruin-dash": lazy(() => import("@/components/games/RuinDash")),
+  "rail-rush": lazy(() => import("@/components/games/RailRush")),
+  "dungeon-crawl": lazy(() => import("@/components/games/DungeonCrawlGame")),
+  "dragons-keep": lazy(() => import("@/components/games/DragonsKeepGame")),
+  "loot-labyrinth": lazy(() => import("@/components/games/LootLabyrinthGame")),
+  "nitro-sprint": lazy(() => import("@/components/games/NitroSprintGame")),
+  "drift-kings": lazy(() => import("@/components/games/DriftKingsGame")),
+  "history-hunt": lazy(() => import("@/components/games/HistoryHuntGame")),
+  "code-cracker": lazy(() => import("@/components/games/CodeCrackerGame")),
+  "zoo-keeper-reborn": lazy(() => import("@/components/games/ZooKeeperRebornGame")),
+  "pick-lock": lazy(() => import("@/components/games/PickLockGame")),
+  "infinite-button": lazy(() => import("@/components/games/InfiniteButtonGame")),
+  "dot-connect": lazy(() => import("@/components/games/DotConnectGame")),
+  "sudoflow": lazy(() => import("@/components/games/SudoFlowGame")),
+  "pixel-pet": lazy(() => import("@/components/games/PixelPetGame")),
+  "galaxy-swarm-ultra": lazy(() => import("@/components/games/GalaxySwarmUltraGame")),
 };
 
 /* Admin section */
