@@ -9,6 +9,7 @@ import { MOOD_VISUALS, type MoodKey } from './mood-config';
 import { playPetChirp } from '@/lib/game-sounds';
 import PetCosmeticLayer from './PetCosmeticLayer';
 import type { PetLook } from './pet-cosmetics';
+import CelestialWyrm from './CelestialWyrm';
 
 interface PetShowcasePodProps {
   species: string;
@@ -21,6 +22,8 @@ interface PetShowcasePodProps {
   floatToken?: { id: number; label: string } | null;
   /** Equipped pixel accessories */
   look?: PetLook;
+  /** Dragon ascension: Celestial Wyrm coils behind the pet at ~2.6× size */
+  ascended?: boolean;
 }
 
 /**
@@ -28,7 +31,7 @@ interface PetShowcasePodProps {
  * a procedural emotion overlay and spring-physics tap reactions.
  */
 export default function PetShowcasePod({
-  species, rarity, mood, stats, size = 128, floatToken = null, look,
+  species, rarity, mood, stats, size = 128, floatToken = null, look, ascended = false,
 }: PetShowcasePodProps) {
   const sprite = getAnimalById(species) ?? null;
   const expression = getExpression({ ...stats, mood });
@@ -42,9 +45,11 @@ export default function PetShowcasePod({
   const scale = Math.max(2, Math.round(size / 32));
   const rendered = 32 * scale;
 
+  const [rippleKey, setRippleKey] = useState(0);
   const poke = useCallback(() => {
     playPetChirp();
     navigator.vibrate?.(20);
+    setRippleKey((k) => k + 1);
     const now = Date.now();
     tapTimes.current = [...tapTimes.current.filter((t) => now - t < 1500), now];
     if (tapTimes.current.length >= 4) {
@@ -66,6 +71,11 @@ export default function PetShowcasePod({
 
   return (
     <div className="relative flex select-none flex-col items-center justify-end">
+      {ascended && (
+        <div className="pointer-events-none absolute left-1/2 top-1/2 z-0 -translate-x-1/2 -translate-y-[58%]">
+          <CelestialWyrm sprite={sprite} size={rendered * 2.6} rippleKey={rippleKey} />
+        </div>
+      )}
       {/* Mood aura */}
       {vis && (
         <div

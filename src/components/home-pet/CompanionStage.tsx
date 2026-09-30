@@ -20,6 +20,7 @@ import { fireConfetti } from '@/lib/confetti';
 import { FIRST_GAME_KEY } from '@/components/onboarding/FirstGameBanner';
 import { usePetLook } from './pet-cosmetics';
 import { useAuth } from '@/lib/auth-context';
+import { readMutationState, wyrmPreviewForced } from '@/lib/pet-mutation';
 
 const STAGE_LABEL: Record<string, string> = {
   dormant: 'Dormant',
@@ -117,6 +118,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
   const { pet, loading, interactStat, isAuthenticated, reloadPet } = useHomePet();
   const { refreshProfile } = useAuth();
   const petLook = usePetLook();
+  const ascended = wyrmPreviewForced() || readMutationState((pet as any)?.mutationTraits).isDragonAscended;
   const [token, setToken] = useState<{ id: number; label: string } | null>(null);
   const [duelOpen, setDuelOpen] = useState(false);
   const [tossOpen, setTossOpen] = useState(false);
@@ -336,7 +338,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
 
           <div className="relative flex justify-center py-3">
             <div aria-hidden="true" className="absolute bottom-2 h-8 w-32 rounded-[50%] bg-primary/10 blur-xl" />
-            <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={104} floatToken={token} stats={statsProp} look={petLook} />
+            <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={104} floatToken={token} stats={statsProp} look={petLook} ascended={ascended} />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
@@ -406,7 +408,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
                   <div aria-hidden="true" className="absolute left-1/2 top-[49%] h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary/15 bg-primary/5" />
                   <div aria-hidden="true" className="absolute left-1/2 top-[52%] h-44 w-64 -translate-x-1/2 rounded-[50%] border border-primary/30 bg-primary/5 shadow-[0_0_30px_hsl(var(--primary)/0.16)]" />
                   <div className="absolute left-1/2 top-[48%] z-10 -translate-x-1/2 -translate-y-1/2">
-                    <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={160} floatToken={token} stats={statsProp} look={petLook} />
+                    <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={160} floatToken={token} stats={statsProp} look={petLook} ascended={ascended} />
                   </div>
 
                   <Button type="button" variant="outline" aria-label="Feed" onClick={() => care('nourishment', '+20 food')}
