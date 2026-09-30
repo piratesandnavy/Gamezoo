@@ -16,3 +16,22 @@ export function readMutationState(traits: Record<string, any> | null | undefined
 export function wyrmPreviewForced(): boolean {
   try { return new URLSearchParams(window.location.search).get('wyrm') === '1'; } catch { return false; }
 }
+
+export interface MutationRoll { before: number; after: number; gain: number; anomaly: boolean; ascended: boolean; traits: Record<string, any> }
+
+/** Every duel win adds 15–30% Dragon DNA; 10% chance of an anomalous +45% leap. */
+export function rollDuelMutation(traits: Record<string, any>, rand = Math.random): MutationRoll {
+  const before = readMutationState(traits).ascensionProgress;
+  const anomaly = rand() < 0.1;
+  const gain = anomaly ? 45 : 15 + Math.floor(rand() * 16);
+  const after = Math.min(100, before + gain);
+  const ascended = after >= 100;
+  return {
+    before, after, gain: after - before, anomaly, ascended,
+    traits: {
+      ...traits, ascensionProgress: after, isDragonAscended: ascended,
+      totalMutationsRolled: (Number(traits.totalMutationsRolled) || 0) + 1,
+      lastCatalystReason: 'duel_victory',
+    },
+  };
+}
