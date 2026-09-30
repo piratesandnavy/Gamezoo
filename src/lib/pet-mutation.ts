@@ -20,7 +20,7 @@ export function wyrmPreviewForced(): boolean {
 export interface MutationRoll { before: number; after: number; gain: number; anomaly: boolean; ascended: boolean; traits: Record<string, any> }
 
 /** Every duel win adds 15–30% Dragon DNA; 10% chance of an anomalous +45% leap. */
-export function rollDuelMutation(traits: Record<string, any>, rand = Math.random): MutationRoll {
+export function rollDuelMutation(traits: Record<string, any>, rand = Math.random, reason: 'duel_victory' | 'triage' = 'duel_victory'): MutationRoll {
   const before = readMutationState(traits).ascensionProgress;
   const anomaly = rand() < 0.1;
   const gain = anomaly ? 45 : 15 + Math.floor(rand() * 16);
@@ -31,7 +31,16 @@ export function rollDuelMutation(traits: Record<string, any>, rand = Math.random
     traits: {
       ...traits, ascensionProgress: after, isDragonAscended: ascended,
       totalMutationsRolled: (Number(traits.totalMutationsRolled) || 0) + 1,
-      lastCatalystReason: 'duel_victory',
+      lastCatalystReason: reason,
+      ...(reason === 'triage' ? { wounded: false, woundedAt: null, woundsHealed: (Number(traits.woundsHealed) || 0) + 1 } : {}),
     },
   };
 }
+
+/** Pets that lost their last duel carry battle wounds until triaged. */
+export function isPetWounded(traits: Record<string, any> | null | undefined): boolean {
+  return (traits ?? {}).wounded === true;
+}
+
+/** Fired by the TRIAGE button; MutationReveal heals + rolls Dragon DNA. */
+export const PET_TRIAGE_EVENT = 'gamezoo:pet-triage';

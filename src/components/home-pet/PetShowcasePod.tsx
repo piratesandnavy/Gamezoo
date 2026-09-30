@@ -24,6 +24,8 @@ interface PetShowcasePodProps {
   look?: PetLook;
   /** Dragon ascension: Celestial Wyrm coils behind the pet at ~2.6× size */
   ascended?: boolean;
+  /** Lost last duel — shows pixel bandages, scratches, droopy bob */
+  wounded?: boolean;
 }
 
 /**
@@ -31,7 +33,7 @@ interface PetShowcasePodProps {
  * a procedural emotion overlay and spring-physics tap reactions.
  */
 export default function PetShowcasePod({
-  species, rarity, mood, stats, size = 128, floatToken = null, look, ascended = false,
+  species, rarity, mood, stats, size = 128, floatToken = null, look, ascended = false, wounded = false,
 }: PetShowcasePodProps) {
   const sprite = getAnimalById(species) ?? null;
   const expression = getExpression({ ...stats, mood });
@@ -97,6 +99,8 @@ export default function PetShowcasePod({
               ? { rotate: 180, x: [0, -5, 5, -5, 5, 0], y: 0 }
               : hopping
               ? { rotate: 0, x: 0, y: [-0, -18, 0], scaleY: [1, 1.18, 0.86, 1], scaleX: [1, 0.88, 1.12, 1] }
+              : wounded
+              ? { rotate: [-4, 3, -4], x: 0, y: [0, 3, 0] }
               : { rotate: 0, x: 0, y: [0, -expression.bobDistance, 0] }
           }
           transition={
@@ -114,6 +118,7 @@ export default function PetShowcasePod({
           )}
           {look && sprite && <PetCosmeticLayer sprite={sprite} scale={scale} look={look} />}
           <PetEmotionRig sprite={sprite} size={rendered} expression={expression} />
+          {wounded && sprite && <BattleWounds size={rendered} />}
         </motion.button>
       </div>
 
@@ -143,5 +148,37 @@ export default function PetShowcasePod({
         <span className="font-display text-[10px] tracking-widest text-primary">{expression.face}</span>
       </div>
     </div>
+  );
+}
+
+/** Crisp pixel bandages + neon scratch marks drawn over a wounded pet. */
+function BattleWounds({ size }: { size: number }) {
+  return (
+    <svg
+      aria-label="Battle wounded"
+      viewBox="0 0 32 32"
+      width={size}
+      height={size}
+      shapeRendering="crispEdges"
+      className="pointer-events-none absolute inset-0 z-30 drop-shadow-[0_1px_0_hsl(var(--background))]"
+    >
+      {/* Head bandage strip, tilted */}
+      <g transform="rotate(-18 16 9)">
+        <rect x="9" y="7" width="14" height="3" fill="hsl(var(--foreground))" opacity="0.92" />
+        <rect x="9" y="7" width="14" height="1" fill="hsl(var(--muted-foreground))" opacity="0.5" />
+        <rect x="14" y="7" width="1" height="3" fill="hsl(var(--destructive))" />
+        <rect x="16" y="7" width="1" height="3" fill="hsl(var(--destructive))" />
+      </g>
+      {/* Cross plaster on the body */}
+      <g transform="rotate(20 22 21)">
+        <rect x="19" y="20" width="6" height="2" fill="hsl(var(--foreground))" opacity="0.9" />
+        <rect x="21" y="18" width="2" height="6" fill="hsl(var(--foreground))" opacity="0.9" />
+      </g>
+      {/* Neon scratches */}
+      <g fill="hsl(var(--secondary))">
+        <rect x="8" y="17" width="1" height="1" /><rect x="9" y="18" width="1" height="1" /><rect x="10" y="19" width="1" height="1" /><rect x="11" y="20" width="1" height="1" />
+        <rect x="10" y="16" width="1" height="1" /><rect x="11" y="17" width="1" height="1" /><rect x="12" y="18" width="1" height="1" />
+      </g>
+    </svg>
   );
 }
