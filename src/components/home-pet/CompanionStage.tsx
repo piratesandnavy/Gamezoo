@@ -386,48 +386,78 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
           </div>
         </div>
 
-        {/* DESKTOP — open neon character stage */}
-        <div className="relative hidden min-h-[390px] md:block">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.08] [background-image:radial-gradient(circle,hsl(var(--primary))_1px,transparent_1px)] [background-size:24px_24px]" />
+        {/* DESKTOP — spatial care layout: the pet is the stage, controls orbit it. */}
+        <div className="relative hidden min-h-[430px] md:block">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:radial-gradient(circle,hsl(var(--primary))_1px,transparent_1px)] [background-size:24px_24px]" />
 
-          <div className="relative p-8 lg:p-10">
-            <div className="flex items-start justify-between gap-10">
+          <div className="relative p-7 lg:p-9">
+            <div className="grid grid-cols-[minmax(310px,0.9fr)_minmax(0,1.45fr)] gap-8 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-12">
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-3">
-                  <Link to="/profile" className="font-display text-3xl uppercase text-foreground transition-colors hover:text-primary">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <Link to="/profile" className="font-display text-2xl uppercase text-foreground transition-colors hover:text-primary lg:text-3xl">
                     {petName}
                   </Link>
                   <span className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 font-display text-[9px] uppercase tracking-widest text-primary">{stageLabel}</span>
-                  <span className="rounded-full border border-border/60 bg-muted/30 px-3 py-1 font-display text-[9px] uppercase tracking-widest text-muted-foreground">{pet.rarity}</span>
+                  <span className="rounded-full border border-neon-yellow/30 bg-neon-yellow/10 px-3 py-1 font-display text-[9px] uppercase tracking-widest text-neon-yellow">{pet.rarity}</span>
                 </div>
                 {vis && <p className="mt-2 font-display text-[9px] uppercase tracking-widest text-muted-foreground">{vis.label} · {expression?.label}</p>}
+
+                <div className="relative mt-2 h-[300px]" aria-label={`${petName}'s care controls`}>
+                  <div aria-hidden="true" className="absolute left-1/2 top-[49%] h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary/15 bg-primary/5" />
+                  <div aria-hidden="true" className="absolute left-1/2 top-[52%] h-44 w-64 -translate-x-1/2 rounded-[50%] border border-primary/30 bg-primary/5 shadow-[0_0_30px_hsl(var(--primary)/0.16)]" />
+                  <div className="absolute left-1/2 top-[48%] z-10 -translate-x-1/2 -translate-y-1/2">
+                    <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={160} floatToken={token} stats={statsProp} look={petLook} />
+                  </div>
+
+                  <Button type="button" variant="outline" aria-label="Feed" onClick={() => care('nourishment', '+20 food')}
+                    className="group absolute left-2 top-8 z-20 h-16 w-[76px] flex-col gap-1 rounded-lg border-neon-yellow/35 bg-card/90 px-2 text-neon-yellow shadow-[0_8px_24px_hsl(var(--background)/0.55)] hover:border-neon-yellow/70 hover:bg-neon-yellow/10 active:scale-95">
+                    <Apple className="h-5 w-5 transition-transform group-hover:-translate-y-0.5" aria-hidden="true" />
+                    <span className="font-display text-[9px] tracking-widest">FEED</span>
+                  </Button>
+                  <Button type="button" variant="outline" aria-label="Pet" onClick={() => care('happiness', '+15 happy')}
+                    className="group absolute bottom-12 left-0 z-20 h-16 w-[76px] flex-col gap-1 rounded-lg border-secondary/35 bg-card/90 px-2 text-secondary shadow-[0_8px_24px_hsl(var(--background)/0.55)] hover:border-secondary/70 hover:bg-secondary/10 active:scale-95">
+                    <PawPrint className="h-5 w-5 transition-transform group-hover:-translate-y-0.5" aria-hidden="true" />
+                    <span className="font-display text-[9px] tracking-widest">PET</span>
+                  </Button>
+                  <Button type="button" variant="outline" aria-label="Treat Toss" onClick={() => setTossOpen(true)}
+                    className="group absolute right-2 top-8 z-20 h-16 w-[76px] flex-col gap-1 rounded-lg border-accent/35 bg-card/90 px-2 text-accent shadow-[0_8px_24px_hsl(var(--background)/0.55)] hover:border-accent/70 hover:bg-accent/10 active:scale-95">
+                    <Candy className="h-5 w-5 transition-transform group-hover:-translate-y-0.5" aria-hidden="true" />
+                    <span className="font-display text-[9px] tracking-widest">TOSS</span>
+                  </Button>
+                  {pet.id && (
+                    <div className="absolute bottom-12 right-0 z-20 w-[76px] [&>button]:h-16 [&>button]:w-full [&>button]:flex-col [&>button]:gap-1 [&>button]:border-primary/35 [&>button]:bg-card/90 [&>button]:px-2 [&>button]:shadow-[0_8px_24px_hsl(var(--background)/0.55)]">
+                      <ScavengeRun petId={pet.id} petName={petName} species={pet.species} rarity={pet.rarity}
+                        mood={pet.dominantMood} energy={energy} look={petLook} stats={statsProp} showLabel />
+                    </div>
+                  )}
+                  <Button type="button" variant="ghost" aria-label="Pet Shop" onClick={() => setShopOpen(true)}
+                    className="group absolute bottom-0 left-1/2 z-20 h-12 w-24 -translate-x-1/2 gap-2 rounded-lg border border-border/60 bg-card/90 px-2 text-muted-foreground shadow-[0_8px_24px_hsl(var(--background)/0.55)] hover:border-primary/40 hover:bg-primary/5 hover:text-primary active:scale-95">
+                    <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+                    <span className="font-display text-[9px] tracking-widest">SHOP</span>
+                  </Button>
+                </div>
               </div>
 
-              <div className="grid w-[440px] shrink-0 grid-cols-2 gap-8">
-                <DesktopMeter label="ENERGY" value={energy} icon={Zap} />
-                <DesktopMeter label="HAPPY" value={pet.happinessValue} icon={Heart} />
-              </div>
-            </div>
+              <div className="flex min-w-0 flex-col justify-center gap-5 py-2">
+                <div className="grid grid-cols-2 gap-6 rounded-lg border border-border/50 bg-muted/15 p-4">
+                  <DesktopMeter label="ENERGY" value={energy} icon={Zap} />
+                  <DesktopMeter label="HAPPY" value={pet.happinessValue} icon={Heart} />
+                </div>
 
-            <div className="mt-4 grid grid-cols-[260px_minmax(0,1fr)] items-center gap-10">
-              <div className="relative flex h-[230px] items-center justify-center">
-                <div aria-hidden="true" className="absolute bottom-7 h-16 w-52 rounded-[50%] bg-primary/10 blur-2xl" />
-                <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={160} floatToken={token} stats={statsProp} look={petLook} />
-              </div>
-
-              <div className="min-w-0 space-y-4">
                 {craving && (
-                  <div className="border-l-2 border-primary bg-muted/20 px-5 py-4">
-                    <p className="flex items-start gap-3 text-base font-medium leading-snug text-foreground">
+                  <div className="relative rounded-lg border border-primary/30 bg-primary/5 px-5 py-4 shadow-[0_10px_30px_hsl(var(--background)/0.35)]">
+                    <div aria-hidden="true" className="absolute -left-2 top-1/2 h-4 w-4 -translate-y-1/2 rotate-45 border-b border-l border-primary/30 bg-card" />
+                    <p className="relative flex items-start gap-3 text-base font-medium leading-snug text-foreground">
                       <MessageCircle className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-                      {craving}
+                      <span>{craving}</span>
                     </p>
+                    <p className="relative mt-2 pl-8 font-display text-[8px] uppercase tracking-widest text-primary">TODAY'S CRAVING</p>
                   </div>
                 )}
 
                 <div className="grid grid-cols-2 gap-3">
                   {bounty && (
-                    <Button onClick={playBounty} disabled={bounty.done} className="h-14 min-w-0 font-display text-[10px] tracking-widest active:scale-[0.98] disabled:opacity-50">
+                    <Button onClick={playBounty} disabled={bounty.done} className="h-14 min-w-0 font-display text-[10px] tracking-widest shadow-[0_0_18px_hsl(var(--primary)/0.2)] active:scale-[0.98] disabled:opacity-50">
                       {bounty.done ? <Check className="mr-2 h-4 w-4" /> : <Play className="mr-2 h-4 w-4" />}
                       {bounty.done ? 'CRAVING SATISFIED' : `PLAY BOUNTY (+${BOUNTY_XP} XP)`}
                     </Button>
@@ -438,26 +468,11 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
                   </Button>
                 </div>
 
-                <div className="grid grid-cols-5 gap-2 [&>*]:w-full">
-                  {quickCare.map((a) => {
-                    const CareIcon = a.icon;
-                    return (
-                      <Button key={a.key} type="button" variant="ghost" onClick={() => care(a.key, a.token)}
-                        className="h-14 min-w-0 flex-col gap-1.5 rounded-lg border border-border/50 bg-muted/20 px-2 text-muted-foreground hover:border-primary/40 hover:bg-primary/5 hover:text-primary active:scale-95">
-                        <CareIcon className="h-4 w-4" aria-hidden="true" />
-                        <span className="font-display text-[9px] tracking-widest">{a.label.toUpperCase()}</span>
-                      </Button>
-                    );
-                  })}
-                  {tossBtn}
-                  {pet.id && (
-                    <ScavengeRun petId={pet.id} petName={petName} species={pet.species} rarity={pet.rarity}
-                      mood={pet.dominantMood} energy={energy} look={petLook} stats={statsProp}
-                      className="h-14 min-w-0 flex-col gap-1.5 rounded-lg border-border/50 bg-muted/20 px-2 text-muted-foreground hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
-                      showLabel
-                    />
-                  )}
-                  {shopBtn}
+                <div className="flex items-center justify-between gap-4 border-t border-border/40 pt-4">
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    Care for {petName}, complete the craving, then collect exhibit rewards.
+                  </p>
+                  <span className="shrink-0 rounded-full border border-neon-yellow/30 bg-neon-yellow/10 px-3 py-1 font-display text-[9px] tracking-widest text-neon-yellow">+{BOUNTY_XP} XP</span>
                 </div>
               </div>
             </div>
