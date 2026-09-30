@@ -5,7 +5,7 @@ import TreatToss from './TreatToss';
 import ScavengeRun from './ScavengeRun';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Apple, Candy, Check, Heart, MessageCircle, PawPrint, Play, ShoppingBag, Sparkles, Swords, Zap } from 'lucide-react';
+import { Apple, Bandage, Candy, Check, Heart, MessageCircle, PawPrint, Play, ShoppingBag, Sparkles, Swords, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useHomePet } from './useHomePet';
 import PetShowcasePod from './PetShowcasePod';
@@ -20,7 +20,7 @@ import { fireConfetti } from '@/lib/confetti';
 import { FIRST_GAME_KEY } from '@/components/onboarding/FirstGameBanner';
 import { usePetLook } from './pet-cosmetics';
 import { useAuth } from '@/lib/auth-context';
-import { readMutationState, wyrmPreviewForced } from '@/lib/pet-mutation';
+import { readMutationState, wyrmPreviewForced, isPetWounded, PET_TRIAGE_EVENT } from '@/lib/pet-mutation';
 
 const STAGE_LABEL: Record<string, string> = {
   dormant: 'Dormant',
@@ -118,7 +118,29 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
   const { pet, loading, interactStat, isAuthenticated, reloadPet } = useHomePet();
   const { refreshProfile } = useAuth();
   const petLook = usePetLook();
-  const ascended = wyrmPreviewForced() || readMutationState((pet as any)?.mutationTraits).isDragonAscended;
+  const [liveTraits, setLiveTraits] = useState<Record<string, any> | null>(null);
+  useEffect(() => { setLiveTraits(null); }, [pet?.id]);
+  useEffect(() => {
+    const on = (e: Event) => setLiveTraits((e as CustomEvent).detail ?? null);
+    window.addEventListener('gamezoo:pet-mutated', on);
+    return () => window.removeEventListener('gamezoo:pet-mutated', on);
+  }, []);
+  const traits = liveTraits ?? (pet as any)?.mutationTraits;
+  const ascended = wyrmPreviewForced() || readMutationState(traits).isDragonAscended;
+  const wounded = isPetWounded(traits) || (() => { try { return new URLSearchParams(window.location.search).get('wounded') === '1'; } catch { return false; } })();
+  const triageBanner = wounded ? (
+    <div className="relative z-30 mx-auto mt-2 flex w-full max-w-sm items-center gap-3 rounded-xl border border-destructive/50 bg-destructive/10 px-3 py-2 text-left">
+      <Bandage className="h-5 w-5 shrink-0 text-destructive" aria-hidden="true" />
+      <div className="min-w-0 flex-1">
+        <p className="font-display text-[10px] tracking-widest text-destructive">BATTLE-WOUNDED</p>
+        <p className="text-xs text-muted-foreground leading-snug">Lost the last duel. Patch them up — scars awaken Dragon DNA.</p>
+      </div>
+      <Button type="button" size="sm" onClick={() => { navigator.vibrate?.(30); window.dispatchEvent(new CustomEvent(PET_TRIAGE_EVENT)); }}
+        className="min-h-11 shrink-0 font-display text-[10px] tracking-widest bg-destructive text-destructive-foreground hover:bg-destructive/90">
+        TRIAGE
+      </Button>
+    </div>
+  ) : null;
   const [token, setToken] = useState<{ id: number; label: string } | null>(null);
   const [duelOpen, setDuelOpen] = useState(false);
   const [tossOpen, setTossOpen] = useState(false);
@@ -338,8 +360,9 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
 
           <div className="relative flex justify-center py-3">
             <div aria-hidden="true" className="absolute bottom-2 h-8 w-32 rounded-[50%] bg-primary/10 blur-xl" />
-            <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={104} floatToken={token} stats={statsProp} look={petLook} ascended={ascended} />
+            <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={104} floatToken={token} stats={statsProp} look={petLook} ascended={ascended} wounded={wounded} />
           </div>
+          {triageBanner}
 
           <div className="grid grid-cols-2 gap-4">
             <DesktopMeter label="ENERGY" value={energy} icon={Zap} />
@@ -403,12 +426,13 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
                   <span className="rounded-full border border-neon-yellow/30 bg-neon-yellow/10 px-3 py-1 font-display text-[9px] uppercase tracking-widest text-neon-yellow">{pet.rarity}</span>
                 </div>
                 {vis && <p className="mt-2 font-display text-[9px] uppercase tracking-widest text-muted-foreground">{vis.label} · {expression?.label}</p>}
+                {triageBanner}
 
                 <div className="relative mt-2 h-[300px]" aria-label={`${petName}'s care controls`}>
                   <div aria-hidden="true" className="absolute left-1/2 top-[49%] h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary/15 bg-primary/5" />
                   <div aria-hidden="true" className="absolute left-1/2 top-[52%] h-44 w-64 -translate-x-1/2 rounded-[50%] border border-primary/30 bg-primary/5 shadow-[0_0_30px_hsl(var(--primary)/0.16)]" />
                   <div className="absolute left-1/2 top-[48%] z-10 -translate-x-1/2 -translate-y-1/2">
-                    <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={160} floatToken={token} stats={statsProp} look={petLook} ascended={ascended} />
+                    <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={160} floatToken={token} stats={statsProp} look={petLook} ascended={ascended} wounded={wounded} />
                   </div>
 
                   <Button type="button" variant="outline" aria-label="Feed" onClick={() => care('nourishment', '+20 food')}
