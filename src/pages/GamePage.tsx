@@ -502,7 +502,7 @@ export default function GamePage() {
     // Check daily challenge completion
     if (isDaily && dailyInfo && score >= dailyInfo.target) {
       markDailyComplete(dailyInfo.storageKey);
-      window.dispatchEvent(new CustomEvent("gamezoo:daily-challenge-complete", { detail: { gems: 10 } }));
+      window.dispatchEvent(new CustomEvent("gamezoo:daily-challenge-complete", { detail: {} }));
     }
 
     // Refresh leaderboard & stats after session save
