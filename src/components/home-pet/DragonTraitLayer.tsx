@@ -16,7 +16,7 @@ export function unlockedDragonTraits(progress: number) {
   return DRAGON_TRAIT_STAGES.filter((s) => progress >= s.at).map((s) => s.id);
 }
 
-const HORN = 'hsl(var(--neon-yellow, 48 100% 60%))';
+const HORN = 'hsl(var(--neon-yellow))';
 const GLOW = 'hsl(var(--primary))';
 const WING = 'hsl(var(--secondary))';
 
