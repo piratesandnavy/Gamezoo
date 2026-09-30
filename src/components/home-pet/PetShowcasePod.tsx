@@ -74,11 +74,6 @@ export default function PetShowcasePod({
         />
       )}
 
-      {/* Expression chip */}
-      <div className="relative z-10 mb-1 rounded-full border border-primary/30 bg-card/80 px-2.5 py-0.5 backdrop-blur-sm">
-        <span className="font-display text-[10px] tracking-widest text-primary">{expression.face}</span>
-      </div>
-
       {/* Sprite + rig — feet rest just above the pedestal ring, not sunk into it. */}
       <div className="relative z-10 md:translate-y-8">
         <motion.button
@@ -131,6 +126,11 @@ export default function PetShowcasePod({
       {/* Pedestal */}
       <div className="-mt-3">
         <CyberPedestal mood={mood} width={rendered * 1.15} intensity={rarity === 'legendary' ? 1.4 : 1} />
+      </div>
+
+      {/* Expression chip — nameplate on the ring, just under the pet so hats never cover it */}
+      <div className="relative z-20 -mt-5 rounded-full border border-primary/30 bg-card/90 px-2.5 py-0.5 backdrop-blur-sm">
+        <span className="font-display text-[10px] tracking-widest text-primary">{expression.face}</span>
       </div>
     </div>
   );
