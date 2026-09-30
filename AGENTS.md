@@ -5,3 +5,5 @@
 - Keep Profile organized as one persistent identity/stats header plus three controlled tabs: Overview, Collection & Shop, and Duels & Quests, so the player hub stays scannable without losing feature state.
 - Game roster lanes live in `src/lib/games-data.ts` (DUEL_READY_IDS / VAULTED_IDS / ORIGINAL_IDS derive isDuelReady, isSolo, status, isOriginal); duel pickers use only DUEL_READY_GAMES and discovery excludes vaulted games, so curation is changed in one place.
 - Duel-loss wounds are written only by `resolve_challenge` (mutation_traits.wounded); triage heals + rolls Dragon DNA client-side in `MutationReveal` via PET_TRIAGE_EVENT, so both duel paths share one reveal.
+- Duel Elo (`home_pets.duel_rating`, K=32) changes only in `resolve_challenge`; tiers mirrored in `duel_rank_tier` SQL and `src/lib/duel-rank.ts`, so ladder rank can't be client-forged.
+- Dragon trait gameplay buffs come only from `src/lib/dragon-buffs.ts` (cached DNA progress), so every game reads one source of truth for thresholds.
