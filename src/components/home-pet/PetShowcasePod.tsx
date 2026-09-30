@@ -128,8 +128,8 @@ export default function PetShowcasePod({
         <CyberPedestal mood={mood} width={rendered * 1.15} intensity={rarity === 'legendary' ? 1.4 : 1} />
       </div>
 
-      {/* Expression chip — sits under the pet so hats never cover it */}
-      <div className="relative z-10 mt-2 rounded-full border border-primary/30 bg-card/80 px-2.5 py-0.5 backdrop-blur-sm">
+      {/* Expression chip — nameplate on the ring, just under the pet so hats never cover it */}
+      <div className="relative z-20 -mt-5 rounded-full border border-primary/30 bg-card/90 px-2.5 py-0.5 backdrop-blur-sm">
         <span className="font-display text-[10px] tracking-widest text-primary">{expression.face}</span>
       </div>
     </div>
