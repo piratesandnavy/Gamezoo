@@ -502,8 +502,7 @@ export default function GamePage() {
     // Check daily challenge completion
     if (isDaily && dailyInfo && score >= dailyInfo.target) {
       markDailyComplete(dailyInfo.storageKey);
-      fireConfetti();
-      toast.success("🎉 Daily Challenge Complete!");
+      window.dispatchEvent(new CustomEvent("gamezoo:daily-challenge-complete", { detail: {} }));
     }
 
     // Refresh leaderboard & stats after session save

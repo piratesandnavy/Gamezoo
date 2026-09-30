@@ -46,9 +46,9 @@ const App = () => {
       <TooltipProvider>
         <Toaster />
         <Sonner />
-        <PetCelebration />
         <AuthProvider>
           <BrowserRouter>
+            <PetCelebration />
             <AppShell seasonBanner={seasonBanner} />
           </BrowserRouter>
         </AuthProvider>
