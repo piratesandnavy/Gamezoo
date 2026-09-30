@@ -1,3 +1,4 @@
+import { useEffect, useState, lazy, Suspense } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -26,7 +27,6 @@ const ChallengePage = lazy(() => import("./pages/ChallengePage"));
 import InstallBanner from "@/components/InstallBanner";
 import CollectibleReveal from "@/components/collectibles/CollectibleReveal";
 import QuestActiveBar from "@/components/onboarding/QuestActiveBar";
-import { useEffect, useState, lazy, Suspense } from "react";
 import { useScreenShake } from "@/hooks/use-screen-shake";
 
 const queryClient = new QueryClient();
