@@ -23,6 +23,8 @@ interface DuelFaceoffProps {
   /** Viewer's personal best on this game, when known */
   yourBest?: number | null;
   isAuthenticated: boolean;
+  /** Challenger's trash talk, spoken by their pet */
+  trashTalk?: string | null;
 }
 
 const FULL_STATS = { nourishment: 90, happiness: 90, cleanliness: 90, rest: 90 };
@@ -102,6 +104,7 @@ export default function DuelFaceoff({
   scoreToBeat,
   yourBest,
   isAuthenticated,
+  trashTalk,
 }: DuelFaceoffProps) {
   const { pet } = useHomePet();
   const yourLook = usePetLook();
@@ -119,8 +122,30 @@ export default function DuelFaceoff({
         }
       : null;
 
+  const taunt =
+    (trashTalk && trashTalk.trim()) ||
+    (challengerPet?.species ? "My human doesn't miss. Good luck! 🔥" : null);
+
   return (
     <div className="rounded-2xl border border-border/40 bg-background/30 p-3 space-y-3">
+      {taunt && (
+        <div className="flex">
+          <motion.div
+            initial={{ opacity: 0, y: 6, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            className="relative max-w-[70%] rounded-xl border-2 border-neon-yellow/50 bg-card px-3 py-2 text-left shadow-[0_0_14px_hsl(var(--neon-yellow)/0.35)]"
+          >
+            <p className="font-display text-[9px] tracking-widest text-neon-yellow">
+              {String(challengerPet?.name || challengerName).toUpperCase()} SAYS
+            </p>
+            <p className="text-sm font-semibold text-foreground leading-snug">"{taunt}"</p>
+            <span
+              aria-hidden
+              className="absolute -bottom-2 left-8 h-3 w-3 rotate-45 border-b-2 border-r-2 border-neon-yellow/50 bg-card"
+            />
+          </motion.div>
+        </div>
+      )}
       <div className="flex items-stretch gap-2">
         <Corner
           label="CHALLENGER"
