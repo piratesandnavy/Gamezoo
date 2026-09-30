@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import PetCelebration from "@/components/home-pet/PetCelebration";
+import MutationReveal from "@/components/home-pet/MutationReveal";
 import FirstGameBanner from "@/components/onboarding/FirstGameBanner";
 import PetSpectator from "@/components/home-pet/PetSpectator";
 import { Toaster } from "@/components/ui/toaster";
@@ -49,6 +50,7 @@ const App = () => {
         <AuthProvider>
           <BrowserRouter>
             <PetCelebration />
+            <MutationReveal />
             <AppShell seasonBanner={seasonBanner} />
           </BrowserRouter>
         </AuthProvider>
