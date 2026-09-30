@@ -866,7 +866,9 @@ export default function GamePage() {
                     isCommunityGame && communityGame ? (
                       <CommunityGameRenderer htmlCode={communityGame.html_code} onGameOver={handleGameOver} creatorUsername={creatorProfile?.username} title={communityGame.title} />
                     ) : GameComponent ? (
-                      <GameComponent gameId={gameId!} onGameOver={handleGameOver} />
+                      <Suspense fallback={<p className="text-muted-foreground text-center py-8">Loading game…</p>}>
+                        <GameComponent gameId={gameId!} onGameOver={handleGameOver} />
+                      </Suspense>
                     ) : (
                       <p className="text-muted-foreground text-center py-8">Game loading...</p>
                     )
