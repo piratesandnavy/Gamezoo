@@ -5,12 +5,12 @@ import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { getAnimalById } from '@/lib/pixel-animals';
 import { DUEL_WIN_EVENT } from '@/lib/duel-rewards';
-import { readMutationState, rollDuelMutation, type MutationRoll } from '@/lib/pet-mutation';
+import { readMutationState, rollDuelMutation, PET_TRIAGE_EVENT, type MutationRoll } from '@/lib/pet-mutation';
 import { fireConfetti } from '@/lib/confetti';
 import PetShowcasePod from './PetShowcasePod';
 import CelestialWyrm from './CelestialWyrm';
 
-interface Reveal extends MutationRoll { name: string; species: string; rarity: string; mood: string | null }
+interface Reveal extends MutationRoll { reason: 'duel_victory' | 'triage'; name: string; species: string; rarity: string; mood: string | null }
 
 /** Global jackpot screen: every duel win rolls Dragon DNA and shows the result. */
 export default function MutationReveal() {
@@ -19,7 +19,7 @@ export default function MutationReveal() {
   const busy = useRef(false);
 
   useEffect(() => {
-    const onWin = async () => {
+    const run = async (reason: 'duel_victory' | 'triage') => {
       if (busy.current) return;
       busy.current = true;
       try {
@@ -31,17 +31,28 @@ export default function MutationReveal() {
           .eq('user_id', session.user.id).eq('is_active', true).limit(1).maybeSingle();
         if (!pet) return;
         const prev = (pet.mutation_traits as Record<string, any>) ?? {};
-        if (readMutationState(prev).isDragonAscended) return;
-        const roll = rollDuelMutation(prev);
+        let roll: MutationRoll;
+        if (readMutationState(prev).isDragonAscended) {
+          if (reason !== 'triage') return;
+          // Ascended dragons just heal — no roll left to give
+          const traits = { ...prev, wounded: false, woundedAt: null };
+          await supabase.from('home_pets').update({ mutation_traits: traits }).eq('id', pet.id);
+          window.dispatchEvent(new CustomEvent('gamezoo:pet-mutated', { detail: traits }));
+          return;
+        }
+        roll = rollDuelMutation(prev, Math.random, reason);
         const { error } = await supabase.from('home_pets').update({ mutation_traits: roll.traits }).eq('id', pet.id);
         if (error) return;
         setPhase('spin');
-        setReveal({ ...roll, name: pet.name || pet.species, species: pet.species, rarity: pet.rarity, mood: pet.dominant_mood });
+        setReveal({ ...roll, reason, name: pet.name || pet.species, species: pet.species, rarity: pet.rarity, mood: pet.dominant_mood });
         window.dispatchEvent(new CustomEvent('gamezoo:pet-mutated', { detail: roll.traits }));
       } finally { busy.current = false; }
     };
+    const onWin = () => run('duel_victory');
+    const onTriage = () => run('triage');
     window.addEventListener(DUEL_WIN_EVENT, onWin);
-    return () => window.removeEventListener(DUEL_WIN_EVENT, onWin);
+    window.addEventListener(PET_TRIAGE_EVENT, onTriage);
+    return () => { window.removeEventListener(DUEL_WIN_EVENT, onWin); window.removeEventListener(PET_TRIAGE_EVENT, onTriage); };
   }, []);
 
   useEffect(() => {
@@ -55,7 +66,7 @@ export default function MutationReveal() {
   }, [reveal]);
 
   const sprite = reveal ? getAnimalById(reveal.species) ?? null : null;
-  const label = reveal?.ascended ? 'METAMORPHOSIS!' : reveal?.anomaly ? 'ANOMALOUS LEAP!' : 'DRAGON DNA AWAKENS';
+  const label = reveal?.ascended ? 'METAMORPHOSIS!' : reveal?.anomaly ? 'ANOMALOUS LEAP!' : reveal?.reason === 'triage' ? 'SCARS AWAKEN DRAGON DNA' : 'DRAGON DNA AWAKENS';
 
   return (
     <AnimatePresence>
