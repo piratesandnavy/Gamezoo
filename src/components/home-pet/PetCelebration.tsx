@@ -121,7 +121,7 @@ export default function PetCelebration() {
             )}
 
             <div className="relative mt-4 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-              <Heart className="h-3.5 w-3.5 text-secondary" /> Happiness maxed · come back tomorrow for a new one
+              <Heart className="h-3.5 w-3.5 text-secondary" /> Come back tomorrow for a new one
             </div>
 
             <div className="relative mt-5 grid gap-2">
