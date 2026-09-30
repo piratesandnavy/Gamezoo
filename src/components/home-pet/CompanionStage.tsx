@@ -20,7 +20,8 @@ import { fireConfetti } from '@/lib/confetti';
 import { FIRST_GAME_KEY } from '@/components/onboarding/FirstGameBanner';
 import { usePetLook } from './pet-cosmetics';
 import { useAuth } from '@/lib/auth-context';
-import { readMutationState, wyrmPreviewForced, isPetWounded, PET_TRIAGE_EVENT } from '@/lib/pet-mutation';
+import { readMutationState, wyrmPreviewForced, isPetWounded } from '@/lib/pet-mutation';
+import TriageDock from './TriageDock';
 
 const STAGE_LABEL: Record<string, string> = {
   dormant: 'Dormant',
@@ -128,19 +129,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
   const traits = liveTraits ?? (pet as any)?.mutationTraits;
   const ascended = wyrmPreviewForced() || readMutationState(traits).isDragonAscended;
   const wounded = isPetWounded(traits) || (() => { try { return new URLSearchParams(window.location.search).get('wounded') === '1'; } catch { return false; } })();
-  const triageBanner = wounded ? (
-    <div className="relative z-30 mx-auto mt-2 flex w-full max-w-sm items-center gap-3 rounded-xl border border-destructive/50 bg-destructive/10 px-3 py-2 text-left">
-      <Bandage className="h-5 w-5 shrink-0 text-destructive" aria-hidden="true" />
-      <div className="min-w-0 flex-1">
-        <p className="font-display text-[10px] tracking-widest text-destructive">BATTLE-WOUNDED</p>
-        <p className="text-xs text-muted-foreground leading-snug">Lost the last duel. Patch them up — scars awaken Dragon DNA.</p>
-      </div>
-      <Button type="button" size="sm" onClick={() => { navigator.vibrate?.(30); window.dispatchEvent(new CustomEvent(PET_TRIAGE_EVENT)); }}
-        className="min-h-11 shrink-0 font-display text-[10px] tracking-widest bg-destructive text-destructive-foreground hover:bg-destructive/90">
-        TRIAGE
-      </Button>
-    </div>
-  ) : null;
+  const triageBanner = wounded ? <TriageDock petName={pet?.name || pet?.species || 'your pet'} /> : null;
   const [token, setToken] = useState<{ id: number; label: string } | null>(null);
   const [duelOpen, setDuelOpen] = useState(false);
   const [tossOpen, setTossOpen] = useState(false);
