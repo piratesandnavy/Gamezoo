@@ -57,6 +57,13 @@
       "when": 1790739568625,
       "tag": "0007_challenger_pet_ignore_seized",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1790739719390,
+      "tag": "0008_duel_loss_wounds_pet",
+      "breakpoints": true
     }
   ]
 }
