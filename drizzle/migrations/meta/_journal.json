@@ -64,6 +64,13 @@
       "when": 1790739719390,
       "tag": "0008_duel_loss_wounds_pet",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1790741035998,
+      "tag": "0009_duel_pet_power_rewards",
+      "breakpoints": true
     }
   ]
 }

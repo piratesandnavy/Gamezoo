@@ -130,7 +130,15 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
   const ascended = wyrmPreviewForced() || readMutationState(traits).isDragonAscended;
   const dragonProgress = (() => { try { const q = new URLSearchParams(window.location.search).get('dna'); if (q) return Number(q); } catch { /* */ } return readMutationState(traits).ascensionProgress; })();
   const wounded = isPetWounded(traits) || (() => { try { return new URLSearchParams(window.location.search).get('wounded') === '1'; } catch { return false; } })();
-  const triageBanner = wounded ? <TriageDock petName={pet?.name || pet?.species || 'your pet'} /> : null;
+  const duelWins = Number(traits?.duelWins) || 0, duelLosses = Number(traits?.duelLosses) || 0;
+  const powerChip = duelWins + duelLosses > 0 ? (
+    <div className="relative z-30 mx-auto mt-2 flex w-fit items-center gap-2 rounded-full border border-primary/40 bg-card/80 px-3 py-1 font-display text-[10px] tracking-widest">
+      <Swords className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+      <span className="text-primary">POWER {Number(traits?.duelPower) || 0}</span>
+      <span className="text-muted-foreground">{duelWins}W–{duelLosses}L · +{Math.min(25, duelWins)}% PRIZE</span>
+    </div>
+  ) : null;
+  const triageBanner = <>{powerChip}{wounded && <TriageDock petName={pet?.name || pet?.species || 'your pet'} />}</>;
   const [token, setToken] = useState<{ id: number; label: string } | null>(null);
   const [duelOpen, setDuelOpen] = useState(false);
   const [tossOpen, setTossOpen] = useState(false);
