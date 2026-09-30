@@ -19,7 +19,7 @@ export default function MutationReveal() {
   const busy = useRef(false);
 
   useEffect(() => {
-    const run = async (reason: 'duel_victory' | 'triage') => {
+    const run = async (reason: 'duel_victory' | 'triage', cores = 0) => {
       if (busy.current) return;
       busy.current = true;
       try {
@@ -34,13 +34,13 @@ export default function MutationReveal() {
         let roll: MutationRoll;
         if (readMutationState(prev).isDragonAscended) {
           if (reason !== 'triage') return;
-          // Ascended dragons just heal — no roll left to give
-          const traits = { ...prev, wounded: false, woundedAt: null };
+          // Ascended dragons just heal (cores still bank) — no roll left to give
+          const traits = { ...prev, wounded: false, woundedAt: null, dragonCores: (Number(prev.dragonCores) || 0) + cores };
           await supabase.from('home_pets').update({ mutation_traits: traits }).eq('id', pet.id);
           window.dispatchEvent(new CustomEvent('gamezoo:pet-mutated', { detail: traits }));
           return;
         }
-        roll = rollDuelMutation(prev, Math.random, reason);
+        roll = rollDuelMutation(prev, Math.random, reason, cores);
         const { error } = await supabase.from('home_pets').update({ mutation_traits: roll.traits }).eq('id', pet.id);
         if (error) return;
         setPhase('spin');
@@ -49,7 +49,7 @@ export default function MutationReveal() {
       } finally { busy.current = false; }
     };
     const onWin = () => run('duel_victory');
-    const onTriage = () => run('triage');
+    const onTriage = (e: Event) => run('triage', Number((e as CustomEvent).detail?.cores) || 0);
     window.addEventListener(DUEL_WIN_EVENT, onWin);
     window.addEventListener(PET_TRIAGE_EVENT, onTriage);
     return () => { window.removeEventListener(DUEL_WIN_EVENT, onWin); window.removeEventListener(PET_TRIAGE_EVENT, onTriage); };
@@ -124,7 +124,7 @@ export default function MutationReveal() {
             {phase === 'result' && (
               <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
                 <h2 className="font-display text-lg text-foreground">
-                  {reveal.ascended ? `${reveal.name} became a Celestial Wyrm!` : `+${reveal.gain}% Dragon DNA`}
+                  {reveal.ascended ? `${reveal.name} became a Celestial Wyrm!` : `+${reveal.gain}% Dragon DNA${reveal.reason === 'triage' ? ' · cores fed' : ''}`}
                 </h2>
                 <p className="text-sm text-muted-foreground">
                   {reveal.ascended
