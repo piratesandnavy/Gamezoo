@@ -22,6 +22,8 @@ import { usePetLook } from './pet-cosmetics';
 import { useAuth } from '@/lib/auth-context';
 import { readMutationState, wyrmPreviewForced, isPetWounded } from '@/lib/pet-mutation';
 import TriageDock from './TriageDock';
+import { cacheDragonProgress } from '@/lib/dragon-buffs';
+import { rankFor } from '@/lib/duel-rank';
 
 const STAGE_LABEL: Record<string, string> = {
   dormant: 'Dormant',
@@ -130,10 +132,12 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
   const ascended = wyrmPreviewForced() || readMutationState(traits).isDragonAscended;
   const dragonProgress = (() => { try { const q = new URLSearchParams(window.location.search).get('dna'); if (q) return Number(q); } catch { /* */ } return readMutationState(traits).ascensionProgress; })();
   const wounded = isPetWounded(traits) || (() => { try { return new URLSearchParams(window.location.search).get('wounded') === '1'; } catch { return false; } })();
+  useEffect(() => { if (pet) cacheDragonProgress(readMutationState(traits).ascensionProgress); }, [pet, traits]);
   const duelWins = Number(traits?.duelWins) || 0, duelLosses = Number(traits?.duelLosses) || 0;
   const powerChip = duelWins + duelLosses > 0 ? (
     <div className="relative z-30 mx-auto mt-2 flex w-fit items-center gap-2 rounded-full border border-primary/40 bg-card/80 px-3 py-1 font-display text-[10px] tracking-widest">
       <Swords className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+      <span className="text-primary">{rankFor(pet?.duelRating ?? 1000).tier.toUpperCase()} {pet?.duelRating ?? 1000}</span>
       <span className="text-primary">POWER {Number(traits?.duelPower) || 0}</span>
       <span className="text-muted-foreground">{duelWins}W–{duelLosses}L · +{Math.min(25, duelWins)}% PRIZE</span>
     </div>

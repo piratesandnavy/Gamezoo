@@ -42,6 +42,7 @@ export interface HomePetState {
   stage: PetStage;
   dominantMood: DominantMood;
   mutationTraits: Record<string, any>;
+  duelRating: number;
   gamesPlayedCount: number;
   hibernationStart: string | null;
   allStatsInteracted: Record<string, boolean>;
@@ -606,6 +607,7 @@ export function useHomePet() {
       stage: data.stage ?? 'dormant',
       dominantMood: data.dominant_mood ?? null,
       mutationTraits: data.mutation_traits ?? {},
+      duelRating: (data as any).duel_rating ?? 1000,
       gamesPlayedCount: data.games_played_count ?? 0,
       hibernationStart: data.hibernation_start ?? null,
       allStatsInteracted: data.all_stats_interacted ?? {},

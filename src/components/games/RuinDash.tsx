@@ -1,4 +1,5 @@
 import { emitLiveScore } from '@/lib/live-score';
+import { getDragonBuffs } from '@/lib/dragon-buffs';
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
@@ -28,7 +29,7 @@ export default function RuinDash({ onGameOver }: GameComponentProps) {
   });
 
   const reset = () => {
-    s.current = { lane: 1, targetLane: 1, playerY: 0, jumping: false, vy: 0, obstacles: [], coins: [], score: 0, over: false, timer: 0, speed: 4, distance: 0 };
+    s.current = { lane: 1, targetLane: 1, playerY: 0, jumping: false, vy: 0, obstacles: [], coins: [], score: 0, over: false, timer: 0, speed: 4, distance: 0, shield: undefined } as any;
     savedRef.current = false; setScore(0); setGameOver(false); setStarted(false); startRef.current = Date.now();
   };
 
@@ -42,7 +43,7 @@ export default function RuinDash({ onGameOver }: GameComponentProps) {
       const r = c.getBoundingClientRect();
       const mx = (e.clientX - r.left) / r.width;
       const my = (e.clientY - r.top) / r.height;
-      if (my < 0.4) { st.jumping = true; playJump(); st.vy = -6; }
+      if (my < 0.4) { st.jumping = true; playJump(); st.vy = -6 * getDragonBuffs().jumpMult; }
       else if (mx < 0.33) { st.targetLane = Math.max(0, st.targetLane - 1); }
       else if (mx > 0.66) { st.targetLane = Math.min(2, st.targetLane + 1); }
     };
@@ -59,7 +60,7 @@ export default function RuinDash({ onGameOver }: GameComponentProps) {
 
       // jump physics
       if (st.jumping) {
-        st.vy += 0.35; st.playerY += st.vy;
+        st.vy += 0.35 * getDragonBuffs().gravityMult; st.playerY += st.vy;
         if (st.playerY >= 0) { st.playerY = 0; st.jumping = false; st.vy = 0; }
       }
 
@@ -81,16 +82,16 @@ export default function RuinDash({ onGameOver }: GameComponentProps) {
       st.obstacles.forEach(o => {
         if (o.z > 20 && o.z < 60 && o.lane === st.lane) {
           if (o.type === "rock" && st.playerY >= -10) {
-            if (!st.over) { st.over = true; playGameOver(); setGameOver(true); if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); } }
+            if ((st as any).shield === undefined) (st as any).shield = getDragonBuffs().hornShield; if ((st as any).shield) { (st as any).shield = false; o.z = -100; playHit(); navigator.vibrate?.([20, 30, 20]); return; } if (!st.over) { st.over = true; playGameOver(); setGameOver(true); if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); } }
           }
           if (o.type === "fire") {
-            if (!st.over) { st.over = true; playGameOver(); setGameOver(true); if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); } }
+            if ((st as any).shield === undefined) (st as any).shield = getDragonBuffs().hornShield; if ((st as any).shield) { (st as any).shield = false; o.z = -100; playHit(); navigator.vibrate?.([20, 30, 20]); return; } if (!st.over) { st.over = true; playGameOver(); setGameOver(true); if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); } }
           }
         }
       });
       st.coins.forEach(co => {
         if (!co.collected && co.z > 20 && co.z < 60 && co.lane === st.lane && st.playerY < 5) {
-          co.collected = true; st.score += 25; playScore(); setScore(st.score); emitLiveScore(st.score);
+          co.collected = true; st.score += Math.round(25 * getDragonBuffs().pickupMult); playScore(); setScore(st.score); emitLiveScore(st.score);
         }
       });
 

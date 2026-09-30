@@ -52,6 +52,7 @@ import { toast } from "sonner";
 import { ACHIEVEMENTS, fetchUserAchievements } from "@/lib/achievements";
 import { GAMES } from "@/lib/games-data";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import DuelLadder from "@/components/DuelLadder";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { GemShopContent, useGemShopData, RARITY_COLORS as storeRarityColors } from "@/components/GemShop";
 
@@ -815,6 +816,7 @@ export default function Profile() {
           </TabsContent>
 
           <TabsContent value="duels" className="mt-0 space-y-8 focus-visible:outline-none">
+        <DuelLadder />
         {/* Active Challenges */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}

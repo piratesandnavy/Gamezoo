@@ -1,4 +1,5 @@
 import { emitLiveScore } from '@/lib/live-score';
+import { getDragonBuffs } from '@/lib/dragon-buffs';
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
@@ -87,6 +88,8 @@ export default function FlapDash({ onGameOver }: GameComponentProps) {
     if (!started || gameOver) return;
     const c = canvasRef.current!; const ctx = c.getContext("2d")!;
     const st = s.current;
+    const buffs = getDragonBuffs();
+    let shield = buffs.hornShield, invuln = 0;
 
     const flap = () => { if (!st.over) st.vy = FLAP; };
     const onKey = (e: KeyboardEvent) => { if (e.code === "Space" || e.code === "ArrowUp") { e.preventDefault(); flap(); } };
@@ -94,7 +97,8 @@ export default function FlapDash({ onGameOver }: GameComponentProps) {
     window.addEventListener("keydown", onKey);
 
     const end = () => {
-      if (st.over) return;
+      if (st.over || st.timer < invuln) return;
+      if (shield) { shield = false; invuln = st.timer + 70; st.vy = FLAP; st.birdY = Math.min(H - 60, Math.max(60, st.birdY)); navigator.vibrate?.([20, 30, 20]); return; }
       st.over = true; playGameOver(); setGameOver(true);
       if (!savedRef.current) { savedRef.current = true; onGameOver(st.score, Math.floor((Date.now() - startRef.current) / 1000)); }
     };
@@ -104,7 +108,7 @@ export default function FlapDash({ onGameOver }: GameComponentProps) {
       const diff = diffRef.current;
       st.timer++;
       const grace = st.timer < 110; // ~1.8s runway: no pipes, no floor/ceiling death
-      st.vy += G; st.birdY += st.vy;
+      st.vy += G * buffs.gravityMult; st.birdY += st.vy;
       st.birdAngle = Math.min(Math.PI / 4, Math.max(-Math.PI / 4, st.vy * 0.08));
 
       const spawnRate = Math.max(40, Math.round(90 / diff.speedMultiplier));
