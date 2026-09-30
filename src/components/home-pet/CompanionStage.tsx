@@ -20,6 +20,7 @@ import { fireConfetti } from '@/lib/confetti';
 import { FIRST_GAME_KEY } from '@/components/onboarding/FirstGameBanner';
 import { usePetLook } from './pet-cosmetics';
 import { useAuth } from '@/lib/auth-context';
+import { readMutationState, wyrmPreviewForced } from '@/lib/pet-mutation';
 
 const STAGE_LABEL: Record<string, string> = {
   dormant: 'Dormant',
@@ -117,6 +118,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
   const { pet, loading, interactStat, isAuthenticated, reloadPet } = useHomePet();
   const { refreshProfile } = useAuth();
   const petLook = usePetLook();
+  const ascended = wyrmPreviewForced() || readMutationState((pet as any)?.mutationTraits).isDragonAscended;
   const [token, setToken] = useState<{ id: number; label: string } | null>(null);
   const [duelOpen, setDuelOpen] = useState(false);
   const [tossOpen, setTossOpen] = useState(false);
