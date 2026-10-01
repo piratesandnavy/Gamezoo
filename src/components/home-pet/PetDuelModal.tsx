@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Swords, Search, Sparkles, History, Flame } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
 import { DUEL_READY_GAMES, isDuelReady, type Game } from '@/lib/games-data';
 import { getRecentGamesFromStorage } from '@/hooks/use-game-session';
 import PetShowcasePod from './PetShowcasePod';
@@ -29,13 +30,15 @@ const SUGGESTED_IDS = ['flap-dash', 'ruin-dash', 'snake', 'space-invaders', 'sta
 
 function GameTile({ game, onPick }: { game: Game; onPick: (id: string) => void }) {
   return (
-    <button
+    <Button
+      type="button"
+      variant="ghost"
       onClick={() => onPick(game.id)}
-      className="flex min-h-[44px] items-center gap-2 rounded-lg border border-border/40 bg-card/60 px-3 py-2.5 text-left transition-colors hover:border-primary/50 hover:bg-card active:scale-[0.98]"
+      className="h-12 w-full justify-start gap-2 rounded-lg border border-border/30 bg-muted/40 px-3 text-left font-normal text-foreground transition-all hover:border-neon-yellow/30 hover:bg-neon-yellow/5 active:scale-[0.98]"
     >
       <span className="text-lg">{game.emoji}</span>
       <span className="truncate text-xs text-foreground">{game.title}</span>
-    </button>
+    </Button>
   );
 }
 
@@ -89,42 +92,49 @@ export default function PetDuelModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85vh] max-w-md overflow-hidden p-0">
-        <DialogHeader className="border-b border-border/40 px-4 py-3">
-          <DialogTitle className="flex items-center gap-2 font-display text-sm tracking-widest">
-            <Swords className="h-4 w-4 text-secondary" />
-            DUEL WITH {petName.toUpperCase()}
+      <DialogContent className="max-h-[90vh] w-[calc(100%-2rem)] max-w-sm overflow-hidden rounded-2xl border-primary/40 bg-card p-0 shadow-[0_0_24px_hsl(var(--primary)/0.12)]">
+        <DialogHeader className="space-y-1 border-b border-border/30 px-6 pb-4 pt-6 text-center">
+          <Swords className="mx-auto h-8 w-8 text-neon-yellow" />
+          <DialogTitle className="font-display text-lg font-bold tracking-wider text-foreground">
+            1V1 CHALLENGE
           </DialogTitle>
+          <p className="text-xs text-muted-foreground">Choose a game for {petName}</p>
         </DialogHeader>
 
         {/* Your champion — the pet that fights for you */}
         {species && (
-          <div className="flex flex-col items-center gap-1 border-b border-border/30 pb-2 pt-1">
+          <div className="flex items-center justify-center gap-3 border-b border-border/30 px-6 py-2">
             <PetShowcasePod
               species={species}
               rarity={rarity ?? 'common'}
               mood={mood ?? null}
-              size={72}
+              size={52}
               look={look}
               stats={{ nourishment: 100, happiness: 100, cleanliness: 100, rest: 100 }}
             />
-            <p className="font-display text-[9px] tracking-widest text-muted-foreground">YOUR CHAMPION</p>
+            <div className="text-left">
+              <p className="font-display text-[9px] tracking-widest text-muted-foreground">YOUR CHAMPION</p>
+              <p className="font-display text-xs tracking-wider text-foreground">{petName.toUpperCase()}</p>
+            </div>
           </div>
         )}
 
-        <div className="space-y-4 overflow-y-auto px-4 pb-4 pt-3 scrollbar-hide">
+        <div className="space-y-4 overflow-y-auto px-6 pb-6 pt-4 scrollbar-hide">
           {/* 1. Pet's Choice — the star of the show */}
           {duelBounty && (
-            <button
+            <Button
+              type="button"
+              variant="ghost"
               onClick={() => launch(duelBounty)}
-              className="flex h-14 w-full items-center justify-start gap-3 rounded-lg border border-primary/40 bg-gradient-to-r from-primary/20 to-secondary/20 px-4 font-display text-[11px] tracking-widest text-foreground transition-colors hover:from-primary/30 hover:to-secondary/30 active:scale-[0.99]"
+              className="h-14 w-full justify-start gap-3 rounded-lg border border-neon-yellow/40 bg-neon-yellow/15 px-4 font-display tracking-widest text-foreground transition-all hover:bg-neon-yellow/20 active:scale-[0.99]"
             >
-              <Sparkles className="h-5 w-5 shrink-0 text-primary" />
+              <Sparkles className="h-5 w-5 shrink-0 text-neon-yellow" />
               <span className="flex flex-col items-start gap-0.5">
-                <span className="text-[9px] text-primary">PET'S CHOICE 🔥</span>
-                <span>{bountyGameTitle}</span>
+                <span className="text-[9px] text-neon-yellow">PET'S CHOICE</span>
+                <span className="text-xs">{bountyGameTitle}</span>
               </span>
-            </button>
+              <Flame className="ml-auto h-4 w-4 text-neon-yellow" />
+            </Button>
           )}
 
           {/* 2. Recently played — zero typing, instant rematch */}
@@ -142,7 +152,7 @@ export default function PetDuelModal({
           {/* 3. Suggested duel classics */}
           <div className="space-y-2">
             <p className="flex items-center gap-1.5 font-display text-[10px] tracking-widest text-muted-foreground">
-              <Flame className="h-3 w-3 text-secondary" /> GREAT FOR DUELS
+              <Flame className="h-3 w-3 text-neon-yellow" /> GREAT FOR DUELS
             </p>
             <div className="grid grid-cols-2 gap-2">
               {suggested.map((g) => <GameTile key={g.id} game={g} onPick={launch} />)}
@@ -157,7 +167,7 @@ export default function PetDuelModal({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search duel games..."
-                className="h-11 w-full rounded-lg border border-border/50 bg-muted/40 pl-9 pr-3 text-base text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:outline-none"
+                className="h-11 w-full rounded-lg border border-border/30 bg-muted/40 pl-9 pr-3 text-base text-foreground placeholder:text-muted-foreground focus:border-neon-yellow/40 focus:outline-none"
               />
             </div>
             {query.trim() && (
