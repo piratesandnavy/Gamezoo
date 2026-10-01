@@ -11,19 +11,30 @@ import GameOverScreen from "@/components/games/GameOverScreen";
 import { playGameOver, playScore } from "@/lib/game-sounds";
 
 const W = 300, H = 450, G = 0.35, FLAP = -5.5;
+const PIPES_PER_LEVEL = 10;
 
 interface Pipe { x: number; gapY: number; gapH: number; passed: boolean }
 
-function drawBackground(ctx: CanvasRenderingContext2D) {
+interface LevelTheme { name: string; sky: [string, string, string]; cloud: string; ground: string; grass: string; pipe: string; lip: string; pet: boolean }
+const LEVELS: LevelTheme[] = [
+  { name: "SUNNY SKIES", sky: ["#4fc3f7", "#81d4fa", "#a5d6a7"], cloud: "rgba(255,255,255,0.85)", ground: "#8d6e63", grass: "#a5d6a7", pipe: "#43a047", lip: "#2e7d32", pet: false },
+  { name: "TWILIGHT · PET FLIGHT", sky: ["#5c2a7a", "#e1707a", "#ffb74d"], cloud: "rgba(255,220,230,0.6)", ground: "#4e342e", grass: "#8e5b3c", pipe: "#7b1fa2", lip: "#4a148c", pet: true },
+  { name: "MIDNIGHT", sky: ["#0b1033", "#1a237e", "#283593"], cloud: "rgba(200,210,255,0.25)", ground: "#212121", grass: "#37474f", pipe: "#00838f", lip: "#005662", pet: false },
+  { name: "CYBER ZONE · PET ASCENT", sky: ["#0d0221", "#2a0a4a", "#ff2a6d"], cloud: "rgba(5,217,232,0.35)", ground: "#120024", grass: "#05d9e8", pipe: "#ff2a6d", lip: "#d1f7ff", pet: true },
+];
+const levelOf = (score: number) => Math.floor(score / PIPES_PER_LEVEL);
+const themeOf = (lvl: number) => LEVELS[Math.min(lvl, LEVELS.length - 1)];
+
+function drawBackground(ctx: CanvasRenderingContext2D, th: LevelTheme = LEVELS[0]) {
   const grad = ctx.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, "#4fc3f7"); grad.addColorStop(0.7, "#81d4fa"); grad.addColorStop(1, "#a5d6a7");
+  grad.addColorStop(0, th.sky[0]); grad.addColorStop(0.7, th.sky[1]); grad.addColorStop(1, th.sky[2]);
   ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = "rgba(255,255,255,0.85)";
+  ctx.fillStyle = th.cloud;
   [[50, 70], [200, 120], [120, 200]].forEach(([x, y]) => {
     ctx.beginPath(); ctx.arc(x, y, 14, 0, Math.PI * 2); ctx.arc(x + 16, y - 6, 16, 0, Math.PI * 2); ctx.arc(x + 34, y, 13, 0, Math.PI * 2); ctx.fill();
   });
-  ctx.fillStyle = "#8d6e63"; ctx.fillRect(0, H - 20, W, 20);
-  ctx.fillStyle = "#a5d6a7"; ctx.fillRect(0, H - 25, W, 5);
+  ctx.fillStyle = th.ground; ctx.fillRect(0, H - 20, W, 20);
+  ctx.fillStyle = th.grass; ctx.fillRect(0, H - 25, W, 5);
 }
 
 function drawBird(ctx: CanvasRenderingContext2D, x: number, y: number, angle: number, timer: number) {
