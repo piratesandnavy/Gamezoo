@@ -1239,15 +1239,8 @@ export function useHomePet() {
   // ── Adoption helpers (community shelter) ────────────────────────────────
   const loadShelterAdoptable = useCallback(async () => {
     if (!user) return [] as Array<{ id: string; species: string; emoji: string; name: string | null; rarity: string; original_owner_id: string }>;
-    const { data } = await supabase
-      .from('zoo_residents')
-      .select('id, species, emoji, name, rarity, original_owner_id')
-      .is('rescued_at', null)
-      .is('adopted_by' as any, null)
-      .neq('original_owner_id', user.id)
-      .order('arrived_at', { ascending: false })
-      .limit(40);
-    return (data ?? []) as any;
+    const { data } = await supabase.rpc('get_adoptable_residents', { _limit: 40 });
+    return ((data ?? []) as any[]).map((r) => ({ ...r, original_owner_id: '' })) as any;
   }, [user]);
 
   const adoptResident = useCallback(async (residentId: string): Promise<{ ok: boolean; error?: string; newPetId?: string }> => {
