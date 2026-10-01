@@ -698,12 +698,15 @@ function HeroAIBuilderSlide() {
   );
 }
 
-function HeroIntro({ isAuthenticated }: { isAuthenticated: boolean }) {
+function HeroIntro() {
   return (
     <div className="text-center space-y-2 sm:space-y-5 -mx-6 px-4 sm:mx-0 sm:px-2">
       <BannerPill />
       <GlitchHero />
       <div className="hidden sm:block"><HeroSubtitle /></div>
+    </div>
+  );
+}
 
 function HeroCarousel() {
   const scrollRef = useRef<HTMLDivElement>(null);
