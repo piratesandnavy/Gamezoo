@@ -282,11 +282,11 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-[0.08] [background-image:radial-gradient(circle,hsl(var(--primary))_1px,transparent_1px)] [background-size:24px_24px]"
         />
-        <div className="relative flex flex-col items-center gap-5 px-4 py-12 text-center md:py-16">
+        <div className="relative flex flex-col items-center gap-3 px-4 py-6 text-center sm:gap-5 sm:py-12 md:py-16">
           <div className="relative">
-            <div aria-hidden="true" className="absolute left-1/2 top-1/2 h-40 w-40 -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary/15 bg-primary/5 md:h-56 md:w-56" />
+            <div aria-hidden="true" className="absolute left-1/2 top-1/2 h-28 w-28 -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary/15 bg-primary/5 sm:h-40 sm:w-40 md:h-56 md:w-56" />
             <motion.div
-              className="relative flex h-28 w-28 items-center justify-center rounded-full border border-primary/40 bg-primary/10 text-5xl md:h-36 md:w-36 md:text-6xl"
+              className="relative flex h-20 w-20 items-center justify-center rounded-full border border-primary/40 bg-primary/10 text-4xl sm:h-28 sm:w-28 sm:text-5xl md:h-36 md:w-36 md:text-6xl"
               animate={{ scale: [1, 1.06, 1], boxShadow: ['0 0 16px hsl(var(--primary)/0.3)', '0 0 36px hsl(var(--primary)/0.5)', '0 0 16px hsl(var(--primary)/0.3)'] }}
               transition={{ duration: 2.4, repeat: Infinity }}
             >
@@ -295,7 +295,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
             <div aria-hidden="true" className="absolute -bottom-2 left-1/2 h-6 w-28 -translate-x-1/2 rounded-[50%] bg-primary/10 blur-xl" />
           </div>
           <div className="space-y-2">
-            <p className="font-display text-xl uppercase tracking-wide text-foreground md:text-2xl">Your pet is waiting to hatch</p>
+            <p className="font-display text-lg uppercase tracking-wide text-foreground sm:text-xl md:text-2xl">Your pet is waiting to hatch</p>
             <p className="text-sm text-muted-foreground">
               {isAuthenticated ? 'Tap your animal card to awaken your first pet!' : 'Play 1 game to awaken your first pet card!'}
             </p>

@@ -1114,7 +1114,7 @@ export default function Index() {
   return (
     <div className="min-h-screen">
       {/* Hero + Featured Games Carousel */}
-      <section className="relative overflow-hidden pt-20 pb-10 md:pt-28 md:pb-14">
+      <section className="relative overflow-hidden pt-4 pb-8 sm:pt-8 md:pt-28 md:pb-14">
         {/* Glow blobs */}
         <div className="absolute inset-0 opacity-20">
           <div className="absolute top-1/4 left-1/4 h-64 w-64 rounded-full bg-primary/30 blur-[100px]" />
@@ -1166,12 +1166,12 @@ export default function Index() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3, duration: 0.5 }}
-              className="relative z-10 mt-5 flex flex-col sm:flex-row items-center justify-center gap-4 w-full max-w-md mx-auto"
+              className="relative z-10 mx-auto mt-3 grid w-full max-w-md grid-cols-2 gap-2 sm:mt-5 sm:flex sm:items-center sm:justify-center sm:gap-4"
             >
               <Link to="/login?mode=signup" className="w-full sm:w-auto">
                 <Button
                   size="lg"
-                  className="w-full font-display text-sm tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan"
+                  className="w-full px-3 font-display text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan sm:px-8 sm:text-sm"
                 >
                   <Gamepad2 className="mr-2 h-4 w-4" /> GET STARTED
                 </Button>
@@ -1180,7 +1180,7 @@ export default function Index() {
                 <Button
                   size="lg"
                   variant="outline"
-                  className="w-full font-display text-sm tracking-wider border-secondary/40 text-secondary hover:bg-secondary/10"
+                  className="w-full px-3 font-display text-xs tracking-wider border-secondary/40 text-secondary hover:bg-secondary/10 sm:px-8 sm:text-sm"
                 >
                   VIEW PLANS
                 </Button>
