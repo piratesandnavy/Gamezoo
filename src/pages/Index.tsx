@@ -1151,7 +1151,7 @@ export default function Index() {
 
         <div className="container relative">
           {/* Hero identity — name + slogan only */}
-          <HeroIntro isAuthenticated={isAuthenticated} />
+          <HeroIntro />
 
           {/* Top Companion Stage — your pet as the lobby hero */}
           {!searchQuery && (
