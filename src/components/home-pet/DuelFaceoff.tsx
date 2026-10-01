@@ -122,9 +122,8 @@ export default function DuelFaceoff({
         }
       : null;
 
-  const taunt =
-    (trashTalk && trashTalk.trim()) ||
-    (challengerPet?.species ? "My human doesn't miss. Good luck! 🔥" : null);
+  const cleaned = (trashTalk ?? "").trim().replace(/^["'“”]+|["'“”]+$/g, "").trim();
+  const taunt = cleaned || "My human doesn't miss. Good luck! 🔥";
 
   return (
     <div className="rounded-2xl border border-border/40 bg-background/30 p-3 space-y-3">
@@ -182,7 +181,7 @@ export default function DuelFaceoff({
 
       <div className="flex flex-wrap items-center justify-center gap-2 rounded-xl bg-muted/20 px-3 py-2">
         <span className="flex items-center gap-1 font-display text-[10px] tracking-widest text-neon-yellow">
-          <Sparkles className="h-3 w-3" /> WINNER GETS +{DUEL_WIN_XP} XP
+          <Sparkles className="h-3 w-3" /> WINNER GETS {wagerGems && wagerGems > 0 ? `${wagerGems * 2} 💎 + ` : ""}{DUEL_WIN_XP} XP
         </span>
         {duelBonus > 0 && (
           <span className="font-display text-[10px] tracking-widest text-secondary">
