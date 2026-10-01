@@ -698,38 +698,12 @@ function HeroAIBuilderSlide() {
   );
 }
 
-function HeroIntro({ isAuthenticated }: { isAuthenticated: boolean }) {
+function HeroIntro() {
   return (
     <div className="text-center space-y-2 sm:space-y-5 -mx-6 px-4 sm:mx-0 sm:px-2">
       <BannerPill />
       <GlitchHero />
       <div className="hidden sm:block"><HeroSubtitle /></div>
-      {!isAuthenticated && (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3, duration: 0.5 }}
-          className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full max-w-md mx-auto"
-        >
-          <Link to="/login?mode=signup" className="w-full sm:w-auto">
-            <Button
-              size="lg"
-              className="w-full font-display text-sm tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan"
-            >
-              <Gamepad2 className="mr-2 h-4 w-4" /> GET STARTED
-            </Button>
-          </Link>
-          <Link to="/subscribe" className="w-full sm:w-auto">
-            <Button
-              size="lg"
-              variant="outline"
-              className="w-full font-display text-sm tracking-wider border-secondary/40 text-secondary hover:bg-secondary/10"
-            >
-              VIEW PLANS
-            </Button>
-          </Link>
-        </motion.div>
-      )}
     </div>
   );
 }
@@ -1177,13 +1151,41 @@ export default function Index() {
 
         <div className="container relative">
           {/* Hero identity — name + slogan only */}
-          <HeroIntro isAuthenticated={isAuthenticated} />
+          <HeroIntro />
 
           {/* Top Companion Stage — your pet as the lobby hero */}
           {!searchQuery && (
             <div className="relative z-10 mt-3 sm:mt-6">
               <CompanionStage onBountyChange={setCravedGameId} />
             </div>
+          )}
+
+          {/* Guest CTAs sit under the pet card */}
+          {!isAuthenticated && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3, duration: 0.5 }}
+              className="relative z-10 mt-5 flex flex-col sm:flex-row items-center justify-center gap-4 w-full max-w-md mx-auto"
+            >
+              <Link to="/login?mode=signup" className="w-full sm:w-auto">
+                <Button
+                  size="lg"
+                  className="w-full font-display text-sm tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan"
+                >
+                  <Gamepad2 className="mr-2 h-4 w-4" /> GET STARTED
+                </Button>
+              </Link>
+              <Link to="/subscribe" className="w-full sm:w-auto">
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="w-full font-display text-sm tracking-wider border-secondary/40 text-secondary hover:bg-secondary/10"
+                >
+                  VIEW PLANS
+                </Button>
+              </Link>
+            </motion.div>
           )}
 
           {/* Search bar */}
