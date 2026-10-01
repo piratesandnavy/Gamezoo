@@ -230,9 +230,8 @@ export default function ChallengePage() {
             isAuthenticated={isAuthenticated}
             trashTalk={challenge.challenger_message}
             wagerGems={challenge.wager_gems}
-          />
-
-          {/* CTA */}
+            action={<>
+{/* CTA */}
           {isOwn ? (
             <div className="space-y-2">
               <p className="text-sm text-muted-foreground">This is your challenge. Share the link!</p>
@@ -264,6 +263,8 @@ export default function ChallengePage() {
               )}
             </div>
           )}
+            </>}
+          />
         </div>
 
         {/* Public leaderboard */}

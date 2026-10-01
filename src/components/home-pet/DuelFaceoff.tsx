@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { motion } from "framer-motion";
 import { Swords, Sparkles } from "lucide-react";
 import PetShowcasePod from "./PetShowcasePod";
@@ -27,6 +28,8 @@ interface DuelFaceoffProps {
   trashTalk?: string | null;
   /** Gems each player wagered; shown once in the prize row */
   wagerGems?: number;
+  /** Primary action rendered directly under the pet corners */
+  action?: ReactNode;
 }
 
 const FULL_STATS = { nourishment: 90, happiness: 90, cleanliness: 90, rest: 90 };
@@ -108,13 +111,14 @@ export default function DuelFaceoff({
   isAuthenticated,
   trashTalk,
   wagerGems,
+  action,
 }: DuelFaceoffProps) {
   const { pet } = useHomePet();
   const yourLook = usePetLook();
   const duelBonus = pet ? Math.round(getStagePerk(pet.stage).duelBonus * 100) : 0;
 
   const yourPet: FaceoffPet | null =
-    isAuthenticated && pet && pet.stage !== "dormant" && !pet.seizedAt && !pet.donatedAt
+    isAuthenticated && pet && pet.stage !== "dormant" && !pet.donatedAt
       ? {
           name: pet.name || "Your pet",
           species: pet.species,
@@ -181,6 +185,9 @@ export default function DuelFaceoff({
           }
         />
       </div>
+
+      {action}
+
 
       <div className="flex flex-wrap items-center justify-center gap-2 rounded-xl bg-muted/20 px-3 py-2">
         <span className="flex items-center gap-1 font-display text-[10px] tracking-widest text-neon-yellow">
