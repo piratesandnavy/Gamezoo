@@ -200,12 +200,8 @@ export default function GamePage() {
     queryKey: ["community-game-creator", communityGame?.creator_id],
     enabled: !!communityGame?.creator_id,
     queryFn: async () => {
-      const { data } = await supabase
-        .from("profiles")
-        .select("username, avatar_url")
-        .eq("user_id", communityGame!.creator_id)
-        .single();
-      return data;
+      const { data } = await supabase.rpc("get_public_profiles", { _ids: [communityGame!.creator_id] });
+      return ((data as any[]) ?? [])[0] ?? null;
     },
   });
 
