@@ -502,225 +502,191 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: "easeOut" }}
-          className="text-center space-y-2 py-2">
-          
-            <motion.p
-            initial={{ scale: 0.8 }}
-            animate={{ scale: 1 }}
-            transition={{ type: "spring", stiffness: 300, damping: 15 }}
-            className={`font-display text-xl ${isWin ? "text-neon-green" : "text-destructive"}`}>
-            
-              {isWin ? "YOU WIN" : "GAME OVER"}
-            </motion.p>
+          className="mx-auto w-full max-w-sm space-y-3 py-2 text-center">
 
-            <PetGameReaction celebrate={isWin || (personalBest !== null && score > personalBest)} />
+            {/* Verdict + one-liner */}
+            <div className="space-y-0.5">
+              <motion.p
+                initial={{ scale: 0.85 }}
+                animate={{ scale: 1 }}
+                transition={{ type: "spring", stiffness: 300, damping: 15 }}
+                className={`font-display text-lg tracking-[0.2em] ${isWin ? "text-neon-green" : "text-destructive"}`}>
+                {isWin ? "YOU WIN" : "GAME OVER"}
+              </motion.p>
+              <p className="text-[11px] italic text-muted-foreground/70">"{personalityLine}"</p>
+            </div>
 
-            {petBonus && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.3 }}
-                className="mx-auto w-fit rounded-lg border border-neon-green/40 bg-neon-green/10 px-3 py-1.5"
-              >
-                <p className="font-display text-[10px] tracking-[0.15em] text-neon-green">
-                  🐾 {petBonus.petName.toUpperCase()} BONUS
-                </p>
-                <p className="text-[11px] text-foreground/80">
-                  {[
-                    petBonus.bonusGems > 0 ? `+${petBonus.bonusGems} 💎` : null,
-                    petBonus.bonusXp > 0 ? `+${petBonus.bonusXp} XP` : null,
-                  ].filter(Boolean).join("  ·  ")}
-                </p>
-              </motion.div>
-            )}
-
-            {rewards && (rewards.gems > 0 || rewards.xp > 0) && (
-              <motion.div
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
-                className="mx-auto flex w-fit items-center gap-3 rounded-lg border border-neon-yellow/30 bg-neon-yellow/5 px-3 py-1.5"
-              >
-                {rewards.gems > 0 && (
-                  <span className="flex items-center gap-1 font-display text-xs text-neon-yellow">
-                    <Diamond className="h-3.5 w-3.5" /> +{rewards.gems}
-                  </span>
-                )}
-                <span className="font-display text-xs text-primary">+{rewards.xp} XP</span>
-              </motion.div>
-            )}
-            {rewards?.capNotice && (
-              <p className="text-[10px] text-muted-foreground/70">{rewards.capNotice}</p>
-            )}
-
-
-            <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.2 }}
-            className="text-sm text-muted-foreground italic">
-            
-              "{personalityLine}"
-            </motion.p>
-
+            {/* Score hero */}
             <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.35 }}
-            className="space-y-0.5">
-            
-              <p className="text-muted-foreground">
-                Score: <span className="text-neon-yellow font-display text-lg">{score}</span>
-                {statLine && <span className="ml-2 text-xs">· {statLine}</span>}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.15 }}
+              className="rounded-xl border border-border/50 bg-muted/20 px-4 py-3">
+              <p className="font-display text-4xl leading-none text-neon-yellow">{score}</p>
+              <p className="mt-1 text-[10px] uppercase tracking-[0.2em] text-muted-foreground/60">
+                {statLine || "score"}
               </p>
               {scoreCtx &&
-            <p className={`text-xs font-display tracking-wide ${scoreCtx.cls}`}>
-                  {scoreCtx.text}
-                </p>
-            }
+                <p className={`mt-1 text-xs font-display tracking-wide ${scoreCtx.cls}`}>{scoreCtx.text}</p>
+              }
             </motion.div>
 
-            {streakLine &&
-          <motion.p
-            initial={{ opacity: 0, x: -10 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.5 }}
-            className={`text-xs ${streak >= 10 ? "text-destructive font-display animate-pulse" : "text-muted-foreground/60"}`}>
-            
-                {streakLine}
-                {streak >= 3 && <span className="ml-1 text-muted-foreground/40">({streak} in a row)</span>}
-              </motion.p>
-          }
-
-
-            {/* Pet seizure progress bar */}
-            {seizedPet && !showHomecoming && (
+            {/* Reward chips — one row, no paragraphs */}
+            {(rewards && (rewards.gems > 0 || rewards.xp > 0) || petBonus) &&
               <motion.div
-                initial={{ opacity: 0, y: 5 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.45 }}
-                className="rounded-lg border border-border/40 bg-muted/20 px-3 py-2 space-y-1"
-              >
-                {isWin && seizedPet.serviceRemaining > 0 ? (
-                  <p className="text-xs text-primary font-display tracking-wide">
-                    🎉 One step closer! ({seizedPet.serviceTotal - seizedPet.serviceRemaining}/{seizedPet.serviceTotal} wins)
-                  </p>
-                ) : !isWin ? (
-                  <p className="text-xs text-muted-foreground">
-                    💔 {seizedPet.name} is still waiting… ({seizedPet.serviceTotal - seizedPet.serviceRemaining}/{seizedPet.serviceTotal} wins needed)
-                  </p>
-                ) : null}
-                <Progress value={((seizedPet.serviceTotal - seizedPet.serviceRemaining) / seizedPet.serviceTotal) * 100} className="h-2" />
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.25 }}
+                className="flex flex-wrap items-center justify-center gap-1.5">
+                {rewards && rewards.xp > 0 &&
+                  <span className="rounded-full border border-primary/30 bg-primary/5 px-2.5 py-1 font-display text-[11px] text-primary">
+                    +{rewards.xp} XP
+                  </span>
+                }
+                {rewards && rewards.gems > 0 &&
+                  <span className="flex items-center gap-1 rounded-full border border-neon-yellow/30 bg-neon-yellow/5 px-2.5 py-1 font-display text-[11px] text-neon-yellow">
+                    <Diamond className="h-3 w-3" /> +{rewards.gems}
+                  </span>
+                }
+                {petBonus && (petBonus.bonusXp > 0 || petBonus.bonusGems > 0) &&
+                  <span className="rounded-full border border-neon-green/40 bg-neon-green/10 px-2.5 py-1 font-display text-[11px] text-neon-green">
+                    🐾 {petBonus.petName} {[
+                      petBonus.bonusXp > 0 ? `+${petBonus.bonusXp} XP` : null,
+                      petBonus.bonusGems > 0 ? `+${petBonus.bonusGems} 💎` : null,
+                    ].filter(Boolean).join(" · ")}
+                  </span>
+                }
               </motion.div>
-            )}
+            }
 
+            {/* Primary actions first */}
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              className="space-y-1.5">
+              <button
+                onClick={() => {if (isWin) resetDeathStreak(gameId);onRestart();}}
+                className="w-full rounded-lg bg-primary px-4 py-2.5 font-display text-sm tracking-wider text-primary-foreground hover:bg-primary/90">
+                {isWin ? "PLAY AGAIN" : "TRY AGAIN"}
+              </button>
 
-            {/* Consumable prompts (revive, etc.) */}
-            {!isWin && !reviveUsed && user && availableConsumables.length > 0 &&
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.55 }}
-            className="space-y-1.5">
-            
-                {availableConsumables.slice(0, 2).map((key) => {
-              const c = CONSUMABLES[key];
-              const canAfford = user.gems >= c.cost;
-              const isRevive = key === "revive";
-              return (
-                <button
-                  key={key}
-                  disabled={!canAfford || consumableBuying === key}
-                  onClick={async () => {
-                    setConsumableBuying(key);
-                    const result = await spendGemsOnConsumable(user.id, key, user.gems);
-                    setConsumableBuying(null);
-                    if (result.success) {
-                      await refreshProfile();
-                      if (isRevive && onRevive) {
-                        setReviveUsed(true);
-                        onRevive();
-                      }
-                    }
-                  }}
-                  className={`flex items-center justify-center gap-2 w-full rounded-lg border px-4 py-2 font-display text-xs tracking-wider transition-all ${
-                  canAfford ?
-                  "border-neon-yellow/30 bg-neon-yellow/5 text-neon-yellow hover:bg-neon-yellow/10" :
-                  "border-border bg-muted/20 text-muted-foreground cursor-not-allowed"}`
-                  }>
-                  
+              {gameData && !gameData.externalUrl && gameData.status !== "vaulted" && (isDuelReady(gameId) || score > 0) &&
+                <ChallengeButton
+                  gameId={gameId}
+                  gameTitle={gameData.title}
+                  score={score}
+                  compact
+                  className={`w-full ${isFullscreen ? "ring-2 ring-neon-yellow/50 shadow-[0_0_20px_hsl(var(--neon-yellow)/0.4)] animate-pulse" : ""}`}
+                />
+              }
+
+              {/* Revive / consumables */}
+              {!isWin && !reviveUsed && user && availableConsumables.length > 0 &&
+                availableConsumables.slice(0, 1).map((key) => {
+                  const c = CONSUMABLES[key];
+                  const canAfford = user.gems >= c.cost;
+                  const isRevive = key === "revive";
+                  return (
+                    <button
+                      key={key}
+                      disabled={!canAfford || consumableBuying === key}
+                      onClick={async () => {
+                        setConsumableBuying(key);
+                        const result = await spendGemsOnConsumable(user.id, key, user.gems);
+                        setConsumableBuying(null);
+                        if (result.success) {
+                          await refreshProfile();
+                          if (isRevive && onRevive) {
+                            setReviveUsed(true);
+                            onRevive();
+                          }
+                        }
+                      }}
+                      className={`flex w-full items-center justify-center gap-2 rounded-lg border px-4 py-2 font-display text-xs tracking-wider transition-all ${
+                        canAfford ?
+                        "border-neon-yellow/30 bg-neon-yellow/5 text-neon-yellow hover:bg-neon-yellow/10" :
+                        "border-border bg-muted/20 text-muted-foreground cursor-not-allowed"}`
+                      }>
                       <span>{c.icon}</span>
                       <span>{consumableBuying === key ? "..." : c.name.toUpperCase()}</span>
-                      <span className="flex items-center gap-0.5">
-                        <Diamond className="h-3 w-3" />
-                        {c.cost}
-                      </span>
+                      <span className="flex items-center gap-0.5"><Diamond className="h-3 w-3" />{c.cost}</span>
                     </button>);
-
-            })}
-              </motion.div>
-          }
-
-            {/* Unified score comparison panel — same Pixel-Snake quality for ALL games */}
-            <ScoreComparison gameId={gameId} score={score} />
-
-            <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.7 }}
-            className="space-y-2">
-            
-              <div className="space-y-1.5">
-
-                <button
-                onClick={() => {if (isWin) resetDeathStreak(gameId);onRestart();}}
-                className="w-full rounded-lg bg-primary px-4 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">
-                
-                  {isWin ? "PLAY AGAIN" : "TRY AGAIN"}
-                </button>
-
-            {gameData && !gameData.externalUrl && gameData.status !== "vaulted" && (isDuelReady(gameId) || score > 0) && (
-                  <ChallengeButton
-                    gameId={gameId}
-                    gameTitle={gameData.title}
-                    score={score}
-                    compact
-                    className={`w-full ${isFullscreen ? "ring-2 ring-neon-yellow/50 shadow-[0_0_20px_hsl(var(--neon-yellow)/0.4)] animate-pulse" : ""}`}
-                  />
-                )}
-
-                {/* Fullscreen-only action grid — leaderboard, rate, share, exit */}
-                {isFullscreen && (
-                  <div className="grid grid-cols-2 gap-1.5 pt-1">
-                    <button
-                      onClick={() => window.dispatchEvent(new CustomEvent("open-game-leaderboard"))}
-                      className="flex items-center justify-center gap-1.5 rounded-lg border border-neon-yellow/30 bg-neon-yellow/5 px-3 py-2 font-display text-[10px] tracking-widest text-neon-yellow hover:bg-neon-yellow/10 transition-colors"
-                    >
-                      <Trophy className="h-3.5 w-3.5" /> LEADERS
-                    </button>
-                    <button
-                      onClick={() => window.dispatchEvent(new CustomEvent("open-game-rating-popover"))}
-                      className="flex items-center justify-center gap-1.5 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 font-display text-[10px] tracking-widest text-primary hover:bg-primary/10 transition-colors"
-                    >
-                      <Star className="h-3.5 w-3.5" /> RATE
-                    </button>
-                    <button
-                      onClick={() => window.dispatchEvent(new CustomEvent("share-game-score", { detail: { score, gameId } }))}
-                      className="flex items-center justify-center gap-1.5 rounded-lg border border-secondary/30 bg-secondary/5 px-3 py-2 font-display text-[10px] tracking-widest text-secondary hover:bg-secondary/10 transition-colors"
-                    >
-                      <Share2 className="h-3.5 w-3.5" /> SHARE
-                    </button>
-                    <button
-                      onClick={() => window.dispatchEvent(new CustomEvent("navbar-fullscreen-toggle"))}
-                      className="flex items-center justify-center gap-1.5 rounded-lg border border-muted-foreground/30 bg-muted/20 px-3 py-2 font-display text-[10px] tracking-widest text-muted-foreground hover:bg-muted/40 transition-colors"
-                    >
-                      <XIcon className="h-3.5 w-3.5" /> EXIT
-                    </button>
-                  </div>
-                )}
-              </div>
+                })
+              }
               <p className="text-[10px] text-muted-foreground/50">or press SPACE</p>
             </motion.div>
+
+            {/* Pet reaction stays, but quiet and below the actions */}
+            <PetGameReaction celebrate={isWin || (personalBest !== null && score > personalBest)} />
+
+            {/* Pet rescue progress — only when it actually matters */}
+            {seizedPet && !showHomecoming &&
+              <div className="space-y-1 rounded-lg border border-border/40 bg-muted/20 px-3 py-2 text-left">
+                <p className="text-[11px] text-muted-foreground">
+                  {isWin && seizedPet.serviceRemaining > 0 ? "🎉 One step closer" : `💔 ${seizedPet.name} is still waiting`}
+                  {" "}({seizedPet.serviceTotal - seizedPet.serviceRemaining}/{seizedPet.serviceTotal} wins)
+                </p>
+                <Progress value={((seizedPet.serviceTotal - seizedPet.serviceRemaining) / seizedPet.serviceTotal) * 100} className="h-1.5" />
+              </div>
+            }
+
+            {/* Everything else, collapsed */}
+            <div>
+              <button
+                onClick={() => setShowDetails((v) => !v)}
+                className="mx-auto flex items-center gap-1 text-[10px] uppercase tracking-[0.2em] text-muted-foreground/50 hover:text-muted-foreground">
+                {showDetails ? "Hide details" : "Run details"}
+                <ChevronDown className={`h-3 w-3 transition-transform ${showDetails ? "rotate-180" : ""}`} />
+              </button>
+              <AnimatePresence initial={false}>
+                {showDetails &&
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="overflow-hidden">
+                    <div className="space-y-2 pt-2">
+                      <ScoreComparison gameId={gameId} score={score} />
+                      {streakLine &&
+                        <p className={`text-[11px] ${streak >= 10 ? "text-destructive font-display animate-pulse" : "text-muted-foreground/60"}`}>
+                          {streakLine}{streak >= 3 && <span className="ml-1 text-muted-foreground/40">({streak} in a row)</span>}
+                        </p>
+                      }
+                      {rewards?.capNotice &&
+                        <p className="text-[10px] text-muted-foreground/70">{rewards.capNotice}</p>
+                      }
+                    </div>
+                  </motion.div>
+                }
+              </AnimatePresence>
+            </div>
+
+            {/* Fullscreen-only action grid */}
+            {isFullscreen &&
+              <div className="grid grid-cols-2 gap-1.5 pt-1">
+                <button
+                  onClick={() => window.dispatchEvent(new CustomEvent("open-game-leaderboard"))}
+                  className="flex items-center justify-center gap-1.5 rounded-lg border border-neon-yellow/30 bg-neon-yellow/5 px-3 py-2 font-display text-[10px] tracking-widest text-neon-yellow hover:bg-neon-yellow/10 transition-colors">
+                  <Trophy className="h-3.5 w-3.5" /> LEADERS
+                </button>
+                <button
+                  onClick={() => window.dispatchEvent(new CustomEvent("open-game-rating-popover"))}
+                  className="flex items-center justify-center gap-1.5 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 font-display text-[10px] tracking-widest text-primary hover:bg-primary/10 transition-colors">
+                  <Star className="h-3.5 w-3.5" /> RATE
+                </button>
+                <button
+                  onClick={() => window.dispatchEvent(new CustomEvent("share-game-score", { detail: { score, gameId } }))}
+                  className="flex items-center justify-center gap-1.5 rounded-lg border border-secondary/30 bg-secondary/5 px-3 py-2 font-display text-[10px] tracking-widest text-secondary hover:bg-secondary/10 transition-colors">
+                  <Share2 className="h-3.5 w-3.5" /> SHARE
+                </button>
+                <button
+                  onClick={() => window.dispatchEvent(new CustomEvent("navbar-fullscreen-toggle"))}
+                  className="flex items-center justify-center gap-1.5 rounded-lg border border-muted-foreground/30 bg-muted/20 px-3 py-2 font-display text-[10px] tracking-widest text-muted-foreground hover:bg-muted/40 transition-colors">
+                  <XIcon className="h-3.5 w-3.5" /> EXIT
+                </button>
+              </div>
+            }
           </motion.div>
         }
       </AnimatePresence>
