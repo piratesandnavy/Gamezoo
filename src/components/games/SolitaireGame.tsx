@@ -18,7 +18,35 @@ const SUITS = ["♠", "♥", "♦", "♣"] as const;
 const RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
 type Card = {suit: string;rank: string;red: boolean;faceUp: boolean;};
 
-function createDeck(): Card[] {
+function seedFrom(str: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function mulberry32(a: number) {
+  return () => {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+/** Duel deals are seeded by the challenge id so both players get the identical shuffle. */
+function getDealSeed(): { seed: string | null } {
+  try {
+    const id = localStorage.getItem("gamezoo_active_challenge");
+    return { seed: id ? `duel:${id}` : null };
+  } catch { return { seed: null }; }
+}
+/** Score: 20 per foundation card, +500 win bonus, minus 1 per move, + speed bonus on wins. */
+function computeScore(foundationCards: number, moves: number, seconds: number, won: boolean) {
+  const base = foundationCards * 20 - moves;
+  const bonus = won ? 500 + Math.max(0, 600 - seconds) : 0;
+  return Math.max(0, base + bonus);
+}
+
+function createDeck(seed?: string | null): Card[] {
+  const rand = seed ? mulberry32(seedFrom(seed)) : Math.random;
   const deck: Card[] = [];
   SUITS.forEach((s) =>
   RANKS.forEach((r) =>
@@ -26,7 +54,7 @@ function createDeck(): Card[] {
   )
   );
   for (let i = deck.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(rand() * (i + 1));
     [deck[i], deck[j]] = [deck[j], deck[i]];
   }
   return deck;
@@ -53,6 +81,7 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
   const [elapsed, setElapsed] = useState(0);
   const [sortBuying, setSortBuying] = useState(false);
   const lastTapRef = useRef<{col: number;idx: number;time: number;} | null>(null);
+  const [dealSeed, setDealSeed] = useState<string | null>(null);
   const [teslaCursor, setTeslaCursor] = useState(0); // 0-6 = columns, 7 = waste/stock
 
   // Tesla: scroll to cycle columns, press to interact
@@ -88,7 +117,9 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
   }, [started]);
 
   const deal = useCallback(() => {
-    const deck = createDeck();
+    const { seed } = getDealSeed();
+    setDealSeed(seed);
+    const deck = createDeck(seed);
     const cols: Card[][] = Array.from({ length: 7 }, () => []);
     let di = 0;
     for (let c = 0; c < 7; c++)
@@ -316,9 +347,17 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
     if (won && !savedRef.current) {
       savedRef.current = true;
       playWin();
-      onGameOver(Math.max(100, 1000 - moves * 2), Math.round((Date.now() - startRef.current) / 1000));
+      const secs = Math.round((Date.now() - startRef.current) / 1000);
+      onGameOver(computeScore(52, moves, secs, true), secs);
     }
   }, [won, moves, onGameOver]);
+
+  const lockScore = () => {
+    if (savedRef.current || !started) return;
+    savedRef.current = true;
+    const secs = Math.round((Date.now() - startRef.current) / 1000);
+    onGameOver(computeScore(totalFoundationCards, moves, secs, false), secs);
+  };
 
   const formatTime = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
@@ -378,7 +417,7 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
         <p className="text-[11rem] leading-none animate-float">🃏</p>
         <p className="font-display text-4xl text-foreground tracking-wider">NEON SOLITAIRE</p>
         <p className="text-sm text-muted-foreground max-w-xs mx-auto">
-          Classic Klondike solitaire. Build four foundation piles from Ace to King. Earn points and gems!
+          Classic Klondike solitaire. Build four foundation piles from Ace to King. Stuck? Lock your score anytime — every card on a foundation counts. Duels use the same deal for both players.
         </p>
         <button
           onClick={deal}
@@ -519,11 +558,20 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
         <span className="text-border">•</span>
         <span className="font-display tracking-wider text-muted-foreground">{formatTime(elapsed)}</span>
         <span className="text-border">•</span>
+        {dealSeed ?
+        <span className="font-display tracking-wider text-neon-yellow">⚔ DUEL DEAL</span> :
         <button
           onClick={deal}
           className="font-display tracking-wider text-muted-foreground hover:text-primary transition-colors">
-          
           NEW GAME
+        </button>
+        }
+        <span className="text-border">•</span>
+        <button
+          onClick={lockScore}
+          disabled={won || totalFoundationCards === 0}
+          className="font-display tracking-wider text-neon-yellow hover:opacity-80 disabled:opacity-30 transition-opacity">
+          LOCK SCORE ({computeScore(totalFoundationCards, moves, elapsed, false)})
         </button>
       </div>
 

@@ -1035,7 +1035,7 @@ const _GAMES: Game[] = [
 
 export const DUEL_READY_IDS = new Set([
   "flap-dash", "snake", "pong", "breakout", "space-invaders", "pacman", "asteroids",
-  "ruin-dash", "stack-snap", "frogger", "galaga", "beat-block", "pick-lock",
+  "ruin-dash", "stack-snap", "frogger", "galaga", "beat-block", "pick-lock", "solitaire",
 ]);
 
 // Vaulted: hidden from discovery and duel pickers. slice-storm: low quality, no clear win/lose loop.
