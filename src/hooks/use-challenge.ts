@@ -195,12 +195,11 @@ export function useChallenge() {
       }
 
       if (resolved) {
-        const [p1, p2] = await Promise.all([
-          supabase.from("profiles").select("username").eq("user_id", resolved.challenger_id).single(),
-          resolved.opponent_id
-            ? supabase.from("profiles").select("username").eq("user_id", resolved.opponent_id).single()
-            : Promise.resolve({ data: null }),
-        ]);
+        const ids = [resolved.challenger_id, resolved.opponent_id].filter(Boolean) as string[];
+        const { data: names } = await supabase.rpc("get_public_profiles", { _ids: ids });
+        const nameOf = (id?: string | null) => (names as any[] | null)?.find((n) => n.user_id === id) ?? null;
+        const p1 = { data: nameOf(resolved.challenger_id) };
+        const p2 = { data: resolved.opponent_id ? nameOf(resolved.opponent_id) : null };
 
         setActiveChallengeId(null);
         queryClient.invalidateQueries({ queryKey: ["my-challenges"] });

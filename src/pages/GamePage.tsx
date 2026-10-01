@@ -200,12 +200,8 @@ export default function GamePage() {
     queryKey: ["community-game-creator", communityGame?.creator_id],
     enabled: !!communityGame?.creator_id,
     queryFn: async () => {
-      const { data } = await supabase
-        .from("profiles")
-        .select("username, avatar_url")
-        .eq("user_id", communityGame!.creator_id)
-        .single();
-      return data;
+      const { data } = await supabase.rpc("get_public_profiles", { _ids: [communityGame!.creator_id] });
+      return ((data as any[]) ?? [])[0] ?? null;
     },
   });
 
@@ -382,19 +378,8 @@ export default function GamePage() {
   const { data: stats } = useQuery({
     queryKey: ["game-stats", gameId],
     queryFn: async () => {
-      const { count } = await supabase
-        .from("game_sessions")
-        .select("*", { count: "exact", head: true })
-        .eq("game_id", gameId!);
-
-      const tenMinsAgo = new Date(Date.now() - 10 * 60 * 1000).toISOString();
-      const { count: activeCount } = await supabase
-        .from("game_sessions")
-        .select("*", { count: "exact", head: true })
-        .eq("game_id", gameId!)
-        .gte("played_at", tenMinsAgo);
-
-      return { totalPlayed: count ?? 0 };
+      const { data: count } = await supabase.rpc("get_game_play_count", { _game_id: gameId! });
+      return { totalPlayed: Number(count ?? 0) };
     },
   });
 
@@ -402,54 +387,25 @@ export default function GamePage() {
   const { data: leaderboard } = useQuery({
     queryKey: ["game-leaderboard", gameId],
     queryFn: async () => {
-      const { data } = await supabase
-        .from("game_sessions")
-        .select("score, user_id, played_at")
-        .eq("game_id", gameId!)
-        .order("score", { ascending: false })
-        .limit(10);
+      const { data } = await supabase.rpc("get_game_leaderboard", { _game_id: gameId!, _limit: 10 });
 
       if (!data || data.length === 0) return { top: [], currentUserEntry: null };
 
-      // Fetch usernames for top 10
-      const userIds = [...new Set(data.map((d) => d.user_id))];
-      const { data: profiles } = await supabase
-        .from("profiles")
-        .select("user_id, username, avatar_url")
-        .in("user_id", userIds);
-
-      const profileMap = new Map(profiles?.map((p) => [p.user_id, { username: p.username, avatar_url: p.avatar_url }]) ?? []);
-
-      const top = data.map((d) => ({
+      const top = (data as any[]).map((d) => ({
         score: d.score,
-        username: profileMap.get(d.user_id)?.username || "Anonymous",
-        avatar_url: profileMap.get(d.user_id)?.avatar_url || null,
+        username: d.username || "Anonymous",
+        avatar_url: d.avatar_url || null,
         played_at: d.played_at,
         user_id: d.user_id,
       }));
 
-      // Check if current user is in top 10
       const currentUserId = (await supabase.auth.getUser()).data.user?.id;
       let currentUserEntry: { rank: number; score: number; username: string; avatar_url: string | null; user_id: string } | null = null;
 
       if (currentUserId && !top.some((e) => e.user_id === currentUserId)) {
-        // Get user's best score for this game
-        const { data: userBest } = await supabase
-          .from("game_sessions")
-          .select("score")
-          .eq("game_id", gameId!)
-          .eq("user_id", currentUserId)
-          .order("score", { ascending: false })
-          .limit(1);
-
-        if (userBest && userBest.length > 0) {
-          // Count how many distinct users have a higher best score
-          const { count } = await supabase
-            .from("game_sessions")
-            .select("user_id", { count: "exact", head: true })
-            .eq("game_id", gameId!)
-            .gt("score", userBest[0].score);
-
+        const { data: mine } = await supabase.rpc("get_my_game_rank", { _game_id: gameId! });
+        const m = mine as { score: number; rank: number } | null;
+        if (m) {
           const { data: userProfile } = await supabase
             .from("profiles")
             .select("username, avatar_url")
@@ -457,8 +413,8 @@ export default function GamePage() {
             .single();
 
           currentUserEntry = {
-            rank: (count ?? 0) + 1,
-            score: userBest[0].score,
+            rank: m.rank,
+            score: m.score,
             username: userProfile?.username || "You",
             avatar_url: userProfile?.avatar_url || null,
             user_id: currentUserId,
@@ -610,12 +566,8 @@ export default function GamePage() {
     queryKey: ["nsfw-game", gameId],
     enabled: !!gameId,
     queryFn: async () => {
-      const { data } = await supabase
-        .from("nsfw_games")
-        .select("id")
-        .eq("game_id", gameId!)
-        .maybeSingle();
-      return !!data;
+      const { data } = await supabase.rpc("get_nsfw_game_ids");
+      return ((data as string[] | null) ?? []).includes(gameId!);
     },
   });
 

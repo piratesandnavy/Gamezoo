@@ -95,11 +95,11 @@ export default function ChallengePage() {
 
         // Fetch profile, pet, and attempts in parallel
         const [profileRes, petRes, attemptsRes] = await Promise.all([
-          supabase.from("profiles").select("username, avatar_url").eq("user_id", challengeData.challenger_id).single(),
+          supabase.rpc("get_public_profiles", { _ids: [challengeData.challenger_id] }),
           supabase.rpc("get_challenger_pet", { _challenge_id: challengeData.id }),
-          supabase.from("challenge_attempts").select("*").eq("challenge_id", challengeData.id).order("score", { ascending: false }).limit(20),
+          supabase.rpc("get_challenge_attempts", { _challenge_id: challengeData.id }),
         ]);
-        setChallengerProfile(profileRes.data);
+        setChallengerProfile(((profileRes.data as any[]) ?? [])[0] ?? null);
         setChallengerPet(petRes.data);
         setAttempts((attemptsRes.data as Attempt[]) || []);
 
