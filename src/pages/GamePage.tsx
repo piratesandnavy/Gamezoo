@@ -566,12 +566,8 @@ export default function GamePage() {
     queryKey: ["nsfw-game", gameId],
     enabled: !!gameId,
     queryFn: async () => {
-      const { data } = await supabase
-        .from("nsfw_games")
-        .select("id")
-        .eq("game_id", gameId!)
-        .maybeSingle();
-      return !!data;
+      const { data } = await supabase.rpc("get_nsfw_game_ids");
+      return ((data as string[] | null) ?? []).includes(gameId!);
     },
   });
 
