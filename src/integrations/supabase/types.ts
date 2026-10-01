@@ -1078,6 +1078,25 @@ export type Database = {
       duel_rank_tier: { Args: { _rating: number }; Returns: string }
       get_admin_metrics: { Args: { days?: number }; Returns: Json }
       get_admin_pending_counts: { Args: never; Returns: Json }
+      get_adoptable_residents: {
+        Args: { _limit?: number }
+        Returns: {
+          emoji: string
+          id: string
+          name: string
+          rarity: string
+          species: string
+        }[]
+      }
+      get_challenge_attempts: {
+        Args: { _challenge_id: string }
+        Returns: {
+          display_name: string
+          id: string
+          played_at: string
+          score: number
+        }[]
+      }
       get_challenger_pet: { Args: { _challenge_id: string }; Returns: Json }
       get_duel_ladder: {
         Args: { _limit?: number }
@@ -1093,12 +1112,44 @@ export type Database = {
           wins: number
         }[]
       }
+      get_game_leaderboard: {
+        Args: { _game_id: string; _limit?: number }
+        Returns: {
+          avatar_url: string
+          played_at: string
+          score: number
+          user_id: string
+          username: string
+        }[]
+      }
+      get_game_play_count: { Args: { _game_id: string }; Returns: number }
       get_game_stats: {
         Args: never
         Returns: {
           avg_rating: number
           game_id: string
           total_plays: number
+        }[]
+      }
+      get_my_game_rank: { Args: { _game_id: string }; Returns: Json }
+      get_my_points_rank: { Args: never; Returns: number }
+      get_nsfw_game_ids: { Args: never; Returns: string[] }
+      get_points_leaderboard: {
+        Args: { _limit?: number }
+        Returns: {
+          avatar_url: string
+          level: number
+          points: number
+          user_id: string
+          username: string
+        }[]
+      }
+      get_public_profiles: {
+        Args: { _ids: string[] }
+        Returns: {
+          avatar_url: string
+          user_id: string
+          username: string
         }[]
       }
       get_score_context: {
@@ -1116,6 +1167,7 @@ export type Database = {
       pet_stage_exhibit_rate: { Args: { _stage: string }; Returns: number }
       resolve_challenge: { Args: { challenge_id: string }; Returns: undefined }
       start_pet_exhibit: { Args: { _pet_id: string }; Returns: string }
+      update_rock_state: { Args: { _updates: Json }; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"

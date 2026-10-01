@@ -85,6 +85,13 @@
       "when": 1790741353625,
       "tag": "0011_duel_rank_ignore_seized",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1790818983785,
+      "tag": "0012_tighten_player_data_access",
+      "breakpoints": true
     }
   ]
 }
