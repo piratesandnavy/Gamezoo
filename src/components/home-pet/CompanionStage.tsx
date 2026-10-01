@@ -272,19 +272,31 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
         to={isAuthenticated ? '/profile' : '/game/flap-dash'}
         onClick={() => { if (!isAuthenticated) sessionStorage.setItem(FIRST_GAME_KEY, '1'); }}
 
-        className="relative mx-auto block w-full max-w-5xl overflow-hidden rounded-2xl border border-primary/30 bg-card/60 p-4 backdrop-blur-md transition-colors hover:border-primary/60"
+        className="relative mx-auto block w-full max-w-5xl overflow-hidden rounded-2xl border border-primary/30 bg-card shadow-[0_0_30px_hsl(var(--primary)/0.15)] backdrop-blur-md transition-colors hover:border-primary/60 md:bg-card/60"
       >
-        <div className="flex items-center gap-4">
-          <motion.div
-            className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-primary/40 bg-primary/10 text-3xl"
-            animate={{ scale: [1, 1.06, 1], boxShadow: ['0 0 12px hsl(var(--primary)/0.3)', '0 0 28px hsl(var(--primary)/0.5)', '0 0 12px hsl(var(--primary)/0.3)'] }}
-            transition={{ duration: 2.4, repeat: Infinity }}
-          >
-            🥚
-          </motion.div>
-          <div className="min-w-0 flex-1 space-y-1">
-            <p className="font-display text-sm tracking-wide text-foreground">Your pet is waiting to hatch</p>
-            <p className="text-xs text-muted-foreground">
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.06]"
+          style={{ backgroundImage: 'repeating-linear-gradient(0deg, hsl(var(--foreground)) 0px, hsl(var(--foreground)) 1px, transparent 1px, transparent 4px)' }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-[0.08] [background-image:radial-gradient(circle,hsl(var(--primary))_1px,transparent_1px)] [background-size:24px_24px]"
+        />
+        <div className="relative flex flex-col items-center gap-5 px-4 py-12 text-center md:py-16">
+          <div className="relative">
+            <div aria-hidden="true" className="absolute left-1/2 top-1/2 h-40 w-40 -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary/15 bg-primary/5 md:h-56 md:w-56" />
+            <motion.div
+              className="relative flex h-28 w-28 items-center justify-center rounded-full border border-primary/40 bg-primary/10 text-5xl md:h-36 md:w-36 md:text-6xl"
+              animate={{ scale: [1, 1.06, 1], boxShadow: ['0 0 16px hsl(var(--primary)/0.3)', '0 0 36px hsl(var(--primary)/0.5)', '0 0 16px hsl(var(--primary)/0.3)'] }}
+              transition={{ duration: 2.4, repeat: Infinity }}
+            >
+              🥚
+            </motion.div>
+            <div aria-hidden="true" className="absolute -bottom-2 left-1/2 h-6 w-28 -translate-x-1/2 rounded-[50%] bg-primary/10 blur-xl" />
+          </div>
+          <div className="space-y-2">
+            <p className="font-display text-xl uppercase tracking-wide text-foreground md:text-2xl">Your pet is waiting to hatch</p>
+            <p className="text-sm text-muted-foreground">
               {isAuthenticated ? 'Tap your animal card to awaken your first pet!' : 'Play 1 game to awaken your first pet card!'}
             </p>
           </div>
