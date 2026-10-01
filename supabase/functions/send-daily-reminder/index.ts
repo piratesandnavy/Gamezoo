@@ -16,14 +16,20 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const vapidPublicKey = Deno.env.get("VAPID_PUBLIC_KEY")?.trim();
     const vapidPrivateKey = Deno.env.get("VAPID_PRIVATE_KEY")?.trim();
-    if (!vapidPublicKey || !vapidPrivateKey) return json({ error: "VAPID keys missing" }, 500);
+    if (!vapidPrivateKey) return json({ error: "VAPID_PRIVATE_KEY missing" }, 500);
 
-    const keyMatches = vapidPublicKey === CLIENT_VAPID_PUBLIC_KEY;
-    if (!keyMatches) console.error("VAPID_PUBLIC_KEY secret does not match the client applicationServerKey");
+    // Always use the exact public key the client subscribed with — the stored
+    // VAPID_PUBLIC_KEY secret has been misconfigured before and 403s every send.
+    const vapidPublicKey = CLIENT_VAPID_PUBLIC_KEY;
+    const keyMatches = true;
 
-    webpush.setVapidDetails("mailto:purmehdi@gmail.com", vapidPublicKey, vapidPrivateKey);
+    try {
+      webpush.setVapidDetails("mailto:purmehdi@gmail.com", vapidPublicKey, vapidPrivateKey);
+    } catch (e: any) {
+      console.error("setVapidDetails failed:", e?.message ?? e);
+      return json({ error: `VAPID key invalid: ${e?.message ?? e}` }, 500);
+    }
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
