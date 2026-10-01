@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { motion } from "framer-motion";
 import { Swords, Sparkles } from "lucide-react";
 import PetShowcasePod from "./PetShowcasePod";
@@ -28,7 +29,7 @@ interface DuelFaceoffProps {
   /** Gems each player wagered; shown once in the prize row */
   wagerGems?: number;
   /** Primary action rendered directly under the pet corners */
-  action?: React.ReactNode;
+  action?: ReactNode;
 }
 
 const FULL_STATS = { nourishment: 90, happiness: 90, cleanliness: 90, rest: 90 };
