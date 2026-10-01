@@ -61,8 +61,9 @@ Deno.serve(async (req) => {
       } catch (e: any) {
         failed++;
         const status = e?.statusCode;
-        // 404/410 = expired; 403 = subscribed with a different VAPID key (unrecoverable)
-        if (status === 404 || status === 410 || (status === 403 && keyMatches)) staleIds.push(sub.id);
+        const body = String(e?.body ?? "");
+        // 404/410 = expired; 403 or 400 VapidPkHashMismatch = subscribed with a different VAPID key (unrecoverable)
+        if (status === 404 || status === 410 || (keyMatches && (status === 403 || body.includes("VapidPkHashMismatch")))) staleIds.push(sub.id);
         console.error(`Push failed for ${sub.id}: ${status ?? ""} ${e?.body ?? e?.message ?? e}`);
       }
     }
