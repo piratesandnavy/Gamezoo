@@ -22,6 +22,8 @@ import { usePetLook } from './pet-cosmetics';
 import { useAuth } from '@/lib/auth-context';
 import { readMutationState, wyrmPreviewForced, isPetWounded } from '@/lib/pet-mutation';
 import TriageDock from './TriageDock';
+import ShelterRescueDock from './ShelterRescueDock';
+import { toast } from '@/hooks/use-toast';
 import { cacheDragonProgress } from '@/lib/dragon-buffs';
 import { rankFor } from '@/lib/duel-rank';
 
@@ -142,7 +144,19 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
       <span className="text-muted-foreground">{duelWins}W–{duelLosses}L · +{Math.min(25, duelWins)}% PRIZE</span>
     </div>
   ) : null;
-  const triageBanner = <>{powerChip}{wounded && <TriageDock petName={pet?.name || pet?.species || 'your pet'} />}</>;
+  const sheltered = !!(pet?.seizedAt || pet?.donatedAt);
+  const triageBanner = sheltered && pet ? (
+    <ShelterRescueDock petId={pet.id} petName={pet.name || pet.species || 'your pet'}
+      shelteredAt={(pet.seizedAt || pet.donatedAt) as string} serviceTotal={pet.serviceTotal ?? 1}
+      fine={pet.seizureFine ?? 50} onRescued={() => reloadPet?.()} />
+  ) : <>{powerChip}{wounded && <TriageDock petName={pet?.name || pet?.species || 'your pet'} />}</>;
+  const openDuel = () => {
+    if (sheltered) {
+      toast({ title: `Rescue ${pet?.name || 'your pet'} first`, description: 'Sheltered pets can’t enter the Duel Ladder.' });
+      return;
+    }
+    setDuelOpen(true);
+  };
   const [token, setToken] = useState<{ id: number; label: string } | null>(null);
   const [duelOpen, setDuelOpen] = useState(false);
   const [tossOpen, setTossOpen] = useState(false);

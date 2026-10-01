@@ -1,0 +1,91 @@
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Gamepad2, Gem, ShieldAlert } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/lib/auth-context';
+import { toast } from '@/hooks/use-toast';
+
+interface Props {
+  petId: string;
+  petName: string;
+  shelteredAt: string;
+  serviceTotal: number;
+  fine: number;
+  onRescued: () => void | Promise<void>;
+}
+
+/**
+ * Homepage rescue dock for a pet that's in the GameZoo Shelter.
+ * Two clear paths home: win arcade games (free, auto-tracked) or pay the fine.
+ */
+export default function ShelterRescueDock({ petId, petName, shelteredAt, serviceTotal, fine, onRescued }: Props) {
+  const navigate = useNavigate();
+  const { user, refreshProfile } = useAuth();
+  const [wins, setWins] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const total = Math.max(1, serviceTotal);
+
+  useEffect(() => {
+    if (!user) return;
+    void supabase.from('game_sessions').select('id', { count: 'exact', head: true })
+      .eq('user_id', user.id).eq('is_win', true).gte('played_at', shelteredAt)
+      .then(({ count }) => setWins(Math.min(total, count ?? 0)));
+  }, [user, shelteredAt, total]);
+
+  const payFine = async () => {
+    if (!user || busy) return;
+    if ((user.gems ?? 0) < fine) {
+      toast({ title: `Need ${fine - (user.gems ?? 0)} more gems`, description: `Or win ${total - wins} more game${total - wins === 1 ? '' : 's'} to bring ${petName} home free.` });
+      return;
+    }
+    setBusy(true);
+    const { data: prof } = await supabase.from('profiles').select('gems').eq('user_id', user.id).single();
+    const gems = prof?.gems ?? 0;
+    if (gems < fine) { setBusy(false); return; }
+    await supabase.from('profiles').update({ gems: gems - fine }).eq('user_id', user.id);
+    const now = new Date().toISOString();
+    await supabase.from('home_pets').update({
+      seized_at: null, seized_reason: null, donated_at: null, neglect_strikes: 0, community_service_remaining: 0,
+      nourishment_value: 60, happiness_value: 60, cleanliness_value: 60, rest_value: 60,
+      nourishment_updated_at: now, happiness_updated_at: now, cleanliness_updated_at: now, rest_updated_at: now,
+    }).eq('id', petId);
+    await supabase.from('zoo_residents').update({ rescued_at: now }).eq('original_owner_id', user.id).is('rescued_at', null).eq('name', petName);
+    toast({ title: `${petName} is home! 🏡`, description: 'Keep them fed and happy so they stay.' });
+    await refreshProfile?.();
+    await onRescued();
+    setBusy(false);
+  };
+
+  const pct = Math.round((wins / total) * 100);
+
+  return (
+    <div className="relative z-30 mx-auto mt-3 w-full max-w-md rounded-xl border border-destructive/40 bg-card/90 p-3 shadow-[0_0_18px_hsl(var(--destructive)/0.2)]">
+      <div className="flex items-center gap-2">
+        <ShieldAlert className="h-4 w-4 shrink-0 text-destructive" aria-hidden="true" />
+        <p className="font-display text-[11px] tracking-widest text-destructive">RESCUE {petName.toUpperCase()}</p>
+      </div>
+      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+        {petName} is at the GameZoo Shelter after being neglected. Duels, exhibits and perks are paused until they're home.
+      </p>
+      <div className="mt-2">
+        <div className="flex justify-between font-display text-[10px] tracking-widest text-muted-foreground">
+          <span>WINS TO RESCUE</span><span className="text-primary">{wins}/{total}</span>
+        </div>
+        <div className="mt-1 h-2 overflow-hidden rounded-full bg-muted">
+          <div className="h-full bg-primary transition-all" style={{ width: `${pct}%` }} />
+        </div>
+      </div>
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <Button onClick={() => document.getElementById('games')?.scrollIntoView({ behavior: 'smooth' }) ?? navigate('/')}
+          className="h-11 font-display text-[10px] tracking-widest">
+          <Gamepad2 className="mr-1.5 h-4 w-4" /> WIN A GAME
+        </Button>
+        <Button variant="outline" disabled={busy} onClick={payFine}
+          className="h-11 border-destructive/40 font-display text-[10px] tracking-widest">
+          <Gem className="mr-1.5 h-4 w-4" /> PAY {fine}
+        </Button>
+      </div>
+    </div>
+  );
+}

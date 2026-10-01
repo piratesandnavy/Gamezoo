@@ -9,10 +9,11 @@ export type DominantMood = 'dark' | 'sharp' | 'fast' | 'soft' | 'fierce' | 'chao
 export type NeglectTier = 'none' | 'warning' | 'investigation' | 'seizure';
 
 // Depletion rates in % per hour
+// Gentle decay: a full stat lasts ~1–2 days, so an evening off never ambushes the player.
 const DEPLETION_RATES = {
-  nourishment: 100 / 8,
-  cleanliness: 100 / 24,
-  happiness: 100 / 4,
+  nourishment: 100 / 24,
+  cleanliness: 100 / 36,
+  happiness: 100 / 20,
   rest: 0,
 };
 
@@ -111,7 +112,8 @@ function calculateRestStat(storedValue: number, updatedAt: string, factor = 1): 
 function getNeglectTier(stats: { nourishment: number; happiness: number; cleanliness: number; rest: number }, strikes: number): NeglectTier {
   const vals = [stats.nourishment, stats.happiness, stats.cleanliness, stats.rest];
   const minStat = Math.min(...vals);
-  if (minStat < 5 || strikes >= 3) return 'seizure';
+  // Seizure only after 3 separate strike days — never from one long absence.
+  if (strikes >= 3) return 'seizure';
   if (minStat < 10) return 'investigation';
   if (minStat < 15) return 'warning';
   return 'none';
@@ -329,12 +331,19 @@ export function useHomePet() {
             if (updatedPet) setPet(mapPetData(updatedPet));
           }
         } else if (tier === 'investigation') {
-          // Increment strikes
-          const newStrikes = strikes + 1;
-          await supabase.from('home_pets').update({
-            neglect_strikes: newStrikes,
-          }).eq('id', data.id);
-          data.neglect_strikes = newStrikes;
+          // At most one strike per calendar day
+          const today = new Date().toISOString().slice(0, 10);
+          const traits = (data.mutation_traits as Record<string, any> | null) ?? {};
+          if (traits.lastStrikeDay !== today) {
+            const newStrikes = strikes + 1;
+            const nextTraits = { ...traits, lastStrikeDay: today };
+            await supabase.from('home_pets').update({
+              neglect_strikes: newStrikes,
+              mutation_traits: nextTraits,
+            }).eq('id', data.id);
+            data.neglect_strikes = newStrikes;
+            (data as any).mutation_traits = nextTraits;
+          }
           setPet(mapPetData(data, { nourishment, happiness, cleanliness, rest }));
         } else {
           setPet(mapPetData(data, { nourishment, happiness, cleanliness, rest }));
@@ -953,8 +962,9 @@ export function useHomePet() {
     let activeRemaining: number | undefined;
     let changed = false;
     for (const r of (rows ?? []) as any[]) {
-      // Service only counts once the fine is paid (remaining > 0)
-      if ((r.community_service_remaining ?? 0) <= 0) continue;
+      // Seized pets earn their way home automatically from wins; donated pets
+      // only once service has been started.
+      if (!r.seized_at && (r.community_service_remaining ?? 0) <= 0) continue;
       const referenceDate = r.seized_at || r.donated_at;
       const { count } = await supabase
         .from('game_sessions')
