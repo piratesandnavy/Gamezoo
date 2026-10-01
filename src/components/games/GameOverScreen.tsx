@@ -395,6 +395,10 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
   // Available consumables for this game
   const availableConsumables = !isWin ? GAME_CONSUMABLES[gameId] || ["revive"] : [];
 
+  // Collapsed secondary details ("no one reads these")
+  const [showDetails, setShowDetails] = useState(false);
+
+
   // Freeze frame pause
   useEffect(() => {
     const timer = setTimeout(() => setPhase("reveal"), 500);
