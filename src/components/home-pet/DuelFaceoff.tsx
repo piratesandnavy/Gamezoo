@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { toast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
 import { Swords, Sparkles } from "lucide-react";
 import PetShowcasePod from "./PetShowcasePod";
@@ -113,9 +115,29 @@ export default function DuelFaceoff({
   wagerGems,
   action,
 }: DuelFaceoffProps) {
-  const { pet } = useHomePet();
+  const { pet, allPets, setActivePetId } = useHomePet();
   const yourLook = usePetLook();
   const duelBonus = pet ? Math.round(getStagePerk(pet.stage).duelBonus * 100) : 0;
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [switching, setSwitching] = useState<string | null>(null);
+  const lastTap = useRef(0);
+  const eligible = (allPets ?? []).filter((p) => !p.seizedAt && !p.donatedAt);
+  const canPick = isAuthenticated && eligible.length > 1;
+
+  const handleTap = () => {
+    if (!canPick) return;
+    const now = Date.now();
+    if (now - lastTap.current < 350) { setPickerOpen(true); lastTap.current = 0; }
+    else lastTap.current = now;
+  };
+
+  const choose = async (id: string) => {
+    setSwitching(id);
+    const res = await setActivePetId(id);
+    setSwitching(null);
+    if (res.ok) { setPickerOpen(false); toast({ title: "Champion selected", description: "This pet will fight for you." }); }
+    else toast({ title: "Couldn't switch pet", description: res.error, variant: "destructive" });
+  };
 
   const yourPet: FaceoffPet | null =
     isAuthenticated && pet && pet.stage !== "dormant" && !pet.donatedAt
@@ -173,18 +195,60 @@ export default function DuelFaceoff({
           <span className="font-display text-[10px] tracking-widest text-muted-foreground">VS</span>
         </div>
 
-        <Corner
-          label="YOU"
-          sub={isAuthenticated ? "Your corner" : "Guest"}
-          pet={yourPet}
-          score={yourBest ?? null}
-          scoreLabel="YOUR BEST"
-          accent="cyan"
-          dormantHint={
-            isAuthenticated ? "Awaken a pet to fight alongside you" : "Win to awaken your mystery pet"
-          }
-        />
+        <div
+          className={`flex-1 flex select-none ${canPick ? "cursor-pointer" : ""}`}
+          onClick={handleTap}
+          onDoubleClick={() => canPick && setPickerOpen(true)}
+          title={canPick ? "Double tap to pick your pet" : undefined}
+        >
+          <Corner
+            label="YOU"
+            sub={canPick ? "Double tap to switch" : isAuthenticated ? "Your corner" : "Guest"}
+            pet={yourPet}
+            score={yourBest ?? null}
+            scoreLabel="YOUR BEST"
+            accent="cyan"
+            dormantHint={
+              isAuthenticated ? "Awaken a pet to fight alongside you" : "Win to awaken your mystery pet"
+            }
+          />
+        </div>
       </div>
+
+      <Dialog open={pickerOpen} onOpenChange={setPickerOpen}>
+        <DialogContent className="w-[calc(100%-2rem)] max-w-sm rounded-2xl border-primary/40 bg-card p-4">
+          <DialogHeader>
+            <DialogTitle className="font-display text-sm tracking-widest text-center text-foreground">
+              CHOOSE YOUR CHAMPION
+            </DialogTitle>
+          </DialogHeader>
+          <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory pb-2 scrollbar-hide">
+            {eligible.map((p) => {
+              const active = p.isActive;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  disabled={!!switching}
+                  onClick={() => choose(p.id)}
+                  className={`snap-center shrink-0 w-32 rounded-xl border p-2 flex flex-col items-center gap-1 transition-all ${
+                    active ? "border-primary bg-primary/10 shadow-[0_0_14px_hsl(var(--primary)/0.4)]" : "border-border/40 bg-muted/30 hover:border-primary/50"
+                  }`}
+                >
+                  <PetShowcasePod species={p.species} rarity={p.rarity || "common"} mood={null} size={56} stats={FULL_STATS} />
+                  <span className="font-display text-[10px] tracking-widest text-foreground truncate max-w-full">
+                    {String(p.name || p.species).toUpperCase()}
+                  </span>
+                  <span className="font-display text-[9px] tracking-widest text-secondary">
+                    {switching === p.id ? "SWITCHING…" : active ? "IN YOUR CORNER" : `BOND ${p.bondLevel ?? 0}`}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-center text-[10px] text-muted-foreground">Sheltered pets can't duel until rescued.</p>
+        </DialogContent>
+      </Dialog>
 
       {action}
 
