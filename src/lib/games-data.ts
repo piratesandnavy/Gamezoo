@@ -1035,10 +1035,11 @@ const _GAMES: Game[] = [
 
 export const DUEL_READY_IDS = new Set([
   "flap-dash", "snake", "pong", "breakout", "space-invaders", "pacman", "asteroids",
-  "ruin-dash", "stack-snap", "slice-storm", "frogger", "galaga", "beat-block", "pick-lock",
+  "ruin-dash", "stack-snap", "frogger", "galaga", "beat-block", "pick-lock",
 ]);
 
-export const VAULTED_IDS = new Set<string>([]);
+// Vaulted: hidden from discovery and duel pickers. slice-storm: low quality, no clear win/lose loop.
+export const VAULTED_IDS = new Set<string>(["slice-storm"]);
 
 export const ORIGINAL_IDS = new Set([
   "sudoflow", "peg-pop", "pacman", "snake", "chess", "solitaire", "backgammon",
