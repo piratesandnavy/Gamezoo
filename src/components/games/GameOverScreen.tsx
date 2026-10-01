@@ -675,7 +675,7 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
                   {isWin ? "PLAY AGAIN" : "TRY AGAIN"}
                 </button>
 
-            {gameData && isDuelReady(gameId) && (
+            {gameData && !gameData.externalUrl && gameData.status !== "vaulted" && (isDuelReady(gameId) || score > 0) && (
                   <ChallengeButton
                     gameId={gameId}
                     gameTitle={gameData.title}
