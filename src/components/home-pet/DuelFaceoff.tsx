@@ -114,7 +114,7 @@ export default function DuelFaceoff({
   const duelBonus = pet ? Math.round(getStagePerk(pet.stage).duelBonus * 100) : 0;
 
   const yourPet: FaceoffPet | null =
-    isAuthenticated && pet && pet.stage !== "dormant" && !pet.seizedAt && !pet.donatedAt
+    isAuthenticated && pet && pet.stage !== "dormant" && !pet.donatedAt
       ? {
           name: pet.name || "Your pet",
           species: pet.species,
