@@ -37,20 +37,13 @@ export default function StatsBar({ compact = false, hideCenterAvatar = false }: 
   const [purchasing, setPurchasing] = useState<string | null>(null);
 
   const fetchLeaderboard = async () => {
-    const { data } = await supabase
-      .from("profiles")
-      .select("username, points, level, avatar_url, user_id")
-      .order("points", { ascending: false })
-      .limit(10);
-    if (data) setLeaderboard(data);
+    const { data } = await supabase.rpc("get_points_leaderboard", { _limit: 10 });
+    if (data) setLeaderboard(data as any);
 
     // Get current user's rank
     if (user) {
-      const { count } = await supabase
-        .from("profiles")
-        .select("*", { count: "exact", head: true })
-        .gt("points", user.points);
-      setMyRank((count ?? 0) + 1);
+      const { data: rank } = await supabase.rpc("get_my_points_rank");
+      setMyRank((rank as number) ?? null);
     }
   };
 
