@@ -62,7 +62,9 @@ function write(b: PetBounty) {
 /** Returns today's bounty, generating it once per day per mood. */
 export function getPetBounty(mood: string | null, petName: string): PetBounty | null {
   const existing = read();
-  if (existing && existing.mood === (mood ?? null)) return existing;
+  // Re-roll if the stored craving points at a game that no longer exists or was vaulted.
+  const stillPlayable = existing && GAMES.some((g) => g.id === existing.gameId && g.status !== 'vaulted');
+  if (existing && existing.mood === (mood ?? null) && stillPlayable) return existing;
 
   const cats = MOOD_CATEGORIES[mood ?? 'chaotic'] ?? MOOD_CATEGORIES.chaotic;
   const pool: Game[] = GAMES.filter((g) => g.tier === 'free' && !g.externalUrl && g.status !== 'vaulted' && cats.includes(getCategory(g)));

@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 const VAPID_PUBLIC_KEY =
-  "BFvnUYCEVuUEktwQNF4S7EVeY3RcRcZciviPbCT0oS03rWts8Yf469i6WBe-_N8zmjbFVjgnVj6ACPjNEa-NKjg";
+  "BIAf_jiAsxdOeenq2kb5GF4JUXJoCX7-fRpA5SOw-1GdCWQOqd1aJ0eQyVNFV361zauPkhEEaVG13JozIx_1mUo";
 
 function urlBase64ToUint8Array(base64String: string) {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
