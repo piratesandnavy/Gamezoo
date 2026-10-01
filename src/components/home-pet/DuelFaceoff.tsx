@@ -27,6 +27,8 @@ interface DuelFaceoffProps {
   trashTalk?: string | null;
   /** Gems each player wagered; shown once in the prize row */
   wagerGems?: number;
+  /** Primary action rendered directly under the pet corners */
+  action?: React.ReactNode;
 }
 
 const FULL_STATS = { nourishment: 90, happiness: 90, cleanliness: 90, rest: 90 };
@@ -108,6 +110,7 @@ export default function DuelFaceoff({
   isAuthenticated,
   trashTalk,
   wagerGems,
+  action,
 }: DuelFaceoffProps) {
   const { pet } = useHomePet();
   const yourLook = usePetLook();
@@ -181,6 +184,9 @@ export default function DuelFaceoff({
           }
         />
       </div>
+
+      {action}
+
 
       <div className="flex flex-wrap items-center justify-center gap-2 rounded-xl bg-muted/20 px-3 py-2">
         <span className="flex items-center gap-1 font-display text-[10px] tracking-widest text-neon-yellow">
