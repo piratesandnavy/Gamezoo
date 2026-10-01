@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X, Diamond } from "lucide-react";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { useAuth } from "@/lib/auth-context";
+import { supabase } from "@/integrations/supabase/client";
 import { spendGemsOnConsumable } from "@/lib/gem-store";
 import { useTeslaInput } from "@/hooks/use-tesla-input";
 import {
@@ -31,12 +32,27 @@ function mulberry32(a: number) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-/** Duel deals are seeded by the challenge id so both players get the identical shuffle. */
-function getDealSeed(): { seed: string | null } {
+/**
+ * Duel deals are seeded by the challenge id so both players get the identical shuffle.
+ * Only applies to a live Solitaire challenge whose creator hasn't already locked a score
+ * from an earlier (unseeded) game — otherwise a normal random deal is used.
+ */
+async function getDealSeed(): Promise<string | null> {
   try {
     const id = localStorage.getItem("gamezoo_active_challenge");
-    return { seed: id ? `duel:${id}` : null };
-  } catch { return { seed: null }; }
+    if (!id) return null;
+    const { data } = await supabase
+      .from("challenges")
+      .select("game_id, status, expires_at, challenger_score, challenger_message")
+      .eq("id", id)
+      .maybeSingle();
+    if (!data || data.game_id !== "solitaire") return null;
+    if (data.status !== "open" && data.status !== "accepted") return null;
+    if (new Date(data.expires_at).getTime() < Date.now()) return null;
+    // "Beat my score" challenges were created from an unseeded run: can't share that deal.
+    if (data.challenger_score != null) return null;
+    return `duel:${id}`;
+  } catch { return null; }
 }
 /** Score: 20 per foundation card, +500 win bonus, minus 1 per move, + speed bonus on wins. */
 function computeScore(foundationCards: number, moves: number, seconds: number, won: boolean) {
@@ -116,8 +132,8 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
     return () => clearInterval(interval);
   }, [started]);
 
-  const deal = useCallback(() => {
-    const { seed } = getDealSeed();
+  const deal = useCallback(async () => {
+    const seed = await getDealSeed();
     setDealSeed(seed);
     const deck = createDeck(seed);
     const cols: Card[][] = Array.from({ length: 7 }, () => []);
