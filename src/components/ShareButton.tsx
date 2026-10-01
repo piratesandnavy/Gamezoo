@@ -1,10 +1,10 @@
 import { Share2 } from "lucide-react";
 import ChallengeButton from "@/components/ChallengeButton";
-import { getGameById } from "@/lib/games-data";
+import { GAMES } from "@/lib/games-data";
 import { toast } from "@/hooks/use-toast";
 
 export default function ShareButton({ gameTitle, gameId, autoOpenChallenge = false }: { gameTitle: string; gameId: string; autoOpenChallenge?: boolean }) {
-  const game = getGameById(gameId);
+  const game = GAMES.find((g) => g.id === gameId);
   if (game && !game.externalUrl && game.status !== "vaulted") {
     return <ChallengeButton gameId={gameId} gameTitle={gameTitle} autoOpen={autoOpenChallenge} />;
   }
