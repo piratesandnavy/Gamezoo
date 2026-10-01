@@ -87,8 +87,7 @@ export default function FlapDash({ onGameOver }: GameComponentProps) {
       if (gameOver) { raf = requestAnimationFrame(loop); return; }
       drawBackground(ctx);
       const y = H / 2 - 40 + Math.sin(t * 0.06) * 8;
-      if (petFramesRef.current) drawPet(ctx, petFramesRef.current, t, 70, y, 36, { speed: 6 });
-      else drawBird(ctx, 70, y, 0, t);
+      drawBird(ctx, 70, y, 0, t);
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
@@ -101,6 +100,7 @@ export default function FlapDash({ onGameOver }: GameComponentProps) {
     const st = s.current;
     const buffs = getDragonBuffs();
     let shield = buffs.hornShield, invuln = 0;
+    let level = 0, levelUpAt = -999;
 
     const flap = () => { if (!st.over) st.vy = FLAP; };
     const onKey = (e: KeyboardEvent) => { if (e.code === "Space" || e.code === "ArrowUp") { e.preventDefault(); flap(); } };
@@ -137,7 +137,11 @@ export default function FlapDash({ onGameOver }: GameComponentProps) {
         if (st.birdX + br > p.x && st.birdX - br < p.x + 40) {
           if (st.birdY - br < p.gapY || st.birdY + br > p.gapY + p.gapH) end();
         }
-        if (!p.passed && p.x + 40 < st.birdX) { p.passed = true; st.score++; playScore(); setScore(st.score); emitLiveScore(st.score); }
+        if (!p.passed && p.x + 40 < st.birdX) {
+          p.passed = true; st.score++; playScore(false); setScore(st.score); emitLiveScore(st.score);
+          const nl = levelOf(st.score);
+          if (nl > level) { level = nl; levelUpAt = st.timer; navigator.vibrate?.([30, 40, 30]); }
+        }
       });
 
       if (grace) {
@@ -146,17 +150,37 @@ export default function FlapDash({ onGameOver }: GameComponentProps) {
         if (st.birdY < 14) { st.birdY = 14; st.vy = 0; }
       } else if (st.birdY > H - 20 || st.birdY < 10) end();
 
-      drawBackground(ctx);
+      const th = themeOf(level);
+      drawBackground(ctx, th);
       st.pipes.forEach(p => {
-        ctx.fillStyle = "#43a047"; ctx.fillRect(p.x, 0, 40, p.gapY);
-        ctx.fillStyle = "#2e7d32"; ctx.fillRect(p.x - 3, p.gapY - 15, 46, 15);
-        ctx.fillStyle = "#43a047"; ctx.fillRect(p.x, p.gapY + p.gapH, 40, H - p.gapY - p.gapH);
-        ctx.fillStyle = "#2e7d32"; ctx.fillRect(p.x - 3, p.gapY + p.gapH, 46, 15);
+        ctx.fillStyle = th.pipe; ctx.fillRect(p.x, 0, 40, p.gapY);
+        ctx.fillStyle = th.lip; ctx.fillRect(p.x - 3, p.gapY - 15, 46, 15);
+        ctx.fillStyle = th.pipe; ctx.fillRect(p.x, p.gapY + p.gapH, 40, H - p.gapY - p.gapH);
+        ctx.fillStyle = th.lip; ctx.fillRect(p.x - 3, p.gapY + p.gapH, 46, 15);
       });
 
-      if (petFramesRef.current) {
-        drawPet(ctx, petFramesRef.current, st.timer, st.birdX, st.birdY, 36, { rotate: st.birdAngle, speed: st.vy < 0 ? 3 : 10 });
-      } else drawBird(ctx, st.birdX, st.birdY, st.birdAngle, st.timer);
+      const blink = st.timer < invuln && Math.floor(st.timer / 5) % 2 === 0;
+      if (!blink) {
+        if (th.pet && petFramesRef.current) {
+          if (level >= 3) {
+            ctx.save(); ctx.globalAlpha = 0.35; ctx.fillStyle = "#05d9e8";
+            ctx.beginPath(); ctx.arc(st.birdX, st.birdY, 22 + Math.sin(st.timer * 0.2) * 3, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+          }
+          drawPet(ctx, petFramesRef.current, st.timer, st.birdX, st.birdY, 36, { rotate: st.birdAngle, speed: st.vy < 0 ? 3 : 10 });
+        } else drawBird(ctx, st.birdX, st.birdY, st.birdAngle, st.timer);
+      }
+
+      const since = st.timer - levelUpAt;
+      if (since >= 0 && since < 120) {
+        ctx.save(); ctx.globalAlpha = Math.min(1, (120 - since) / 30);
+        ctx.fillStyle = "rgba(0,0,0,0.45)"; ctx.fillRect(0, H / 2 - 70, W, 56);
+        ctx.fillStyle = "#fff"; ctx.textAlign = "center";
+        ctx.font = "bold 20px monospace"; ctx.fillText(`LEVEL ${level + 1}`, W / 2, H / 2 - 46);
+        ctx.font = "bold 11px monospace"; ctx.fillText(th.name, W / 2, H / 2 - 26);
+        ctx.restore();
+      }
+      ctx.fillStyle = "rgba(255,255,255,0.9)"; ctx.font = "bold 10px monospace";
+      ctx.fillText(`LV ${level + 1}`, 8, 20);
 
       ctx.fillStyle = "#fff"; ctx.font = "bold 28px monospace";
       ctx.strokeStyle = "rgba(0,0,0,0.3)"; ctx.lineWidth = 3;
