@@ -22,6 +22,8 @@ import { usePetLook } from './pet-cosmetics';
 import { useAuth } from '@/lib/auth-context';
 import { readMutationState, wyrmPreviewForced, isPetWounded } from '@/lib/pet-mutation';
 import TriageDock from './TriageDock';
+import ShelterRescueDock from './ShelterRescueDock';
+import { toast } from '@/hooks/use-toast';
 import { cacheDragonProgress } from '@/lib/dragon-buffs';
 import { rankFor } from '@/lib/duel-rank';
 
