@@ -20,10 +20,12 @@ export default function Login() {
   const [submitting, setSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [appleLoading, setAppleLoading] = useState(false);
-  const { login, signup, loginWithGoogle, isAuthenticated } = useAuth();
+  const { login, signup, isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const rawRedirect = searchParams.get("redirect") || "";
+  const returnTo = rawRedirect.startsWith("/") && !rawRedirect.startsWith("//") ? rawRedirect : "/";
 
-  if (isAuthenticated) return <Navigate to="/" />;
+  if (isAuthenticated) return <Navigate to={returnTo} replace />;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,7 +36,7 @@ export default function Login() {
       if (!error) toast.success("Account created! Check your email to confirm.");
     } else {
       error = await login(email, password);
-      if (!error) navigate("/");
+      if (!error) navigate(returnTo, { replace: true });
     }
     if (error) toast.error(error);
     setSubmitting(false);
@@ -42,12 +44,13 @@ export default function Login() {
 
   const handleGoogle = async () => {
     setGoogleLoading(true);
-    const error = await loginWithGoogle();
-    if (error) {
-      toast.error(error);
+    const result = await lovable.auth.signInWithOAuth("google", {
+      redirect_uri: window.location.origin + returnTo,
+    });
+    if (result.error) {
+      toast.error(result.error.message || "Google sign-in failed");
       setGoogleLoading(false);
     }
-    // Don't reset on success — redirect will unmount
   };
 
   return (
