@@ -25,6 +25,8 @@ interface DuelFaceoffProps {
   isAuthenticated: boolean;
   /** Challenger's trash talk, spoken by their pet */
   trashTalk?: string | null;
+  /** Gems each player wagered; shown once in the prize row */
+  wagerGems?: number;
 }
 
 const FULL_STATS = { nourishment: 90, happiness: 90, cleanliness: 90, rest: 90 };
@@ -105,6 +107,7 @@ export default function DuelFaceoff({
   yourBest,
   isAuthenticated,
   trashTalk,
+  wagerGems,
 }: DuelFaceoffProps) {
   const { pet } = useHomePet();
   const yourLook = usePetLook();

@@ -236,18 +236,25 @@ export default function ChallengePage() {
         className="w-full max-w-md mx-4 space-y-4"
       >
         {/* Challenge Card */}
-        <div className="rounded-2xl gradient-card neon-border p-6 text-center space-y-4">
-          {/* Challenger info */}
-          <div className="flex flex-col items-center gap-2">
-            <Avatar className="h-14 w-14 border-2 border-neon-yellow/30">
+        <div className="rounded-2xl gradient-card neon-border p-4 text-center space-y-3">
+          {/* Header: who + what */}
+          <div className="flex items-center gap-3 text-left">
+            <Avatar className="h-11 w-11 shrink-0 border-2 border-neon-yellow/30">
               <AvatarImage src={challengerProfile?.avatar_url || undefined} alt={challengerName} />
-              <AvatarFallback className="bg-muted text-lg font-display">
+              <AvatarFallback className="bg-muted text-base font-display">
                 {challengerPet?.emoji || challengerName.charAt(0).toUpperCase()}
               </AvatarFallback>
             </Avatar>
-            <div className="text-center">
-              <p className="font-display text-sm tracking-wider text-foreground font-bold">@{challengerName}</p>
-              <p className="text-[10px] text-muted-foreground">challenges you!</p>
+            <div className="min-w-0 flex-1">
+              <p className="font-display text-[10px] tracking-widest text-neon-yellow">1V1 CHALLENGE</p>
+              <p className="truncate text-sm text-foreground">
+                <span className="font-bold">@{challengerName}</span>
+                <span className="text-muted-foreground"> challenges you to </span>
+                <span className="font-bold">{game?.emoji} {game?.title || "a game"}</span>
+              </p>
+              {challenge.wager_label && (
+                <p className="truncate text-xs text-accent">Stakes: {challenge.wager_label}</p>
+              )}
             </div>
           </div>
 
@@ -258,35 +265,8 @@ export default function ChallengePage() {
             yourBest={yourBest}
             isAuthenticated={isAuthenticated}
             trashTalk={challenge.challenger_message}
+            wagerGems={challenge.wager_gems}
           />
-
-          {/* Game info */}
-          <div className="space-y-1">
-            <span className="text-3xl">{game?.emoji || "🎮"}</span>
-            <h1 className="font-display text-lg font-bold tracking-wider text-foreground">{game?.title || "Game Challenge"}</h1>
-            <p className="text-xs text-muted-foreground">{game?.description?.slice(0, 80) || ""}</p>
-          </div>
-
-          {/* Score to beat */}
-
-          {/* Wager info */}
-          <div className="flex flex-col items-center gap-1.5">
-            {challenge.wager_gems > 0 && (
-              <span className="flex items-center gap-1 text-neon-yellow font-display text-sm font-bold">
-                <Gem className="h-4 w-4" /> {challenge.wager_gems} gems each
-              </span>
-            )}
-            {challenge.wager_gems > 0 && (
-              <span className="flex items-center gap-1 text-neon-yellow font-display text-sm font-bold">
-                <Trophy className="h-4 w-4" /> Winner takes {challenge.wager_gems * 2} 💎
-              </span>
-            )}
-            {challenge.wager_label && (
-              <span className="text-accent text-sm font-display">
-                {challenge.wager_label}
-              </span>
-            )}
-          </div>
 
           {/* CTA */}
           {isOwn ? (
@@ -302,14 +282,20 @@ export default function ChallengePage() {
             <div className="space-y-2">
               <Button
                 onClick={isAuthenticated ? handleAcceptPlay : handlePlayAnonymous}
-                className="w-full py-6 font-display text-sm tracking-wider bg-neon-yellow/20 text-neon-yellow border-2 border-neon-yellow/40 hover:bg-neon-yellow/30 hover:scale-[1.02] transition-all"
+                className="w-full py-5 font-display text-sm tracking-wider bg-neon-yellow/20 text-neon-yellow border-2 border-neon-yellow/40 hover:bg-neon-yellow/30 transition-all"
               >
                 <Swords className="h-5 w-5 mr-2" />
                 ACCEPT CHALLENGE
               </Button>
-              {!isAuthenticated && challenge.wager_gems > 0 && (
-                <p className="text-[10px] text-muted-foreground">
-                  No account needed to play! Sign up after to save your score.
+              {!isAuthenticated && (
+                <p className="text-xs text-muted-foreground">
+                  No account needed.{" "}
+                  <Link
+                    to={`/login?redirect=${encodeURIComponent(location.pathname)}`}
+                    className="text-primary font-medium hover:underline"
+                  >
+                    Sign in with your pet →
+                  </Link>
                 </p>
               )}
             </div>
