@@ -4,7 +4,7 @@ import webpush from "npm:web-push@3.6.7";
 
 // Must match the applicationServerKey used in src/hooks/use-push-notifications.ts
 const CLIENT_VAPID_PUBLIC_KEY =
-  "BFvnUYCEVuUEktwQNF4S7EVeY3RcRcZciviPbCT0oS03rWts8Yf469i6WBe-_N8zmjbFVjgnVj6ACPjNEa-NKjg";
+  "BIAf_jiAsxdOeenq2kb5GF4JUXJoCX7-fRpA5SOw-1GdCWQOqd1aJ0eQyVNFV361zauPkhEEaVG13JozIx_1mUo";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
