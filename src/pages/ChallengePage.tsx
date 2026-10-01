@@ -12,42 +12,6 @@ import { fireConfetti } from "@/lib/confetti";
 import { toast } from "sonner";
 import DuelFaceoff from "@/components/home-pet/DuelFaceoff";
 
-function TypewriterLoop({ text, speed = 50, pause = 2000 }: { text: string; speed?: number; pause?: number }) {
-  const [displayed, setDisplayed] = useState("");
-  const [phase, setPhase] = useState<"typing" | "paused" | "deleting">("typing");
-  const idx = useRef(0);
-
-  useEffect(() => {
-    let timer: ReturnType<typeof setTimeout>;
-    if (phase === "typing") {
-      if (idx.current <= text.length) {
-        timer = setTimeout(() => {
-          setDisplayed(text.slice(0, idx.current));
-          idx.current++;
-          if (idx.current > text.length) setPhase("paused");
-        }, speed);
-      }
-    } else if (phase === "paused") {
-      timer = setTimeout(() => setPhase("deleting"), pause);
-    } else {
-      if (idx.current > 0) {
-        timer = setTimeout(() => {
-          idx.current--;
-          setDisplayed(text.slice(0, idx.current));
-          if (idx.current === 0) setPhase("typing");
-        }, speed / 2);
-      }
-    }
-    return () => clearTimeout(timer);
-  }, [phase, displayed, text, speed, pause]);
-
-  return (
-    <span>
-      {displayed}
-      <span className="animate-pulse">|</span>
-    </span>
-  );
-}
 
 // We need access to game components — import the map from GamePage
 // To avoid circular deps, we duplicate the lazy approach
@@ -291,7 +255,7 @@ export default function ChallengePage() {
                 <p className="text-xs text-muted-foreground">
                   No account needed.{" "}
                   <Link
-                    to={`/login?redirect=${encodeURIComponent(location.pathname)}`}
+                    to={`/login?redirect=${encodeURIComponent(window.location.pathname)}`}
                     className="text-primary font-medium hover:underline"
                   >
                     Sign in with your pet →
