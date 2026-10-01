@@ -176,7 +176,7 @@ export default function Navbar() {
                   {gameFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
                 </Button>
               )}
-              <Link to="/login">
+              <Link to={location.pathname === "/" || location.pathname === "/login" ? "/login" : `/login?redirect=${encodeURIComponent(location.pathname + location.search)}`}>
                 <Button size="sm" className={`font-display text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan ${signinFlashing ? "animate-signin-flash" : ""}`}>
                   SIGN IN
                 </Button>
