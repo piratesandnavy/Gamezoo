@@ -15,7 +15,7 @@ import AchievementPopup from "./AchievementPopup";
 import ChallengeButton from "@/components/ChallengeButton";
 import PetHomecoming from "@/components/home-pet/PetHomecoming";
 import ScoreComparison from "./ScoreComparison";
-import { Trophy, Star, Share2, X as XIcon } from "lucide-react";
+import { Trophy, Star, Share2, X as XIcon, ChevronDown } from "lucide-react";
 
 /* ── Per-game personality — ALL games ── */
 const GAME_VOICES: Record<string, {lose: string[];win: string[];icon: string;}> = {
