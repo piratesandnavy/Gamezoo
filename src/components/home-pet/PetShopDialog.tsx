@@ -40,9 +40,10 @@ interface Props {
   mood: string | null;
   petName: string;
   stats: { nourishment: number; happiness: number; cleanliness: number; rest: number };
+  dragonProgress?: number;
 }
 
-export default function PetShopDialog({ open, onOpenChange, species, rarity, mood, petName, stats }: Props) {
+export default function PetShopDialog({ open, onOpenChange, species, rarity, mood, petName, stats, dragonProgress = 0 }: Props) {
   const { user, refreshProfile } = useAuth();
   const [items, setItems] = useState<StoreItem[]>([]);
   const [owned, setOwned] = useState<Set<string>>(new Set());
@@ -152,7 +153,7 @@ export default function PetShopDialog({ open, onOpenChange, species, rarity, moo
         {/* Fitting room */}
         <div className="rounded-2xl border border-primary/25 bg-muted/20 p-4">
           <div className="flex items-center justify-center">
-            <PetShowcasePod species={species} rarity={rarity} mood={mood} size={104} stats={stats} look={previewLook} />
+            <PetShowcasePod species={species} rarity={rarity} mood={mood} size={104} stats={stats} look={previewLook} dragonProgress={dragonProgress} />
           </div>
           <div className="mt-2 flex items-center justify-between">
             <p className="font-display text-[10px] uppercase tracking-widest text-muted-foreground">
