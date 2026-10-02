@@ -1038,8 +1038,8 @@ export const DUEL_READY_IDS = new Set([
   "ruin-dash", "stack-snap", "frogger", "galaga", "beat-block", "pick-lock", "solitaire",
 ]);
 
-// Vaulted: hidden from discovery and duel pickers. slice-storm: low quality, no clear win/lose loop.
-export const VAULTED_IDS = new Set<string>(["slice-storm"]);
+// Vaulted: hidden from discovery and duel pickers. slice-storm: low quality, no clear win/lose loop. color-gate: removed at owner's request.
+export const VAULTED_IDS = new Set<string>(["slice-storm", "color-gate"]);
 
 export const ORIGINAL_IDS = new Set([
   "sudoflow", "peg-pop", "pacman", "snake", "chess", "solitaire", "backgammon",
