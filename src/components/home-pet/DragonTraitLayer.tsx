@@ -76,14 +76,38 @@ export default function DragonTraitLayer({ sprite, size, progress, layer }: Prop
       className="pointer-events-none absolute inset-0 z-20 overflow-visible drop-shadow-[0_0_3px_hsl(var(--primary)/0.8)]">
       {has('horns') && (
         <motion.g {...pop} style={{ transformOrigin: `${hx}px ${ht}px` }}>
-          {[-1, 1].map((d) => (
-            <g key={d} fill={HORN}>
-              <rect x={hx + d * half - (d < 0 ? 1 : 0)} y={ht - 1} width={1} height={1} />
-              <rect x={hx + d * (half + 1) - (d < 0 ? 1 : 0)} y={ht - 2} width={1} height={1} />
-              <rect x={hx + d * (half + 1) - (d < 0 ? 1 : 0)} y={ht - 3} width={1} height={1} />
-              <rect x={hx + d * (half + 2) - (d < 0 ? 1 : 0)} y={ht - 4} width={1} height={1} />
-            </g>
-          ))}
+          {[-1, 1].map((d) => {
+            // Swept-back draconic horn: thick base, curving outward and up, hooked tip
+            const bx = hx + d * half;
+            const px = (dx: number) => (d > 0 ? bx + dx : bx - dx - 1);
+            const main: [number, number][] = [
+              [0, 0], [1, 0],           // base
+              [0, 1], [1, 1],           // thick lower shaft
+              [1, 2], [2, 2],           // sweep outward
+              [2, 3], [3, 3],
+              [3, 4], [4, 4],
+              [4, 5],                   // curl
+            ];
+            const tip: [number, number][] = [[5, 5], [5, 6]]; // hooked dark tip
+            const tine: [number, number][] = [[0, 2], [1, 3]]; // smaller inner tine (satanic fork)
+            return (
+              <g key={d}>
+                <g fill={HORN}>
+                  {main.map(([dx, dy], i) => (
+                    <rect key={i} x={px(dx)} y={ht - 1 - dy} width={1} height={1} />
+                  ))}
+                  {tine.map(([dx, dy], i) => (
+                    <rect key={`t${i}`} x={px(dx)} y={ht - 1 - dy} width={1} height={1} opacity={0.85} />
+                  ))}
+                </g>
+                <g fill={GLOW}>
+                  {tip.map(([dx, dy], i) => (
+                    <rect key={`p${i}`} x={px(dx)} y={ht - 1 - dy} width={1} height={1} />
+                  ))}
+                </g>
+              </g>
+            );
+          })}
         </motion.g>
       )}
       {has('eyes') && (
