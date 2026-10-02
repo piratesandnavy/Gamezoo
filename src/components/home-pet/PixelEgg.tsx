@@ -62,6 +62,6 @@ export default function PixelEgg({ size = 64, dim = false, className }: PixelEgg
       <rect x="18" y="18" width="2" height="2" fill={SPOT_B} />
       {/* Shine */}
       <rect x="12" y="9" width="1" height="3" fill="#ffffff" opacity="0.75" />
-et    </motion.svg>
+</motion.svg>
   );
 }
