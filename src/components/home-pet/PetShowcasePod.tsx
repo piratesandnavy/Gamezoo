@@ -29,6 +29,8 @@ interface PetShowcasePodProps {
   wounded?: boolean;
   /** Dragon DNA 0–100: horns, slit eyes, spines, wings slot in as it climbs */
   dragonProgress?: number;
+  /** Compact faceoff rows: no pedestal, aura or expression pill */
+  minimal?: boolean;
 }
 
 /**
@@ -36,7 +38,7 @@ interface PetShowcasePodProps {
  * a procedural emotion overlay and spring-physics tap reactions.
  */
 export default function PetShowcasePod({
-  species, rarity, mood, stats, size = 128, floatToken = null, look, ascended = false, wounded = false, dragonProgress = 0,
+  species, rarity, mood, stats, size = 128, floatToken = null, look, ascended = false, wounded = false, dragonProgress = 0, minimal = false,
 }: PetShowcasePodProps) {
   const sprite = getAnimalById(species) ?? null;
   const expression = getExpression({ ...stats, mood });
@@ -81,8 +83,8 @@ export default function PetShowcasePod({
           <CelestialWyrm sprite={sprite} size={rendered * 2.6} rippleKey={rippleKey} />
         </div>
       )}
-      {/* Mood aura */}
-      {vis && (
+      {/* Mood aura — hidden on minimal faceoff rows */}
+      {vis && !minimal && (
         <div
           className="pointer-events-none absolute left-1/2 top-2 -translate-x-1/2 rounded-full blur-2xl"
           style={{ width: rendered, height: rendered, background: vis.auraColor }}
@@ -90,7 +92,7 @@ export default function PetShowcasePod({
       )}
 
       {/* Sprite + rig — feet rest just above the pedestal ring, not sunk into it. */}
-      <div className="relative z-10 md:translate-y-8">
+      <div className={`relative z-10 ${minimal ? "" : "md:translate-y-8"}`}>
         <motion.button
           type="button"
           onClick={poke}
@@ -143,15 +145,19 @@ export default function PetShowcasePod({
         )}
       </AnimatePresence>
 
-      {/* Pedestal */}
-      <div className="-mt-3">
-        <CyberPedestal mood={mood} width={rendered * 1.15} intensity={rarity === 'legendary' ? 1.4 : 1} />
-      </div>
+      {/* Pedestal + expression pill — skipped on minimal faceoff rows */}
+      {!minimal && (
+        <>
+          <div className="-mt-3">
+            <CyberPedestal mood={mood} width={rendered * 1.15} intensity={rarity === 'legendary' ? 1.4 : 1} />
+          </div>
 
-      {/* Expression chip — nameplate on the ring, just under the pet so hats never cover it */}
-      <div className="relative z-20 -mt-5 rounded-full border border-primary/30 bg-card/90 px-2.5 py-0.5 backdrop-blur-sm">
-        <span className="font-display text-[10px] tracking-widest text-primary">{expression.face}</span>
-      </div>
+          {/* Expression chip — nameplate on the ring, just under the pet so hats never cover it */}
+          <div className="relative z-20 -mt-5 rounded-full border border-primary/30 bg-card/90 px-2.5 py-0.5 backdrop-blur-sm">
+            <span className="font-display text-[10px] tracking-widest text-primary">{expression.face}</span>
+          </div>
+        </>
+      )}
     </div>
   );
 }
