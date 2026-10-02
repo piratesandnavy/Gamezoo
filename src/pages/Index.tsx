@@ -196,11 +196,11 @@ function GlitchHero() {
 
   // One full loop = all three English phrases, then all three Mandarin phrases.
   const renderChain = (copy: number) => (
-    <div key={copy} aria-hidden={copy > 0} className="flex shrink-0 items-center">
+    <div key={copy} aria-hidden={copy > 0} className="flex shrink-0 items-center pr-10">
       {lines.map((line, i) => (
         <span
           key={`en-${copy}-${i}`}
-          className={`shrink-0 whitespace-nowrap ${i === 0 ? "" : "ml-2.5"}`}
+          className={`shrink-0 whitespace-nowrap ${i === 0 ? "" : "ml-5"}`}
           style={LINE_STYLES[i] || {}}
         >
           {line.en}
@@ -209,7 +209,7 @@ function GlitchHero() {
       {lines.map((line, i) => (
         <span
           key={`zh-${copy}-${i}`}
-          className={`shrink-0 whitespace-nowrap font-display-zh ${i === 0 ? "ml-6" : "ml-2.5"}`}
+          className={`shrink-0 whitespace-nowrap font-display-zh ${i === 0 ? "ml-10" : "ml-5"}`}
           style={LINE_STYLES[i] || {}}
         >
           {line.zh}
