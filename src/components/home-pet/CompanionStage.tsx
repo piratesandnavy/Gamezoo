@@ -369,165 +369,96 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
           style={{ backgroundImage: 'repeating-linear-gradient(0deg, hsl(var(--foreground)) 0px, hsl(var(--foreground)) 1px, transparent 1px, transparent 4px)' }}
         />
 
-        {/* MOBILE — pet-first arcade card, same visual language as desktop */}
-        <div className="relative px-4 pb-4 pt-4 md:hidden">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.08] [background-image:radial-gradient(circle,hsl(var(--primary))_1px,transparent_1px)] [background-size:24px_24px]" />
-          <div className="relative flex items-start justify-between gap-3">
-            <div className="flex min-w-0 flex-wrap items-center gap-2">
-              <Link to="/profile" className="block truncate font-display text-lg uppercase tracking-wide text-foreground transition-colors hover:text-primary">
-                {petName}
-              </Link>
-              <span className="inline-flex rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 font-display text-[9px] uppercase tracking-widest text-primary">
-                {stageLabel}
-              </span>
-              <span className="inline-flex rounded-full border border-border/60 bg-muted/30 px-2.5 py-1 font-display text-[9px] uppercase tracking-widest text-muted-foreground">
-                {pet.rarity}
-              </span>
-            </div>
-          </div>
-
-          <div className="relative flex justify-center py-3">
-            <div aria-hidden="true" className="absolute bottom-2 h-8 w-32 rounded-[50%] bg-primary/10 blur-xl" />
-            <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={104} floatToken={token} stats={statsProp} look={petLook} ascended={ascended} wounded={wounded} dragonProgress={dragonProgress} />
-          </div>
-          {triageBanner}
-
-          <div className="grid grid-cols-2 gap-4">
-            <DesktopMeter label="ENERGY" value={energy} icon={Zap} />
-            <DesktopMeter label="HAPPY" value={pet.happinessValue} icon={Heart} />
-          </div>
-
-          {craving && (
-            <div className="mt-3 border-l-2 border-primary bg-muted/20 px-3 py-2.5 text-left">
-              <p className="flex gap-2 text-xs leading-relaxed text-foreground"><MessageCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />{craving}</p>
-            </div>
-          )}
-
-          <div className="mt-3 grid grid-cols-5 gap-2">
-            {quickCare.map((a) => {
-              const CareIcon = a.icon;
-              return (
-              <Button
-                key={a.key}
-                type="button"
-                variant="ghost"
-                aria-label={a.label}
-                onClick={() => care(a.key, a.token)}
-                className="h-14 min-w-0 flex-col gap-1.5 rounded-lg border border-border/50 bg-muted/20 px-2 text-muted-foreground hover:border-primary/40 hover:bg-primary/5 hover:text-primary active:scale-95"
-              >
-                <CareIcon className="h-4 w-4" aria-hidden="true" />
-                <span className="font-display text-[9px] tracking-widest">{a.label.toUpperCase()}</span>
-              </Button>
-              );
-            })}
-            {mobileTossBtn}
-            {mobileScavengeBtn}
-            {mobileShopBtn}
-          </div>
-
-          <div className="mt-3 flex gap-2">
-            {bounty && (
-              <Button onClick={playBounty} disabled={bounty.done} className="h-12 min-w-0 flex-[1.35] font-display text-[10px] tracking-widest">
-                {bounty.done ? <Check className="mr-1.5 h-4 w-4" /> : <Play className="mr-1.5 h-4 w-4" />}
-                {bounty.done ? 'DONE' : 'PLAY NOW'}
-              </Button>
-            )}
-            <Button variant="outline" onClick={() => setDuelOpen(true)}
-              className="h-12 min-w-0 flex-1 border-secondary/40 font-display text-[10px] tracking-widest text-secondary">
-              <Swords className="mr-1.5 h-4 w-4" /> DUEL
-            </Button>
-          </div>
-        </div>
-
-        {/* DESKTOP — spatial care layout: the pet is the stage, controls orbit it. */}
-        <div className="relative hidden min-h-[430px] md:block">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:radial-gradient(circle,hsl(var(--primary))_1px,transparent_1px)] [background-size:24px_24px]" />
-
-          <div className="relative p-7 lg:p-9">
-            <div className="grid grid-cols-[minmax(310px,0.9fr)_minmax(0,1.45fr)] gap-8 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-12">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <Link to="/profile" className="font-display text-2xl uppercase text-foreground transition-colors hover:text-primary lg:text-3xl">
-                    {petName}
-                  </Link>
-                  <span className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 font-display text-[9px] uppercase tracking-widest text-primary">{stageLabel}</span>
-                  <span className="rounded-full border border-neon-yellow/30 bg-neon-yellow/10 px-3 py-1 font-display text-[9px] uppercase tracking-widest text-neon-yellow">{pet.rarity}</span>
-                </div>
-                {vis && <p className="mt-2 font-display text-[9px] uppercase tracking-widest text-muted-foreground">{vis.label} · {expression?.label}</p>}
-                {triageBanner}
-
-                <div className="relative mt-2 h-[300px]" aria-label={`${petName}'s care controls`}>
-                  <div aria-hidden="true" className="absolute left-1/2 top-[49%] h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary/15 bg-primary/5" />
-                  <div aria-hidden="true" className="absolute left-1/2 top-[52%] h-44 w-64 -translate-x-1/2 rounded-[50%] border border-primary/30 bg-primary/5 shadow-[0_0_30px_hsl(var(--primary)/0.16)]" />
-                  <div className="absolute left-1/2 top-[48%] z-10 -translate-x-1/2 -translate-y-1/2">
-                    <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={160} floatToken={token} stats={statsProp} look={petLook} ascended={ascended} wounded={wounded} dragonProgress={dragonProgress} />
-                  </div>
-
-                  <Button type="button" variant="outline" aria-label="Feed" onClick={() => care('nourishment', '+20 food')}
-                    className="group absolute left-2 top-8 z-20 h-16 w-[76px] flex-col gap-1 rounded-lg border-neon-yellow/35 bg-card/90 px-2 text-neon-yellow shadow-[0_8px_24px_hsl(var(--background)/0.55)] hover:border-neon-yellow/70 hover:bg-neon-yellow/10 active:scale-95">
-                    <Apple className="h-5 w-5 transition-transform group-hover:-translate-y-0.5" aria-hidden="true" />
-                    <span className="font-display text-[9px] tracking-widest">FEED</span>
-                  </Button>
-                  <Button type="button" variant="outline" aria-label="Pet" onClick={() => care('happiness', '+15 happy')}
-                    className="group absolute bottom-12 left-0 z-20 h-16 w-[76px] flex-col gap-1 rounded-lg border-secondary/35 bg-card/90 px-2 text-secondary shadow-[0_8px_24px_hsl(var(--background)/0.55)] hover:border-secondary/70 hover:bg-secondary/10 active:scale-95">
-                    <PawPrint className="h-5 w-5 transition-transform group-hover:-translate-y-0.5" aria-hidden="true" />
-                    <span className="font-display text-[9px] tracking-widest">PET</span>
-                  </Button>
-                  <Button type="button" variant="outline" aria-label="Treat Toss" onClick={() => setTossOpen(true)}
-                    className="group absolute right-2 top-8 z-20 h-16 w-[76px] flex-col gap-1 rounded-lg border-accent/35 bg-card/90 px-2 text-accent shadow-[0_8px_24px_hsl(var(--background)/0.55)] hover:border-accent/70 hover:bg-accent/10 active:scale-95">
-                    <Candy className="h-5 w-5 transition-transform group-hover:-translate-y-0.5" aria-hidden="true" />
-                    <span className="font-display text-[9px] tracking-widest">TOSS</span>
-                  </Button>
-                  {pet.id && (
-                    <div className="absolute bottom-12 right-0 z-20 w-[76px] [&>button]:h-16 [&>button]:w-full [&>button]:flex-col [&>button]:gap-1 [&>button]:border-primary/35 [&>button]:bg-card/90 [&>button]:px-2 [&>button]:shadow-[0_8px_24px_hsl(var(--background)/0.55)]">
-                      <ScavengeRun petId={pet.id} petName={petName} species={pet.species} rarity={pet.rarity}
-                        mood={pet.dominantMood} energy={energy} look={petLook} stats={statsProp} showLabel />
-                    </div>
-                  )}
-                  <Button type="button" variant="ghost" aria-label="Pet Shop" onClick={() => setShopOpen(true)}
-                    className="group absolute bottom-0 left-1/2 z-20 h-12 w-24 -translate-x-1/2 gap-2 rounded-lg border border-border/60 bg-card/90 px-2 text-muted-foreground shadow-[0_8px_24px_hsl(var(--background)/0.55)] hover:border-primary/40 hover:bg-primary/5 hover:text-primary active:scale-95">
-                    <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-                    <span className="font-display text-[9px] tracking-widest">SHOP</span>
-                  </Button>
-                </div>
+        {/* BATTLE COLOSSEUM — one responsive arena: header strip, spotlight stage, HUD, actions */}
+        <div className="relative">
+          {/* Header strip */}
+          <div className="relative z-20 flex items-start justify-between gap-3 border-b border-primary/20 bg-background/40 px-4 py-3 md:px-7 md:py-4">
+            <div className="min-w-0">
+              <p className="flex items-center gap-1.5 font-display text-[9px] tracking-[0.3em] text-secondary">
+                <Swords className="h-3 w-3" aria-hidden="true" /> ARENA CHAMPION
+              </p>
+              <div className="mt-1 flex min-w-0 flex-wrap items-center gap-2">
+                <Link to="/profile" className="truncate font-display text-xl uppercase text-foreground transition-colors hover:text-primary md:text-3xl">{petName}</Link>
+                <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 font-display text-[9px] uppercase tracking-widest text-primary">{stageLabel}</span>
+                <span className="rounded-full border border-neon-yellow/30 bg-neon-yellow/10 px-2.5 py-0.5 font-display text-[9px] uppercase tracking-widest text-neon-yellow">{pet.rarity}</span>
               </div>
+            </div>
+            <div className="shrink-0 text-right">
+              <p className="font-display text-[9px] tracking-widest text-muted-foreground">RANK</p>
+              <p className="font-display text-sm text-neon-yellow md:text-lg">{rankFor(pet.duelRating ?? 1000).tier.toUpperCase()} {pet.duelRating ?? 1000}</p>
+              <p className="font-display text-[9px] tracking-widest text-muted-foreground">PWR {Number(traits?.duelPower) || 0} · {duelWins}W–{duelLosses}L</p>
+            </div>
+          </div>
 
-              <div className="flex min-w-0 flex-col justify-center gap-5 py-2">
-                <div className="grid grid-cols-2 gap-6 rounded-lg border border-border/50 bg-muted/15 p-4">
-                  <DesktopMeter label="ENERGY" value={energy} icon={Zap} />
-                  <DesktopMeter label="HAPPY" value={pet.happinessValue} icon={Heart} />
-                </div>
+          {/* Spotlight stage with synthwave grid floor */}
+          <div className="relative h-[310px] overflow-hidden md:h-[440px]">
+            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-secondary/10 via-background/0 to-primary/10" />
+            <div aria-hidden="true" className="absolute left-1/2 top-0 h-full w-[70%] -translate-x-1/2 bg-[radial-gradient(ellipse_at_top,hsl(var(--primary)/0.22),transparent_65%)] md:w-[50%]" />
+            <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[45%] [perspective:300px]">
+              <div className="absolute inset-x-[-50%] bottom-0 h-[200%] origin-bottom [transform:rotateX(65deg)] opacity-50 [background-image:linear-gradient(hsl(var(--primary)/0.6)_1px,transparent_1px),linear-gradient(90deg,hsl(var(--primary)/0.6)_1px,transparent_1px)] [background-size:40px_40px]" />
+              <div className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-card to-transparent" />
+            </div>
+            <div className="absolute bottom-0 left-1/2 z-10 -translate-x-1/2 md:hidden">
+              <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={150} floatToken={token} stats={statsProp} look={petLook} ascended={ascended} wounded={wounded} dragonProgress={dragonProgress} />
+            </div>
+            <div className="absolute bottom-2 left-1/2 z-10 hidden -translate-x-1/2 md:block">
+              <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={220} floatToken={token} stats={statsProp} look={petLook} ascended={ascended} wounded={wounded} dragonProgress={dragonProgress} />
+            </div>
+            {vis && <p className="absolute left-4 top-3 z-20 font-display text-[9px] uppercase tracking-widest text-muted-foreground md:left-7">{vis.label} · {expression?.label}</p>}
+            {/* desktop HUD meters flank the stage */}
+            <div className="absolute left-7 top-1/2 z-20 hidden w-44 -translate-y-1/2 space-y-4 rounded-lg border border-border/50 bg-card/70 p-4 backdrop-blur md:block">
+              <DesktopMeter label="ENERGY" value={energy} icon={Zap} />
+              <DesktopMeter label="HAPPY" value={pet.happinessValue} icon={Heart} />
+            </div>
+            {craving && (
+              <div className="absolute right-7 top-1/2 z-20 hidden w-56 -translate-y-1/2 rounded-lg border border-primary/30 bg-card/70 p-4 backdrop-blur md:block">
+                <p className="font-display text-[8px] tracking-widest text-primary">TODAY'S CRAVING</p>
+                <p className="mt-1.5 flex gap-2 text-sm leading-snug text-foreground"><MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />{craving}</p>
+              </div>
+            )}
+          </div>
 
-                {craving && (
-                  <div className="relative rounded-lg border border-primary/30 bg-primary/5 px-5 py-4 shadow-[0_10px_30px_hsl(var(--background)/0.35)]">
-                    <div aria-hidden="true" className="absolute -left-2 top-1/2 h-4 w-4 -translate-y-1/2 rotate-45 border-b border-l border-primary/30 bg-card" />
-                    <p className="relative flex items-start gap-3 text-base font-medium leading-snug text-foreground">
-                      <MessageCircle className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-                      <span>{craving}</span>
-                    </p>
-                    <p className="relative mt-2 pl-8 font-display text-[8px] uppercase tracking-widest text-primary">TODAY'S CRAVING</p>
-                  </div>
-                )}
+          <div className="relative z-20 space-y-3 px-4 pb-4 md:px-7 md:pb-6">
+            {sheltered ? triageBanner : wounded ? <TriageDock petName={petName} /> : null}
 
-                <div className="grid grid-cols-2 gap-3">
-                  {bounty && (
-                    <Button onClick={playBounty} disabled={bounty.done} className="h-14 min-w-0 font-display text-[10px] tracking-widest shadow-[0_0_18px_hsl(var(--primary)/0.2)] active:scale-[0.98] disabled:opacity-50">
-                      {bounty.done ? <Check className="mr-2 h-4 w-4" /> : <Play className="mr-2 h-4 w-4" />}
-                      {bounty.done ? 'CRAVING SATISFIED' : `PLAY BOUNTY (+${BOUNTY_XP} XP)`}
+            <div className="grid grid-cols-2 gap-4 md:hidden">
+              <DesktopMeter label="ENERGY" value={energy} icon={Zap} />
+              <DesktopMeter label="HAPPY" value={pet.happinessValue} icon={Heart} />
+            </div>
+            {craving && (
+              <p className="flex gap-2 border-l-2 border-primary bg-muted/20 px-3 py-2 text-xs leading-relaxed text-foreground md:hidden">
+                <MessageCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />{craving}
+              </p>
+            )}
+
+            <div className="flex flex-col gap-3 md:flex-row md:items-center">
+              <div className="grid flex-1 grid-cols-5 gap-2">
+                {quickCare.map((a) => {
+                  const CareIcon = a.icon;
+                  return (
+                    <Button key={a.key} type="button" variant="ghost" aria-label={a.label} onClick={() => care(a.key, a.token)}
+                      className="h-14 min-w-0 flex-col gap-1.5 rounded-lg border border-border/50 bg-muted/20 px-2 text-muted-foreground hover:border-primary/40 hover:bg-primary/5 hover:text-primary active:scale-95">
+                      <CareIcon className="h-4 w-4" aria-hidden="true" />
+                      <span className="font-display text-[9px] tracking-widest">{a.label.toUpperCase()}</span>
                     </Button>
-                  )}
-                  <Button variant="outline" onClick={() => setDuelOpen(true)}
-                    className="h-14 min-w-0 border-secondary/40 font-display text-[10px] tracking-widest text-foreground hover:bg-secondary/10 hover:text-secondary active:scale-[0.98]">
-                    <Swords className="mr-2 h-4 w-4 text-secondary" /> DUEL FRIEND
+                  );
+                })}
+                {mobileTossBtn}
+                {mobileScavengeBtn}
+                {mobileShopBtn}
+              </div>
+              <div className="flex gap-2 md:w-[380px]">
+                {bounty && (
+                  <Button variant="outline" onClick={playBounty} disabled={bounty.done}
+                    className="h-14 min-w-0 flex-1 border-primary/40 font-display text-[10px] tracking-widest text-primary">
+                    {bounty.done ? <Check className="mr-1.5 h-4 w-4" /> : <Play className="mr-1.5 h-4 w-4" />}
+                    {bounty.done ? 'DONE' : `CRAVING +${BOUNTY_XP}`}
                   </Button>
-                </div>
-
-                <div className="flex items-center justify-between gap-4 border-t border-border/40 pt-4">
-                  <p className="text-xs leading-relaxed text-muted-foreground">
-                    Care for {petName}, complete the craving, then collect exhibit rewards.
-                  </p>
-                  <span className="shrink-0 rounded-full border border-neon-yellow/30 bg-neon-yellow/10 px-3 py-1 font-display text-[9px] tracking-widest text-neon-yellow">+{BOUNTY_XP} XP</span>
-                </div>
+                )}
+                <Button onClick={openDuel}
+                  className="h-14 min-w-0 flex-[1.4] bg-secondary font-display text-xs tracking-widest text-secondary-foreground shadow-[0_0_24px_hsl(var(--secondary)/0.55)] hover:bg-secondary/90 active:scale-[0.98]">
+                  <Swords className="mr-2 h-5 w-5" /> DUEL NOW
+                </Button>
               </div>
             </div>
           </div>
