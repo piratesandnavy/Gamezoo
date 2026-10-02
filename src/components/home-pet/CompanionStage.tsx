@@ -189,7 +189,6 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
   }, []);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const [collapsed, setCollapsed] = useState(false);
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return;
@@ -471,22 +470,6 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
 
         {pet.id && <PetExhibitStrip petId={pet.id} petName={petName} stage={pet.stage} />}
       </motion.div>
-
-      {/* Sticky mini chip once the stage scrolls away */}
-      {collapsed && (
-        <motion.button
-          initial={{ opacity: 0, y: -8 }}
-          animate={{ opacity: 1, y: 0 }}
-          onClick={() => (bounty && !bounty.done ? playBounty() : stageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }))}
-          className="fixed left-1/2 top-16 z-40 flex -translate-x-1/2 items-center gap-2 rounded-full border border-primary/40 bg-card/90 px-3 py-1.5 backdrop-blur-md"
-          style={{ boxShadow: '0 0 16px hsl(var(--primary)/0.3)' }}
-        >
-          <span className="text-sm">{species.emoji}</span>
-          <span className="font-display text-[10px] tracking-widest text-foreground">{petName}</span>
-          <span className="font-display text-[9px] text-muted-foreground">⚡{energy}% ❤️{Math.round(pet.happinessValue)}%</span>
-          {bounty && !bounty.done && <span className="font-display text-[9px] tracking-widest text-primary">▶ PLAY</span>}
-        </motion.button>
-      )}
 
       <EvolutionCelebration
         open={!!evo}
