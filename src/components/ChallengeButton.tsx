@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth-context";
 import { useChallenge, setActiveChallengeId } from "@/hooks/use-challenge";
 import { GAMES } from "@/lib/games-data";
 import PetShowcasePod from "@/components/home-pet/PetShowcasePod";
+import PixelEgg from "@/components/home-pet/PixelEgg";
 import { usePetLook } from "@/components/home-pet/pet-cosmetics";
 import type { MoodKey } from "@/components/home-pet/mood-config";
 import { toast } from "sonner";
