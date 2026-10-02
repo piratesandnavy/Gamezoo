@@ -116,10 +116,15 @@ export default function PetDuelModal({
               size={52}
               look={look}
               stats={{ nourishment: 100, happiness: 100, cleanliness: 100, rest: 100 }}
+              minimal
             />
             <div className="text-left">
               <p className="font-display text-[9px] tracking-widest text-muted-foreground">YOUR CHAMPION</p>
               <p className="font-display text-xs tracking-wider text-foreground">{petName.toUpperCase()}</p>
+              {/* Mood pill lives under the pet's name, not under the sprite */}
+              <span className="mt-1 inline-block rounded-full border border-primary/30 bg-card/90 px-2.5 py-0.5 font-display text-[10px] tracking-widest text-primary">
+                {expression.face}
+              </span>
             </div>
           </div>
         )}
