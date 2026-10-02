@@ -192,51 +192,29 @@ const LINE_STYLES: React.CSSProperties[] = [
 
 function GlitchHero() {
   const lines = GLITCH_LINES;
-
-  // Eight beats preserve a full-language reading before each left-to-right cascade.
-  const [step, setStep] = useState(0);
   const prefersReducedMotion = useReducedMotion();
 
-  useEffect(() => {
-    const id = setInterval(() => setStep((s) => (s + 1) % 8), 2100);
-    return () => clearInterval(id);
-  }, []);
-
-  const getIsChinese = (lineIndex: number) => {
-    if (step === 0 || step === 7) return false;
-    if (step <= 4) return lineIndex < step;
-    return lineIndex >= step - 4;
-  };
-
+  // One full loop = all three English phrases, then all three Mandarin phrases.
   const renderChain = (copy: number) => (
-    <div key={copy} aria-hidden={copy > 0} className="flex shrink-0 items-center">
-      {lines.map((line, i) => {
-        const isChinese = getIsChinese(i);
-        const text = isChinese ? line.zh : line.en;
-        return (
-          <span key={i} className="flex shrink-0 items-center">
-            <span
-              className="inline-grid h-[1.2em] shrink-0 place-items-center overflow-hidden align-bottom"
-              style={{ width: line.width }}
-            >
-              <AnimatePresence mode="wait">
-                <motion.span
-                  key={text}
-                  initial={{ opacity: 0, y: "72%", rotateX: -42, filter: "blur(3px)" }}
-                  animate={{ opacity: 1, y: "0%", rotateX: 0, filter: "blur(0px)" }}
-                  exit={{ opacity: 0, y: "-72%", rotateX: 42, filter: "blur(3px)" }}
-                  transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-                  className={`col-start-1 row-start-1 inline-block whitespace-nowrap ${isChinese ? "font-display-zh" : ""}`}
-                  style={LINE_STYLES[i] || {}}
-                >
-                  {text}
-                </motion.span>
-              </AnimatePresence>
-            </span>
-            <span className="mx-2.5 shrink-0" aria-hidden="true" />
-          </span>
-        );
-      })}
+    <div key={copy} aria-hidden={copy > 0} className="flex shrink-0 items-center pr-10">
+      {lines.map((line, i) => (
+        <span
+          key={`en-${copy}-${i}`}
+          className={`shrink-0 whitespace-nowrap ${i === 0 ? "" : "ml-5"}`}
+          style={LINE_STYLES[i] || {}}
+        >
+          {line.en}
+        </span>
+      ))}
+      {lines.map((line, i) => (
+        <span
+          key={`zh-${copy}-${i}`}
+          className={`shrink-0 whitespace-nowrap font-display-zh ${i === 0 ? "ml-10" : "ml-5"}`}
+          style={LINE_STYLES[i] || {}}
+        >
+          {line.zh}
+        </span>
+      ))}
     </div>
   );
 
