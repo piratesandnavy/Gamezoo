@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { DUEL_READY_GAMES, isDuelReady, type Game } from '@/lib/games-data';
 import { getRecentGamesFromStorage } from '@/hooks/use-game-session';
 import PetShowcasePod from './PetShowcasePod';
+import OpenChallengesCarousel from './OpenChallengesCarousel';
 import type { MoodKey } from './mood-config';
 import type { PetLook } from './pet-cosmetics';
 
@@ -149,14 +150,12 @@ export default function PetDuelModal({
             </div>
           )}
 
-          {/* 3. Suggested duel classics */}
+          {/* 3. Live open challenges from other players */}
           <div className="space-y-2">
             <p className="flex items-center gap-1.5 font-display text-[10px] tracking-widest text-muted-foreground">
-              <Flame className="h-3 w-3 text-neon-yellow" /> GREAT FOR DUELS
+              <Flame className="h-3 w-3 text-neon-yellow" /> OPEN CHALLENGES
             </p>
-            <div className="grid grid-cols-2 gap-2">
-              {suggested.map((g) => <GameTile key={g.id} game={g} onPick={launch} />)}
-            </div>
+            <OpenChallengesCarousel open={open} onTake={() => onOpenChange(false)} />
           </div>
 
           {/* 4. Search — for everything else */}
