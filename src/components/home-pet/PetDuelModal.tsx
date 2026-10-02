@@ -192,26 +192,6 @@ export default function PetDuelModal({
             <OpenChallengesCarousel open={open} onTake={() => onOpenChange(false)} />
           </div>
 
-          {/* 4. Search — for everything else */}
-          <div className="space-y-2 border-t border-border/30 pt-3">
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search duel games..."
-                className="h-11 w-full rounded-lg border border-border/30 bg-muted/40 pl-9 pr-3 text-base text-foreground placeholder:text-muted-foreground focus:border-neon-yellow/40 focus:outline-none"
-              />
-            </div>
-            {query.trim() && (
-              <div className="grid grid-cols-2 gap-2">
-                {searchResults.map((g) => <GameTile key={g.id} game={g} onPick={launch} />)}
-                {searchResults.length === 0 && (
-                  <p className="col-span-2 py-4 text-center text-xs text-muted-foreground">No games match that search.</p>
-                )}
-              </div>
-            )}
-          </div>
         </div>
       </DialogContent>
     </Dialog>
