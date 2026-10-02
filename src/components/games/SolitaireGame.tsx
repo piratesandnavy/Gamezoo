@@ -607,8 +607,12 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
           NEW GAME
         </button>
         }
-        <span className="text-border">•</span>
-        <span className="font-display tracking-wider text-neon-yellow/70">LOCKED</span>
+        {lockedScore !== null && (
+          <>
+            <span className="text-border">•</span>
+            <span className="font-display tracking-wider text-neon-green">LOCKED ✓</span>
+          </>
+        )}
       </div>
 
       {/* Win screen */}
