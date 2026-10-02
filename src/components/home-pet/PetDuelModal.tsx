@@ -22,6 +22,8 @@ interface PetDuelModalProps {
   rarity?: string;
   mood?: MoodKey | null;
   look?: PetLook;
+  /** Dragon DNA progress (0–100) so mutations show on the champion sprite */
+  dragonProgress?: number;
 }
 
 /** Only certified Duel-Ready games can be picked for a duel. */
@@ -50,7 +52,7 @@ function GameTile({ game, onPick }: { game: Game; onPick: (id: string) => void }
  * bottom for everything else.
  */
 export default function PetDuelModal({
-  open, onOpenChange, petName, bountyGameId, bountyGameTitle, species, rarity, mood, look,
+  open, onOpenChange, petName, bountyGameId, bountyGameTitle, species, rarity, mood, look, dragonProgress = 0,
 }: PetDuelModalProps) {
   const navigate = useNavigate();
   const duelBounty = isDuelReady(bountyGameId) ? bountyGameId : undefined;
@@ -116,6 +118,7 @@ export default function PetDuelModal({
               size={52}
               look={look}
               stats={{ nourishment: 100, happiness: 100, cleanliness: 100, rest: 100 }}
+              dragonProgress={dragonProgress}
               minimal
             />
             <div className="text-left">

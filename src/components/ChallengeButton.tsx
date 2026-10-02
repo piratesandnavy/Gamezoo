@@ -8,6 +8,7 @@ import { GAMES } from "@/lib/games-data";
 import PetShowcasePod from "@/components/home-pet/PetShowcasePod";
 import PixelEgg from "@/components/home-pet/PixelEgg";
 import { usePetLook } from "@/components/home-pet/pet-cosmetics";
+import { readMutationState } from "@/lib/pet-mutation";
 import type { MoodKey } from "@/components/home-pet/mood-config";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
