@@ -7,3 +7,4 @@
 - Duel-loss wounds are written only by `resolve_challenge` (mutation_traits.wounded); triage heals + rolls Dragon DNA client-side in `MutationReveal` via PET_TRIAGE_EVENT, so both duel paths share one reveal.
 - Duel Elo (`home_pets.duel_rating`, K=32) changes only in `resolve_challenge`; tiers mirrored in `duel_rank_tier` SQL and `src/lib/duel-rank.ts`, so ladder rank can't be client-forged.
 - Dragon trait gameplay buffs come only from `src/lib/dragon-buffs.ts` (cached DNA progress), so every game reads one source of truth for thresholds.
+- Duel chat lives in `duel_messages` (participant-only RLS via `is_duel_participant`, realtime) and renders only through `src/components/DuelChat.tsx`, so the challenge page and in-game banner share one chat.

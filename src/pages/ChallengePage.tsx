@@ -1,3 +1,4 @@
+import DuelChat from "@/components/DuelChat";
 import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -266,6 +267,14 @@ export default function ChallengePage() {
             </>}
           />
         </div>
+
+        {/* Duel chat — only the two duelists */}
+        {isAuthenticated && (isOwn || challenge.opponent_id === user?.id) && challenge.status !== "cancelled" && (
+          <DuelChat challengeId={challenge.id} opponentName={isOwn ? undefined : challengerName} />
+        )}
+        {isAuthenticated && !isOwn && challenge.opponent_id !== user?.id && challenge.status === "open" && (
+          <p className="text-center text-xs text-muted-foreground">Accept the challenge to unlock duel chat with @{challengerName}.</p>
+        )}
 
         {/* Public leaderboard */}
         {attempts.length > 0 && (

@@ -238,6 +238,38 @@ export type Database = {
         }
         Relationships: []
       }
+      duel_messages: {
+        Row: {
+          body: string
+          challenge_id: string
+          created_at: string
+          id: string
+          sender_id: string
+        }
+        Insert: {
+          body: string
+          challenge_id: string
+          created_at?: string
+          id?: string
+          sender_id?: string
+        }
+        Update: {
+          body?: string
+          challenge_id?: string
+          created_at?: string
+          id?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "duel_messages_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "challenges"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       featured_games: {
         Row: {
           featured_at: string
@@ -1161,6 +1193,10 @@ export type Database = {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
+        Returns: boolean
+      }
+      is_duel_participant: {
+        Args: { _challenge_id: string; _user_id: string }
         Returns: boolean
       }
       pet_stage_duel_bonus: { Args: { _user_id: string }; Returns: number }
