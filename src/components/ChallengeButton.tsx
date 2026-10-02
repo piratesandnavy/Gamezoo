@@ -177,28 +177,37 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
               <div className="text-center space-y-1">
                 <Swords className="h-8 w-8 text-neon-yellow mx-auto" />
                 <h2 className="font-display text-lg font-bold tracking-wider text-foreground">1v1 CHALLENGE</h2>
-                {/* Pet vs game icons in one row under the title */}
-                <div className="flex items-end justify-center gap-4 pt-1">
-                  {pet && (
-                    <div className="flex flex-col items-center gap-0.5">
+                {/* Pet vs game vs opponent in one row under the title */}
+                <div className="flex items-end justify-center gap-3 pt-1">
+                  <div className="flex flex-col items-center gap-1">
+                    {pet ? (
                       <PetShowcasePod
                         species={pet.species}
                         rarity={pet.rarity || "common"}
                         mood={(pet.mood as MoodKey | null)}
-                        size={44}
+                        size={64}
                         look={look}
                         stats={POD_STATS}
+                        minimal
                       />
-                      <span className="font-display text-[8px] tracking-widest text-muted-foreground max-w-[76px] truncate">
-                        {(pet.name || "PET").toUpperCase()}
-                      </span>
-                    </div>
-                  )}
-                  <div className="flex flex-col items-center gap-0.5">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-lg border border-border/30 bg-muted/40 text-2xl">
+                    ) : (
+                      <span className="flex h-16 w-16 items-center justify-center text-4xl" aria-label="Your pet is still an egg">🥚</span>
+                    )}
+                    <span className="font-display text-[8px] tracking-widest text-muted-foreground max-w-[76px] truncate">
+                      {pet ? (pet.name || "PET").toUpperCase() : "YOUR PET"}
+                    </span>
+                  </div>
+                  <div className="flex flex-col items-center gap-1">
+                    <span className="flex h-16 w-16 items-center justify-center rounded-lg border border-border/30 bg-muted/40 text-4xl">
                       {gameEmoji}
                     </span>
                     <span className="text-[10px] text-muted-foreground max-w-[92px] truncate">{gameTitle}</span>
+                  </div>
+                  <div className="flex flex-col items-center gap-1">
+                    <span className="flex h-16 w-16 items-center justify-center rounded-lg border border-dashed border-border/30 bg-muted/20 text-4xl opacity-80" aria-label="Opponent unknown">
+                      🥚
+                    </span>
+                    <span className="font-display text-[8px] tracking-widest text-muted-foreground">OPPONENT</span>
                   </div>
                 </div>
                 {score != null && (
