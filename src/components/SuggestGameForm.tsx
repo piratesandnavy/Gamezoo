@@ -377,20 +377,17 @@ export default function SuggestGameForm() {
                   SUBMIT IDEA
                 </Button>
 
-                <Button
-                  type="button"
-                  onClick={handleBuildGame}
-                  disabled={loading || building}
-                  className="flex-1 font-display text-xs tracking-wider bg-gradient-to-r from-primary via-secondary to-primary text-primary-foreground hover:opacity-90"
-                >
-                  <Wand2 className="h-4 w-4 mr-2" />
-                  BUILD IT YOURSELF{isAuthenticated ? " ✨" : ""}
-                  {!isPro && (
-                    <span className="ml-1 inline-flex items-center gap-0.5 rounded-full bg-background/20 px-1.5 py-0.5 text-[9px]">
-                      <Crown className="h-2.5 w-2.5" /> PRO
-                    </span>
-                  )}
-                </Button>
+                {isPro && (
+                  <Button
+                    type="button"
+                    onClick={handleBuildGame}
+                    disabled={loading || building}
+                    className="flex-1 font-display text-xs tracking-wider bg-gradient-to-r from-primary via-secondary to-primary text-primary-foreground hover:opacity-90"
+                  >
+                    <Wand2 className="h-4 w-4 mr-2" />
+                    BUILD IT YOURSELF ✨
+                  </Button>
+                )}
               </div>
             </form>
           </motion.div>

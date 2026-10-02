@@ -890,6 +890,7 @@ function HeroCarousel() {
 
 export default function Index() {
   const { isAuthenticated, user } = useAuth();
+  const isPaidTier = user?.subscriptionTier === "pro" || user?.subscriptionTier === "ultra";
   const isMobile = useIsMobile();
   const [sortBy, setSortBy] = useState<SortOption>("popular");
   const [visibleCount, setVisibleCount] = useState(6);
@@ -1299,8 +1300,8 @@ export default function Index() {
         </section>
       )}
 
-      {/* All Games Grid */}
-      {!searchQuery && (
+      {/* All Games Grid — Pro/Ultra only */}
+      {!searchQuery && isPaidTier && (
         <section className="container pb-20">
           <div className="mb-8 flex items-center justify-between gap-2">
             <h2
@@ -1390,8 +1391,8 @@ export default function Index() {
         </section>
       )}
 
-      {/* Arcade Vault — unlisted archive */}
-      {!searchQuery && vaultedGames.length > 0 && (
+      {/* Arcade Vault — unlisted archive, Pro/Ultra only */}
+      {!searchQuery && isPaidTier && vaultedGames.length > 0 && (
         <section className="container pb-12">
           <button
             onClick={() => setVaultOpen((v) => !v)}
