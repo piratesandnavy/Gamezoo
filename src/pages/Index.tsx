@@ -601,20 +601,17 @@ function HeroAIBuilderSlide() {
                 SUBMIT IDEA
               </Button>
 
-              <Button
-                type="button"
-                onClick={handleBuild}
-                disabled={submitting || building}
-                className="w-full font-display text-xs tracking-wider bg-gradient-to-r from-primary via-secondary to-primary text-primary-foreground hover:opacity-90"
-              >
-                <Wand2 className="h-4 w-4 mr-2" />
-                BUILD IT YOURSELF{isAuthenticated ? " ✨" : ""}
-                {!isPro && (
-                  <span className="ml-1 inline-flex items-center gap-0.5 rounded-full bg-background/20 px-1.5 py-0.5 text-[9px]">
-                    <Crown className="h-2.5 w-2.5" /> PRO
-                  </span>
-                )}
-              </Button>
+              {isPro && (
+                <Button
+                  type="button"
+                  onClick={handleBuild}
+                  disabled={submitting || building}
+                  className="w-full font-display text-xs tracking-wider bg-gradient-to-r from-primary via-secondary to-primary text-primary-foreground hover:opacity-90"
+                >
+                  <Wand2 className="h-4 w-4 mr-2" />
+                  BUILD IT YOURSELF ✨
+                </Button>
+              )}
             </div>
           </form>
         </div>
@@ -890,6 +887,7 @@ function HeroCarousel() {
 
 export default function Index() {
   const { isAuthenticated, user } = useAuth();
+  const isPaidTier = user?.subscriptionTier === "pro" || user?.subscriptionTier === "ultra";
   const isMobile = useIsMobile();
   const [sortBy, setSortBy] = useState<SortOption>("popular");
   const [visibleCount, setVisibleCount] = useState(6);
@@ -1299,8 +1297,8 @@ export default function Index() {
         </section>
       )}
 
-      {/* All Games Grid */}
-      {!searchQuery && (
+      {/* All Games Grid — Pro/Ultra only */}
+      {!searchQuery && isPaidTier && (
         <section className="container pb-20">
           <div className="mb-8 flex items-center justify-between gap-2">
             <h2
@@ -1390,8 +1388,8 @@ export default function Index() {
         </section>
       )}
 
-      {/* Arcade Vault — unlisted archive */}
-      {!searchQuery && vaultedGames.length > 0 && (
+      {/* Arcade Vault — unlisted archive, Pro/Ultra only */}
+      {!searchQuery && isPaidTier && vaultedGames.length > 0 && (
         <section className="container pb-12">
           <button
             onClick={() => setVaultOpen((v) => !v)}
