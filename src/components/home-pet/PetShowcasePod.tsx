@@ -83,8 +83,8 @@ export default function PetShowcasePod({
           <CelestialWyrm sprite={sprite} size={rendered * 2.6} rippleKey={rippleKey} />
         </div>
       )}
-      {/* Mood aura */}
-      {vis && (
+      {/* Mood aura — hidden on minimal faceoff rows */}
+      {vis && !minimal && (
         <div
           className="pointer-events-none absolute left-1/2 top-2 -translate-x-1/2 rounded-full blur-2xl"
           style={{ width: rendered, height: rendered, background: vis.auraColor }}
@@ -92,7 +92,7 @@ export default function PetShowcasePod({
       )}
 
       {/* Sprite + rig — feet rest just above the pedestal ring, not sunk into it. */}
-      <div className="relative z-10 md:translate-y-8">
+      <div className={`relative z-10 ${minimal ? "" : "md:translate-y-8"}`}>
         <motion.button
           type="button"
           onClick={poke}
