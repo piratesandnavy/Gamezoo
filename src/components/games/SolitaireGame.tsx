@@ -574,6 +574,25 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
         }
       </AnimatePresence>
 
+      {/* Prominent lock-score action */}
+      {lockedScore !== null ? (
+        <div className="flex items-center justify-center gap-2 rounded-xl border-2 border-neon-green/60 bg-neon-green/10 px-4 py-3 shadow-lg shadow-neon-green/10">
+          <span className="text-lg">✓</span>
+          <span className="font-display text-sm tracking-wider text-neon-green">
+            SCORE LOCKED — {lockedScore} PTS
+          </span>
+          <span className="text-xs text-muted-foreground">submitted for this duel</span>
+        </div>
+      ) : (
+        <button
+          onClick={lockScore}
+          disabled={won || totalFoundationCards === 0}
+          className="w-full rounded-xl bg-neon-yellow px-4 py-3.5 font-display text-sm sm:text-base font-bold text-background tracking-wider shadow-lg shadow-neon-yellow/25 hover:opacity-90 active:scale-[0.99] transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+        >
+          {won ? "GAME COMPLETE" : `END DUEL & LOCK SCORE (${computeScore(totalFoundationCards, moves, elapsed, false)})`}
+        </button>
+      )}
+
       {/* Stats bar below board */}
       <div className="flex items-center justify-center gap-2 sm:gap-4 rounded-lg bg-muted/30 px-2 sm:px-4 py-2 whitespace-nowrap text-[10px] sm:text-xs">
         <span className="font-display tracking-wider text-primary">{moves} MOVES</span>
@@ -590,10 +609,9 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
         }
         <span className="text-border">•</span>
         <button
-          onClick={lockScore}
-          disabled={won || totalFoundationCards === 0}
-          className="font-display tracking-wider text-neon-yellow hover:opacity-80 disabled:opacity-30 transition-opacity">
-          LOCK SCORE ({computeScore(totalFoundationCards, moves, elapsed, false)})
+          onClick={deal}
+          className="font-display tracking-wider text-muted-foreground hover:text-primary transition-colors">
+          RESTART
         </button>
       </div>
 
