@@ -256,10 +256,7 @@ function GlitchHero() {
         }}
       >
         <div
-          className="flex w-max"
-          style={{
-            animation: prefersReducedMotion ? "none" : "hero-marquee 32s linear infinite",
-          }}
+          className={`flex w-max ${prefersReducedMotion ? "" : "animate-hero-marquee"}`}
         >
           {[0, 1].map((copy) => renderChain(copy))}
         </div>
