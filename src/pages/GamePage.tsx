@@ -377,7 +377,7 @@ export default function GamePage() {
       queryClient.invalidateQueries({ queryKey: ["game-stats", gameId] });
       scrollContainerRef.current?.scrollTo({ top: scrollContainerRef.current.scrollHeight, behavior: "smooth" });
     }, 500);
-  }, [gameId, saveSession, queryClient, submitChallengeScore, isDaily, dailyInfo]);
+  }, [gameId, user, saveSession, queryClient, submitChallengeScore, isDaily, dailyInfo]);
 
   // Early returns moved below all hooks to avoid conditional hook calls
 
