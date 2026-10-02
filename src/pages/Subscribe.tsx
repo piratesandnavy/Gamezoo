@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Check, Crown, Zap, Rocket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth-context";
+import Seo from "@/components/Seo";
 
 const plans = [
   {

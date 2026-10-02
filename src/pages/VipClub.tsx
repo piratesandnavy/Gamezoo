@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { useTypewriter } from "@/hooks/use-typewriter";
 import VipHeroBanner from "@/components/vip/VipHeroBanner";
+import Seo from "@/components/Seo";
 import DailySpinWheel from "@/components/vip/DailySpinWheel";
 import LegendaryRewardsShop from "@/components/vip/LegendaryRewardsShop";
 import UltraGamesShowcase from "@/components/vip/UltraGamesShowcase";
