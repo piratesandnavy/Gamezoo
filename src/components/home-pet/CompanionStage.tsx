@@ -447,17 +447,18 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
                 {mobileScavengeBtn}
                 {mobileShopBtn}
               </div>
-              <div className="flex gap-2 md:w-[380px]">
+              <div className="flex flex-col gap-2 min-[360px]:flex-row md:w-[380px]">
                 {bounty && (
                   <Button variant="outline" onClick={playBounty} disabled={bounty.done}
-                    className="h-14 min-w-0 flex-1 border-primary/40 font-display text-[10px] tracking-widest text-primary">
-                    {bounty.done ? <Check className="mr-1.5 h-4 w-4" /> : <Play className="mr-1.5 h-4 w-4" />}
-                    {bounty.done ? 'DONE' : `CRAVING +${BOUNTY_XP}`}
+                    className="h-14 min-w-0 flex-1 overflow-hidden whitespace-nowrap border-primary/40 px-2 font-display text-[9px] tracking-widest text-primary sm:px-3 sm:text-[10px]">
+                    {bounty.done ? <Check className="mr-1 h-3.5 w-3.5 shrink-0 sm:mr-1.5" /> : <Play className="mr-1 h-3.5 w-3.5 shrink-0 sm:mr-1.5" />}
+                    <span className="truncate">{bounty.done ? 'DONE' : `CRAVING +${BOUNTY_XP}`}</span>
                   </Button>
                 )}
                 <Button onClick={openDuel}
-                  className="h-14 min-w-0 flex-[1.4] bg-secondary font-display text-xs tracking-widest text-secondary-foreground shadow-[0_0_24px_hsl(var(--secondary)/0.55)] hover:bg-secondary/90 active:scale-[0.98]">
-                  <Swords className="mr-2 h-5 w-5" /> DUEL NOW
+                  className="h-14 min-w-0 flex-[1.25] overflow-hidden whitespace-nowrap bg-secondary px-2 font-display text-[10px] tracking-widest text-secondary-foreground shadow-[0_0_24px_hsl(var(--secondary)/0.55)] hover:bg-secondary/90 active:scale-[0.98] sm:px-4 sm:text-xs">
+                  <Swords className="mr-1 h-4 w-4 shrink-0 sm:mr-2 sm:h-5 sm:w-5" aria-hidden="true" />
+                  <span className="truncate">DUEL NOW</span>
                 </Button>
               </div>
             </div>
