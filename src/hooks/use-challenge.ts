@@ -109,18 +109,8 @@ export function useChallenge() {
       return false;
     }
 
-    const { error: gemErr } = await supabase
-      .from("profiles")
-      .update({ gems: (user.gems ?? 0) - c.wager_gems })
-      .eq("user_id", user.id);
-    if (gemErr) { toast.error("Failed to deduct gems"); return false; }
-
-    const { error } = await supabase
-      .from("challenges")
-      .update({ opponent_id: user.id, status: "accepted" })
-      .eq("id", challengeId);
-
-    if (error) { toast.error("Failed to accept challenge"); return false; }
+    const { error } = await supabase.rpc("accept_challenge" as any, { _challenge_id: challengeId });
+    if (error) { toast.error(error.message || "Failed to accept challenge"); return false; }
 
     await refreshProfile();
     setActiveChallengeId(challengeId);
@@ -150,7 +140,13 @@ export function useChallenge() {
         return null;
       }
     } else {
-      if (c.status !== "accepted") return null;
+      if (c.status !== "accepted") {
+        toast.error("This duel wasn't active, so your score couldn't count.", {
+          description: c.status === "completed" ? "It was already settled." : "The challenge was never accepted — your gems were not taken.",
+        });
+        setActiveChallengeId(null);
+        return null;
+      }
     }
 
     const updateField = isChallenger ? "challenger_score" : "opponent_score";
