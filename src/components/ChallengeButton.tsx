@@ -52,7 +52,7 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
   const { createChallenge } = useChallenge();
   const [open, setOpen] = useState(false);
   const look = usePetLook();
-  const [pet, setPet] = useState<{ name: string | null; species: string; rarity: string; mood: string | null } | null>(null);
+  const [pet, setPet] = useState<{ name: string | null; species: string; rarity: string; mood: string | null; dragonProgress: number } | null>(null);
   const gameEmoji = GAMES.find((g) => g.id === gameId)?.emoji ?? "🎮";
 
   useEffect(() => {
