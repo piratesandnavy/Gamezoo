@@ -95,6 +95,7 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
   const [selected, setSelected] = useState<{from: string;col?: number;idx?: number;} | null>(null);
   const [moves, setMoves] = useState(0);
   const [elapsed, setElapsed] = useState(0);
+  const [lockedScore, setLockedScore] = useState<number | null>(null);
   const [sortBuying, setSortBuying] = useState(false);
   const lastTapRef = useRef<{col: number;idx: number;time: number;} | null>(null);
   const [dealSeed, setDealSeed] = useState<string | null>(null);
