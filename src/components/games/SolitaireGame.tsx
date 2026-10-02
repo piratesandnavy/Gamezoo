@@ -151,6 +151,7 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
     setFoundations([[], [], [], []]);
     setMoves(0);
     setElapsed(0);
+    setLockedScore(null);
     startRef.current = Date.now();
     savedRef.current = false;
     setStarted(true);
@@ -365,7 +366,9 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
       savedRef.current = true;
       playWin();
       const secs = Math.round((Date.now() - startRef.current) / 1000);
-      onGameOver(computeScore(52, moves, secs, true), secs);
+      const finalScore = computeScore(52, moves, secs, true);
+      setLockedScore(finalScore);
+      onGameOver(finalScore, secs);
     }
   }, [won, moves, onGameOver]);
 
@@ -373,7 +376,9 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
     if (savedRef.current || !started) return;
     savedRef.current = true;
     const secs = Math.round((Date.now() - startRef.current) / 1000);
-    onGameOver(computeScore(totalFoundationCards, moves, secs, false), secs);
+    const finalScore = computeScore(totalFoundationCards, moves, secs, false);
+    setLockedScore(finalScore);
+    onGameOver(finalScore, secs);
   };
 
   const formatTime = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
