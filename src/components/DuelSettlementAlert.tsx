@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Swords, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -26,9 +26,13 @@ export default function DuelSettlementAlert() {
   const { user, refreshProfile } = useAuth();
   const navigate = useNavigate();
   const [queue, setQueue] = useState<(Challenge & { otherName: string })[]>([]);
+  // Keep refreshProfile in a ref so its changing identity can't retrigger the effect loop.
+  const refreshRef = useRef(refreshProfile);
+  refreshRef.current = refreshProfile;
+  const userId = user?.id;
 
   useEffect(() => {
-    if (!user) { setQueue([]); return; }
+    if (!userId) { setQueue([]); return; }
     let alive = true;
     const check = async () => {
       const { data } = await supabase
