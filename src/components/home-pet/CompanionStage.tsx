@@ -189,13 +189,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
   }, []);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {
-    const el = stageRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => setCollapsed(!e.isIntersecting && e.boundingClientRect.top < 0));
-    io.observe(el);
-    return () => io.disconnect();
-  }, [pet?.id, loading]);
+
 
   // Lobby return celebration after a satisfied craving
   useEffect(() => {
