@@ -14,6 +14,21 @@ export type Database = {
   }
   public: {
     Tables: {
+      avatar_quest_claims: {
+        Row: {
+          claimed_at: string
+          user_id: string
+        }
+        Insert: {
+          claimed_at?: string
+          user_id: string
+        }
+        Update: {
+          claimed_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       bug_reports: {
         Row: {
           admin_notes: string | null
@@ -1101,6 +1116,7 @@ export type Database = {
       }
       buy_pet_treat_pack: { Args: { _pet_id: string }; Returns: Json }
       cancel_challenge: { Args: { challenge_id: string }; Returns: undefined }
+      claim_avatar_quest: { Args: never; Returns: Json }
       claim_pet_scavenge: { Args: { _pet_id: string }; Returns: Json }
       collect_pet_exhibit: {
         Args: { _end?: boolean; _pet_id: string }
