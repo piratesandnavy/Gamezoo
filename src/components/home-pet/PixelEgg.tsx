@@ -13,6 +13,7 @@ const SHADE = '#d9cba6';
 const OUTLINE = '#2b2b38';
 const SPOT_A = '#7dd3fc';
 const SPOT_B = '#f9a8d4';
+const GLOW = '#facc15';
 
 // [y, x, width] rows of the shell silhouette on a 32x32 grid
 const ROWS: Array<[number, number, number]> = [
