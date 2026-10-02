@@ -40,7 +40,6 @@ import {
   Rocket,
   Ghost,
   Skull,
-  Gem,
   Bug,
   Puzzle,
   Joystick,
@@ -86,7 +85,6 @@ const ICON_LIST = [
   Rocket,
   Ghost,
   Skull,
-  Gem,
   Bug,
   Puzzle,
   Joystick,
@@ -1022,7 +1020,6 @@ export default function Index() {
     const pool = visibleGames.filter((g) => !(g as any).isCommunity);
     return [
       { key: "duel", title: "PET DUEL ARENA", sub: "Certified fair, fast & skill-only", Icon: Swords, games: pool.filter((g) => g.isDuelReady) },
-      { key: "originals", title: "GAMEZOO ORIGINALS", sub: "Our flagship, most polished games", Icon: Gem, games: pool.filter((g) => g.isOriginal) },
       { key: "relax", title: "RELAX WITH PET", sub: "Puzzles, cards & cozy games — no timers", Icon: Coffee, games: pool.filter((g) => g.isSolo && ["Puzzle", "Casual", "Card & Board", "Trivia"].includes(getCategory(g))).sort(byRating).slice(0, 12) },
       { key: "strategy", title: "BRAINY & STRATEGIC", sub: "Take your time and think", Icon: Lightbulb, games: pool.filter((g) => g.isSolo && ["Strategy", "Adventure"].includes(getCategory(g))).sort(byRating).slice(0, 12) },
     ].filter((sh) => sh.games.length > 0);
