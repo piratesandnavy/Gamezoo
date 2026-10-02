@@ -601,7 +601,7 @@ function HeroAIBuilderSlide() {
                 SUBMIT IDEA
               </Button>
 
-              {isPro && (
+              {isPro ? (
                 <Button
                   type="button"
                   onClick={handleBuild}
@@ -611,6 +611,16 @@ function HeroAIBuilderSlide() {
                   <Wand2 className="h-4 w-4 mr-2" />
                   BUILD IT YOURSELF ✨
                 </Button>
+              ) : (
+                <Link to="/subscribe" className="w-full">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full font-display text-xs tracking-wider border-primary/40 text-muted-foreground hover:text-primary hover:bg-primary/10"
+                  >
+                    🔒 BUILD IT YOURSELF · PRO
+                  </Button>
+                </Link>
               )}
             </div>
           </form>

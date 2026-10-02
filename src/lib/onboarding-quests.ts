@@ -11,6 +11,7 @@ import { REWARDS } from "./economy";
 export type RungId =
   | "rung0_play_one"
   | "rung1_signup"
+  | "rung1b_avatar"
   | "rung2_first_win"
   | "rung3_streak_seed"
   | "rung4_pet_bond"
@@ -37,6 +38,8 @@ export interface QuestState {
   isAuthenticated: boolean;
   /** Lifetime sessions on this account (or device for guests). */
   sessionCount: number;
+  /** Set a profile picture & claimed the bounty. */
+  hasAvatar?: boolean;
   /** Has at least one is_win=true session. */
   hasFirstWin: boolean;
   /** Streak days from profile. */
@@ -75,6 +78,14 @@ function allRungs(s: QuestState): Rung[] {
       whisper: "Save progress across devices.",
       href: "/login",
       completed: s.isAuthenticated,
+    },
+    {
+      id: "rung1b_avatar",
+      title: "Snap your Arcade ID — add a profile picture",
+      reward: "+25 💎 + 50 XP",
+      whisper: "10 seconds. Tap your avatar on your Profile.",
+      href: "/profile",
+      completed: !!s.hasAvatar,
     },
     {
       id: "rung2_first_win",
@@ -137,6 +148,7 @@ function allRungs(s: QuestState): Rung[] {
 
 /** Gate which rungs are surface-able right now. */
 function isVisible(rung: Rung, s: QuestState): boolean {
+  if (rung.id === "rung1b_avatar" && !s.isAuthenticated) return false;
   // Civic only after real investment.
   if (rung.id === "rung8_civic" && s.sessionCount < 20) return false;
   // Creator spark feels right after they've sampled the catalog a bit.

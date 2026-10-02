@@ -5,6 +5,7 @@ import { ChevronDown, CheckCircle2, Circle, Compass } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import { useQuery } from "@tanstack/react-query";
+import { claimAvatarBounty } from "@/lib/avatar-bounty";
 import {
   computeNextRungs,
   ladderProgress,
@@ -39,7 +40,7 @@ export default function QuestLog({ variant = "full", className = "" }: QuestLogP
 
   // Authed user — pull derived state from existing tables.
   const { data: state } = useQuery<QuestState>({
-    queryKey: ["quest-state", user?.id],
+    queryKey: ["quest-state", user?.id, !!user?.avatarUrl],
     enabled: isAuthenticated && !!user?.id,
     staleTime: 60_000,
     queryFn: async () => {
@@ -57,6 +58,7 @@ export default function QuestLog({ variant = "full", className = "" }: QuestLogP
         referralsRes,
         bugsRes,
         ratingsRes,
+        avatarClaim,
       ] = await Promise.all([
         supabase
           .from("game_sessions")
@@ -102,6 +104,7 @@ export default function QuestLog({ variant = "full", className = "" }: QuestLogP
           .from("game_ratings")
           .select("id", { count: "exact", head: true })
           .eq("user_id", uid),
+        claimAvatarBounty(!!user?.avatarUrl),
       ]);
 
       const sessions = sessionsRes.data ?? [];
@@ -118,6 +121,7 @@ export default function QuestLog({ variant = "full", className = "" }: QuestLogP
 
       return {
         isAuthenticated: true,
+        hasAvatar: avatarClaim,
         sessionCount: sessionsRes.count ?? sessions.length,
         hasFirstWin: (winsRes.count ?? 0) > 0,
         streak: user?.streak ?? 0,

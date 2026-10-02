@@ -11,6 +11,7 @@ import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import { toast } from "sonner";
+import { Link } from "react-router-dom";
 
 const SUGGESTION_GEMS_REWARD = 10;
 const SUGGEST_PHRASES = ["SUGGEST A GAME?", "GOT AN IDEA?", "WHAT SHOULD WE BUILD?", "DREAM IT UP!"];
@@ -377,7 +378,7 @@ export default function SuggestGameForm() {
                   SUBMIT IDEA
                 </Button>
 
-                {isPro && (
+                {isPro ? (
                   <Button
                     type="button"
                     onClick={handleBuildGame}
@@ -387,6 +388,16 @@ export default function SuggestGameForm() {
                     <Wand2 className="h-4 w-4 mr-2" />
                     BUILD IT YOURSELF ✨
                   </Button>
+                ) : (
+                  <Link to="/subscribe" className="flex-1">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="w-full font-display text-xs tracking-wider border-primary/40 text-muted-foreground hover:text-primary hover:bg-primary/10"
+                    >
+                      🔒 BUILD IT YOURSELF · PRO
+                    </Button>
+                  </Link>
                 )}
               </div>
             </form>

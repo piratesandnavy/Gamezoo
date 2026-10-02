@@ -1,3 +1,4 @@
+import { claimAvatarBounty } from "@/lib/avatar-bounty";
 import { createContext, useContext, useState, useEffect, useRef, useCallback, ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { User } from "@supabase/supabase-js";
@@ -290,6 +291,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const updated = { ...user, ...updates };
     setUser(updated);
     cacheProfile(updated);
+    if (updates.avatarUrl) {
+      const got = await claimAvatarBounty(true, true);
+      if (got) await refreshProfile();
+    }
   };
 
   const refreshProfile = async () => {
