@@ -12,6 +12,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { fireConfetti } from "@/lib/confetti";
 import { toast } from "sonner";
 import DuelFaceoff from "@/components/home-pet/DuelFaceoff";
+import Seo from "@/components/Seo";
 
 
 // We need access to game components — import the map from GamePage
@@ -195,6 +196,11 @@ export default function ChallengePage() {
 
   return (
     <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center py-6">
+      <Seo
+        title={`${challengerName} challenges you to ${game?.title || "a duel"}`}
+        description={`${challengerName} scored ${scoreToBeat ?? "?"} in ${game?.title || "GameZoo"}. Can you beat it? Accept the 1v1 challenge on GameZoo Central.`}
+        path={`/challenge/${challenge.id}`}
+      />
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}

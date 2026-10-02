@@ -3,6 +3,7 @@ import { Input } from "@/components/ui/input";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Lightbulb, Mic, MicOff, Send, Coffee, Archive, ChevronDown } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
+import Seo from "@/components/Seo";
 import { getRecentGamesFromStorage } from "@/hooks/use-game-session";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useAuth } from "@/lib/auth-context";
@@ -864,6 +865,7 @@ function HeroCarousel() {
 
   return (
     <div className="relative">
+      <Seo title="GameZoo Central" description="Build weird games, challenge your friends, raise your arcade pet. One account, one subscription, endless fun across 70+ games." path="/" />
       <div
         ref={scrollRef}
         className="flex overflow-x-auto overflow-y-hidden snap-x snap-mandatory scrollbar-hide gap-0"

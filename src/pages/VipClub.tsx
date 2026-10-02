@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { useTypewriter } from "@/hooks/use-typewriter";
 import VipHeroBanner from "@/components/vip/VipHeroBanner";
+import Seo from "@/components/Seo";
 import DailySpinWheel from "@/components/vip/DailySpinWheel";
 import LegendaryRewardsShop from "@/components/vip/LegendaryRewardsShop";
 import UltraGamesShowcase from "@/components/vip/UltraGamesShowcase";
@@ -75,6 +76,7 @@ export default function VipClub() {
 
   return (
     <div className="min-h-[calc(100vh-4rem)]">
+      <Seo title="VIP Club" description="The Ultra-exclusive VIP Club on GameZoo Central — daily spin wheel, legendary rewards and member-only perks." path="/vip-club" />
       <VipHeroBanner user={user} />
 
       <div className="container space-y-16 py-12">
