@@ -90,6 +90,14 @@ export default function Profile() {
   const [activeChallengeCount, setActiveChallengeCount] = useState(0);
   const [profileTab, setProfileTab] = useState<"overview" | "collection" | "duels">("overview");
   const [missingPet, setMissingPet] = useState<{ name: string; emoji: string; reason: 'seized' | 'donated' } | null>(null);
+  const [hatchedCollectibleIds, setHatchedCollectibleIds] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    if (!user) { setHatchedCollectibleIds(new Set()); return; }
+    supabase.from("home_pets").select("collectible_id").eq("user_id", user.id).then(({ data }) => {
+      setHatchedCollectibleIds(new Set((data || []).map((r: any) => r.collectible_id).filter(Boolean)));
+    });
+  }, [user?.id]);
 
   useEffect(() => {
     if (!user) { setMissingPet(null); return; }
@@ -770,7 +778,7 @@ export default function Profile() {
                                 {config.label}
                               </p>
                               <p className="text-[9px] font-display tracking-widest uppercase text-primary">
-                                Tap to awaken
+                                {hatchedCollectibleIds.has(String(c.id)) ? "Active Champion" : "Tap to awaken"}
                               </p>
                             </button>);
 

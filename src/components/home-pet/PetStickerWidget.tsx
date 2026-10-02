@@ -8,7 +8,9 @@ import { getCurrentSticker, ACTIVITY_STICKERS, getAllStickerDefs, getBondRequire
 import type { StickerDef } from './sticker-config';
 import type { MoodKey } from './mood-config';
 import PetSticker, { StickerViewer } from './PetSticker';
-import NamingCeremony from './NamingCeremony';
+import HatchingRitual from './HatchingRitual';
+import PetAvatar from './PetAvatar';
+import { RARITY_CONFIG, getAnimalById, type Rarity } from '@/lib/pixel-animals';
 import AnimalPoliceRaid from './AnimalPoliceRaid';
 import PetRedemption from './PetRedemption';
 import ZooPostcard from './ZooPostcard';
@@ -156,21 +158,23 @@ export default function PetStickerWidget() {
     );
   }
 
-  // Show naming ceremony if needed
+  // Single hatching ritual for any pet that still needs a name
   if (!pet.namingComplete) {
+    const rarityOrder: Rarity[] = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
+    const rk = (rarityOrder.includes(pet.rarity as Rarity) ? pet.rarity : 'common') as Rarity;
+    const rc = RARITY_CONFIG[rk];
+    const label = getAnimalById(pet.species)?.name ?? (pet.species.charAt(0).toUpperCase() + pet.species.slice(1));
     return (
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="rounded-2xl gradient-card neon-border p-6"
-      >
-        <NamingCeremony
-          species={pet.species}
-          emoji={pet.emoji}
-          rarity={pet.rarity}
-          onNameConfirm={namePet}
-        />
-      </motion.div>
+      <HatchingRitual
+        pet={<PetAvatar species={pet.species} emoji={pet.emoji} rarity={pet.rarity} size={150} />}
+        defaultName={String(label)}
+        speciesLabel={`${pet.emoji} ${label}`}
+        rarityLabel={rc.label}
+        rarityColor={rc.color}
+        rarityIndex={rarityOrder.indexOf(rk)}
+        onConfirmName={namePet}
+        onDone={() => {}}
+      />
     );
   }
 
