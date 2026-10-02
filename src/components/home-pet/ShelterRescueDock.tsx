@@ -99,6 +99,24 @@ export default function ShelterRescueDock({ petId, petName, shelteredAt, service
           <Gem className="mr-1.5 h-4 w-4" /> PAY {fine}
         </Button>
       </div>
+      {postcard && (
+        <Button variant="ghost" onClick={() => setPostcardOpen(true)}
+          className="mt-2 h-9 w-full border border-primary/30 bg-primary/5 font-display text-[10px] tracking-widest text-primary hover:bg-primary/10">
+          <Mail className="mr-1.5 h-3.5 w-3.5" /> POSTCARD FROM {petName.toUpperCase()}
+        </Button>
+      )}
+      {postcard && (
+        <ZooPostcard
+          open={postcardOpen}
+          onClose={() => setPostcardOpen(false)}
+          petName={postcard.residentName}
+          petEmoji={postcard.residentEmoji}
+          petSpecies={postcard.residentSpecies}
+          petRarity={postcard.residentRarity}
+          message={postcard.message}
+          onMarkRead={() => onMarkRead?.(postcard.id)}
+        />
+      )}
     </div>
   );
 }
