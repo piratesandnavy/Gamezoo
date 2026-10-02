@@ -7,6 +7,7 @@ import { DUEL_READY_GAMES, isDuelReady, type Game } from '@/lib/games-data';
 import { getRecentGamesFromStorage } from '@/hooks/use-game-session';
 import PetShowcasePod from './PetShowcasePod';
 import OpenChallengesCarousel from './OpenChallengesCarousel';
+import { getExpression } from './pet-expression';
 import type { MoodKey } from './mood-config';
 import type { PetLook } from './pet-cosmetics';
 
@@ -54,6 +55,9 @@ export default function PetDuelModal({
   const navigate = useNavigate();
   const duelBounty = isDuelReady(bountyGameId) ? bountyGameId : undefined;
   const [query, setQuery] = useState('');
+  const expression = getExpression({
+    nourishment: 100, happiness: 100, cleanliness: 100, rest: 100, mood: mood ?? null,
+  });
 
   const recentGames = useMemo(() => {
     const ids = getRecentGamesFromStorage();
