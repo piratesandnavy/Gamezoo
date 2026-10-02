@@ -11,6 +11,7 @@ import PetCosmeticLayer from './PetCosmeticLayer';
 import type { PetLook } from './pet-cosmetics';
 import CelestialWyrm from './CelestialWyrm';
 import DragonTraitLayer from './DragonTraitLayer';
+import PixelEgg from './PixelEgg';
 
 interface PetShowcasePodProps {
   species: string;
@@ -120,7 +121,7 @@ export default function PetShowcasePod({
           {sprite ? (
             <PixelAnimal sprite={sprite} scale={scale} mood={mood ?? undefined} />
           ) : (
-            <span className="text-5xl">🥚</span>
+            <PixelEgg size={rendered} />
           )}
           {look && sprite && <PetCosmeticLayer sprite={sprite} scale={scale} look={look} />}
           <PetEmotionRig sprite={sprite} size={rendered} expression={expression} />
