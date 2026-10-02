@@ -67,13 +67,19 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
     let cancelled = false;
     supabase
       .from("home_pets")
-      .select("name, species, rarity, dominant_mood")
+      .select("name, species, rarity, dominant_mood, mutation_traits")
       .eq("user_id", user.id)
       .eq("is_active", true)
       .maybeSingle()
       .then(({ data }) => {
         if (!cancelled && data) {
-          setPet({ name: data.name, species: data.species, rarity: data.rarity, mood: (data as any).dominant_mood ?? null });
+          setPet({
+            name: data.name,
+            species: data.species,
+            rarity: data.rarity,
+            mood: (data as any).dominant_mood ?? null,
+            dragonProgress: readMutationState((data as any).mutation_traits).ascensionProgress,
+          });
         }
       });
     return () => { cancelled = true; };
@@ -190,6 +196,7 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
                         size={64}
                         look={look}
                         stats={POD_STATS}
+                        dragonProgress={pet.dragonProgress}
                         minimal
                       />
                     ) : (
