@@ -1,10 +1,20 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Gamepad2, Gem, ShieldAlert } from 'lucide-react';
+import { Gamepad2, Gem, Mail, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth-context';
 import { toast } from '@/hooks/use-toast';
+import ZooPostcard from './ZooPostcard';
+
+interface ShelterPostcard {
+  id: string;
+  message: string;
+  residentName: string;
+  residentEmoji: string;
+  residentSpecies: string;
+  residentRarity: string;
+}
 
 interface Props {
   petId: string;
@@ -13,6 +23,8 @@ interface Props {
   serviceTotal: number;
   fine: number;
   onRescued: () => void | Promise<void>;
+  postcard?: ShelterPostcard | null;
+  onMarkRead?: (postcardId: string) => void;
 }
 
 /**
