@@ -59,21 +59,6 @@ export default function PetEmotionRig({ sprite, size, expression }: PetEmotionRi
         />
       ))}
 
-      {/* Sweat drop */}
-      {expression.sweat && (
-        <motion.span
-          className="absolute rounded-full"
-          style={{
-            left: px(b.maxX - 1), top: px(b.minY),
-            width: dot, height: dot * 1.6,
-            background: 'rgba(120,200,255,0.9)',
-            borderRadius: '50% 50% 50% 50% / 60% 60% 40% 40%',
-          }}
-          animate={{ y: [0, px(3), 0], opacity: [0.9, 0.3, 0.9] }}
-          transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-        />
-      )}
-
       {/* Sleep Zzz */}
       {expression.sleepZ && ['z', 'Z', 'z'].map((ch, i) => (
         <motion.span
