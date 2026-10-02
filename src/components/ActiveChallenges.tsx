@@ -1,4 +1,4 @@
-import { useMyChallenges, useChallenge, type Challenge } from "@/hooks/use-challenge";
+import { useMyChallenges, useChallenge, setActiveChallengeId, type Challenge } from "@/hooks/use-challenge";
 import { useAuth } from "@/lib/auth-context";
 import { Swords, Clock, Trophy, Gem, Loader2, ArrowRight, X, Trash2, Bell, Share2 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -84,7 +84,13 @@ function ChallengeRow({ c, userId, onCancel, onDelete }: { c: Challenge; userId:
       </div>
       <div className="flex items-center gap-1 shrink-0">
         {needsPlay && (
-          <Link to={`/game/${c.game_id}`} className="text-primary hover:text-primary/80 transition-colors">
+          <Link
+            to={`/game/${c.game_id}`}
+            state={{ challengeMode: true, challengeId: c.id, scoreToBeat: theirScore ?? undefined, challengerName: opponentName || undefined }}
+            onClick={() => setActiveChallengeId(c.id)}
+            className="text-primary hover:text-primary/80 transition-colors"
+            title="Play your duel turn"
+          >
             <ArrowRight className="h-4 w-4" />
           </Link>
         )}

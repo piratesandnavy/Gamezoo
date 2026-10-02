@@ -1165,6 +1165,10 @@ export type Database = {
       }
       pet_stage_duel_bonus: { Args: { _user_id: string }; Returns: number }
       pet_stage_exhibit_rate: { Args: { _stage: string }; Returns: number }
+      record_challenge_attempt: {
+        Args: { _challenge_id: string; _display_name: string; _score: number }
+        Returns: string
+      }
       resolve_challenge: { Args: { challenge_id: string }; Returns: undefined }
       start_pet_exhibit: { Args: { _pet_id: string }; Returns: string }
       update_rock_state: { Args: { _updates: Json }; Returns: undefined }

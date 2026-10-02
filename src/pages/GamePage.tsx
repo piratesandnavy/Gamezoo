@@ -351,7 +351,14 @@ export default function GamePage() {
 
     // Check if this is a challenge game
     const activeChallengeId = getActiveChallengeId();
-    if (activeChallengeId) {
+    if (activeChallengeId && !user) {
+      // Guests: record their attempt on the challenge's public scoreboard.
+      const { error } = await supabase.rpc("record_challenge_attempt" as any, {
+        _challenge_id: activeChallengeId, _score: score, _display_name: "Guest",
+      });
+      if (!error) toast.success(`Your ${score} is on the challenge board!`, { description: "Sign in to duel for gems and XP." });
+      setActiveChallengeId(null);
+    } else if (activeChallengeId) {
       const result = await submitChallengeScore(activeChallengeId, score);
       if (result) {
         setResolvedChallenge(result as ResolvedChallenge);
@@ -370,7 +377,7 @@ export default function GamePage() {
       queryClient.invalidateQueries({ queryKey: ["game-stats", gameId] });
       scrollContainerRef.current?.scrollTo({ top: scrollContainerRef.current.scrollHeight, behavior: "smooth" });
     }, 500);
-  }, [gameId, saveSession, queryClient, submitChallengeScore, isDaily, dailyInfo]);
+  }, [gameId, user, saveSession, queryClient, submitChallengeScore, isDaily, dailyInfo]);
 
   // Early returns moved below all hooks to avoid conditional hook calls
 

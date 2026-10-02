@@ -6,6 +6,7 @@ import PetCelebration from "@/components/home-pet/PetCelebration";
 import MutationReveal from "@/components/home-pet/MutationReveal";
 import FirstGameBanner from "@/components/onboarding/FirstGameBanner";
 import PetSpectator from "@/components/home-pet/PetSpectator";
+import DuelSettlementAlert from "@/components/DuelSettlementAlert";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/lib/auth-context";
@@ -74,6 +75,7 @@ function AppShell({ seasonBanner }: { seasonBanner: string | null }) {
       <QuestActiveBar />
       <FirstGameBanner />
       <PetSpectator />
+      <DuelSettlementAlert />
       <main className="flex-1">
         <Suspense fallback={<div className="py-20 text-center text-muted-foreground text-sm">Loading…</div>}>
           <Routes>

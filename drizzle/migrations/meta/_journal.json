@@ -92,6 +92,13 @@
       "when": 1790818983785,
       "tag": "0012_tighten_player_data_access",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1790918082306,
+      "tag": "0013_record_challenge_attempt",
+      "breakpoints": true
     }
   ]
 }

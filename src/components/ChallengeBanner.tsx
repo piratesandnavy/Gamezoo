@@ -10,6 +10,7 @@ interface ChallengeInfo {
   wager_gems: number;
   opponent_username: string;
   scoreToBeat?: number;
+  qualifying?: boolean;
 }
 
 export default function ChallengeBanner() {
@@ -46,7 +47,13 @@ export default function ChallengeBanner() {
       if (!c || (c.status !== "accepted" && c.status !== "open")) return;
 
       const opponentId = c.challenger_id === user.id ? c.opponent_id : c.challenger_id;
-      if (!opponentId) return;
+      if (!opponentId) {
+        // Creator's qualifying run on a challenge nobody has joined yet.
+        if (c.challenger_id === user.id && c.challenger_score == null) {
+          setInfo({ id: c.id, wager_gems: c.wager_gems, opponent_username: "", qualifying: true });
+        }
+        return;
+      }
 
       const { data: p } = await supabase
         .from("profiles")
@@ -68,7 +75,11 @@ export default function ChallengeBanner() {
   return (
     <div className="flex items-center gap-2 rounded-lg bg-neon-yellow/10 border border-neon-yellow/30 px-3 py-1.5 text-xs">
       <Swords className="h-3.5 w-3.5 text-neon-yellow shrink-0" />
-      {info.scoreToBeat != null ? (
+      {info.qualifying ? (
+        <span className="font-display tracking-wider text-neon-yellow font-bold">
+          DUEL RUN — this score is what your friend must beat
+        </span>
+      ) : info.scoreToBeat != null ? (
         <span className="font-display tracking-wider text-neon-yellow font-bold">
           @{info.opponent_username} scored {info.scoreToBeat} — beat it!
         </span>
