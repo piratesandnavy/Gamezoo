@@ -526,6 +526,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
         rarity={pet.rarity}
         mood={pet.dominantMood}
         look={petLook}
+        dragonProgress={dragonProgress}
       />
 
       <PetShopDialog

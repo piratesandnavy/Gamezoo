@@ -8,6 +8,7 @@ import { GAMES } from "@/lib/games-data";
 import PetShowcasePod from "@/components/home-pet/PetShowcasePod";
 import PixelEgg from "@/components/home-pet/PixelEgg";
 import { usePetLook } from "@/components/home-pet/pet-cosmetics";
+import { readMutationState } from "@/lib/pet-mutation";
 import type { MoodKey } from "@/components/home-pet/mood-config";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
@@ -51,7 +52,7 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
   const { createChallenge } = useChallenge();
   const [open, setOpen] = useState(false);
   const look = usePetLook();
-  const [pet, setPet] = useState<{ name: string | null; species: string; rarity: string; mood: string | null } | null>(null);
+  const [pet, setPet] = useState<{ name: string | null; species: string; rarity: string; mood: string | null; dragonProgress: number } | null>(null);
   const gameEmoji = GAMES.find((g) => g.id === gameId)?.emoji ?? "🎮";
 
   useEffect(() => {
@@ -66,13 +67,19 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
     let cancelled = false;
     supabase
       .from("home_pets")
-      .select("name, species, rarity, dominant_mood")
+      .select("name, species, rarity, dominant_mood, mutation_traits")
       .eq("user_id", user.id)
       .eq("is_active", true)
       .maybeSingle()
       .then(({ data }) => {
         if (!cancelled && data) {
-          setPet({ name: data.name, species: data.species, rarity: data.rarity, mood: (data as any).dominant_mood ?? null });
+          setPet({
+            name: data.name,
+            species: data.species,
+            rarity: data.rarity,
+            mood: (data as any).dominant_mood ?? null,
+            dragonProgress: readMutationState((data as any).mutation_traits).ascensionProgress,
+          });
         }
       });
     return () => { cancelled = true; };
@@ -189,6 +196,7 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
                         size={64}
                         look={look}
                         stats={POD_STATS}
+                        dragonProgress={pet.dragonProgress}
                         minimal
                       />
                     ) : (
