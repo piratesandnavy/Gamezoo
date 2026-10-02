@@ -391,19 +391,17 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
           </div>
 
           {/* Spotlight stage with synthwave grid floor */}
-          <div className="relative h-[250px] overflow-hidden md:h-[360px]">
+          <div className="relative h-[310px] overflow-hidden md:h-[440px]">
             <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-secondary/10 via-background/0 to-primary/10" />
             <div aria-hidden="true" className="absolute left-1/2 top-0 h-full w-[70%] -translate-x-1/2 bg-[radial-gradient(ellipse_at_top,hsl(var(--primary)/0.22),transparent_65%)] md:w-[50%]" />
             <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[45%] [perspective:300px]">
               <div className="absolute inset-x-[-50%] bottom-0 h-[200%] origin-bottom [transform:rotateX(65deg)] opacity-50 [background-image:linear-gradient(hsl(var(--primary)/0.6)_1px,transparent_1px),linear-gradient(90deg,hsl(var(--primary)/0.6)_1px,transparent_1px)] [background-size:40px_40px]" />
               <div className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-card to-transparent" />
             </div>
-            {/* platform */}
-            <div aria-hidden="true" className="absolute bottom-6 left-1/2 h-10 w-48 -translate-x-1/2 rounded-[50%] border border-primary/50 bg-primary/10 shadow-[0_0_40px_hsl(var(--primary)/0.45)] md:bottom-10 md:h-14 md:w-80" />
-            <div className="absolute bottom-10 left-1/2 z-10 -translate-x-1/2 md:hidden">
+            <div className="absolute bottom-0 left-1/2 z-10 -translate-x-1/2 md:hidden">
               <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={150} floatToken={token} stats={statsProp} look={petLook} ascended={ascended} wounded={wounded} dragonProgress={dragonProgress} />
             </div>
-            <div className="absolute bottom-16 left-1/2 z-10 hidden -translate-x-1/2 md:block">
+            <div className="absolute bottom-2 left-1/2 z-10 hidden -translate-x-1/2 md:block">
               <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={220} floatToken={token} stats={statsProp} look={petLook} ascended={ascended} wounded={wounded} dragonProgress={dragonProgress} />
             </div>
             {vis && <p className="absolute left-4 top-3 z-20 font-display text-[9px] uppercase tracking-widest text-muted-foreground md:left-7">{vis.label} · {expression?.label}</p>}
