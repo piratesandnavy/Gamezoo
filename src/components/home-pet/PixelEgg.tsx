@@ -57,11 +57,25 @@ export default function PixelEgg({ size = 64, dim = false, className }: PixelEgg
       {/* Bottom shading */}
       <rect x="12" y="24" width="7" height="1" fill={SHADE} />
       <rect x="13" y="25" width="5" height="1" fill={SHADE} />
+      {/* Jagged crack near the top — something is hatching */}
+      <rect x="13" y="10" width="2" height="1" fill={OUTLINE} />
+      <rect x="14" y="11" width="2" height="1" fill={OUTLINE} />
+      <rect x="15" y="12" width="2" height="1" fill={OUTLINE} />
+      <rect x="16" y="11" width="2" height="1" fill={OUTLINE} />
+      <rect x="17" y="10" width="2" height="1" fill={OUTLINE} />
+      {/* Warm glow seeping through the crack */}
+      <rect x="14" y="11" width="1" height="1" fill={GLOW} />
+      <rect x="16" y="12" width="1" height="1" fill={GLOW} />
+      <rect x="17" y="11" width="1" height="1" fill={GLOW} />
       {/* Speckles */}
-      <rect x="12" y="13" width="2" height="2" fill={SPOT_A} />
-      <rect x="18" y="18" width="2" height="2" fill={SPOT_B} />
+      <rect x="12" y="15" width="2" height="2" fill={SPOT_A} />
+      <rect x="19" y="17" width="2" height="2" fill={SPOT_B} />
+      <rect x="13" y="20" width="1" height="1" fill={SPOT_B} />
+      <rect x="18" y="21" width="2" height="1" fill={SPOT_A} />
+      <rect x="15" y="16" width="1" height="1" fill={SPOT_A} opacity="0.7" />
       {/* Shine */}
-      <rect x="12" y="9" width="1" height="3" fill="#ffffff" opacity="0.75" />
+      <rect x="12" y="8" width="1" height="3" fill="#ffffff" opacity="0.75" />
+      <rect x="13" y="8" width="1" height="1" fill="#ffffff" opacity="0.4" />
 </motion.svg>
   );
 }
