@@ -120,6 +120,13 @@
       "when": 1790926105031,
       "tag": "0016_accept_challenge_rpc",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1790926739273,
+      "tag": "0017_challenge_scores_once",
+      "breakpoints": true
     }
   ]
 }

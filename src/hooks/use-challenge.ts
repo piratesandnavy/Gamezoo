@@ -130,6 +130,16 @@ export function useChallenge() {
 
     const isChallenger = c.challenger_id === user.id;
 
+    // One play per player per duel — replays never overwrite a locked score.
+    const myScore = isChallenger ? c.challenger_score : (c.opponent_id === user.id ? c.opponent_score : null);
+    if (myScore !== null) {
+      toast.error("You already played this duel.", {
+        description: `Your ${Number(myScore).toLocaleString()} is locked in — each duel can only be played once.`,
+      });
+      setActiveChallengeId(null);
+      return null;
+    }
+
     // Creator playing their first turn on a scoreless challenge (open or accepted).
     if (isChallenger && c.challenger_score === null && (c.status === "open" || c.status === "accepted")) {
       await supabase.from("challenges").update({ challenger_score: score }).eq("id", challengeId);
