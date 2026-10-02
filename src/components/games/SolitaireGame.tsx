@@ -95,6 +95,7 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
   const [selected, setSelected] = useState<{from: string;col?: number;idx?: number;} | null>(null);
   const [moves, setMoves] = useState(0);
   const [elapsed, setElapsed] = useState(0);
+  const [lockedScore, setLockedScore] = useState<number | null>(null);
   const [sortBuying, setSortBuying] = useState(false);
   const lastTapRef = useRef<{col: number;idx: number;time: number;} | null>(null);
   const [dealSeed, setDealSeed] = useState<string | null>(null);
@@ -150,6 +151,7 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
     setFoundations([[], [], [], []]);
     setMoves(0);
     setElapsed(0);
+    setLockedScore(null);
     startRef.current = Date.now();
     savedRef.current = false;
     setStarted(true);
@@ -364,7 +366,9 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
       savedRef.current = true;
       playWin();
       const secs = Math.round((Date.now() - startRef.current) / 1000);
-      onGameOver(computeScore(52, moves, secs, true), secs);
+      const finalScore = computeScore(52, moves, secs, true);
+      setLockedScore(finalScore);
+      onGameOver(finalScore, secs);
     }
   }, [won, moves, onGameOver]);
 
@@ -372,7 +376,9 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
     if (savedRef.current || !started) return;
     savedRef.current = true;
     const secs = Math.round((Date.now() - startRef.current) / 1000);
-    onGameOver(computeScore(totalFoundationCards, moves, secs, false), secs);
+    const finalScore = computeScore(totalFoundationCards, moves, secs, false);
+    setLockedScore(finalScore);
+    onGameOver(finalScore, secs);
   };
 
   const formatTime = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -568,6 +574,25 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
         }
       </AnimatePresence>
 
+      {/* Prominent lock-score action */}
+      {lockedScore !== null ? (
+        <div className="flex items-center justify-center gap-2 rounded-xl border-2 border-neon-green/60 bg-neon-green/10 px-4 py-3 shadow-lg shadow-neon-green/10">
+          <span className="text-lg">✓</span>
+          <span className="font-display text-sm tracking-wider text-neon-green">
+            SCORE LOCKED — {lockedScore} PTS
+          </span>
+          <span className="text-xs text-muted-foreground">submitted for this duel</span>
+        </div>
+      ) : (
+        <button
+          onClick={lockScore}
+          disabled={won || totalFoundationCards === 0}
+          className="w-full rounded-xl bg-neon-yellow px-4 py-3.5 font-display text-sm sm:text-base font-bold text-background tracking-wider shadow-lg shadow-neon-yellow/25 hover:opacity-90 active:scale-[0.99] transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+        >
+          {won ? "GAME COMPLETE" : `END DUEL & LOCK SCORE (${computeScore(totalFoundationCards, moves, elapsed, false)})`}
+        </button>
+      )}
+
       {/* Stats bar below board */}
       <div className="flex items-center justify-center gap-2 sm:gap-4 rounded-lg bg-muted/30 px-2 sm:px-4 py-2 whitespace-nowrap text-[10px] sm:text-xs">
         <span className="font-display tracking-wider text-primary">{moves} MOVES</span>
@@ -582,13 +607,12 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
           NEW GAME
         </button>
         }
-        <span className="text-border">•</span>
-        <button
-          onClick={lockScore}
-          disabled={won || totalFoundationCards === 0}
-          className="font-display tracking-wider text-neon-yellow hover:opacity-80 disabled:opacity-30 transition-opacity">
-          LOCK SCORE ({computeScore(totalFoundationCards, moves, elapsed, false)})
-        </button>
+        {lockedScore !== null && (
+          <>
+            <span className="text-border">•</span>
+            <span className="font-display tracking-wider text-neon-green">LOCKED ✓</span>
+          </>
+        )}
       </div>
 
       {/* Win screen */}
