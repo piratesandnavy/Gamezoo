@@ -75,6 +75,7 @@ export default function VipClub() {
 
   return (
     <div className="min-h-[calc(100vh-4rem)]">
+      <Seo title="VIP Club" description="The Ultra-exclusive VIP Club on GameZoo Central — daily spin wheel, legendary rewards and member-only perks." path="/vip-club" />
       <VipHeroBanner user={user} />
 
       <div className="container space-y-16 py-12">

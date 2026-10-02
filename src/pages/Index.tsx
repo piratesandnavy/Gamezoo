@@ -864,6 +864,7 @@ function HeroCarousel() {
 
   return (
     <div className="relative">
+      <Seo title="GameZoo Central" description="Build weird games, challenge your friends, raise your arcade pet. One account, one subscription, endless fun across 70+ games." path="/" />
       <div
         ref={scrollRef}
         className="flex overflow-x-auto overflow-y-hidden snap-x snap-mandatory scrollbar-hide gap-0"

@@ -46,6 +46,7 @@ export default function Subscribe() {
 
   return (
     <div className="min-h-[calc(100vh-4rem)] py-16">
+      <Seo title="Plans & Pricing" description="GameZoo Central plans — Free, Pro and Ultra. Unlock every game, the AI game builder, VIP Club rewards and more." path="/subscribe" />
       <div className="container space-y-12">
         <div className="text-center space-y-4">
           <motion.h1
