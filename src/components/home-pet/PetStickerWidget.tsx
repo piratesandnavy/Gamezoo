@@ -10,7 +10,7 @@ import type { MoodKey } from './mood-config';
 import PetSticker, { StickerViewer } from './PetSticker';
 import HatchingRitual from './HatchingRitual';
 import PetAvatar from './PetAvatar';
-import { RARITY_CONFIG, type Rarity } from '@/lib/pixel-animals';
+import { RARITY_CONFIG, getAnimalById, type Rarity } from '@/lib/pixel-animals';
 import AnimalPoliceRaid from './AnimalPoliceRaid';
 import PetRedemption from './PetRedemption';
 import ZooPostcard from './ZooPostcard';
@@ -163,7 +163,7 @@ export default function PetStickerWidget() {
     const rarityOrder: Rarity[] = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
     const rk = (rarityOrder.includes(pet.rarity as Rarity) ? pet.rarity : 'common') as Rarity;
     const rc = RARITY_CONFIG[rk];
-    const label = getSpeciesConfig(pet.species).label ?? pet.species;
+    const label = getAnimalById(pet.species)?.name ?? (pet.species.charAt(0).toUpperCase() + pet.species.slice(1));
     return (
       <HatchingRitual
         pet={<PetAvatar species={pet.species} emoji={pet.emoji} rarity={pet.rarity} size={150} />}
