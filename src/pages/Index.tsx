@@ -195,7 +195,7 @@ function GlitchHero() {
 
   // 6 steps: 0-2 = lines flip to chinese one by one, 3-5 = lines flip back to english one by one
   const [step, setStep] = useState(0);
-
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
     const id = setInterval(() => setStep((s) => (s + 1) % 6), 2500);
@@ -210,6 +210,35 @@ function GlitchHero() {
     return lineIndex > step - 3; // accumulate english (remove chinese)
   };
 
+  const renderChain = (copy: number) => (
+    <div key={copy} aria-hidden={copy > 0} className="flex shrink-0 items-center">
+      {lines.map((line, i) => {
+        const isChinese = getIsChinese(i);
+        const text = isChinese ? line.zh : line.en;
+        return (
+          <span key={i} className="flex items-center">
+            <span className="inline-block overflow-hidden align-bottom">
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={text}
+                  initial={{ opacity: 0, y: "100%", filter: "blur(2px)" }}
+                  animate={{ opacity: 1, y: "0%", filter: "blur(0px)" }}
+                  exit={{ opacity: 0, y: "-100%", filter: "blur(2px)" }}
+                  transition={{ duration: 0.25, ease: [0.33, 1, 0.68, 1] }}
+                  className={`inline-block animate-glitch-text whitespace-nowrap ${isChinese ? "font-display-zh" : ""}`}
+                  style={LINE_STYLES[i] || {}}
+                >
+                  {text}
+                </motion.span>
+              </AnimatePresence>
+            </span>
+            <span className="mx-4 text-primary/40" aria-hidden="true">✦</span>
+          </span>
+        );
+      })}
+    </div>
+  );
+
   return (
     <motion.h1
       initial={{ opacity: 0, y: 20 }}
@@ -217,27 +246,21 @@ function GlitchHero() {
       transition={{ delay: 0.1, duration: 0.5 }}
       className="font-display text-[clamp(1.5rem,6vw,1.75rem)] sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-tight relative leading-[1.1]"
     >
-      {lines.map((line, i) => {
-        const isChinese = getIsChinese(i);
-        const text = isChinese ? line.zh : line.en;
-        return (
-          <span key={i} className="block overflow-hidden">
-            <AnimatePresence mode="wait">
-              <motion.span
-                key={text}
-                initial={{ opacity: 0, y: "100%", filter: "blur(2px)" }}
-                animate={{ opacity: 1, y: "0%", filter: "blur(0px)" }}
-                exit={{ opacity: 0, y: "-100%", filter: "blur(2px)" }}
-                transition={{ duration: 0.25, ease: [0.33, 1, 0.68, 1] }}
-                className={`inline-block animate-glitch-text whitespace-nowrap ${isChinese ? "font-display-zh" : ""}`}
-                style={LINE_STYLES[i] || {}}
-              >
-                {text}
-              </motion.span>
-            </AnimatePresence>
-          </span>
-        );
-      })}
+      <span className="sr-only">Care for the pet. Feed and train it to become your dragon.</span>
+      <div
+        aria-hidden="true"
+        className="w-full overflow-hidden py-1"
+        style={{
+          maskImage: "linear-gradient(90deg, transparent 0%, black 8%, black 92%, transparent 100%)",
+          WebkitMaskImage: "linear-gradient(90deg, transparent 0%, black 8%, black 92%, transparent 100%)",
+        }}
+      >
+        <div
+          className={`flex w-max ${prefersReducedMotion ? "" : "animate-hero-marquee"}`}
+        >
+          {[0, 1].map((copy) => renderChain(copy))}
+        </div>
+      </div>
     </motion.h1>
   );
 }

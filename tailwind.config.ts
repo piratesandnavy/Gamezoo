@@ -108,6 +108,10 @@ export default {
           "0%, 100%": { backgroundColor: "hsl(var(--destructive))", color: "hsl(var(--destructive-foreground))", borderColor: "hsl(var(--destructive))" },
           "50%": { backgroundColor: "transparent", color: "hsl(var(--destructive))", borderColor: "hsl(var(--destructive))" },
         },
+        "hero-marquee": {
+          "0%": { transform: "translateX(0)" },
+          "100%": { transform: "translateX(-50%)" },
+        },
         "glitch-text": {
           "0%": { opacity: "1", transform: "translateX(0)" },
           "20%": { opacity: "0.4", transform: "translateX(-3px)" },
@@ -119,12 +123,13 @@ export default {
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
-        "accordion-up": "accordion-up 0.2s ease-out",
+        "accordion-up": "accordion-up 0.2s ease-in-out",
         "pulse-glow": "pulse-glow 2s ease-in-out infinite",
         "signin-flash": "signin-flash 0.5s ease-in-out infinite",
         float: "float 3s ease-in-out infinite",
         marquee: "marquee 30s linear infinite",
         "marquee-reverse": "marquee-reverse 35s linear infinite",
+        "hero-marquee": "hero-marquee 32s linear infinite",
         "admin-blink": "admin-blink 1s ease-in-out infinite",
         "glitch-text": "glitch-text 0.2s ease-in-out",
       },
