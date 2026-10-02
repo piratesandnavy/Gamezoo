@@ -153,7 +153,7 @@ export default function PetShopDialog({ open, onOpenChange, species, rarity, moo
         {/* Fitting room */}
         <div className="rounded-2xl border border-primary/25 bg-muted/20 p-4">
           <div className="flex items-center justify-center">
-            <PetShowcasePod species={species} rarity={rarity} mood={mood} size={104} stats={stats} look={previewLook} />
+            <PetShowcasePod species={species} rarity={rarity} mood={mood} size={104} stats={stats} look={previewLook} dragonProgress={dragonProgress} />
           </div>
           <div className="mt-2 flex items-center justify-between">
             <p className="font-display text-[10px] uppercase tracking-widest text-muted-foreground">
