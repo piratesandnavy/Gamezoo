@@ -38,7 +38,7 @@ interface PetShowcasePodProps {
  * a procedural emotion overlay and spring-physics tap reactions.
  */
 export default function PetShowcasePod({
-  species, rarity, mood, stats, size = 128, floatToken = null, look, ascended = false, wounded = false, dragonProgress = 0,
+  species, rarity, mood, stats, size = 128, floatToken = null, look, ascended = false, wounded = false, dragonProgress = 0, minimal = false,
 }: PetShowcasePodProps) {
   const sprite = getAnimalById(species) ?? null;
   const expression = getExpression({ ...stats, mood });
