@@ -1,10 +1,20 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Gamepad2, Gem, ShieldAlert } from 'lucide-react';
+import { Gamepad2, Gem, Mail, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth-context';
 import { toast } from '@/hooks/use-toast';
+import ZooPostcard from './ZooPostcard';
+
+interface ShelterPostcard {
+  id: string;
+  message: string;
+  residentName: string;
+  residentEmoji: string;
+  residentSpecies: string;
+  residentRarity: string;
+}
 
 interface Props {
   petId: string;
@@ -13,17 +23,20 @@ interface Props {
   serviceTotal: number;
   fine: number;
   onRescued: () => void | Promise<void>;
+  postcard?: ShelterPostcard | null;
+  onMarkRead?: (postcardId: string) => void;
 }
 
 /**
  * Homepage rescue dock for a pet that's in the GameZoo Shelter.
  * Two clear paths home: win arcade games (free, auto-tracked) or pay the fine.
  */
-export default function ShelterRescueDock({ petId, petName, shelteredAt, serviceTotal, fine, onRescued }: Props) {
+export default function ShelterRescueDock({ petId, petName, shelteredAt, serviceTotal, fine, onRescued, postcard, onMarkRead }: Props) {
   const navigate = useNavigate();
   const { user, refreshProfile } = useAuth();
   const [wins, setWins] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [postcardOpen, setPostcardOpen] = useState(false);
   const total = Math.max(1, serviceTotal);
 
   useEffect(() => {
@@ -86,6 +99,24 @@ export default function ShelterRescueDock({ petId, petName, shelteredAt, service
           <Gem className="mr-1.5 h-4 w-4" /> PAY {fine}
         </Button>
       </div>
+      {postcard && (
+        <Button variant="ghost" onClick={() => setPostcardOpen(true)}
+          className="mt-2 h-9 w-full border border-primary/30 bg-primary/5 font-display text-[10px] tracking-widest text-primary hover:bg-primary/10">
+          <Mail className="mr-1.5 h-3.5 w-3.5" /> POSTCARD FROM {petName.toUpperCase()}
+        </Button>
+      )}
+      {postcard && (
+        <ZooPostcard
+          open={postcardOpen}
+          onClose={() => setPostcardOpen(false)}
+          petName={postcard.residentName}
+          petEmoji={postcard.residentEmoji}
+          petSpecies={postcard.residentSpecies}
+          petRarity={postcard.residentRarity}
+          message={postcard.message}
+          onMarkRead={() => onMarkRead?.(postcard.id)}
+        />
+      )}
     </div>
   );
 }

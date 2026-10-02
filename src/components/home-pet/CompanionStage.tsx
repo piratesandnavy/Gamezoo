@@ -120,7 +120,7 @@ function StandbyStage({ tosses, onToss }: { tosses: number; onToss: () => void }
  */
 export default function CompanionStage({ onBountyChange }: { onBountyChange?: (gameId: string | null) => void }) {
   const navigate = useNavigate();
-  const { pet, loading, interactStat, isAuthenticated, reloadPet } = useHomePet();
+  const { pet, loading, interactStat, isAuthenticated, reloadPet, postcards, markPostcardRead } = useHomePet();
   const { refreshProfile } = useAuth();
   const petLook = usePetLook();
   const [liveTraits, setLiveTraits] = useState<Record<string, any> | null>(null);
@@ -145,10 +145,14 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
     </div>
   ) : null;
   const sheltered = !!(pet?.seizedAt || pet?.donatedAt);
+  const shelterPostcard = sheltered && pet
+    ? (postcards?.find((c) => c.residentName === (pet.name || pet.species)) ?? postcards?.[0] ?? null)
+    : null;
   const triageBanner = sheltered && pet ? (
     <ShelterRescueDock petId={pet.id} petName={pet.name || pet.species || 'your pet'}
       shelteredAt={(pet.seizedAt || pet.donatedAt) as string} serviceTotal={pet.serviceTotal ?? 1}
-      fine={pet.seizureFine ?? 50} onRescued={() => reloadPet?.()} />
+      fine={pet.seizureFine ?? 50} onRescued={() => reloadPet?.()}
+      postcard={shelterPostcard} onMarkRead={(id) => markPostcardRead?.(id)} />
   ) : <>{powerChip}{wounded && <TriageDock petName={pet?.name || pet?.species || 'your pet'} />}</>;
   const openDuel = () => {
     if (sheltered) {
