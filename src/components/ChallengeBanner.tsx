@@ -18,6 +18,7 @@ export default function ChallengeBanner() {
   const { user } = useAuth();
   const location = useLocation();
   const [info, setInfo] = useState<ChallengeInfo | null>(null);
+  const [chatOpen, setChatOpen] = useState(false);
 
   // Check for anonymous challenge mode from navigation state
   const locationState = location.state as any;
