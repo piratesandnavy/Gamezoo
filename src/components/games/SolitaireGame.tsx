@@ -608,11 +608,7 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
         </button>
         }
         <span className="text-border">•</span>
-        <button
-          onClick={deal}
-          className="font-display tracking-wider text-muted-foreground hover:text-primary transition-colors">
-          RESTART
-        </button>
+        <span className="font-display tracking-wider text-neon-yellow/70">LOCKED</span>
       </div>
 
       {/* Win screen */}
