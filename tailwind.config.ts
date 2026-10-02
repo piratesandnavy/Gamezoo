@@ -108,6 +108,10 @@ export default {
           "0%, 100%": { backgroundColor: "hsl(var(--destructive))", color: "hsl(var(--destructive-foreground))", borderColor: "hsl(var(--destructive))" },
           "50%": { backgroundColor: "transparent", color: "hsl(var(--destructive))", borderColor: "hsl(var(--destructive))" },
         },
+        "hero-marquee": {
+          "0%": { transform: "translateX(0)" },
+          "100%": { transform: "translateX(-50%)" },
+        },
         "glitch-text": {
           "0%": { opacity: "1", transform: "translateX(0)" },
           "20%": { opacity: "0.4", transform: "translateX(-3px)" },
