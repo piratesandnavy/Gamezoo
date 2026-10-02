@@ -622,6 +622,11 @@ export default function GamePage() {
 
   return (
     <div ref={scrollContainerRef} className="h-[calc(100vh-4rem)] overflow-y-auto scrollbar-none">
+      <Seo
+        title={effectiveGame.title}
+        description={`Play ${effectiveGame.title} on GameZoo Central — ${(effectiveGame.description || "beat your friends' scores, earn gems, and level up your pet.").slice(0, 140)}`}
+        path={`/game/${effectiveGame.id}`}
+      />
       <div className="container max-w-lg md:max-w-3xl lg:max-w-5xl flex flex-col py-3 gap-3">
         {/* Compact header row */}
         <div className="flex items-center gap-3">
