@@ -4,8 +4,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth-context";
 import { useChallenge, setActiveChallengeId } from "@/hooks/use-challenge";
+import { GAMES } from "@/lib/games-data";
+import PetShowcasePod from "@/components/home-pet/PetShowcasePod";
+import { usePetLook } from "@/components/home-pet/pet-cosmetics";
+import type { MoodKey } from "@/components/home-pet/mood-config";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
+
+const POD_STATS = { nourishment: 100, happiness: 100, cleanliness: 100, rest: 100 };
 
 const WAGER_OPTIONS = [10, 25, 50, 100, 250, 500, 1000];
 
@@ -43,12 +49,33 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
   const { user, isAuthenticated } = useAuth();
   const { createChallenge } = useChallenge();
   const [open, setOpen] = useState(false);
+  const look = usePetLook();
+  const [pet, setPet] = useState<{ name: string | null; species: string; rarity: string; mood: string | null } | null>(null);
+  const gameEmoji = GAMES.find((g) => g.id === gameId)?.emoji ?? "🎮";
 
   useEffect(() => {
     if (autoOpen && isAuthenticated) {
       setOpen(true);
     }
   }, [autoOpen, isAuthenticated]);
+
+  // Load the signer-in's active pet for the face-off row under the title.
+  useEffect(() => {
+    if (!open || !user) { setPet(null); return; }
+    let cancelled = false;
+    supabase
+      .from("home_pets")
+      .select("name, species, rarity, dominant_mood")
+      .eq("user_id", user.id)
+      .eq("is_active", true)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!cancelled && data) {
+          setPet({ name: data.name, species: data.species, rarity: data.rarity, mood: (data as any).dominant_mood ?? null });
+        }
+      });
+    return () => { cancelled = true; };
+  }, [open, user?.id]);
 
   const [wager, setWager] = useState(25);
   const [creating, setCreating] = useState(false);
