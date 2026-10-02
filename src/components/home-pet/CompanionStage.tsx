@@ -536,6 +536,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
         mood={pet.dominantMood ?? null}
         petName={petName}
         stats={statsProp}
+        dragonProgress={dragonProgress}
       />
     </>
   );

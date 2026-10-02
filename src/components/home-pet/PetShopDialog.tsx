@@ -40,9 +40,10 @@ interface Props {
   mood: string | null;
   petName: string;
   stats: { nourishment: number; happiness: number; cleanliness: number; rest: number };
+  dragonProgress?: number;
 }
 
-export default function PetShopDialog({ open, onOpenChange, species, rarity, mood, petName, stats }: Props) {
+export default function PetShopDialog({ open, onOpenChange, species, rarity, mood, petName, stats, dragonProgress = 0 }: Props) {
   const { user, refreshProfile } = useAuth();
   const [items, setItems] = useState<StoreItem[]>([]);
   const [owned, setOwned] = useState<Set<string>>(new Set());
