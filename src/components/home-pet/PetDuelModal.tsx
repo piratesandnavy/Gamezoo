@@ -130,6 +130,27 @@ export default function PetDuelModal({
         )}
 
         <div className="space-y-4 overflow-y-auto px-6 pb-6 pt-4 scrollbar-hide">
+          {/* 0. Search — pick any duel game */}
+          <div className="space-y-2">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search duel games..."
+                className="h-11 w-full rounded-lg border border-border/30 bg-muted/40 pl-9 pr-3 text-base text-foreground placeholder:text-muted-foreground focus:border-neon-yellow/40 focus:outline-none"
+              />
+            </div>
+            {query.trim() && (
+              <div className="grid grid-cols-2 gap-2">
+                {searchResults.map((g) => <GameTile key={g.id} game={g} onPick={launch} />)}
+                {searchResults.length === 0 && (
+                  <p className="col-span-2 py-4 text-center text-xs text-muted-foreground">No games match that search.</p>
+                )}
+              </div>
+            )}
+          </div>
+
           {/* 1. Pet's Choice — the star of the show */}
           {duelBounty && (
             <Button
@@ -153,8 +174,12 @@ export default function PetDuelModal({
               <p className="flex items-center gap-1.5 font-display text-[10px] tracking-widest text-muted-foreground">
                 <History className="h-3 w-3" /> YOUR RECENT GAMES
               </p>
-              <div className="grid grid-cols-2 gap-2">
-                {recentGames.map((g) => <GameTile key={g.id} game={g} onPick={launch} />)}
+              <div className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-1 scrollbar-hide">
+                {recentGames.map((g) => (
+                  <div key={g.id} className="w-32 shrink-0">
+                    <GameTile game={g} onPick={launch} />
+                  </div>
+                ))}
               </div>
             </div>
           )}
