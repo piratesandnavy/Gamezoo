@@ -1174,12 +1174,12 @@ export default function Index() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3, duration: 0.5 }}
-              className="relative z-10 mx-auto mt-3 grid w-full max-w-md grid-cols-2 gap-2 sm:mt-5 sm:flex sm:items-center sm:justify-center sm:gap-4"
+              className="relative z-10 mx-auto mt-3 flex w-full max-w-md flex-col gap-2 sm:mt-5 sm:flex-row sm:items-center sm:justify-center sm:gap-4"
             >
               <Link to="/login?mode=signup" className="w-full sm:w-auto">
                 <Button
                   size="lg"
-                  className="w-full px-3 font-display text-xs tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan sm:px-8 sm:text-sm"
+                  className="w-full px-8 font-display text-sm tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan"
                 >
                   <Gamepad2 className="mr-2 h-4 w-4" /> GET STARTED
                 </Button>
@@ -1188,7 +1188,7 @@ export default function Index() {
                 <Button
                   size="lg"
                   variant="outline"
-                  className="w-full px-3 font-display text-xs tracking-wider border-secondary/40 text-secondary hover:bg-secondary/10 sm:px-8 sm:text-sm"
+                  className="w-full px-8 font-display text-sm tracking-wider border-secondary/40 text-secondary hover:bg-secondary/10"
                 >
                   VIEW PLANS
                 </Button>
