@@ -29,6 +29,8 @@ interface PetShowcasePodProps {
   wounded?: boolean;
   /** Dragon DNA 0–100: horns, slit eyes, spines, wings slot in as it climbs */
   dragonProgress?: number;
+  /** Compact faceoff rows: no pedestal, aura or expression pill */
+  minimal?: boolean;
 }
 
 /**
