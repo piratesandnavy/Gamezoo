@@ -100,7 +100,7 @@ export default function PetDuelModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] w-[calc(100%-2rem)] max-w-sm overflow-hidden rounded-2xl border-primary/40 bg-card p-0 shadow-[0_0_24px_hsl(var(--primary)/0.12)]">
-        <DialogHeader className="space-y-1 border-b border-border/30 px-6 pb-4 pt-6 text-center">
+        <DialogHeader className="space-y-1 border-b border-border/30 px-6 pb-4 pt-6 text-center sm:text-center">
           <Swords className="mx-auto h-8 w-8 text-neon-yellow" />
           <DialogTitle className="font-display text-lg font-bold tracking-wider text-foreground">
             1V1 CHALLENGE
