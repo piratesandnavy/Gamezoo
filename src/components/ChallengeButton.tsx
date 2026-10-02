@@ -189,16 +189,18 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
                 <div className="flex items-end justify-center gap-3 pt-4">
                   <div className="flex flex-col items-center gap-1">
                     {pet ? (
-                      <PetShowcasePod
-                        species={pet.species}
-                        rarity={pet.rarity || "common"}
-                        mood={(pet.mood as MoodKey | null)}
-                        size={64}
-                        look={look}
-                        stats={POD_STATS}
-                        dragonProgress={pet.dragonProgress}
-                        minimal
-                      />
+                      <span className="flex h-16 w-16 items-center justify-center">
+                        <PetShowcasePod
+                          species={pet.species}
+                          rarity={pet.rarity || "common"}
+                          mood={(pet.mood as MoodKey | null)}
+                          size={64}
+                          look={look}
+                          stats={POD_STATS}
+                          dragonProgress={pet.dragonProgress}
+                          minimal
+                        />
+                      </span>
                     ) : (
                       <span className="flex h-16 w-16 items-center justify-center">
                         <PixelEgg size={64} />
@@ -446,20 +448,27 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
                   </div>
 
                   <div className="flex gap-2">
-                    <div className="flex-1 rounded-lg bg-muted/40 border border-border/30 px-3 py-2 text-xs text-muted-foreground font-mono truncate">
-                      {vanityLink || challengeLink}
-                    </div>
+                    <Button
+                      onClick={() => setOpen(false)}
+                      className="flex-1 font-display text-xs tracking-wider bg-neon-yellow/20 text-neon-yellow border border-neon-yellow/40 hover:bg-neon-yellow/30"
+                    >
+                      <Swords className="h-4 w-4 mr-2" />
+                      {score != null ? "DONE" : "PLAY YOUR TURN"}
+                    </Button>
                     <Button
                       onClick={copyLink}
-                      size="sm"
-                      className="shrink-0 font-display text-xs tracking-wider bg-neon-yellow/20 text-neon-yellow border border-neon-yellow/40 hover:bg-neon-yellow/30"
+                      size="icon"
+                      variant="outline"
+                      className="shrink-0 h-9 w-9 border-neon-yellow/40 text-neon-yellow hover:bg-neon-yellow/10"
+                      aria-label="Copy link"
                     >
-                      <Copy className="h-3 w-3 sm:mr-1" /> <span className="hidden sm:inline">COPY</span>
+                      <Copy className="h-4 w-4" />
                     </Button>
                     <Button
                       size="icon"
                       variant="outline"
                       className="shrink-0 h-9 w-9 border-neon-yellow/40 text-neon-yellow hover:bg-neon-yellow/10"
+                      aria-label="Share link"
                       onClick={async () => {
                         if (navigator.share) {
                           try {
@@ -474,20 +483,6 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
                       <Share2 className="h-4 w-4" />
                     </Button>
                   </div>
-
-                  <p className="text-xs text-muted-foreground text-center">
-                    {score != null
-                      ? `Your score of ${score} is locked in. Share this link — anyone can play!`
-                      : "Time to set your score! Share this link — and PLAY NOW!"}
-                  </p>
-
-                  <Button
-                    onClick={() => setOpen(false)}
-                    className="w-full font-display text-xs tracking-wider bg-neon-yellow/20 text-neon-yellow border border-neon-yellow/40 hover:bg-neon-yellow/30"
-                  >
-                    <Swords className="h-4 w-4 mr-2" />
-                    {score != null ? "DONE" : "PLAY YOUR TURN"}
-                  </Button>
                 </div>
               )}
             </motion.div>
