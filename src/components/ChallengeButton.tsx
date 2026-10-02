@@ -74,7 +74,8 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
       if (score == null) setActiveChallengeId(result.id);
       const username = user?.username || "player";
       const vanityUrl = `https://www.gamezoo.app/challenge/${username}/${gameId}`;
-      const shareUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/challenge-share?slug=${encodeURIComponent(result.slug)}`;
+      // Share a real app link (the backend preview page is delivered as plain text by messaging apps).
+      const shareUrl = `https://www.gamezoo.app/challenge/${result.id}`;
       setChallengeLink(shareUrl);
       setVanityLink(vanityUrl);
     }

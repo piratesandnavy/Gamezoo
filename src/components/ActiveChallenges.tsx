@@ -55,10 +55,7 @@ function ChallengeRow({ c, userId, onCancel, onDelete }: { c: Challenge; userId:
   };
 
   const handleForward = async () => {
-    const slug = c.challenge_slug;
-    const url = slug
-      ? `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/challenge-share?slug=${encodeURIComponent(slug)}`
-      : `https://www.gamezoo.app/game/${c.game_id}?challenge=${c.id}`;
+    const url = `https://www.gamezoo.app/challenge/${c.id}`;
     const text = `Challenge me in ${game?.title || "a game"} on GameZoo! Wager: ${c.wager_gems} gems 💎`;
     if (navigator.share) {
       try { await navigator.share({ title: "GameZoo Challenge", text, url }); } catch {}
