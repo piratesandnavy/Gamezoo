@@ -38,7 +38,7 @@ export default function DuelSettlementAlert() {
       const { data } = await supabase
         .from("challenges")
         .select("*")
-        .or(`challenger_id.eq.${user.id},opponent_id.eq.${user.id}`)
+        .or(`challenger_id.eq.${userId},opponent_id.eq.${userId}`)
         .eq("status", "completed")
         .order("created_at", { ascending: false })
         .limit(20);
@@ -47,17 +47,20 @@ export default function DuelSettlementAlert() {
       if (!seen) { seen = new Set(data.map((c) => c.id)); writeSeen(seen); return; } // first run: don't flood
       const fresh = (data as Challenge[]).filter((c) => !seen!.has(c.id));
       if (!fresh.length) return;
-      const ids = [...new Set(fresh.map((c) => (c.challenger_id === user.id ? c.opponent_id : c.challenger_id)).filter(Boolean))] as string[];
+      const ids = [...new Set(fresh.map((c) => (c.challenger_id === userId ? c.opponent_id : c.challenger_id)).filter(Boolean))] as string[];
       const { data: names } = await supabase.rpc("get_public_profiles", { _ids: ids });
       const nameOf = (id: string | null) => (names as any[] | null)?.find((n) => n.user_id === id)?.username || "your opponent";
       if (!alive) return;
-      setQueue(fresh.map((c) => ({ ...c, otherName: nameOf(c.challenger_id === user.id ? c.opponent_id : c.challenger_id) })));
-      refreshProfile();
+      // Mark as seen immediately so a re-check never re-fires for the same duels.
+      fresh.forEach((c) => seen!.add(c.id));
+      writeSeen(seen!);
+      setQueue(fresh.map((c) => ({ ...c, otherName: nameOf(c.challenger_id === userId ? c.opponent_id : c.challenger_id) })));
+      refreshRef.current();
     };
     check();
     const t = setInterval(check, 60000);
     return () => { alive = false; clearInterval(t); };
-  }, [user, refreshProfile]);
+  }, [userId]);
 
   const c = queue[0];
   if (!c || !user) return null;
