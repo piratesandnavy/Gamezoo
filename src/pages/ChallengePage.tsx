@@ -12,6 +12,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { fireConfetti } from "@/lib/confetti";
 import { toast } from "sonner";
 import DuelFaceoff from "@/components/home-pet/DuelFaceoff";
+import Seo from "@/components/Seo";
 
 
 // We need access to game components — import the map from GamePage

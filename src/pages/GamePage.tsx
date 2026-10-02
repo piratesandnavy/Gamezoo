@@ -14,6 +14,7 @@ import InlineRatingPopover from "@/components/games/InlineRatingPopover";
 import { useIsMobile } from "@/hooks/use-mobile";
 import BugReportForm from "@/components/BugReportForm";
 import ShareButton from "@/components/ShareButton";
+import Seo from "@/components/Seo";
 import ChallengeBanner from "@/components/ChallengeBanner";
 import PetPerkPill from "@/components/home-pet/PetPerkPill";
 import CommunityGameRenderer from "@/components/games/CommunityGameRenderer";
