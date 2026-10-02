@@ -164,9 +164,9 @@ function BannerPill() {
 
 
 const GLITCH_LINES = [
-  { en: "CARE FOR THE PET", zh: "照 顧 你 的 寵 物" },
-  { en: "FEED & TRAIN IT TO", zh: "餵 養 並 訓 練 牠" },
-  { en: "BECOME YOUR DRAGON.", zh: "成 為 你 的 巨 龍" },
+  { en: "RAISE YOUR PET.", zh: "養育你的寵物。", width: "13.5em" },
+  { en: "TRAIN YOUR DRAGON.", zh: "訓練你的巨龍。", width: "16.25em" },
+  { en: "IN THE GAMEZOO.", zh: "在 GAMEZOO 裡。", width: "14em" },
 ];
 
 
@@ -193,21 +193,19 @@ const LINE_STYLES: React.CSSProperties[] = [
 function GlitchHero() {
   const lines = GLITCH_LINES;
 
-  // 6 steps: 0-2 = lines flip to chinese one by one, 3-5 = lines flip back to english one by one
+  // Eight beats preserve a full-language reading before each left-to-right cascade.
   const [step, setStep] = useState(0);
   const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
-    const id = setInterval(() => setStep((s) => (s + 1) % 6), 2500);
+    const id = setInterval(() => setStep((s) => (s + 1) % 8), 2100);
     return () => clearInterval(id);
   }, []);
 
-  // Determine which lines are chinese based on step
-  // Steps 0-2: sequentially flip lines to chinese
-  // Steps 3-5: sequentially flip lines back to english
   const getIsChinese = (lineIndex: number) => {
-    if (step <= 2) return lineIndex <= step; // accumulate chinese
-    return lineIndex > step - 3; // accumulate english (remove chinese)
+    if (step === 0 || step === 7) return false;
+    if (step <= 4) return lineIndex < step;
+    return lineIndex >= step - 4;
   };
 
   const renderChain = (copy: number) => (
@@ -216,16 +214,19 @@ function GlitchHero() {
         const isChinese = getIsChinese(i);
         const text = isChinese ? line.zh : line.en;
         return (
-          <span key={i} className="flex items-center">
-            <span className="inline-block overflow-hidden align-bottom">
+          <span key={i} className="flex shrink-0 items-center">
+            <span
+              className="inline-grid h-[1.2em] shrink-0 place-items-center overflow-hidden align-bottom"
+              style={{ width: line.width }}
+            >
               <AnimatePresence mode="wait">
                 <motion.span
                   key={text}
-                  initial={{ opacity: 0, y: "100%", filter: "blur(2px)" }}
-                  animate={{ opacity: 1, y: "0%", filter: "blur(0px)" }}
-                  exit={{ opacity: 0, y: "-100%", filter: "blur(2px)" }}
-                  transition={{ duration: 0.25, ease: [0.33, 1, 0.68, 1] }}
-                  className={`inline-block animate-glitch-text whitespace-nowrap ${isChinese ? "font-display-zh" : ""}`}
+                  initial={{ opacity: 0, y: "72%", rotateX: -42, filter: "blur(3px)" }}
+                  animate={{ opacity: 1, y: "0%", rotateX: 0, filter: "blur(0px)" }}
+                  exit={{ opacity: 0, y: "-72%", rotateX: 42, filter: "blur(3px)" }}
+                  transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+                  className={`col-start-1 row-start-1 inline-block whitespace-nowrap ${isChinese ? "font-display-zh" : ""}`}
                   style={LINE_STYLES[i] || {}}
                 >
                   {text}
@@ -246,7 +247,7 @@ function GlitchHero() {
       transition={{ delay: 0.1, duration: 0.5 }}
       className="font-display text-[clamp(1.5rem,6vw,1.75rem)] sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-tight relative leading-[1.1]"
     >
-      <span className="sr-only">Care for the pet. Feed and train it to become your dragon.</span>
+      <span className="sr-only">Raise your pet. Train your dragon. In the GameZoo. 養育你的寵物。訓練你的巨龍。在 GameZoo 裡。</span>
       <div
         aria-hidden="true"
         className="w-full overflow-hidden py-1"
