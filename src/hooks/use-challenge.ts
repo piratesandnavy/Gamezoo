@@ -4,6 +4,7 @@ import { useAuth } from "@/lib/auth-context";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { awardDuelWinRewards } from "@/lib/duel-rewards";
+import { markDuelSeen } from "@/components/DuelSettlementAlert";
 
 export interface Challenge {
   id: string;
@@ -202,6 +203,7 @@ export function useChallenge() {
         const p2 = { data: resolved.opponent_id ? nameOf(resolved.opponent_id) : null };
 
         setActiveChallengeId(null);
+        markDuelSeen(resolved.id);
         queryClient.invalidateQueries({ queryKey: ["my-challenges"] });
 
         return {
