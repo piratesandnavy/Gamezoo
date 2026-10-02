@@ -31,11 +31,12 @@ interface Props {
  * Homepage rescue dock for a pet that's in the GameZoo Shelter.
  * Two clear paths home: win arcade games (free, auto-tracked) or pay the fine.
  */
-export default function ShelterRescueDock({ petId, petName, shelteredAt, serviceTotal, fine, onRescued }: Props) {
+export default function ShelterRescueDock({ petId, petName, shelteredAt, serviceTotal, fine, onRescued, postcard, onMarkRead }: Props) {
   const navigate = useNavigate();
   const { user, refreshProfile } = useAuth();
   const [wins, setWins] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [postcardOpen, setPostcardOpen] = useState(false);
   const total = Math.max(1, serviceTotal);
 
   useEffect(() => {
