@@ -233,7 +233,7 @@ function GlitchHero() {
                 </motion.span>
               </AnimatePresence>
             </span>
-            <span className="mx-4 text-primary/40" aria-hidden="true">✦</span>
+            <span className="mx-2.5 shrink-0" aria-hidden="true" />
           </span>
         );
       })}
@@ -245,7 +245,7 @@ function GlitchHero() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.1, duration: 0.5 }}
-      className="font-display text-[clamp(1.5rem,6vw,1.75rem)] sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-tight relative leading-[1.1]"
+      className="font-display text-[clamp(2.5rem,10vw,4.5rem)] sm:text-7xl md:text-8xl lg:text-9xl font-black tracking-tight relative leading-[1.05]"
     >
       <span className="sr-only">Raise your pet. Train your dragon. In the GameZoo. 養育你的寵物。訓練你的巨龍。在 GameZoo 裡。</span>
       <div
