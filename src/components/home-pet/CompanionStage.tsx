@@ -447,7 +447,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
                 {mobileScavengeBtn}
                 {mobileShopBtn}
               </div>
-              <div className="flex gap-2 md:w-[380px]">
+              <div className="flex flex-col gap-2 min-[360px]:flex-row md:w-[380px]">
                 {bounty && (
                   <Button variant="outline" onClick={playBounty} disabled={bounty.done}
                     className="h-14 min-w-0 flex-1 overflow-hidden whitespace-nowrap border-primary/40 px-2 font-display text-[9px] tracking-widest text-primary sm:px-3 sm:text-[10px]">
