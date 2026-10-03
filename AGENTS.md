@@ -8,3 +8,4 @@
 - Duel Elo (`home_pets.duel_rating`, K=32) changes only in `resolve_challenge`; tiers mirrored in `duel_rank_tier` SQL and `src/lib/duel-rank.ts`, so ladder rank can't be client-forged.
 - Dragon trait gameplay buffs come only from `src/lib/dragon-buffs.ts` (cached DNA progress), so every game reads one source of truth for thresholds.
 - Duel chat lives in `duel_messages` (participant-only RLS via `is_duel_participant`, realtime) and renders only through `src/components/DuelChat.tsx`, so the challenge page and in-game banner share one chat.
+- Count a pet care streak once per local calendar day through `useHomePet`; seven consecutive care days promote Playful to Bonded, keeping progression and celebration state unified.
