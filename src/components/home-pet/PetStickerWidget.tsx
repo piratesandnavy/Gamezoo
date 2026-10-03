@@ -17,6 +17,7 @@ import ZooPostcard from './ZooPostcard';
 import HabitatCarousel from './HabitatCarousel';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/auth-context';
+import CareStreakIndicator from './CareStreakIndicator';
 
 export default function PetStickerWidget() {
   const { user } = useAuth();
@@ -298,6 +299,14 @@ export default function PetStickerWidget() {
       <p className="text-center text-xs text-muted-foreground font-display tracking-wider">
         {activeSticker.caption(name)}
       </p>
+
+      <CareStreakIndicator
+        streak={pet.currentStreak}
+        stage={pet.stage}
+        lastCareDay={pet.lastCareDay}
+        showTrack
+        className="mx-auto w-full max-w-sm"
+      />
 
       {/* Four action buttons */}
       <div className="flex justify-center gap-3">

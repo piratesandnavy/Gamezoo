@@ -13,6 +13,8 @@ import SuggestGameForm from "@/components/SuggestGameForm";
 import BugReportForm from "@/components/BugReportForm";
 import CategoryPills, { CATEGORY_ALL, loadStoredCategory, persistCategory } from "@/components/CategoryPills";
 import CompanionStage from "@/components/home-pet/CompanionStage";
+import CareStreakIndicator from "@/components/home-pet/CareStreakIndicator";
+import { useHomePet } from "@/components/home-pet/useHomePet";
 import { useTypewriterPhrases } from "@/hooks/use-typewriter";
 
 import { Textarea } from "@/components/ui/textarea";
@@ -110,7 +112,8 @@ const SORT_LABELS: Record<SortOption, string> = {
 const BANNER_TEXTS = ["Web's Weirdest Games", "異   世   界   遊   戲   檔   案"] as const;
 
 function BannerPill() {
-  const { user, isAuthenticated } = useAuth();
+  const { isAuthenticated } = useAuth();
+  const { pet } = useHomePet();
   const isAsianTz = useMemo(() => {
     try {
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -120,23 +123,21 @@ function BannerPill() {
     }
   }, []);
 
-  const texts = useMemo(() => {
-    if (isAuthenticated && user) {
-      const name = user.username || "Player";
-      const streak = user.streak ?? 0;
-      return [
-        `Welcome back, ${name}!`,
-        streak > 1 ? `🔥 ${streak} Day Streak!` : "🔥 Start Your Streak!",
-      ];
-    }
-    return [BANNER_TEXTS[0], BANNER_TEXTS[1]];
-  }, [isAuthenticated, user?.username, user?.streak]);
+  const texts = useMemo(() => [BANNER_TEXTS[0], BANNER_TEXTS[1]], []);
 
   const [idx, setIdx] = useState(isAsianTz && !isAuthenticated ? 1 : 0);
   useEffect(() => {
     const id = setInterval(() => setIdx((i) => (i + 1) % 2), 5000);
     return () => clearInterval(id);
   }, []);
+  if (isAuthenticated && pet) {
+    return (
+      <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5 }}>
+        <CareStreakIndicator streak={pet.currentStreak} stage={pet.stage} lastCareDay={pet.lastCareDay} showTrack />
+      </motion.div>
+    );
+  }
+
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.8 }}

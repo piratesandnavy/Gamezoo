@@ -9,11 +9,11 @@ export type DominantMood = 'dark' | 'sharp' | 'fast' | 'soft' | 'fierce' | 'chao
 export type NeglectTier = 'none' | 'warning' | 'investigation' | 'seizure';
 
 // Depletion rates in % per hour
-// Gentle decay: a full stat lasts ~1–2 days, so an evening off never ambushes the player.
+// Gentle decay: pets stay expressive without turning care into a constant chore.
 const DEPLETION_RATES = {
-  nourishment: 100 / 24,
-  cleanliness: 100 / 36,
-  happiness: 100 / 20,
+  nourishment: 100 / 48,
+  cleanliness: 100 / 60,
+  happiness: 100 / 40,
   rest: 0,
 };
 
@@ -38,6 +38,7 @@ export interface HomePetState {
   restValue: number;
   currentStreak: number;
   bestStreak: number;
+  lastCareDay: string | null;
   roomItems: string[];
   createdAt: string;
   stage: PetStage;
@@ -100,13 +101,22 @@ function isNightWindow(): boolean {
 }
 
 function calculateRestStat(storedValue: number, updatedAt: string, factor = 1): number {
-  const now = new Date();
-  const h = now.getHours();
-  if (h >= 6 && h < 22) {
-    return Math.min(100, storedValue);
+  const start = new Date(updatedAt);
+  const end = new Date();
+  if (!Number.isFinite(start.getTime()) || start >= end) return Math.min(100, storedValue);
+
+  let nightHours = 0;
+  const cursor = new Date(start);
+  cursor.setMinutes(0, 0, 0);
+  while (cursor < end) {
+    const next = new Date(Math.min(cursor.getTime() + 60 * 60 * 1000, end.getTime()));
+    const midpoint = new Date((Math.max(cursor.getTime(), start.getTime()) + next.getTime()) / 2);
+    if (midpoint.getHours() >= 22 || midpoint.getHours() < 6) {
+      nightHours += (next.getTime() - Math.max(cursor.getTime(), start.getTime())) / (1000 * 60 * 60);
+    }
+    cursor.setTime(next.getTime());
   }
-  const elapsed = (Date.now() - new Date(updatedAt).getTime()) / (1000 * 60 * 60);
-  return Math.max(0, storedValue - elapsed * (100 / 8) * factor);
+  return Math.max(0, storedValue - nightHours * (100 / 25) * factor);
 }
 
 function getNeglectTier(stats: { nourishment: number; happiness: number; cleanliness: number; rest: number }, strikes: number): NeglectTier {
@@ -611,6 +621,7 @@ export function useHomePet() {
       restValue: decayed?.rest ?? Number(data.rest_value ?? 100),
       currentStreak: data.current_streak ?? 0,
       bestStreak: data.best_streak ?? 0,
+      lastCareDay: data.interaction_day_reset ?? null,
       roomItems: data.room_items ?? [],
       createdAt: data.created_at ?? new Date().toISOString(),
       stage: data.stage ?? 'dormant',
@@ -757,6 +768,7 @@ export function useHomePet() {
       stage: newStage,
       currentStreak: careStreak,
       bestStreak,
+      lastCareDay: streakChanged ? today : prev.lastCareDay,
     } as HomePetState : null);
 
     return newStage !== pet.stage ? newStage : null;
