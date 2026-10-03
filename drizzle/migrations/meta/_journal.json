@@ -127,6 +127,13 @@
       "when": 1790926739273,
       "tag": "0017_challenge_scores_once",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1790995778335,
+      "tag": "0018_tighten_public_rules",
+      "breakpoints": true
     }
   ]
 }
