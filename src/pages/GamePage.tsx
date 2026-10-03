@@ -438,22 +438,14 @@ export default function GamePage() {
   const { data: ratingData } = useQuery({
     queryKey: ["game-ratings", gameId],
     queryFn: async () => {
-      const { data } = await supabase
-        .from("game_ratings")
-        .select("rating, user_id")
-        .eq("game_id", gameId!);
-
-      if (!data || data.length === 0) {
-        return { avg: 0, count: 0, userRating: 0 };
-      }
-
-      const sum = data.reduce((a, r) => a + r.rating, 0);
-      const avg = sum / data.length;
-      const userRating = user?.id
-        ? data.find((r) => r.user_id === user.id)?.rating ?? 0
-        : 0;
-
-      return { avg: Math.round(avg * 10) / 10, count: data.length, userRating };
+      const [{ data: summary }, mine] = await Promise.all([
+        supabase.rpc("get_game_rating_summary", { _game_id: gameId! }),
+        user?.id
+          ? supabase.from("game_ratings").select("rating").eq("game_id", gameId!).eq("user_id", user.id).maybeSingle()
+          : Promise.resolve({ data: null }),
+      ]);
+      const s = (summary ?? {}) as { avg?: number; count?: number };
+      return { avg: Number(s.avg ?? 0), count: Number(s.count ?? 0), userRating: (mine as any)?.data?.rating ?? 0 };
     },
   });
 

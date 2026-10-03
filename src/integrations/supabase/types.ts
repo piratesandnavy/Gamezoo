@@ -1161,6 +1161,13 @@ export type Database = {
           wins: number
         }[]
       }
+      get_featured_game_ids: {
+        Args: never
+        Returns: {
+          game_id: string
+          sort_order: number
+        }[]
+      }
       get_game_leaderboard: {
         Args: { _game_id: string; _limit?: number }
         Returns: {
@@ -1172,6 +1179,7 @@ export type Database = {
         }[]
       }
       get_game_play_count: { Args: { _game_id: string }; Returns: number }
+      get_game_rating_summary: { Args: { _game_id: string }; Returns: Json }
       get_game_stats: {
         Args: never
         Returns: {
@@ -1180,6 +1188,7 @@ export type Database = {
           total_plays: number
         }[]
       }
+      get_hidden_game_ids: { Args: never; Returns: string[] }
       get_my_game_rank: { Args: { _game_id: string }; Returns: Json }
       get_my_points_rank: { Args: never; Returns: number }
       get_nsfw_game_ids: { Args: never; Returns: string[] }
