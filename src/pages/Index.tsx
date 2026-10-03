@@ -14,7 +14,6 @@ import BugReportForm from "@/components/BugReportForm";
 import CategoryPills, { CATEGORY_ALL, loadStoredCategory, persistCategory } from "@/components/CategoryPills";
 import CompanionStage from "@/components/home-pet/CompanionStage";
 import CareStreakIndicator from "@/components/home-pet/CareStreakIndicator";
-import { useHomePet } from "@/components/home-pet/useHomePet";
 import { useTypewriterPhrases } from "@/hooks/use-typewriter";
 
 import { Textarea } from "@/components/ui/textarea";
@@ -112,8 +111,21 @@ const SORT_LABELS: Record<SortOption, string> = {
 const BANNER_TEXTS = ["Web's Weirdest Games", "異   世   界   遊   戲   檔   案"] as const;
 
 function BannerPill() {
-  const { isAuthenticated } = useAuth();
-  const { pet } = useHomePet();
+  const { user, isAuthenticated } = useAuth();
+  const { data: careProgress } = useQuery({
+    queryKey: ["active-pet-care-streak", user?.id],
+    enabled: !!user?.id,
+    refetchInterval: 30_000,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("home_pets")
+        .select("current_streak, stage, interaction_day_reset")
+        .eq("user_id", user?.id ?? "")
+        .eq("is_active", true)
+        .maybeSingle();
+      return data;
+    },
+  });
   const isAsianTz = useMemo(() => {
     try {
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -130,10 +142,15 @@ function BannerPill() {
     const id = setInterval(() => setIdx((i) => (i + 1) % 2), 5000);
     return () => clearInterval(id);
   }, []);
-  if (isAuthenticated && pet) {
+  if (isAuthenticated && careProgress) {
     return (
       <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5 }}>
-        <CareStreakIndicator streak={pet.currentStreak} stage={pet.stage} lastCareDay={pet.lastCareDay} showTrack />
+        <CareStreakIndicator
+          streak={careProgress.current_streak ?? 0}
+          stage={careProgress.stage}
+          lastCareDay={careProgress.interaction_day_reset}
+          showTrack
+        />
       </motion.div>
     );
   }
