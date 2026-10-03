@@ -711,6 +711,20 @@ export function useHomePet() {
       if (allFour) newStage = 'playful';
     }
 
+    // Daily care streak: any care action on consecutive local days. 7 days → Bonded.
+    const d = new Date();
+    const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const yd = new Date(d.getTime() - 86400000);
+    const yesterday = `${yd.getFullYear()}-${String(yd.getMonth() + 1).padStart(2, '0')}-${String(yd.getDate()).padStart(2, '0')}`;
+    const { data: streakRow } = await supabase.from('home_pets')
+      .select('current_streak, best_streak, interaction_day_reset').eq('id', pet.id).maybeSingle();
+    const lastDay = streakRow?.interaction_day_reset ?? null;
+    let careStreak = streakRow?.current_streak ?? 0;
+    const streakChanged = lastDay !== today;
+    if (streakChanged) careStreak = lastDay === yesterday ? careStreak + 1 : 1;
+    const bestStreak = Math.max(streakRow?.best_streak ?? 0, careStreak);
+    if (newStage === 'playful' && careStreak >= 7) newStage = 'bonded';
+
     const colMap: Record<string, string> = {
       nourishment: 'nourishment_value',
       cleanliness: 'cleanliness_value',
@@ -727,6 +741,11 @@ export function useHomePet() {
     if (newStage !== pet.stage) {
       updatePayload.stage = newStage;
     }
+    if (streakChanged) {
+      updatePayload.current_streak = careStreak;
+      updatePayload.best_streak = bestStreak;
+      updatePayload.interaction_day_reset = today;
+    }
 
     await supabase.from('home_pets').update(updatePayload).eq('id', pet.id);
 
@@ -736,6 +755,8 @@ export function useHomePet() {
       [`${statKey}UpdatedAt`]: now,
       allStatsInteracted: newInteracted,
       stage: newStage,
+      currentStreak: careStreak,
+      bestStreak,
     } as HomePetState : null);
 
     return newStage !== pet.stage ? newStage : null;
