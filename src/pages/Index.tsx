@@ -745,10 +745,7 @@ function HeroCarousel() {
     queryKey: ["featured-games-carousel"],
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {
-      const { data } = await supabase
-        .from("featured_games")
-        .select("game_id, sort_order")
-        .order("sort_order", { ascending: true });
+      const { data } = await supabase.rpc("get_featured_game_ids");
       if (!data) return [];
       return data.map((fg) => GAMES.find((g) => g.id === fg.game_id)).filter(Boolean) as typeof GAMES;
     },
@@ -990,8 +987,8 @@ export default function Index() {
     enabled: isAuthenticated,
     staleTime: 2 * 60 * 1000,
     queryFn: async () => {
-      const { data } = await supabase.from("hidden_games").select("game_id");
-      return new Set((data ?? []).map((d) => d.game_id));
+      const { data } = await supabase.rpc("get_hidden_game_ids");
+      return new Set<string>((data ?? []) as string[]);
     },
   });
 
