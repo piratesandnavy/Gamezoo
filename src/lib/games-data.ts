@@ -5,6 +5,7 @@ import lootLabyrinthHero from "@/assets/loot-labyrinth-hero.jpeg";
 import solitaireHero from "@/assets/solitaire-hero.jpeg";
 import pegPopHero from "@/assets/peg-pop-hero.png";
 import dungeonCrawlHero from "@/assets/dungeon-crawl-hero.jpg";
+import neonCheckersHero from "@/assets/neon-checkers-hero.jpg";
 
 export interface Game {
   id: string;
@@ -522,7 +523,8 @@ const _GAMES: Game[] = [
     totalPlays: 200000,
     rating: 4.3,
     color: "magenta",
-    emoji: "🔴",
+    emoji: "👑",
+    heroImage: neonCheckersHero,
     keywords: ["checkers", "draughts"],
   },
   {
