@@ -5,7 +5,7 @@ import TreatToss from './TreatToss';
 import ScavengeRun from './ScavengeRun';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Apple, Bandage, Candy, Check, Heart, MessageCircle, PawPrint, Play, ShoppingBag, Sparkles, Swords, Zap } from 'lucide-react';
+import { Apple, Bandage, Candy, Check, Heart, MessageCircle, PawPrint, Play, RefreshCw, ShoppingBag, Sparkles, Swords, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useHomePet } from './useHomePet';
 import PetShowcasePod from './PetShowcasePod';
@@ -133,6 +133,19 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
   }, []);
   const traits = liveTraits ?? (pet as any)?.mutationTraits;
   const ascended = wyrmPreviewForced() || readMutationState(traits).isDragonAscended;
+  const [showDragonForm, setShowDragonForm] = useState(true);
+  useEffect(() => {
+    if (!pet?.id || !ascended) return;
+    setShowDragonForm(localStorage.getItem(`gz_pet_form_${pet.id}`) !== 'original');
+  }, [pet?.id, ascended]);
+  const toggleDragonForm = useCallback(() => {
+    if (!pet?.id) return;
+    setShowDragonForm((current) => {
+      const next = !current;
+      localStorage.setItem(`gz_pet_form_${pet.id}`, next ? 'dragon' : 'original');
+      return next;
+    });
+  }, [pet?.id]);
   const dragonProgress = (() => { try { const q = new URLSearchParams(window.location.search).get('dna'); if (q) return Number(q); } catch { /* */ } return readMutationState(traits).ascensionProgress; })();
   const wounded = isPetWounded(traits) || (() => { try { return new URLSearchParams(window.location.search).get('wounded') === '1'; } catch { return false; } })();
   useEffect(() => { if (pet) cacheDragonProgress(readMutationState(traits).ascensionProgress); }, [pet, traits]);
@@ -396,11 +409,24 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
               <div className="absolute inset-x-[-50%] bottom-0 h-[200%] origin-bottom [transform:rotateX(65deg)] opacity-50 [background-image:linear-gradient(hsl(var(--primary)/0.6)_1px,transparent_1px),linear-gradient(90deg,hsl(var(--primary)/0.6)_1px,transparent_1px)] [background-size:40px_40px]" />
               <div className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-card to-transparent" />
             </div>
+            {ascended && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={toggleDragonForm}
+                aria-label={`Switch to ${showDragonForm ? 'original' : 'dragon'} form`}
+                className="absolute right-3 top-3 z-30 h-8 border-neon-yellow/40 bg-card/80 px-2 font-display text-[9px] tracking-widest text-neon-yellow backdrop-blur hover:bg-neon-yellow/10 md:right-7"
+              >
+                <RefreshCw className="mr-1.5 h-3 w-3" aria-hidden="true" />
+                {showDragonForm ? 'ORIGINAL' : 'DRAGON'}
+              </Button>
+            )}
             <div className="absolute bottom-0 left-1/2 z-10 -translate-x-1/2 md:hidden">
-              <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={150} floatToken={token} stats={statsProp} look={petLook} ascended={ascended} wounded={wounded} dragonProgress={dragonProgress} />
+              <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={150} floatToken={token} stats={statsProp} look={petLook} ascended={ascended && showDragonForm} wounded={wounded} dragonProgress={dragonProgress} />
             </div>
             <div className="absolute bottom-2 left-1/2 z-10 hidden -translate-x-1/2 md:block">
-              <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={220} floatToken={token} stats={statsProp} look={petLook} ascended={ascended} wounded={wounded} dragonProgress={dragonProgress} />
+              <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={220} floatToken={token} stats={statsProp} look={petLook} ascended={ascended && showDragonForm} wounded={wounded} dragonProgress={dragonProgress} />
             </div>
             {vis && <p className="absolute left-4 top-3 z-20 font-display text-[9px] uppercase tracking-widest text-muted-foreground md:left-7">{vis.label} · {expression?.label}</p>}
             {/* desktop HUD meters flank the stage */}
