@@ -217,7 +217,7 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
                     <span className="text-[10px] text-muted-foreground max-w-[92px] truncate">{gameTitle}</span>
                   </div>
                   <div className="flex flex-col items-center gap-1">
-                    <span className="flex h-16 w-16 items-center justify-center" aria-label="Opponent unknown">
+                    <span className="flex h-16 w-16 translate-y-1 items-center justify-center" aria-label="Opponent unknown">
                       <PixelEgg size={64} dim />
                     </span>
                     <span className="font-display text-[8px] tracking-widest text-muted-foreground">OPPONENT</span>
@@ -444,7 +444,7 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
                       alt="Challenge QR Code"
                       className="mx-auto rounded-lg w-[120px] h-[120px]"
                     />
-                    <p className="text-xs text-muted-foreground font-display tracking-widest uppercase">SCAN TO PLAY</p>
+                    <p className="scan-to-play font-display text-xs tracking-widest uppercase">SCAN TO PLAY</p>
                   </div>
 
                   <div className="flex gap-2">

@@ -390,6 +390,47 @@
   z-index: -1;
 }
 
+/* QR invitation cue: the border's traveling neon continues through the label. */
+.scan-to-play {
+  color: hsl(var(--muted-foreground));
+  background-image: linear-gradient(
+    90deg,
+    hsl(var(--muted-foreground)) 0%,
+    hsl(var(--muted-foreground)) 35%,
+    hsl(var(--neon-yellow)) 48%,
+    hsl(var(--foreground)) 50%,
+    hsl(var(--neon-yellow)) 52%,
+    hsl(var(--muted-foreground)) 65%,
+    hsl(var(--muted-foreground)) 100%
+  );
+  background-size: 250% 100%;
+  background-position: 120% 50%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: scan-text-travel 2.5s linear infinite;
+}
+
+@keyframes scan-text-travel {
+  0% { background-position: 120% 50%; filter: drop-shadow(0 0 0 transparent); }
+  48% { filter: drop-shadow(0 0 3px hsl(var(--neon-yellow) / 0.85)); }
+  100% { background-position: -120% 50%; filter: drop-shadow(0 0 0 transparent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow-border-travel::before,
+  .glow-border-travel::after,
+  .scan-to-play {
+    animation: none;
+  }
+
+  .scan-to-play {
+    color: hsl(var(--neon-yellow));
+    background-image: none;
+    -webkit-text-fill-color: currentColor;
+  }
+}
+
 /* ─────────────────────────────────────────────────────────────
  * Tier-1 Pet Mood Animations (CSS transforms on static sprite)
  * Used by PetAvatar — chosen by current mood/state.

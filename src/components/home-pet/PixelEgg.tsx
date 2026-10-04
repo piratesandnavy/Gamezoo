@@ -8,22 +8,14 @@ interface PixelEggProps {
   className?: string;
 }
 
-const SHELL = '#efe6cf';
-const SHADE = '#d9cba6';
-const OUTLINE = '#2b2b38';
-const SPOT_A = '#7dd3fc';
-const SPOT_B = '#f9a8d4';
+const SHELL = '#f4eddc';
+const SHELL_LIGHT = '#fffaf0';
+const SHADE = '#c9b98f';
+const DEEP_SHADE = '#8f816c';
+const OUTLINE = '#272938';
+const SPOT_A = '#22d3ee';
+const SPOT_B = '#f472b6';
 const GLOW = '#facc15';
-
-// [y, x, width] rows of the shell silhouette on a 32x32 grid
-const ROWS: Array<[number, number, number]> = [
-  [6, 14, 4], [7, 13, 6], [8, 12, 8], [9, 11, 10],
-  [10, 10, 12], [11, 10, 12],
-  [12, 9, 14], [13, 9, 14], [14, 9, 14], [15, 9, 14],
-  [16, 9, 14], [17, 9, 14], [18, 9, 14], [19, 9, 14],
-  [20, 9, 14], [21, 9, 14],
-  [22, 10, 12], [23, 11, 10], [24, 12, 8], [25, 13, 6], [26, 14, 4],
-];
 
 /**
  * Crisp pixel-art egg that idles with the same bob as the pet sprites —
@@ -38,45 +30,41 @@ export default function PixelEgg({ size = 64, dim = false, className }: PixelEgg
       shapeRendering="crispEdges"
       aria-label="Egg"
       className={`${dim ? 'opacity-80' : ''} ${className ?? ''}`}
-      animate={{ y: [0, -4, 0] }}
-      transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+      animate={{ y: [1, -1, 1], rotate: [-1, 1, -1] }}
+      transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
     >
-      {/* Outline */}
-      <rect x="13" y="5" width="6" height="1" fill={OUTLINE} />
-      {ROWS.map(([y, x, w]) => (
-        <rect key={`o${y}`} x={x - 1} y={y} width={w + 2} height="1" fill={OUTLINE} />
-      ))}
-      <rect x="13" y="27" width="6" height="1" fill={OUTLINE} />
-      {/* Shell */}
-      {ROWS.map(([y, x, w]) => (
-        <rect key={`s${y}`} x={x} y={y} width={w} height="1" fill={SHELL} />
-      ))}
-      {/* Right-side shading */}
-      {ROWS.filter(([y]) => y >= 10 && y <= 24).map(([y, x, w]) => (
-        <rect key={`d${y}`} x={x + w - 1} y={y} width="1" height="1" fill={SHADE} />
-      ))}
-      {/* Bottom shading */}
-      <rect x="12" y="24" width="7" height="1" fill={SHADE} />
-      <rect x="13" y="25" width="5" height="1" fill={SHADE} />
-      {/* Jagged crack near the top — something is hatching */}
-      <rect x="13" y="10" width="2" height="1" fill={OUTLINE} />
-      <rect x="14" y="11" width="2" height="1" fill={OUTLINE} />
-      <rect x="15" y="12" width="2" height="1" fill={OUTLINE} />
-      <rect x="16" y="11" width="2" height="1" fill={OUTLINE} />
-      <rect x="17" y="10" width="2" height="1" fill={OUTLINE} />
-      {/* Warm glow seeping through the crack */}
-      <rect x="14" y="11" width="1" height="1" fill={GLOW} />
-      <rect x="16" y="12" width="1" height="1" fill={GLOW} />
-      <rect x="17" y="11" width="1" height="1" fill={GLOW} />
-      {/* Speckles */}
-      <rect x="12" y="15" width="2" height="2" fill={SPOT_A} />
-      <rect x="19" y="17" width="2" height="2" fill={SPOT_B} />
-      <rect x="13" y="20" width="1" height="1" fill={SPOT_B} />
-      <rect x="18" y="21" width="2" height="1" fill={SPOT_A} />
-      <rect x="15" y="16" width="1" height="1" fill={SPOT_A} opacity="0.7" />
-      {/* Shine */}
-      <rect x="12" y="8" width="1" height="3" fill="#ffffff" opacity="0.75" />
-      <rect x="13" y="8" width="1" height="1" fill="#ffffff" opacity="0.4" />
+      <defs>
+        <filter id="egg-inner-glow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="1.4" />
+        </filter>
+      </defs>
+      {/* Warm light gathering beneath the shell. */}
+      <ellipse cx="16" cy="27" rx="8" ry="2" fill={GLOW} opacity="0.18" filter="url(#egg-inner-glow)" />
+
+      {/* Chunky, readable silhouette with a flatter grounded base. */}
+      <path d="M14 4h4v1h3v2h2v3h2v4h2v9h-2v3h-3v2H10v-2H7v-3H5v-9h2v-4h2V7h2V5h3z" fill={OUTLINE} />
+      <path d="M14 6h4v1h3v3h2v4h2v8h-2v3h-3v1h-8v-1H9v-3H7v-8h2v-4h2V7h3z" fill={SHELL} />
+
+      {/* Sculpted shell planes. */}
+      <path d="M11 8h4v2h-2v3h-2v7H9v-7h1z" fill={SHELL_LIGHT} />
+      <path d="M21 10h2v4h2v8h-2v3h-3v1h-4v-2h3v-3h2z" fill={SHADE} />
+      <path d="M10 24h12v2h-2v1h-8v-1h-2z" fill={DEEP_SHADE} opacity="0.7" />
+
+      {/* Bold arcade markings wrap around the shell instead of floating as dots. */}
+      <path d="M8 14h5v2h2v3h-3v-2H8z" fill={SPOT_A} />
+      <path d="M20 11h4v4h-2v2h-3v-3h1z" fill={SPOT_B} />
+      <path d="M17 21h3v3h-4v-2h1z" fill={SPOT_A} />
+      <path d="M10 21h3v2h-2v2H9v-3h1z" fill={SPOT_B} />
+
+      {/* Lightning-shaped hatch crack with a pulsing core. */}
+      <path d="M12 9h4v2h3v2h-2v2h3v2h-4v-2h-3v-2h2v-2h-3z" fill={OUTLINE} />
+      <motion.path
+        d="M14 10h2v2h2v1h-2v2h2v1h-2v-1h-2v-2h2v-2h-2z"
+        fill={GLOW}
+        animate={{ opacity: [0.45, 1, 0.45] }}
+        transition={{ duration: 1.25, repeat: Infinity, ease: 'easeInOut' }}
+      />
+      <rect x="11" y="8" width="2" height="4" fill={SHELL_LIGHT} opacity="0.9" />
 </motion.svg>
   );
 }
