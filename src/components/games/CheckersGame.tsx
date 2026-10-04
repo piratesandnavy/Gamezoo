@@ -55,6 +55,19 @@ export default function CheckersGame({ onGameOver }: GameComponentProps) {
   const [lastMove, setLastMove] = useState<Move | null>(null);
   const [popup, setPopup] = useState<{ id: number; text: string } | null>(null);
   const [cursor, setCursor] = useState<[number, number]>([5, 0]);
+  const [lockedDifficulty, setLockedDifficulty] = useState<DifficultyLevel | null>(null);
+
+  // Duels lock to the challenger's difficulty so scores compare apples-to-apples.
+  useEffect(() => {
+    const id = getActiveChallengeId();
+    if (!id) return;
+    supabase.from("challenges").select("difficulty").eq("id", id).maybeSingle().then(({ data }) => {
+      const d = (data as { difficulty?: string | null } | null)?.difficulty as DifficultyLevel | null;
+      if (d) { setLockedDifficulty(d); setDifficulty(d); }
+    });
+  }, []);
+
+  useEffect(() => { if (!lockedDifficulty) rememberDifficulty("checkers", difficulty); }, [difficulty, lockedDifficulty]);
 
   const forced = isMandatoryJump(difficulty);
   const playerMoves = whiteTurn && !result ? legalMoves(board, true, forced) : [];
@@ -166,7 +179,13 @@ export default function CheckersGame({ onGameOver }: GameComponentProps) {
       <div className="mx-auto flex h-40 w-40 items-center justify-center animate-float"><Puck white king /></div>
       <p className="font-display text-4xl text-foreground">NEON CHECKERS</p>
       <p className="mx-auto max-w-sm text-sm text-muted-foreground">{forced ? "Official rules: captures are required. Harder opponents pay more." : "Casual rules: jumps are optional. Harder opponents pay more."}</p>
-      <DifficultyPicker value={difficulty} onChange={setDifficulty} />
+      {lockedDifficulty ? (
+        <p className="mx-auto inline-block rounded-full border border-neon-magenta/60 bg-neon-magenta/15 px-4 py-1.5 font-display text-xs tracking-widest text-neon-magenta shadow-[0_0_12px_hsl(var(--neon-magenta)/0.4)]">
+          🔒 DUEL LOCKED TO {lockedDifficulty.toUpperCase()}
+        </p>
+      ) : (
+        <DifficultyPicker value={difficulty} onChange={setDifficulty} />
+      )}
       <p className="text-[10px] font-display tracking-widest text-muted-foreground">{{ chill: "CHILL · RANDOM AI · OPTIONAL JUMPS", normal: "NORMAL · GREEDY AI · OPTIONAL JUMPS", hard: "HARD · OFFICIAL RULES", insane: "INSANE · OFFICIAL RULES · DEEP AI" }[difficulty]}</p>
       <button onClick={restart} className="rounded-lg bg-secondary px-6 py-2 font-display text-sm text-secondary-foreground tracking-wider hover:bg-secondary/90">PLAY</button>
     </div>
@@ -182,6 +201,9 @@ export default function CheckersGame({ onGameOver }: GameComponentProps) {
       <div className="flex items-center justify-between gap-2 rounded-lg bg-muted/50 neon-border px-3 py-2 text-sm flex-shrink-0">
         <span className="font-display flex items-center gap-2">
           <span className="text-neon-cyan">{whiteCount}</span><span className="text-muted-foreground">vs</span><span className="text-neon-magenta">{blackCount}</span>
+          <span className="rounded-full border border-border/60 px-2 py-0.5 text-[9px] tracking-widest text-muted-foreground">
+            {lockedDifficulty ? "🔒 " : ""}{difficulty.toUpperCase()}
+          </span>
         </span>
         <span className={`text-xs ${mustJump ? "text-neon-yellow" : "text-muted-foreground"}`}>
           {result ? "" : !whiteTurn ? "AI thinking…" : mustJump ? "Jump required!" : "Your turn"}
