@@ -310,6 +310,8 @@ export default function GamePage() {
     // Clear the state so refreshing doesn't re-trigger
     window.history.replaceState({}, "");
     setIsFullscreen(true);
+    // Strategy games with a pre-game difficulty picker keep their setup screen.
+    if (gameId && NO_AUTOSTART_GAMES.has(gameId)) return;
     const timer = setTimeout(() => {
       window.dispatchEvent(new KeyboardEvent("keydown", { code: "Space", key: " ", bubbles: true }));
     }, 400);

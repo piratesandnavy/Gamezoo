@@ -20,6 +20,7 @@ export interface ResolvedChallenge {
   winner_id: string | null;
   status: string;
   challenger_message?: string | null;
+  difficulty?: string | null;
   challengerName?: string;
   opponentName?: string;
 }
