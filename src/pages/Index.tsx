@@ -264,7 +264,6 @@ const HERO_PHRASES = [
   "The internet's weirdest games.",
   "One subscription. Endless fun!",
   "Track progress across all games.",
-  "Learn to bond with your pet 🐉",
 ];
 
 // Typewriter version — kept for future use
@@ -729,7 +728,6 @@ function HeroIntro() {
     <div className="text-center space-y-2 sm:space-y-5 -mx-6 px-4 sm:mx-0 sm:px-2">
       <BannerPill />
       <GlitchHero />
-      <div className="hidden sm:block"><HeroSubtitle /></div>
     </div>
   );
 }
