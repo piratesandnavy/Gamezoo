@@ -594,7 +594,7 @@ export default function Profile() {
 
           <TabsContent value="overview" className="mt-0 space-y-8 focus-visible:outline-none">
 
-        {/* Pet roster, postcards & sticker album (care lives on the homepage stage) */}
+        {/* Pet roster & postcards (care lives on the homepage stage) */}
         <div id="pet-widget-section">
           <PetStickerWidget />
         </div>

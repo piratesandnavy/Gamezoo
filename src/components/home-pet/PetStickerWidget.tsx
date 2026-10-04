@@ -1,13 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Utensils, Gamepad2, Bath, Moon, Lock, DoorOpen, Mail, AlertTriangle } from 'lucide-react';
+import { DoorOpen, Mail } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useHomePet } from './useHomePet';
-import { getSpeciesConfig } from './species-config';
-import { getCurrentSticker, ACTIVITY_STICKERS, getAllStickerDefs, getBondRequirements } from './sticker-config';
-import type { StickerDef } from './sticker-config';
-import type { MoodKey } from './mood-config';
-import PetSticker, { StickerViewer } from './PetSticker';
 import HatchingRitual from './HatchingRitual';
 import PetAvatar from './PetAvatar';
 import { RARITY_CONFIG, getAnimalById, type Rarity } from '@/lib/pixel-animals';
@@ -23,7 +18,7 @@ export default function PetStickerWidget() {
   const { user } = useAuth();
   const {
     pet, allPets, setActivePetId, awakenCollectible, bulkRedeemFines,
-    loading, interactStat, checkAwakening, namePet, currentRareMood, dismissRareMood,
+    loading, checkAwakening, namePet,
     neglectTier, showSeizureCutscene, dismissSeizureCutscene,
     donatePet, startNewEgg, payFineAndStartService, completeRedemption,
     postcards, unreadPostcardCount, markPostcardRead,
@@ -33,16 +28,9 @@ export default function PetStickerWidget() {
   const tier = user?.subscriptionTier || 'free';
   const slotLimit: number = tier === 'ultra' ? Infinity : tier === 'pro' ? 5 : 2;
 
-  const [activeActivity, setActiveActivity] = useState<string | null>(null);
-  const [viewerSticker, setViewerSticker] = useState<StickerDef | null>(null);
-  const [showMysteryPrompt, setShowMysteryPrompt] = useState(false);
   const [showDonateConfirm, setShowDonateConfirm] = useState(false);
   const [showPostcard, setShowPostcard] = useState(false);
   const [activePostcard, setActivePostcard] = useState<typeof postcards[0] | null>(null);
-  const [seenIds, setSeenIds] = useState<Set<string>>(() => {
-    const stored = localStorage.getItem('gamezoo-seen-stickers');
-    return stored ? new Set(JSON.parse(stored)) : new Set();
-  });
 
   // Check awakening on mount
   useEffect(() => {
@@ -50,36 +38,6 @@ export default function PetStickerWidget() {
       checkAwakening();
     }
   }, [pet?.stage, checkAwakening]);
-
-  // Track seen stickers
-  useEffect(() => {
-    if (!pet || pet.seizedAt || pet.donatedAt) return;
-    const current = getCurrentSticker(
-      pet.dominantMood as MoodKey | null,
-      currentRareMood,
-      pet.stage,
-      { nourishment: pet.nourishmentValue, happiness: pet.happinessValue, cleanliness: pet.cleanlinessValue, rest: pet.restValue },
-    );
-    if (!seenIds.has(current.id)) {
-      const next = new Set(seenIds);
-      next.add(current.id);
-      setSeenIds(next);
-      localStorage.setItem('gamezoo-seen-stickers', JSON.stringify([...next]));
-    }
-  }, [pet, currentRareMood, seenIds]);
-
-  const handleAction = useCallback(async (statKey: 'nourishment' | 'cleanliness' | 'happiness' | 'rest', activityId: string) => {
-    if (!pet || pet.stage === 'dormant') return;
-    setActiveActivity(activityId);
-    if (!seenIds.has(activityId)) {
-      const next = new Set(seenIds);
-      next.add(activityId);
-      setSeenIds(next);
-      localStorage.setItem('gamezoo-seen-stickers', JSON.stringify([...next]));
-    }
-    await interactStat(statKey);
-    setTimeout(() => setActiveActivity(null), 3000);
-  }, [pet, interactStat, seenIds]);
 
   const handleDonate = useCallback(async () => {
     setShowDonateConfirm(false);
@@ -179,35 +137,9 @@ export default function PetStickerWidget() {
     );
   }
 
-  const speciesConfig = getSpeciesConfig(pet.species);
   const name = pet.name || 'Pet';
 
-  // Determine active sticker
-  const activeSticker = activeActivity && ACTIVITY_STICKERS[activeActivity]
-    ? ACTIVITY_STICKERS[activeActivity]
-    : getCurrentSticker(
-        pet.dominantMood as MoodKey | null,
-        currentRareMood,
-        pet.stage,
-        { nourishment: pet.nourishmentValue, happiness: pet.happinessValue, cleanliness: pet.cleanlinessValue, rest: pet.restValue },
-      );
-
-  // Gallery
-  const totalLifetime = pet.gamesPlayedCount || 0;
-  const bestStreak = pet.bestStreak || 0;
-  const allDefs = getAllStickerDefs(bestStreak, totalLifetime);
-  const galleryStickers = allDefs.filter((s) => seenIds.has(s.id));
-  const bondReqs = getBondRequirements(bestStreak, totalLifetime);
-  const lockedBonds = bondReqs.filter((b) => !b.unlocked);
-
   const isDormant = pet.stage === 'dormant';
-
-  const actions = [
-    { key: 'nourishment' as const, id: 'feed', icon: Utensils, label: speciesConfig.foodEmoji, tip: 'Feed' },
-    { key: 'happiness' as const, id: 'play', icon: Gamepad2, label: speciesConfig.toyEmoji, tip: 'Play' },
-    { key: 'cleanliness' as const, id: 'bathe', icon: Bath, label: '🛁', tip: 'Bathe' },
-    { key: 'rest' as const, id: 'rest', icon: Moon, label: '💤', tip: 'Rest' },
-  ];
 
   return (
     <motion.div
@@ -309,40 +241,6 @@ export default function PetStickerWidget() {
         </p>
       )}
 
-      {/* Sticker gallery strip */}
-      {(galleryStickers.length > 0 || lockedBonds.length > 0) && (
-        <div className="space-y-2">
-          <p className="text-[10px] font-display tracking-widest text-muted-foreground uppercase">
-            Stickers ({galleryStickers.length}{lockedBonds.length > 0 ? ` + ${lockedBonds.length} locked` : ''})
-          </p>
-          <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
-            {galleryStickers.map((s) => (
-              <PetSticker
-                key={s.id}
-                sticker={s}
-                species={pet.species}
-                emoji={pet.emoji}
-                petName={name}
-                size={56}
-                onClick={() => setViewerSticker(s)}
-              />
-            ))}
-            {lockedBonds.map((b) => (
-              <PetSticker
-                key={b.sticker.id}
-                sticker={b.sticker}
-                species={pet.species}
-                emoji={pet.emoji}
-                petName={name}
-                size={56}
-                locked
-                lockTooltip={b.requirement}
-              />
-            ))}
-          </div>
-        </div>
-      )}
-
       {/* Habitat carousel — shows all pets and the Awaken collectible entry */}
       <HabitatCarousel
         pets={allPets}
@@ -357,18 +255,6 @@ export default function PetStickerWidget() {
         bulkRedeemFines={bulkRedeemFines}
         onRedeemResolved={async () => { await loadPet(); await loadAllPets(); }}
       />
-
-      {/* Full-size viewer */}
-      {viewerSticker && (
-        <StickerViewer
-          sticker={viewerSticker}
-          species={pet.species}
-          emoji={pet.emoji}
-          petName={name}
-          open={!!viewerSticker}
-          onClose={() => setViewerSticker(null)}
-        />
-      )}
 
       {/* Postcard dialog */}
       {activePostcard && (

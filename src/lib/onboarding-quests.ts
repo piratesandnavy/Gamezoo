@@ -106,7 +106,7 @@ function allRungs(s: QuestState): Rung[] {
     {
       id: "rung4_pet_bond",
       title: "Name your pet & give it some love",
-      reward: "Bond +1 · sticker unlock",
+      reward: "Bond +1",
       whisper: "Feed, play, bathe, or rest — any care counts.",
       href: "/profile",
       completed: s.petNamed && s.petCaredFor,
