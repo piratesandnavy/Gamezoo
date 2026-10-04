@@ -9,3 +9,4 @@
 - Dragon trait gameplay buffs come only from `src/lib/dragon-buffs.ts` (cached DNA progress), so every game reads one source of truth for thresholds.
 - Duel chat lives in `duel_messages` (participant-only RLS via `is_duel_participant`, realtime) and renders only through `src/components/DuelChat.tsx`, so the challenge page and in-game banner share one chat.
 - Count a pet care streak once per local calendar day through `useHomePet`; seven consecutive care days promote Playful to Bonded, keeping progression and celebration state unified.
+- Every game ends with `GameOverScreen` (pass skipSave when the game already called onGameOver), so all end screens share rewards, challenge, revive and pet reaction.

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
+import GameOverScreen from "@/components/games/GameOverScreen";
 import { playGameOver, playHit, playScore } from "@/lib/game-sounds";
 
 const W = 300, H = 500;
@@ -129,10 +130,7 @@ export default function StackSnap({ onGameOver }: GameComponentProps) {
         </motion.div>
       )}
       {gameOver && (
-        <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-center space-y-2">
-          <p className="font-display text-lg text-foreground">Score: {score}</p>
-          <button onClick={reset} className="px-6 py-2 bg-primary text-primary-foreground rounded-lg font-display">PLAY AGAIN</button>
-        </motion.div>
+        <GameOverScreen gameId="stack-snap" score={score} statLine={`${Math.floor(score / 10)} blocks stacked`} onRestart={reset} skipSave />
       )}
     </div>
   );
