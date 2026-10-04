@@ -83,17 +83,41 @@ export default function CelestialWyrm({ sprite, size, rippleKey = 0 }: Props) {
         pts.push({ x, y, r });
       }
 
-      // small evolving wings (grow later): sprout from the upper spine, flap with the wave
+      // bat-like dragon wings: membrane fan between finger struts, both sides visible
       const wa = pts[Math.round(N * 0.62)];
-      const flap = Math.sin(t * 5) * 2;
-      const wingC = '#e040a0', edge = '#5ce1ff';
-      for (let i = 0; i < 4; i++) {
-        const len = 5 - i;
-        ctx.fillStyle = wingC; ctx.globalAlpha = 0.9 - i * 0.15;
-        ctx.fillRect(Math.round(wa.x - 3 + i * 2), Math.round(wa.y - wa.r - 1 - len + flap * (i / 3)), 2, len);
-      }
-      ctx.globalAlpha = 1; ctx.fillStyle = edge;
-      ctx.fillRect(Math.round(wa.x - 3), Math.round(wa.y - wa.r - 7 + flap * 0.3), 8, 1);
+      const flap = Math.sin(t * 4.2);                 // wingbeat phase
+      const flap2 = Math.sin(t * 4.2 - 0.9);          // far wing lags for depth
+      const wingC = '#e040a0', membrane = shade(base, 1.4), bone = dark;
+      const drawWing = (phase: number, back: boolean) => {
+        const lift = phase * 5;                       // tips rise/fall with the beat
+        const spread = 14 + phase * 2;                // wings open on the downstroke
+        const ax = Math.round(wa.x), ay = Math.round(wa.y - wa.r - 1);
+        ctx.globalAlpha = back ? 0.55 : 1;
+        // membrane: columns fan backward from the shoulder, tapering to the tips
+        for (let i = 0; i < 6; i++) {
+          const fx = ax + 1 - i * 2;                  // finger strut x positions
+          const reach = Math.round(spread - i * 1.9); // each finger shorter than the last
+          if (reach < 2) continue;
+          const droop = Math.round(lift * (i / 5));
+          ctx.fillStyle = membrane;
+          ctx.fillRect(fx, ay - reach + droop, 2, reach);
+        }
+        // finger bones along the top edge of the membrane
+        ctx.fillStyle = bone;
+        for (let i = 0; i < 6; i++) {
+          const fx = ax + 1 - i * 2;
+          const reach = Math.round(spread - i * 1.9);
+          if (reach < 2) continue;
+          ctx.fillRect(fx, ay - reach + Math.round(lift * (i / 5)), 2, 1);
+        }
+        // magenta leading edge + wingtip claw
+        ctx.fillStyle = wingC;
+        ctx.fillRect(ax - 1, ay - Math.round(spread) + Math.round(lift), 2, 2);
+        ctx.fillRect(ax + 1, ay - Math.round(spread) + Math.round(lift) + 1, 1, Math.round(spread) - 2);
+        ctx.globalAlpha = 1;
+      };
+      drawWing(flap2, true);   // far wing, dimmer, behind the body
+      drawWing(flap, false);   // near wing, full colour
 
       // outline pass then fill pass for a crisp pixel edge
       pts.forEach((p) => { ctx.fillStyle = dark; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 1, 0, Math.PI * 2); ctx.fill(); });
