@@ -22,6 +22,12 @@ export interface GameState {
   hits: number;
 }
 
+export interface TurnMove {
+  from: number;
+  to: number;
+  die: number;
+}
+
 export function initialBoard(): number[] {
   const b = new Array(24).fill(0);
   b[0] = 2; b[11] = 5; b[16] = 3; b[18] = 5;
@@ -105,7 +111,7 @@ export function getValidMovesForPiece(
 
 /** Apply a move — pure logic version (no sound effects) */
 export function applyMovePure(
-  state: GameState, from: number, to: number, who: PieceOwner
+  state: GameState, from: number, to: number, who: PieceOwner, forcedDie?: number
 ): GameState {
   const s: GameState = {
     ...state,
@@ -117,8 +123,8 @@ export function applyMovePure(
     validMoves: [],
   };
 
-  let dieUsed = 0;
-  if (to === OFF) {
+  let dieUsed = forcedDie ?? 0;
+  if (forcedDie === undefined && to === OFF) {
     if (who === PLAYER) {
       const dist = 24 - from;
       const sorted = [...s.dice].sort((a, b) => a - b);
@@ -128,11 +134,11 @@ export function applyMovePure(
       const sorted = [...s.dice].sort((a, b) => a - b);
       dieUsed = sorted.find(d => d >= dist) || sorted[sorted.length - 1];
     }
-  } else if (from === BAR_PLAYER) {
+  } else if (forcedDie === undefined && from === BAR_PLAYER) {
     dieUsed = to + 1;
-  } else if (from === BAR_AI) {
+  } else if (forcedDie === undefined && from === BAR_AI) {
     dieUsed = 24 - to;
-  } else {
+  } else if (forcedDie === undefined) {
     dieUsed = Math.abs(to - from);
   }
 
@@ -164,6 +170,58 @@ export function applyMovePure(
   }
 
   return s;
+}
+
+function sourcesFor(state: GameState, who: PieceOwner): number[] {
+  if (who === PLAYER && state.bar[0] > 0) return [BAR_PLAYER];
+  if (who === AI && state.bar[1] > 0) return [BAR_AI];
+  const sources: number[] = [];
+  for (let i = 0; i < 24; i++) {
+    if ((who === PLAYER && state.points[i] > 0) || (who === AI && state.points[i] < 0)) sources.push(i);
+  }
+  return sources;
+}
+
+function immediateMoves(state: GameState, who: PieceOwner): TurnMove[] {
+  const moves: TurnMove[] = [];
+  for (const from of sourcesFor(state, who)) {
+    for (const die of [...new Set(state.dice)]) {
+      const destinations = getValidMovesForPiece(state.points, state.bar, state.off, from, [die], who);
+      for (const to of destinations) moves.push({ from, to, die });
+    }
+  }
+  return moves;
+}
+
+function turnSequences(state: GameState, who: PieceOwner): TurnMove[][] {
+  const moves = immediateMoves(state, who);
+  if (moves.length === 0) return [[]];
+  const sequences: TurnMove[][] = [];
+  for (const move of moves) {
+    const next = applyMovePure(state, move.from, move.to, who, move.die);
+    const tails = turnSequences(next, who);
+    for (const tail of tails) sequences.push([move, ...tail]);
+  }
+  return sequences;
+}
+
+/** Official turn legality: play the maximum number of dice; if only one can play, use the higher die. */
+export function getLegalTurnMoves(state: GameState, who: PieceOwner): TurnMove[] {
+  if (state.dice.length === 0) return [];
+  const sequences = turnSequences(state, who);
+  const maxLength = Math.max(...sequences.map(sequence => sequence.length));
+  if (maxLength === 0) return [];
+  let eligible = sequences.filter(sequence => sequence.length === maxLength);
+  if (maxLength === 1 && new Set(state.dice).size > 1) {
+    const highestPlayable = Math.max(...eligible.map(sequence => sequence[0].die));
+    eligible = eligible.filter(sequence => sequence[0].die === highestPlayable);
+  }
+  const unique = new Map<string, TurnMove>();
+  for (const sequence of eligible) {
+    const move = sequence[0];
+    unique.set(`${move.from}:${move.to}:${move.die}`, move);
+  }
+  return [...unique.values()];
 }
 
 export function hasAnyMove(
