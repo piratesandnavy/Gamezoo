@@ -3,9 +3,9 @@ import { useState, useEffect, useCallback } from "react";
 export type ShakeIntensity = "light" | "medium" | "heavy";
 
 const SHAKE_DURATIONS: Record<ShakeIntensity, number> = {
-  light: 150,
-  medium: 250,
-  heavy: 400,
+  light: 200,
+  medium: 300,
+  heavy: 450,
 };
 
 /**
