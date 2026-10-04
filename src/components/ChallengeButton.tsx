@@ -217,7 +217,7 @@ export default function ChallengeButton({ gameId, gameTitle, autoOpen = false, s
                     <span className="text-[10px] text-muted-foreground max-w-[92px] truncate">{gameTitle}</span>
                   </div>
                   <div className="flex flex-col items-center gap-1">
-                    <span className="flex h-16 w-16 translate-y-1 items-center justify-center" aria-label="Opponent unknown">
+                    <span className="flex h-16 w-16 -translate-y-1 items-center justify-center" aria-label="Opponent unknown">
                       <PixelEgg size={64} dim />
                     </span>
                     <span className="font-display text-[8px] tracking-widest text-muted-foreground">OPPONENT</span>
