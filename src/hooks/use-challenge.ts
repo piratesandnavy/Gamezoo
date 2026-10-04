@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { awardDuelWinRewards } from "@/lib/duel-rewards";
 import { markDuelSeen } from "@/components/DuelSettlementAlert";
+import { getLastDifficulty } from "@/lib/duel-difficulty";
 
 export interface Challenge {
   id: string;
@@ -47,7 +48,7 @@ export function useChallenge() {
   const queryClient = useQueryClient();
 
   const createChallenge = useCallback(async (
-    gameId: string, wagerGems: number, score?: number, message?: string, wagerLabel?: string
+    gameId: string, wagerGems: number, score?: number, message?: string, wagerLabel?: string, difficulty?: string
   ): Promise<{ id: string; slug: string } | null> => {
     if (!user) return null;
     if ((user.gems ?? 0) < wagerGems) {
@@ -72,6 +73,8 @@ export function useChallenge() {
     if (score != null) insertPayload.challenger_score = score;
     if (message) insertPayload.challenger_message = message;
     if (wagerLabel) insertPayload.wager_label = wagerLabel;
+    const lockedDifficulty = difficulty ?? getLastDifficulty(gameId);
+    if (lockedDifficulty) insertPayload.difficulty = lockedDifficulty;
 
     const { data, error } = await supabase
       .from("challenges")

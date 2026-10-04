@@ -16,3 +16,4 @@
 - Backgammon move choices come from full-turn sequence evaluation, enforcing maximum dice usage and the higher-die rule rather than validating each die in isolation.
 - Route all game undo/redo controls through `ProHistoryButton`, so free players consistently see a lock and open Plans while Pro/Ultra players retain history actions.
 - Rhythm runners use authored beat maps with elapsed-time scoring and buffered unified input; random obstacle spawning cannot define rhythm gameplay.
+- Duel difficulty lives on `challenges.difficulty`, stamped by `createChallenge` from `src/lib/duel-difficulty.ts` (last-picked level); games read it via the active challenge to lock their picker, and winners escalate one tier from ResolutionCard, so duel scores always compare at the same difficulty.
