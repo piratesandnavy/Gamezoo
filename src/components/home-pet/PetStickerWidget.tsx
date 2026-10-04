@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { DoorOpen, Mail } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useHomePet } from './useHomePet';
-import { getSpeciesConfig } from './species-config';
 import HatchingRitual from './HatchingRitual';
 import PetAvatar from './PetAvatar';
 import { RARITY_CONFIG, getAnimalById, type Rarity } from '@/lib/pixel-animals';
@@ -138,7 +137,6 @@ export default function PetStickerWidget() {
     );
   }
 
-  const speciesConfig = getSpeciesConfig(pet.species);
   const name = pet.name || 'Pet';
 
   const isDormant = pet.stage === 'dormant';
