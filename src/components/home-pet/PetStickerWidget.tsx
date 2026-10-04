@@ -150,24 +150,6 @@ export default function PetStickerWidget() {
   const speciesConfig = getSpeciesConfig(pet.species);
   const name = pet.name || 'Pet';
 
-  // Determine active sticker
-  const activeSticker = activeActivity && ACTIVITY_STICKERS[activeActivity]
-    ? ACTIVITY_STICKERS[activeActivity]
-    : getCurrentSticker(
-        pet.dominantMood as MoodKey | null,
-        currentRareMood,
-        pet.stage,
-        { nourishment: pet.nourishmentValue, happiness: pet.happinessValue, cleanliness: pet.cleanlinessValue, rest: pet.restValue },
-      );
-
-  // Gallery
-  const totalLifetime = pet.gamesPlayedCount || 0;
-  const bestStreak = pet.bestStreak || 0;
-  const allDefs = getAllStickerDefs(bestStreak, totalLifetime);
-  const galleryStickers = allDefs.filter((s) => seenIds.has(s.id));
-  const bondReqs = getBondRequirements(bestStreak, totalLifetime);
-  const lockedBonds = bondReqs.filter((b) => !b.unlocked);
-
   const isDormant = pet.stage === 'dormant';
 
   const actions = [
@@ -277,40 +259,6 @@ export default function PetStickerWidget() {
         </p>
       )}
 
-      {/* Sticker gallery strip */}
-      {(galleryStickers.length > 0 || lockedBonds.length > 0) && (
-        <div className="space-y-2">
-          <p className="text-[10px] font-display tracking-widest text-muted-foreground uppercase">
-            Stickers ({galleryStickers.length}{lockedBonds.length > 0 ? ` + ${lockedBonds.length} locked` : ''})
-          </p>
-          <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
-            {galleryStickers.map((s) => (
-              <PetSticker
-                key={s.id}
-                sticker={s}
-                species={pet.species}
-                emoji={pet.emoji}
-                petName={name}
-                size={56}
-                onClick={() => setViewerSticker(s)}
-              />
-            ))}
-            {lockedBonds.map((b) => (
-              <PetSticker
-                key={b.sticker.id}
-                sticker={b.sticker}
-                species={pet.species}
-                emoji={pet.emoji}
-                petName={name}
-                size={56}
-                locked
-                lockTooltip={b.requirement}
-              />
-            ))}
-          </div>
-        </div>
-      )}
-
       {/* Habitat carousel — shows all pets and the Awaken collectible entry */}
       <HabitatCarousel
         pets={allPets}
@@ -325,18 +273,6 @@ export default function PetStickerWidget() {
         bulkRedeemFines={bulkRedeemFines}
         onRedeemResolved={async () => { await loadPet(); await loadAllPets(); }}
       />
-
-      {/* Full-size viewer */}
-      {viewerSticker && (
-        <StickerViewer
-          sticker={viewerSticker}
-          species={pet.species}
-          emoji={pet.emoji}
-          petName={name}
-          open={!!viewerSticker}
-          onClose={() => setViewerSticker(null)}
-        />
-      )}
 
       {/* Postcard dialog */}
       {activePostcard && (
