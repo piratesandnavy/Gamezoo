@@ -4,7 +4,7 @@ import PixelAnimal from '@/components/collectibles/PixelAnimal';
 import { getAnimalById } from '@/lib/pixel-animals';
 import CyberPedestal from './CyberPedestal';
 import PetEmotionRig from './PetEmotionRig';
-import { getExpression, type ExpressionInput } from './pet-expression';
+import { getExpression, EXPRESSIONS, type ExpressionInput } from './pet-expression';
 import { MOOD_VISUALS, type MoodKey } from './mood-config';
 import { playPetChirp } from '@/lib/game-sounds';
 import PetCosmeticLayer from './PetCosmeticLayer';
@@ -32,6 +32,8 @@ interface PetShowcasePodProps {
   dragonProgress?: number;
   /** Compact faceoff rows: no pedestal, aura or expression pill */
   minimal?: boolean;
+  /** Sponge tapped after an accident — parent restores cleanliness */
+  onWash?: () => void;
 }
 
 /**
@@ -39,14 +41,19 @@ interface PetShowcasePodProps {
  * a procedural emotion overlay and spring-physics tap reactions.
  */
 export default function PetShowcasePod({
-  species, rarity, mood, stats, size = 128, floatToken = null, look, ascended = false, wounded = false, dragonProgress = 0, minimal = false,
+  species, rarity, mood, stats, size = 128, floatToken = null, look, ascended = false, wounded = false, dragonProgress = 0, minimal = false, onWash,
 }: PetShowcasePodProps) {
   const sprite = getAnimalById(species) ?? null;
-  const expression = getExpression({ ...stats, mood });
+  const [tickled, setTickled] = useState(false);
+  const [puddle, setPuddle] = useState(0); // 0..1 puddle size
+  const [washing, setWashing] = useState(false);
+  const soiled = puddle > 0 && !tickled;
+  const baseExpression = getExpression({ ...stats, mood });
+  const expression = tickled ? EXPRESSIONS.giggling : soiled ? EXPRESSIONS.grubby : baseExpression;
   const vis = mood && MOOD_VISUALS[mood as MoodKey] ? MOOD_VISUALS[mood as MoodKey] : null;
   const [hopping, setHopping] = useState(false);
   const hopTimer = useRef<ReturnType<typeof setTimeout>>();
-  const [tickled, setTickled] = useState(false);
+  const tickleStart = useRef<number | null>(null);
   const tapTimes = useRef<number[]>([]);
   const tickleTimer = useRef<ReturnType<typeof setTimeout>>();
 
@@ -62,16 +69,36 @@ export default function PetShowcasePod({
     const now = Date.now();
     tapTimes.current = [...tapTimes.current.filter((t) => now - t < 1500), now];
     if (tapTimes.current.length >= 4) {
+      if (tickleStart.current === null) tickleStart.current = now;
       setTickled(true);
       navigator.vibrate?.([15, 30, 15]);
       clearTimeout(tickleTimer.current);
-      tickleTimer.current = setTimeout(() => { setTickled(false); tapTimes.current = []; }, 1000);
+      // Keep giggling while taps keep coming; stop shortly after they end.
+      tickleTimer.current = setTimeout(() => { setTickled(false); tapTimes.current = []; tickleStart.current = null; }, 900);
       return;
     }
     setHopping(true);
     clearTimeout(hopTimer.current);
     hopTimer.current = setTimeout(() => setHopping(false), 520);
   }, []);
+
+  // Tickled on its back long enough → an accident puddle slowly spreads, freezing when tickling stops.
+  useEffect(() => {
+    if (!tickled || minimal) return;
+    const id = setInterval(() => {
+      if (tickleStart.current !== null && Date.now() - tickleStart.current > PEE_AFTER_MS) {
+        setPuddle((p) => Math.min(1, p + 0.025));
+      }
+    }, 100);
+    return () => clearInterval(id);
+  }, [tickled, minimal]);
+
+  const wash = useCallback(() => {
+    setWashing(true);
+    navigator.vibrate?.([10, 20, 10]);
+    setTimeout(() => { setPuddle(0); setWashing(false); }, 650);
+    onWash?.();
+  }, [onWash]);
 
   useEffect(() => () => {
     clearTimeout(tickleTimer.current);
@@ -128,6 +155,51 @@ export default function PetShowcasePod({
         </motion.button>
       </div>
 
+      {/* Accident puddle on the pedestal + contextual sponge */}
+      {!minimal && puddle > 0 && (
+        <div className="pointer-events-none absolute inset-x-0 z-[5] flex justify-center" style={{ bottom: rendered * 0.12 + 18 }}>
+          <motion.div
+            className="rounded-[50%]"
+            animate={{ width: rendered * (0.25 + puddle * 0.75), height: rendered * (0.06 + puddle * 0.14), opacity: washing ? 0 : 0.85 }}
+            transition={{ duration: washing ? 0.6 : 0.15 }}
+            style={{
+              background: 'radial-gradient(ellipse at 40% 40%, hsl(55 100% 75% / 0.95), hsl(48 100% 50% / 0.7) 60%, hsl(45 100% 45% / 0.25))',
+              boxShadow: '0 0 14px hsl(50 100% 55% / 0.45)',
+            }}
+          />
+        </div>
+      )}
+      <AnimatePresence>
+        {!minimal && soiled && !washing && (
+          <motion.button
+            type="button"
+            onClick={wash}
+            aria-label="Wash your pet"
+            initial={{ opacity: 0, scale: 0.4, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: [0, -5, 0] }}
+            exit={{ opacity: 0, scale: 1.6 }}
+            transition={{ y: { duration: 1.4, repeat: Infinity, ease: 'easeInOut' } }}
+            className="absolute z-30 flex h-10 w-10 items-center justify-center rounded-full border border-primary/40 bg-card/80 text-xl shadow-[0_0_14px_hsl(var(--primary)/0.4)] backdrop-blur-sm"
+            style={{ bottom: rendered * 0.12 + 10, right: '8%' }}
+          >
+            🧽
+          </motion.button>
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {washing && [0, 1, 2, 3, 4, 5].map((i) => (
+          <motion.span
+            key={`bub-${i}`}
+            className="pointer-events-none absolute z-30 rounded-full border border-primary/70 bg-primary/10"
+            style={{ width: 8 + (i % 3) * 5, height: 8 + (i % 3) * 5, bottom: rendered * 0.15 + 20, left: `${30 + i * 8}%` }}
+            initial={{ opacity: 0, y: 0, scale: 0.4 }}
+            animate={{ opacity: [0, 1, 0], y: -40 - i * 8, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.7, delay: i * 0.05 }}
+          />
+        ))}
+      </AnimatePresence>
+
       {/* Floating reward token */}
       <AnimatePresence>
         {floatToken && (
@@ -160,6 +232,9 @@ export default function PetShowcasePod({
     </div>
   );
 }
+
+/** How long the pet must be tickled before the accident starts. */
+const PEE_AFTER_MS = 4000;
 
 /** Crisp pixel bandages + neon scratch marks drawn over a wounded pet. */
 function BattleWounds({ size }: { size: number }) {

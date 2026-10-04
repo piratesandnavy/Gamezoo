@@ -117,6 +117,33 @@ export default function PetEmotionRig({ sprite, size, expression }: PetEmotionRi
         </motion.span>
       ))}
 
+      {/* Giggle squint: eyes squeezed into > < lines */}
+      {expression.squint && [0, 1].map((i) => {
+        const cx = b.minX + (b.maxX - b.minX) * (i === 0 ? 0.32 : 0.62);
+        return (
+          <span
+            key={`sq-${i}`}
+            className="absolute font-display font-bold text-background"
+            style={{ left: px(cx), top: px(headY - 1.5), fontSize: Math.max(8, u * 4), lineHeight: 1, textShadow: '0 0 1px hsl(var(--foreground))' }}
+          >
+            {i === 0 ? '>' : '<'}
+          </span>
+        );
+      })}
+
+      {/* Stink lines (grubby) — wavy rising squiggles, no droplets */}
+      {expression.stink && [0, 1, 2].map((i) => (
+        <motion.span
+          key={`stink-${i}`}
+          className="absolute font-display text-muted-foreground"
+          style={{ left: px(b.minX + 2 + i * ((b.maxX - b.minX - 4) / 2)), top: px(b.minY - 2), fontSize: Math.max(9, u * 4.5), opacity: 0.7 }}
+          animate={{ y: [0, -px(7)], opacity: [0, 0.75, 0], rotate: [-8, 8, -8] }}
+          transition={{ duration: 2.2, repeat: Infinity, delay: i * 0.5 }}
+        >
+          ~
+        </motion.span>
+      ))}
+
       {/* Focus sparkles */}
       {expression.sparkles && [0, 1, 2].map((i) => (
         <motion.span

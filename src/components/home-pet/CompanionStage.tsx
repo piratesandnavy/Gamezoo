@@ -424,10 +424,10 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
             )}
 
             <div className="absolute bottom-0 left-1/2 z-10 -translate-x-1/2 md:hidden">
-              <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={150} floatToken={token} stats={statsProp} look={petLook} ascended={ascended && showDragonForm} wounded={wounded} dragonProgress={dragonProgress} />
+              <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={150} floatToken={token} stats={statsProp} look={petLook} ascended={ascended && showDragonForm} wounded={wounded} dragonProgress={dragonProgress} onWash={() => care('cleanliness', '+ 🧼')} />
             </div>
             <div className="absolute bottom-2 left-1/2 z-10 hidden -translate-x-1/2 md:block">
-              <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={220} floatToken={token} stats={statsProp} look={petLook} ascended={ascended && showDragonForm} wounded={wounded} dragonProgress={dragonProgress} />
+              <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={220} floatToken={token} stats={statsProp} look={petLook} ascended={ascended && showDragonForm} wounded={wounded} dragonProgress={dragonProgress} onWash={() => care('cleanliness', '+ 🧼')} />
             </div>
             {vis && <p className="absolute left-4 top-3 z-20 font-display text-[9px] uppercase tracking-widest text-muted-foreground md:left-7">{vis.label} · {expression?.label}</p>}
             {/* desktop HUD meters flank the stage */}
