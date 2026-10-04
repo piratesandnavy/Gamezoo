@@ -834,8 +834,8 @@ const _GAMES: Game[] = [
   },
   {
     id: "beat-block",
-    title: "Beat Block",
-    description: "Jump and duck to the beat! Dodge spikes above and below in this rhythm-infused runner.",
+    title: "Beat//Signal",
+    description: "Read the rhythm. Jump, duck, and phase through an authored audiovisual gauntlet with precision timing.",
     genre: "Arcade",
     tier: "free",
     playerCount: "5.8K",
