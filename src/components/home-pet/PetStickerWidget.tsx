@@ -246,7 +246,7 @@ export default function PetStickerWidget() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <h2 className="font-display text-sm font-bold tracking-widest text-foreground">
-          {name}
+          MY PETS · {name}
           {pet.dominantMood && (
             <span className="ml-2 text-[10px] text-muted-foreground font-normal tracking-wider uppercase">
               {pet.dominantMood}
@@ -282,71 +282,6 @@ export default function PetStickerWidget() {
           </span>
         </div>
       </div>
-
-      {/* Active sticker display */}
-      <div className="flex justify-center">
-        <PetSticker
-          sticker={activeSticker}
-          species={pet.species}
-          emoji={pet.emoji}
-          petName={name}
-          size={180}
-          onClick={() => setViewerSticker(activeSticker)}
-        />
-      </div>
-
-      {/* Caption */}
-      <p className="text-center text-xs text-muted-foreground font-display tracking-wider">
-        {activeSticker.caption(name)}
-      </p>
-
-      <CareStreakIndicator
-        streak={pet.currentStreak}
-        stage={pet.stage}
-        lastCareDay={pet.lastCareDay}
-        showTrack
-        className="mx-auto w-full max-w-sm"
-      />
-
-      {/* Four action buttons */}
-      <div className="flex justify-center gap-3">
-        {actions.map((a) => (
-          <Button
-            key={a.id}
-            variant="outline"
-            size="icon"
-            disabled={isDormant}
-            onClick={() => handleAction(a.key, a.id)}
-            className={`h-11 w-11 rounded-xl border-border/40 text-lg transition-all ${
-              activeActivity === a.id ? 'ring-2 ring-primary scale-110' : ''
-            } ${isDormant ? 'opacity-40' : 'hover:scale-105'}`}
-            title={a.tip}
-          >
-            {a.label}
-          </Button>
-        ))}
-        {/* Mystery locked action */}
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={() => setShowMysteryPrompt(true)}
-          className="h-11 w-11 rounded-xl border-dashed border-2 border-muted-foreground/30 text-muted-foreground/50 hover:text-muted-foreground/70 hover:border-muted-foreground/50 transition-all hover:scale-105"
-          title="???"
-        >
-          <Lock className="h-4 w-4" />
-        </Button>
-      </div>
-
-      <Dialog open={showMysteryPrompt} onOpenChange={setShowMysteryPrompt}>
-        <DialogContent className="max-w-xs text-center">
-          <DialogHeader>
-            <DialogTitle className="text-base font-display tracking-wider">🔮 ???</DialogTitle>
-          </DialogHeader>
-          <p className="text-sm text-muted-foreground italic leading-relaxed">
-            You will know when you or your pet has a new skill. Keep playing...
-          </p>
-        </DialogContent>
-      </Dialog>
 
       {/* Donate confirmation dialog */}
       <Dialog open={showDonateConfirm} onOpenChange={setShowDonateConfirm}>
