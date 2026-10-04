@@ -110,7 +110,7 @@ export default function DragonTraitLayer({ sprite, size, progress, layer }: Prop
         </motion.g>
       )}
       {has('eyes') && (
-        <motion.g {...pop} style={{ transformOrigin: `${ex}px ${ey}px` }}>
+        <motion.g {...pop} style={{ transformOrigin: `${a.eyeCx}px ${ey}px` }}>
           {[a.eyeLeft, a.eyeRight].map((x) => {
             return (
               <g key={x}>
