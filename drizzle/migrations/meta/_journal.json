@@ -134,6 +134,13 @@
       "when": 1790995778335,
       "tag": "0018_tighten_public_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1791149343439,
+      "tag": "0019_challenge_difficulty",
+      "breakpoints": true
     }
   ]
 }

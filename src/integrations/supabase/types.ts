@@ -110,6 +110,7 @@ export type Database = {
           challenger_message: string | null
           challenger_score: number | null
           created_at: string
+          difficulty: string | null
           expires_at: string
           game_id: string
           id: string
@@ -126,6 +127,7 @@ export type Database = {
           challenger_message?: string | null
           challenger_score?: number | null
           created_at?: string
+          difficulty?: string | null
           expires_at?: string
           game_id: string
           id?: string
@@ -142,6 +144,7 @@ export type Database = {
           challenger_message?: string | null
           challenger_score?: number | null
           created_at?: string
+          difficulty?: string | null
           expires_at?: string
           game_id?: string
           id?: string
