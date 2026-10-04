@@ -87,7 +87,7 @@ export default function GemPurchaseDialog({ open, onOpenChange }: { open: boolea
 
         <p className="flex items-center justify-center gap-1.5 text-[10px] text-muted-foreground">
           <Sparkles className="h-3 w-3" aria-hidden="true" />
-          Gems can be used for undo/redo, power-ups & more!
+          Gems can be used for power-ups, collectibles & more!
         </p>
       </DialogContent>
     </Dialog>

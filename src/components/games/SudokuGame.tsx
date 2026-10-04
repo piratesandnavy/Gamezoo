@@ -4,6 +4,7 @@ import type { GameComponentProps } from "@/pages/GamePage";
 import { playSelect, playScore, playInvalid, playVictory } from "@/lib/game-sounds";
 import { useTeslaInput } from "@/hooks/use-tesla-input";
 import { Undo2, Eraser, PenLine, Lightbulb } from "lucide-react";
+import ProHistoryButton from "@/components/games/ProHistoryButton";
 
 const PUZZLES = [
   {grid:[
@@ -129,9 +130,7 @@ export default function SudokuGame({gameId,onGameOver}:GameComponentProps){
       </div>
       {/* Control buttons */}
       <div className="flex items-center justify-center gap-3">
-        <button onClick={handleUndo} disabled={undoStack.length===0} className="flex items-center gap-1 rounded-md bg-muted px-3 py-2 text-xs font-display tracking-wider text-muted-foreground hover:text-foreground hover:bg-muted/80 disabled:opacity-30 transition-colors">
-          <Undo2 className="h-3.5 w-3.5" /> UNDO
-        </button>
+        <ProHistoryButton action="Undo" available={undoStack.length>0} icon={Undo2} onActivate={handleUndo} className="gap-1 rounded-md bg-muted px-3 py-2 text-xs font-display tracking-wider text-muted-foreground hover:bg-muted/80 hover:text-foreground disabled:opacity-30" iconClassName="h-3.5 w-3.5" />
         <button onClick={handleErase} className="flex items-center gap-1 rounded-md bg-muted px-3 py-2 text-xs font-display tracking-wider text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-colors">
           <Eraser className="h-3.5 w-3.5" /> ERASE
         </button>
