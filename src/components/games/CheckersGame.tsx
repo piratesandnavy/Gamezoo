@@ -45,7 +45,9 @@ export default function CheckersGame({ onGameOver }: GameComponentProps) {
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const aiTimer = useRef<number | null>(null);
+  const gameAreaRef = useRef<HTMLDivElement>(null);
   const [started, setStarted] = useState(false);
+  const [boardSize, setBoardSize] = useState(0);
   const [difficulty, setDifficulty] = useState<DifficultyLevel>("normal");
   const [board, setBoard] = useState<Board>(initBoard);
   const [history, setHistory] = useState<Board[]>([]);
@@ -85,6 +87,17 @@ export default function CheckersGame({ onGameOver }: GameComponentProps) {
   }, [difficulty, triggerShake]);
 
   useEffect(() => () => { if (aiTimer.current) clearTimeout(aiTimer.current); }, []);
+
+  useEffect(() => {
+    if (!started) return;
+    const area = gameAreaRef.current;
+    if (!area) return;
+    const fitBoard = () => setBoardSize(Math.floor(Math.min(area.clientWidth, area.clientHeight)));
+    fitBoard();
+    const observer = new ResizeObserver(fitBoard);
+    observer.observe(area);
+    return () => observer.disconnect();
+  }, [started]);
 
   const handleClick = (r: number, c: number) => {
     if (result || !whiteTurn) return;
@@ -190,8 +203,16 @@ export default function CheckersGame({ onGameOver }: GameComponentProps) {
         </button>
       </div>
 
-      <div className="relative flex-1 min-h-0 flex items-center justify-center">
-        <div className="grid gap-0 rounded-lg overflow-hidden border-2 border-neon-cyan/30 shadow-[0_0_24px_hsl(var(--neon-cyan)/0.15)]" style={{ gridTemplateColumns: "repeat(8,1fr)", aspectRatio: "1/1", height: "100%", maxWidth: "100%" }}>
+      <div ref={gameAreaRef} className="relative flex-1 min-h-0 min-w-0 flex items-center justify-center overflow-hidden">
+        <div
+          className="grid shrink-0 gap-0 overflow-hidden rounded-lg border-2 border-neon-cyan/30 shadow-[0_0_24px_hsl(var(--neon-cyan)/0.15)]"
+          style={{
+            gridTemplateColumns: "repeat(8,minmax(0,1fr))",
+            gridTemplateRows: "repeat(8,minmax(0,1fr))",
+            width: boardSize || undefined,
+            height: boardSize || undefined,
+          }}
+        >
           {board.map((row, r) => row.map((cell, c) => {
             const k = `${r},${c}`;
             const dark = (r + c) % 2 === 1;
@@ -199,7 +220,7 @@ export default function CheckersGame({ onGameOver }: GameComponentProps) {
             const isCur = cursor[0] === r && cursor[1] === c;
             return (
               <div key={k} onClick={() => handleClick(r, c)}
-                className={`relative aspect-square flex items-center justify-center cursor-pointer ${dark ? "bg-muted/50" : "bg-background"} ${lastSet.has(k) ? "bg-neon-purple/20" : ""} ${isSel ? "ring-2 ring-inset ring-neon-yellow" : isCur ? "ring-2 ring-inset ring-primary/60" : ""} ${jumpers.has(k) && !isSel ? "animate-pulse ring-2 ring-inset ring-neon-yellow/60" : ""}`}>
+                className={`relative min-h-0 min-w-0 flex items-center justify-center cursor-pointer ${dark ? "bg-muted/50" : "bg-background"} ${lastSet.has(k) ? "bg-neon-purple/20" : ""} ${isSel ? "ring-2 ring-inset ring-neon-yellow" : isCur ? "ring-2 ring-inset ring-primary/60" : ""} ${jumpers.has(k) && !isSel ? "animate-pulse ring-2 ring-inset ring-neon-yellow/60" : ""}`}>
                 {destSet.has(k) && <div className="absolute h-1/3 w-1/3 rounded-full bg-neon-green/60 shadow-[0_0_10px_hsl(var(--neon-green))]" />}
                 {pathSet.has(k) && <div className="absolute h-1/5 w-1/5 rounded-full bg-neon-green/30" />}
                 {cell && <Puck white={isWhite(cell)} king={cell === "W" || cell === "B"} />}
