@@ -103,8 +103,8 @@ export default function TreatToss({ open, onClose, species, petName, onReward, o
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="top-[10%] max-w-md translate-y-0 border-accent/40 bg-card/95 p-4">
-        <DialogTitle className="font-display text-sm tracking-widest text-accent">🍬 TREAT TOSS</DialogTitle>
+      <DialogContent className="w-[calc(100%-2rem)] max-w-md rounded-2xl gradient-card neon-border p-4 text-center shadow-[0_0_28px_hsl(var(--primary)/0.12)]">
+        <DialogTitle className="text-center font-display text-sm tracking-widest text-primary">🍬 TREAT TOSS</DialogTitle>
         <div className="flex justify-between font-display text-[10px] tracking-widest text-muted-foreground">
           <span>CAUGHT <span className="text-foreground">{caught}</span></span>
           <span>⏱ {left}s</span>

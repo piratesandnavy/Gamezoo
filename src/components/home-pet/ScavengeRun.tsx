@@ -106,8 +106,8 @@ export default function ScavengeRun({ petId, petName, species, rarity, mood, ene
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="top-[10%] max-w-md translate-y-0 border-primary/40 bg-card/95 p-5 text-center">
-          <DialogTitle className="font-display text-sm tracking-widest text-primary">🧭 SNIFF</DialogTitle>
+        <DialogContent className="w-[calc(100%-2rem)] max-w-md rounded-2xl gradient-card neon-border p-5 text-center shadow-[0_0_28px_hsl(var(--primary)/0.12)]">
+          <DialogTitle className="text-center font-display text-sm tracking-widest text-primary">🧭 SNIFF</DialogTitle>
 
           <div className="relative flex h-[170px] items-center justify-center">
             <AnimatePresence mode="wait">

@@ -143,9 +143,9 @@ export default function PetShopDialog({ open, onOpenChange, species, rarity, moo
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[88vh] max-w-lg overflow-y-auto scrollbar-hide border-primary/30 bg-card">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 font-display text-sm tracking-widest text-primary">
+      <DialogContent className="max-h-[88vh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-2xl gradient-card neon-border p-5 scrollbar-hide shadow-[0_0_28px_hsl(var(--primary)/0.12)]">
+        <DialogHeader className="text-center sm:text-center">
+          <DialogTitle className="flex items-center justify-center gap-2 font-display text-sm tracking-widest text-primary">
             <ShoppingBag className="h-4 w-4" aria-hidden="true" /> PET SHOP
           </DialogTitle>
         </DialogHeader>
