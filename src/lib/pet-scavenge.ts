@@ -17,7 +17,6 @@ export interface ArcadeClue {
 export const BONUS_LABELS: Record<string, string> = {
   treat_pack: '🍬 Treat Pack',
   xp_booster: '⚡ XP Booster',
-  rare_sticker: '🌟 Rare Sticker',
   vip_spin_token: '🎡 VIP Spin Token',
   explorer_cap: '🧢 Explorer Cap',
   mystery_shard: '🥚 Mystery Egg Shard',
