@@ -11,6 +11,9 @@ import GameOverScreen from "@/components/games/GameOverScreen";
 import type { DifficultyLevel } from "@/hooks/use-difficulty";
 import { toast } from "sonner";
 import ProHistoryButton from "@/components/games/ProHistoryButton";
+import { supabase } from "@/integrations/supabase/client";
+import { getActiveChallengeId } from "@/hooks/use-challenge";
+import { rememberDifficulty } from "@/lib/duel-difficulty";
 import {
   type Board, type Move, initBoard, legalMoves, applyMove, count, pickAiMove, isWhite, isMandatoryJump,
 } from "@/lib/checkers-logic";
