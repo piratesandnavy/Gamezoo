@@ -4,10 +4,6 @@ import { Utensils, Gamepad2, Bath, Moon, Lock, DoorOpen, Mail, AlertTriangle } f
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useHomePet } from './useHomePet';
 import { getSpeciesConfig } from './species-config';
-import { getCurrentSticker, ACTIVITY_STICKERS, getAllStickerDefs, getBondRequirements } from './sticker-config';
-import type { StickerDef } from './sticker-config';
-import type { MoodKey } from './mood-config';
-import PetSticker, { StickerViewer } from './PetSticker';
 import HatchingRitual from './HatchingRitual';
 import PetAvatar from './PetAvatar';
 import { RARITY_CONFIG, getAnimalById, type Rarity } from '@/lib/pixel-animals';
