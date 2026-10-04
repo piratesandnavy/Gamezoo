@@ -8,6 +8,7 @@ import { useTeslaInput } from "@/hooks/use-tesla-input";
 import { useSpaceStart } from "@/hooks/use-space-start";
 import { useScreenShake } from "@/hooks/use-screen-shake";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
+import GameOverScreen from "@/components/games/GameOverScreen";
 import type { DifficultyLevel } from "@/hooks/use-difficulty";
 import { useAuth } from "@/lib/auth-context";
 import { toast } from "sonner";
@@ -218,10 +219,16 @@ export default function CheckersGame({ onGameOver }: GameComponentProps) {
       </div>
 
       {result && (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center space-y-3">
-          <p className={`font-display text-xl ${result === "win" ? "text-neon-green" : "text-destructive"}`}>{result === "win" ? "YOU WIN!" : "AI WINS"}</p>
-          <button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">REMATCH</button>
-        </motion.div>
+        <div className="absolute inset-0 z-20 overflow-y-auto bg-background/95 p-3">
+          <GameOverScreen
+            gameId="checkers"
+            score={Math.round(((result === "win" ? 500 : 0) + whiteCount * 20 + captures * 15 + bestChain * 25) * DIFF_BONUS[difficulty])}
+            isWin={result === "win"}
+            statLine={`${captures} captures • Best chain ${bestChain} • ${difficulty}`}
+            onRestart={restart}
+            skipSave
+          />
+        </div>
       )}
     </div>
   );
