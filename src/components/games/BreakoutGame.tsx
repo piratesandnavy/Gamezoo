@@ -135,7 +135,14 @@ export default function BreakoutGame({ gameId, onGameOver }: GameComponentProps)
     const cw = el.clientWidth, ch = el.clientHeight;
     if (cw > 0 && ch > 0) setBoardScale(Math.min(cw / W, ch / H, 2.6));
   }, []);
-  useEffect(() => { updateScale(); window.addEventListener("resize", updateScale); return () => window.removeEventListener("resize", updateScale); }, [updateScale, started, gameOver]);
+  useEffect(() => {
+    updateScale();
+    const el = boardContainerRef.current;
+    const ro = el ? new ResizeObserver(updateScale) : null;
+    if (el && ro) ro.observe(el);
+    window.addEventListener("resize", updateScale);
+    return () => { ro?.disconnect(); window.removeEventListener("resize", updateScale); };
+  }, [updateScale, started, gameOver]);
 
   const speedFor = useCallback(() => {
     const s = g.current;
