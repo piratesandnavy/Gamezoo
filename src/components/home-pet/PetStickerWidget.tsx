@@ -30,15 +30,10 @@ export default function PetStickerWidget() {
   const slotLimit: number = tier === 'ultra' ? Infinity : tier === 'pro' ? 5 : 2;
 
   const [activeActivity, setActiveActivity] = useState<string | null>(null);
-  const [viewerSticker, setViewerSticker] = useState<StickerDef | null>(null);
   const [showMysteryPrompt, setShowMysteryPrompt] = useState(false);
   const [showDonateConfirm, setShowDonateConfirm] = useState(false);
   const [showPostcard, setShowPostcard] = useState(false);
   const [activePostcard, setActivePostcard] = useState<typeof postcards[0] | null>(null);
-  const [seenIds, setSeenIds] = useState<Set<string>>(() => {
-    const stored = localStorage.getItem('gamezoo-seen-stickers');
-    return stored ? new Set(JSON.parse(stored)) : new Set();
-  });
 
   // Check awakening on mount
   useEffect(() => {
@@ -47,35 +42,12 @@ export default function PetStickerWidget() {
     }
   }, [pet?.stage, checkAwakening]);
 
-  // Track seen stickers
-  useEffect(() => {
-    if (!pet || pet.seizedAt || pet.donatedAt) return;
-    const current = getCurrentSticker(
-      pet.dominantMood as MoodKey | null,
-      currentRareMood,
-      pet.stage,
-      { nourishment: pet.nourishmentValue, happiness: pet.happinessValue, cleanliness: pet.cleanlinessValue, rest: pet.restValue },
-    );
-    if (!seenIds.has(current.id)) {
-      const next = new Set(seenIds);
-      next.add(current.id);
-      setSeenIds(next);
-      localStorage.setItem('gamezoo-seen-stickers', JSON.stringify([...next]));
-    }
-  }, [pet, currentRareMood, seenIds]);
-
   const handleAction = useCallback(async (statKey: 'nourishment' | 'cleanliness' | 'happiness' | 'rest', activityId: string) => {
     if (!pet || pet.stage === 'dormant') return;
     setActiveActivity(activityId);
-    if (!seenIds.has(activityId)) {
-      const next = new Set(seenIds);
-      next.add(activityId);
-      setSeenIds(next);
-      localStorage.setItem('gamezoo-seen-stickers', JSON.stringify([...next]));
-    }
     await interactStat(statKey);
     setTimeout(() => setActiveActivity(null), 3000);
-  }, [pet, interactStat, seenIds]);
+  }, [pet, interactStat]);
 
   const handleDonate = useCallback(async () => {
     setShowDonateConfirm(false);
