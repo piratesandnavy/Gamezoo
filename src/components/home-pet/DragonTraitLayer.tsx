@@ -51,6 +51,7 @@ export default function DragonTraitLayer({ sprite, size, progress, layer, suppre
 
   if (!sprite || traits.length === 0) return null;
   const has = (t: string) => traits.includes(t as any);
+  const visibleTraits = suppressEyes ? traits.filter((trait) => trait !== 'eyes') : traits;
   const hx = Math.round(a.headCx), ht = a.headTop;
   const hornInset = Math.max(3, Math.round(a.headW * 0.28));
   const ey = a.eyeY;
@@ -82,7 +83,7 @@ export default function DragonTraitLayer({ sprite, size, progress, layer, suppre
   }
 
   return (
-    <svg viewBox="0 0 32 32" width={size} height={size} shapeRendering="crispEdges" aria-label={`Dragon traits: ${traits.join(', ')}`}
+    <svg viewBox="0 0 32 32" width={size} height={size} shapeRendering="crispEdges" aria-label={`Dragon traits: ${visibleTraits.join(', ')}`}
       className="pointer-events-none absolute inset-0 z-20 overflow-visible drop-shadow-[0_0_3px_hsl(var(--primary)/0.8)]">
       {has('horns') && (
         <motion.g {...pop} style={{ transformOrigin: `${hx}px ${ht}px` }}>
