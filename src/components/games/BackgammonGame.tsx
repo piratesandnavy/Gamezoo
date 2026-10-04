@@ -4,7 +4,7 @@ import { BarChart3, Dices } from "lucide-react";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { playCapture, playDiceRoll, playGameOver, playMove, playScore, playVictory, playWhoosh } from "@/lib/game-sounds";
 import { useSpaceStart } from "@/hooks/use-space-start";
-import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
+import type { DifficultyLevel } from "@/hooks/use-difficulty";
 import { useTeslaInput } from "@/hooks/use-tesla-input";
 import { Button } from "@/components/ui/button";
 import DifficultyPicker from "./DifficultyPicker";
@@ -88,7 +88,7 @@ function chooseAiMove(state: GameState, difficulty: DifficultyLevel): TurnMove |
 }
 
 export default function BackgammonGame({ onGameOver }: GameComponentProps) {
-  const { difficulty, setDifficulty } = useDifficulty();
+  const [difficulty, setDifficulty] = useState<DifficultyLevel>("normal");
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const aiTimerRef = useRef<number | null>(null);
