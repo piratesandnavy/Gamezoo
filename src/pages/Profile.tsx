@@ -594,6 +594,20 @@ export default function Profile() {
 
           <TabsContent value="overview" className="mt-0 space-y-8 focus-visible:outline-none">
 
+        {/* Pet roster, postcards & sticker album (care lives on the homepage stage) */}
+        <div id="pet-widget-section">
+          <PetStickerWidget />
+        </div>
+
+        {/* Your Path quests */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+        >
+          <QuestLog />
+        </motion.div>
+
         {/* Continue Playing */}
         {recentGames.length > 0 && (
           <motion.div
@@ -666,10 +680,6 @@ export default function Profile() {
           </TabsContent>
 
           <TabsContent value="collection" className="mt-0 space-y-8 focus-visible:outline-none">
-        {/* Pet roster, postcards & sticker album (care lives on the homepage stage) */}
-        <div id="pet-widget-section">
-          <PetStickerWidget />
-        </div>
         {/* Collectibles & Shop */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -817,17 +827,8 @@ export default function Profile() {
           </TabsContent>
 
           <TabsContent value="duels" className="mt-0 space-y-8 focus-visible:outline-none">
-        <DuelLadder />
-        {/* Active Challenges */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-        >
-          <QuestLog />
-        </motion.div>
-
-        <motion.div
+         <DuelLadder />
+         <motion.div
           id="challenges-section"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
