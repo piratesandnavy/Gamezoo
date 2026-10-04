@@ -412,7 +412,7 @@ const _GAMES: Game[] = [
   {
     id: "super-mario",
     title: "Psychedelic Escape",
-    description: "Run, jump, and stomp through side-scrolling levels. Collect coins and reach the flag!",
+    description: "A precision platformer through unstable architecture. Master phase walls, hazards, and shifting perception.",
     genre: "Platformer",
     tier: "free",
     playerCount: "50K",
@@ -420,7 +420,7 @@ const _GAMES: Game[] = [
     rating: 4.9,
     color: "magenta",
     emoji: "🌀",
-    keywords: ["super mario", "mario bros", "mario"],
+    keywords: ["psychedelic escape", "precision platformer", "reality shifting"],
   },
   {
     id: "snake",
