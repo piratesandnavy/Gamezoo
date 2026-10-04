@@ -965,7 +965,7 @@ export default function GamePage() {
       {isFullscreen && (
         <button
           onClick={() => window.dispatchEvent(new CustomEvent("navbar-fullscreen-toggle"))}
-          className="fixed top-20 right-4 z-[60] flex items-center justify-center h-9 w-9 rounded-full bg-background/80 backdrop-blur-sm border border-border/40 text-muted-foreground hover:text-foreground hover:border-primary/40 transition-all"
+          className="fixed top-20 right-4 z-[60] hidden h-9 w-9 items-center justify-center rounded-full border border-border/40 bg-background/80 text-muted-foreground backdrop-blur-sm transition-all hover:border-primary/40 hover:text-foreground sm:flex"
           title="Exit Fullscreen"
         >
           <X className="h-4 w-4" />

@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Crown, Undo2, Lock } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Crown, Undo2 } from "lucide-react";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { playMove, playSelect, playCapture, playInvalid, playVictory, playGameOver, playPromotion } from "@/lib/game-sounds";
 import { useTeslaInput } from "@/hooks/use-tesla-input";
@@ -12,6 +11,7 @@ import GameOverScreen from "@/components/games/GameOverScreen";
 import type { DifficultyLevel } from "@/hooks/use-difficulty";
 import { useAuth } from "@/lib/auth-context";
 import { toast } from "sonner";
+import ProHistoryButton from "@/components/games/ProHistoryButton";
 import {
   type Board, type Move, initBoard, legalMoves, applyMove, count, pickAiMove, isWhite,
 } from "@/lib/checkers-logic";
@@ -38,8 +38,6 @@ function Puck({ white, king }: { white: boolean; king: boolean }) {
 
 export default function CheckersGame({ onGameOver }: GameComponentProps) {
   const { user } = useAuth();
-  const navigate = useNavigate();
-  const isPro = user?.subscriptionTier === "pro" || user?.subscriptionTier === "ultra";
   const { shakeClass, triggerShake } = useScreenShake();
 
   const startRef = useRef(Date.now());
@@ -132,10 +130,6 @@ export default function CheckersGame({ onGameOver }: GameComponentProps) {
   };
 
   const undo = () => {
-    if (!isPro) {
-      toast("Undo is a Pro feature", { action: { label: "Upgrade", onClick: () => navigate("/subscribe") } });
-      return;
-    }
     if (!whiteTurn || result || history.length === 0) return;
     setBoard(history[history.length - 1]);
     setHistory((h) => h.slice(0, -1));
@@ -192,15 +186,14 @@ export default function CheckersGame({ onGameOver }: GameComponentProps) {
         <span className={`text-xs ${mustJump ? "text-neon-yellow" : "text-muted-foreground"}`}>
           {result ? "" : !whiteTurn ? "AI thinking…" : mustJump ? "Jump required!" : "Your turn"}
         </span>
-        <button
-          onClick={undo}
-          disabled={isPro && (!whiteTurn || !!result || history.length === 0)}
-          className="flex items-center gap-1 rounded-md border border-border/50 px-2 py-1 font-display text-[10px] tracking-wider text-foreground disabled:opacity-40"
-          aria-label={isPro ? "Undo move" : "Undo move (Pro)"}
-        >
-          {isPro ? <Undo2 className="h-3 w-3" /> : <Lock className="h-3 w-3 text-neon-yellow" />}
-          UNDO{!isPro && <span className="text-neon-yellow">PRO</span>}
-        </button>
+        <ProHistoryButton
+          action="Undo"
+          available={whiteTurn && !result && history.length > 0}
+          icon={Undo2}
+          onActivate={undo}
+          className="gap-1 rounded-md border border-border/50 px-2 py-1 font-display text-[10px] tracking-wider text-foreground disabled:opacity-40"
+          iconClassName="h-3 w-3"
+        />
       </div>
 
       <div ref={gameAreaRef} className="relative flex-1 min-h-0 min-w-0 flex items-center justify-center overflow-hidden">

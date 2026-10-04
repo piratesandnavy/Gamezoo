@@ -1,13 +1,12 @@
 import { useState, useCallback, useRef } from "react";
 import { Share2, Undo2, Redo2 } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { playGameOver } from "@/lib/game-sounds";
+import ProHistoryButton from "@/components/games/ProHistoryButton";
 
 const GRID_SIZE = 12;
-const UNDO_REDO_COST = 100;
 const MAX_HISTORY = 50;
 
 const COLORS = [
@@ -147,7 +146,7 @@ const drawAlien = (g: Cell[][]) => {
 };
 
 export default function BlockBuilderGame({ gameId, onGameOver }: GameComponentProps) {
-  const { user, refreshProfile, isAuthenticated } = useAuth();
+  const { user, isAuthenticated } = useAuth();
   const [started, setStarted] = useState(false);
   const [grid, setGrid] = useState<Cell[][]>(emptyGrid());
   const [selectedColor, setSelectedColor] = useState(0);
@@ -164,45 +163,22 @@ export default function BlockBuilderGame({ gameId, onGameOver }: GameComponentPr
     redoStack.current = [];
   }, []);
 
-  const spendGems = async (): Promise<boolean> => {
-    if (!isAuthenticated || !user) {
-      toast.error("Log in to use undo/redo");
-      return false;
-    }
-    if (user.gems < UNDO_REDO_COST) {
-      toast.error(`Not enough gems! Need ${UNDO_REDO_COST} 💎`);
-      return false;
-    }
-    const { error } = await supabase
-      .from("profiles")
-      .update({ gems: user.gems - UNDO_REDO_COST })
-      .eq("user_id", user.id);
-    if (error) {
-      toast.error("Failed to spend gems");
-      return false;
-    }
-    await refreshProfile();
-    return true;
-  };
-
-  const handleUndo = async () => {
+  const handleUndo = () => {
     if (undoStack.current.length === 0) return;
-    if (!(await spendGems())) return;
-    const prev = undoStack.current.pop()!;
+    const prev = undoStack.current.pop();
+    if (!prev) return;
     redoStack.current.push(cloneGrid(grid));
     setGrid(prev);
     setBlockCount(prev.flat().filter(Boolean).length);
-    toast.success(`Undo! −${UNDO_REDO_COST} 💎`);
   };
 
-  const handleRedo = async () => {
+  const handleRedo = () => {
     if (redoStack.current.length === 0) return;
-    if (!(await spendGems())) return;
-    const next = redoStack.current.pop()!;
+    const next = redoStack.current.pop();
+    if (!next) return;
     undoStack.current.push(cloneGrid(grid));
     setGrid(next);
     setBlockCount(next.flat().filter(Boolean).length);
-    toast.success(`Redo! −${UNDO_REDO_COST} 💎`);
   };
 
   const paint = useCallback((x: number, y: number) => {
@@ -381,22 +357,8 @@ export default function BlockBuilderGame({ gameId, onGameOver }: GameComponentPr
         </button>
 
         {/* Undo / Redo */}
-        <button
-          onClick={handleUndo}
-          disabled={undoStack.current.length === 0}
-          className="rounded-lg bg-accent/20 px-2.5 py-1.5 text-xs font-medium text-accent hover:bg-accent/30 flex items-center gap-1 disabled:opacity-30 disabled:cursor-not-allowed"
-          title={`Undo (${UNDO_REDO_COST} 💎)`}
-        >
-          <Undo2 size={14} /> <span className="hidden sm:inline">Undo</span> <span className="text-[10px] opacity-70">{UNDO_REDO_COST}💎</span>
-        </button>
-        <button
-          onClick={handleRedo}
-          disabled={redoStack.current.length === 0}
-          className="rounded-lg bg-accent/20 px-2.5 py-1.5 text-xs font-medium text-accent hover:bg-accent/30 flex items-center gap-1 disabled:opacity-30 disabled:cursor-not-allowed"
-          title={`Redo (${UNDO_REDO_COST} 💎)`}
-        >
-          <Redo2 size={14} /> <span className="hidden sm:inline">Redo</span> <span className="text-[10px] opacity-70">{UNDO_REDO_COST}💎</span>
-        </button>
+        <ProHistoryButton action="Undo" available={undoStack.current.length>0} icon={Undo2} onActivate={handleUndo} className="gap-1 rounded-lg bg-accent/20 px-2.5 py-1.5 text-xs font-medium text-accent hover:bg-accent/30 disabled:cursor-not-allowed disabled:opacity-30" />
+        <ProHistoryButton action="Redo" available={redoStack.current.length>0} icon={Redo2} onActivate={handleRedo} className="gap-1 rounded-lg bg-accent/20 px-2.5 py-1.5 text-xs font-medium text-accent hover:bg-accent/30 disabled:cursor-not-allowed disabled:opacity-30" />
 
         <button onClick={clearAll} className="rounded-lg bg-destructive/20 px-3 py-1.5 text-xs font-medium text-destructive hover:bg-destructive/30 ml-auto">
           🗑️ Clear
