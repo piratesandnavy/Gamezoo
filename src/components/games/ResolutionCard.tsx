@@ -63,16 +63,22 @@ export default function ResolutionCard({ challenge, onClose }: ResolutionCardPro
 
   if (!user) return null;
 
-  const handleRematch = async () => {
+  const escalateTo = won ? nextDifficulty(challenge.difficulty) : null;
+  const escalateWager = Math.max(10, Math.round(challenge.wager_gems * 1.5));
+
+  const handleRematch = async (escalate = false) => {
     setRematchCreating(true);
-    const id = await createChallenge(challenge.game_id, challenge.wager_gems);
-    if (id) {
-      const link = `${window.location.origin}/challenge/${id}`;
+    const wager = escalate ? escalateWager : challenge.wager_gems;
+    const difficulty = escalate ? escalateTo ?? undefined : challenge.difficulty ?? undefined;
+    const created = await createChallenge(challenge.game_id, wager, undefined, undefined, undefined, difficulty);
+    if (created) {
+      const link = `${window.location.origin}/challenge/${created.id}`;
+      const text = escalate ? `I beat ${challenge.difficulty?.toUpperCase()}. Face me on ${difficulty?.toUpperCase()} 🔥` : "Rematch! 🔥";
       if (navigator.share) {
-        try { await navigator.share({ title: "🎮 GameZoo Rematch!", text: "Rematch! 🔥", url: link }); } catch {}
+        try { await navigator.share({ title: "🎮 GameZoo Duel", text, url: link }); } catch {}
       } else {
         await navigator.clipboard.writeText(link);
-        toast.success("Rematch link copied! Send it to your opponent ⚔️");
+        toast.success(escalate ? `Escalation link copied — ${difficulty?.toUpperCase()} duel ⚔️` : "Rematch link copied! Send it to your opponent ⚔️");
       }
     }
     setRematchCreating(false);
@@ -241,9 +247,19 @@ export default function ResolutionCard({ challenge, onClose }: ResolutionCardPro
               </Button>
 
               {/* Rematch (shown for loser or tied) */}
+              {escalateTo && (
+                <Button
+                  onClick={() => handleRematch(true)}
+                  disabled={rematchCreating}
+                  className="w-full font-display text-xs tracking-wider bg-neon-magenta/20 text-neon-magenta border border-neon-magenta/50 hover:bg-neon-magenta/30"
+                >
+                  <Swords className="h-4 w-4 mr-2" />
+                  {rematchCreating ? "CREATING..." : `ESCALATE TO ${escalateTo.toUpperCase()} — ${escalateWager} GEMS`}
+                </Button>
+              )}
               {(lost || tied) && (
                 <Button
-                  onClick={handleRematch}
+                  onClick={() => handleRematch()}
                   disabled={rematchCreating}
                   className="w-full font-display text-xs tracking-wider bg-neon-yellow/20 text-neon-yellow border border-neon-yellow/40 hover:bg-neon-yellow/30"
                 >
