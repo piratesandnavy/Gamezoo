@@ -259,6 +259,7 @@ export default function PetShopDialog({ open, onOpenChange, species, rarity, moo
 
         <p className="text-center text-[10px] text-muted-foreground">Tap an item's icon to try it on before buying.</p>
       </DialogContent>
+      <GemPurchaseDialog open={showGemShop} onOpenChange={setShowGemShop} />
     </Dialog>
   );
 }
