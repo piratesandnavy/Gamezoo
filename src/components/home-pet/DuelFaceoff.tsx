@@ -174,7 +174,7 @@ export default function DuelFaceoff({
           </motion.div>
         </div>
       )}
-      <div className="relative flex items-stretch">
+      <div className="flex items-stretch gap-2">
         <Corner
           label="CHALLENGER"
           sub={`@${challengerName}`}
@@ -184,8 +184,7 @@ export default function DuelFaceoff({
           accent="yellow"
         />
 
-        {/* Floating VS badge overlapping the seam between the two corners */}
-        <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1">
+        <div className="flex flex-col items-center justify-center gap-1 px-0.5">
           <motion.div
             animate={{ scale: [1, 1.12, 1] }}
             transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
