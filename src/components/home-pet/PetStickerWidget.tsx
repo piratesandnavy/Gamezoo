@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Utensils, Gamepad2, Bath, Moon, Lock, DoorOpen, Mail, AlertTriangle } from 'lucide-react';
+import { DoorOpen, Mail } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useHomePet } from './useHomePet';
 import { getSpeciesConfig } from './species-config';
@@ -19,7 +19,7 @@ export default function PetStickerWidget() {
   const { user } = useAuth();
   const {
     pet, allPets, setActivePetId, awakenCollectible, bulkRedeemFines,
-    loading, interactStat, checkAwakening, namePet, currentRareMood, dismissRareMood,
+    loading, checkAwakening, namePet,
     neglectTier, showSeizureCutscene, dismissSeizureCutscene,
     donatePet, startNewEgg, payFineAndStartService, completeRedemption,
     postcards, unreadPostcardCount, markPostcardRead,
@@ -29,8 +29,6 @@ export default function PetStickerWidget() {
   const tier = user?.subscriptionTier || 'free';
   const slotLimit: number = tier === 'ultra' ? Infinity : tier === 'pro' ? 5 : 2;
 
-  const [activeActivity, setActiveActivity] = useState<string | null>(null);
-  const [showMysteryPrompt, setShowMysteryPrompt] = useState(false);
   const [showDonateConfirm, setShowDonateConfirm] = useState(false);
   const [showPostcard, setShowPostcard] = useState(false);
   const [activePostcard, setActivePostcard] = useState<typeof postcards[0] | null>(null);
@@ -41,13 +39,6 @@ export default function PetStickerWidget() {
       checkAwakening();
     }
   }, [pet?.stage, checkAwakening]);
-
-  const handleAction = useCallback(async (statKey: 'nourishment' | 'cleanliness' | 'happiness' | 'rest', activityId: string) => {
-    if (!pet || pet.stage === 'dormant') return;
-    setActiveActivity(activityId);
-    await interactStat(statKey);
-    setTimeout(() => setActiveActivity(null), 3000);
-  }, [pet, interactStat]);
 
   const handleDonate = useCallback(async () => {
     setShowDonateConfirm(false);
@@ -151,13 +142,6 @@ export default function PetStickerWidget() {
   const name = pet.name || 'Pet';
 
   const isDormant = pet.stage === 'dormant';
-
-  const actions = [
-    { key: 'nourishment' as const, id: 'feed', icon: Utensils, label: speciesConfig.foodEmoji, tip: 'Feed' },
-    { key: 'happiness' as const, id: 'play', icon: Gamepad2, label: speciesConfig.toyEmoji, tip: 'Play' },
-    { key: 'cleanliness' as const, id: 'bathe', icon: Bath, label: '🛁', tip: 'Bathe' },
-    { key: 'rest' as const, id: 'rest', icon: Moon, label: '💤', tip: 'Rest' },
-  ];
 
   return (
     <motion.div
