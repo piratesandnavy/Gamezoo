@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Trophy, Gem, Share2, Swords, RotateCcw, X } from "lucide-react";
+import { Trophy, Gem, Share2, Swords, RotateCcw, X, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GAMES } from "@/lib/games-data";
 import { useAuth } from "@/lib/auth-context";
@@ -33,6 +33,7 @@ export default function ResolutionCard({ challenge, onClose }: ResolutionCardPro
   const { user } = useAuth();
   const { createChallenge } = useChallenge();
   const [rematchCreating, setRematchCreating] = useState(false);
+  const [showChat, setShowChat] = useState(false);
 
   const game = GAMES.find((g) => g.id === challenge.game_id);
   const isChallenger = user ? challenge.challenger_id === user.id : false;
