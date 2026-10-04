@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Gem } from "lucide-react";
+import { Gem, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
@@ -35,50 +35,58 @@ export default function GemPurchaseDialog({ open, onOpenChange }: { open: boolea
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-sm bg-background border-neon-yellow/30">
-        <DialogHeader>
-          <DialogTitle className="font-display text-2xl text-foreground flex items-center gap-2">
-            <Gem className="h-6 w-6 text-neon-yellow" /> Gem Shop
+      <DialogContent className="w-[calc(100%-2rem)] max-w-sm rounded-2xl gradient-card neon-border p-5 text-center shadow-[0_0_28px_hsl(var(--primary)/0.12)]">
+        <DialogHeader className="text-center sm:text-center">
+          <DialogTitle className="flex items-center justify-center gap-2 font-display text-sm tracking-widest text-primary">
+            <Gem className="h-4 w-4" aria-hidden="true" /> GEM SHOP
           </DialogTitle>
         </DialogHeader>
 
-        <div className="rounded-lg bg-muted/50 border border-neon-yellow/20 p-3 text-center">
-          <p className="text-xs text-muted-foreground font-display tracking-wider">YOUR BALANCE</p>
-          <p className="font-display text-3xl font-black text-neon-yellow mt-1">{(user?.gems ?? 0).toLocaleString()} 💎</p>
+        {/* Balance */}
+        <div className="rounded-2xl border border-neon-yellow/25 bg-muted/20 p-4 shadow-[inset_0_0_18px_hsl(var(--neon-yellow)/0.06)]">
+          <p className="font-display text-[10px] uppercase tracking-widest text-muted-foreground">Your balance</p>
+          <p className="mt-1 font-display text-3xl font-black text-neon-yellow drop-shadow-[0_0_12px_hsl(var(--neon-yellow)/0.45)]">
+            {(user?.gems ?? 0).toLocaleString()} 💎
+          </p>
         </div>
 
-        <div className="space-y-2 mt-2">
-          {GEM_PACKS.map((pack) => (
+        {/* Packs */}
+        <div className="space-y-2">
+          {GEM_PACKS.map((pack, i) => (
             <motion.button
               key={pack.priceId}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.05 }}
               onClick={() => handleBuyGems(pack.priceId)}
               disabled={purchasing === pack.priceId}
-              className={`w-full flex items-center gap-3 rounded-xl px-4 py-3 transition-colors ${
+              className={`w-full flex items-center gap-3 rounded-xl px-4 py-3 transition-all active:scale-[0.98] ${
                 pack.popular
-                  ? "bg-neon-yellow/15 border-2 border-neon-yellow/40 hover:bg-neon-yellow/25"
-                  : "bg-muted/40 border border-border/50 hover:bg-muted/60"
+                  ? "border-2 border-neon-yellow/50 bg-neon-yellow/10 shadow-[0_0_18px_hsl(var(--neon-yellow)/0.15)] hover:bg-neon-yellow/20"
+                  : "border border-border/50 bg-muted/20 hover:border-primary/40 hover:bg-muted/40"
               } disabled:opacity-50`}
             >
-              <span className="text-2xl shrink-0">{pack.emoji}</span>
+              <span className="shrink-0 text-2xl">{pack.emoji}</span>
               <div className="flex-1 text-left">
                 <div className="flex items-center gap-2">
                   <span className="font-display text-lg font-black text-foreground">{pack.amount.toLocaleString()}</span>
                   <span className="text-xs text-muted-foreground">gems</span>
                   {pack.popular && (
-                    <span className="text-[9px] font-display bg-neon-yellow/20 text-neon-yellow px-1.5 py-0.5 rounded-full tracking-wider">BEST VALUE</span>
+                    <span className="rounded-full bg-neon-yellow/20 px-1.5 py-0.5 font-display text-[9px] tracking-wider text-neon-yellow">
+                      BEST VALUE
+                    </span>
                   )}
                 </div>
               </div>
-              <span className="font-display text-sm font-bold text-primary shrink-0">
+              <span className="shrink-0 font-display text-sm font-bold text-primary">
                 {purchasing === pack.priceId ? "..." : pack.price}
               </span>
             </motion.button>
           ))}
         </div>
 
-        <p className="text-[10px] text-muted-foreground/60 text-center mt-1">
+        <p className="flex items-center justify-center gap-1.5 text-[10px] text-muted-foreground">
+          <Sparkles className="h-3 w-3" aria-hidden="true" />
           Gems can be used for undo/redo, power-ups & more!
         </p>
       </DialogContent>

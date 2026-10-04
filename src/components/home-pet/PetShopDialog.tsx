@@ -6,6 +6,7 @@ import { useAuth } from '@/lib/auth-context';
 import { toast } from '@/hooks/use-toast';
 import { playSelect } from '@/lib/game-sounds';
 import PetShowcasePod from './PetShowcasePod';
+import GemPurchaseDialog from '@/components/GemPurchaseDialog';
 import { PET_OVERLAYS, PET_COSMETICS_EVENT, type PetLook } from './pet-cosmetics';
 import {
   fetchStoreItems,
@@ -52,6 +53,7 @@ export default function PetShopDialog({ open, onOpenChange, species, rarity, moo
   const [busy, setBusy] = useState<string | null>(null);
   const [tab, setTab] = useState<'all' | PetSlot>('all');
   const [tryOn, setTryOn] = useState<StoreItem | null>(null);
+  const [showGemShop, setShowGemShop] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -159,9 +161,13 @@ export default function PetShopDialog({ open, onOpenChange, species, rarity, moo
             <p className="font-display text-[10px] uppercase tracking-widest text-muted-foreground">
               {tryOn ? `Trying: ${tryOn.name}` : `${petName}'s look`}
             </p>
-            <span className="flex items-center gap-1 font-display text-[10px] tracking-widest text-primary">
+            <button
+              onClick={() => setShowGemShop(true)}
+              aria-label="Buy more gems"
+              className="flex items-center gap-1 font-display text-[10px] tracking-widest text-primary transition-colors hover:text-neon-yellow"
+            >
               <Diamond className="h-3 w-3" aria-hidden="true" /> {user?.gems ?? 0}
-            </span>
+            </button>
           </div>
         </div>
 
@@ -253,6 +259,7 @@ export default function PetShopDialog({ open, onOpenChange, species, rarity, moo
 
         <p className="text-center text-[10px] text-muted-foreground">Tap an item's icon to try it on before buying.</p>
       </DialogContent>
+      <GemPurchaseDialog open={showGemShop} onOpenChange={setShowGemShop} />
     </Dialog>
   );
 }
