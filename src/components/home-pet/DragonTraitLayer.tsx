@@ -20,10 +20,16 @@ const HORN = 'hsl(var(--neon-yellow))';
 const GLOW = 'hsl(var(--primary))';
 const WING = 'hsl(var(--secondary))';
 
-interface Props { sprite: PixelAnimalSprite | null; size: number; progress: number; layer: 'back' | 'front' }
+interface Props {
+  sprite: PixelAnimalSprite | null;
+  size: number;
+  progress: number;
+  layer: 'back' | 'front';
+  suppressEyes?: boolean;
+}
 
 /** Pixel dragon mutations that grow onto any species as Dragon DNA climbs. */
-export default function DragonTraitLayer({ sprite, size, progress, layer }: Props) {
+export default function DragonTraitLayer({ sprite, size, progress, layer, suppressEyes = false }: Props) {
   const traits = unlockedDragonTraits(progress);
   const a = useMemo(() => computeAnchors(sprite), [sprite]);
   const b = useMemo(() => spriteBounds(sprite), [sprite]);
@@ -109,7 +115,7 @@ export default function DragonTraitLayer({ sprite, size, progress, layer }: Prop
           })}
         </motion.g>
       )}
-      {has('eyes') && (
+      {has('eyes') && !suppressEyes && (
         <motion.g {...pop} style={{ transformOrigin: `${a.eyeCx}px ${ey}px` }}>
           {[a.eyeLeft, a.eyeRight].map((x) => {
             return (
