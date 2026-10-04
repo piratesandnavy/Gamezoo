@@ -24,7 +24,7 @@ export function drawMiniDragon(
   const w = pts[Math.round(N * 0.6)];
   const drawWing = (phase: number, back: boolean) => {
     const lift = Math.sin(phase) * 2.5 * u;
-    const spread = 6.5 * u + Math.sin(phase) * u;
+    const spread = 9 * u + Math.sin(phase) * 1.5 * u;
     const ax = w.x, ay = w.y - w.r;
     ctx.globalAlpha = back ? 0.5 : 1;
     for (let i = 0; i < 4; i++) {
