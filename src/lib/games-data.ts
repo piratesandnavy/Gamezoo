@@ -6,6 +6,7 @@ import solitaireHero from "@/assets/solitaire-hero.jpeg";
 import pegPopHero from "@/assets/peg-pop-hero.png";
 import dungeonCrawlHero from "@/assets/dungeon-crawl-hero.jpg";
 import neonCheckersHero from "@/assets/neon-checkers-hero.jpg";
+import cyberSmashHero from "@/assets/cyber-smash-hero.jpg";
 
 export interface Game {
   id: string;
@@ -344,16 +345,17 @@ const _GAMES: Game[] = [
   },
   {
     id: "breakout",
-    title: "Brick Breaker",
-    description: "Bounce the ball off your paddle to smash bricks. Don't let it fall past you!",
+    title: "Cyber Smash",
+    description: "Smash through 6 neon wall formations with power-ups, combos and explosive bricks.",
     genre: "Arcade",
     tier: "free",
     playerCount: "30K",
     totalPlays: 380000,
     rating: 4.6,
     color: "magenta",
-    emoji: "🧱",
-    keywords: ["breakout", "arkanoid", "brick breaker"],
+    emoji: "💥",
+    heroImage: cyberSmashHero,
+    keywords: ["breakout", "arkanoid", "brick breaker", "cyber smash"],
   },
   {
     id: "pong",
