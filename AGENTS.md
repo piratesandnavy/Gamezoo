@@ -11,3 +11,4 @@
 - Duel chat lives in `duel_messages` (participant-only RLS via `is_duel_participant`, realtime) and renders only through `src/components/DuelChat.tsx`, so the challenge page and in-game banner share one chat.
 - Count a pet care streak once per local calendar day through `useHomePet`; seven consecutive care days promote Playful to Bonded, keeping progression and celebration state unified.
 - Every game ends with `GameOverScreen` (pass skipSave when the game already called onGameOver); paid consumables render only when the game supplies working behavior, preventing no-op gem charges.
+- Ascended pets: the stage dragon toggle (`gz_pet_form_<id>`) also drives gameplay; `isDragonFormActive` in `src/lib/pet-sprite.ts` + `drawMiniDragon` in `src/lib/dragon-sprite.ts` are the only path for games to swap the pet for the dragon, so the form choice stays consistent.
