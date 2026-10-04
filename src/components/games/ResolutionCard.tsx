@@ -188,14 +188,14 @@ export default function ResolutionCard({ challenge, onClose }: ResolutionCardPro
                 <button
                   onClick={() => setShowChat((s) => !s)}
                   aria-expanded={showChat}
-                  className="w-full py-1"
+                  className="w-full py-0.5"
                 >
                   <span className="block h-px w-full bg-gradient-to-r from-transparent via-neon-yellow/50 to-transparent" />
-                  <span className="my-1 flex items-center justify-center gap-1.5 font-display text-[10px] tracking-widest text-muted-foreground transition-colors hover:text-foreground">
+                  <span className="my-0.5 flex items-center justify-center gap-1.5 font-display text-[10px] leading-none tracking-widest text-muted-foreground transition-colors hover:text-foreground">
                     <motion.span
                       animate={{ rotate: showChat ? 180 : 0 }}
                       transition={{ duration: 0.2 }}
-                      className="flex"
+                      className="flex items-center"
                     >
                       <ChevronDown className="h-3.5 w-3.5" />
                     </motion.span>
