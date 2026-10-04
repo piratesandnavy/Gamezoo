@@ -8,6 +8,7 @@ import { useChallenge } from "@/hooks/use-challenge";
 import { toast } from "sonner";
 import { fireConfetti } from "@/lib/confetti";
 import DuelChat from "@/components/DuelChat";
+import { nextDifficulty } from "@/lib/duel-difficulty";
 
 export interface ResolvedChallenge {
   id: string;
