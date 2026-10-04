@@ -98,8 +98,8 @@ export default function PetShowcasePod({
     navigator.vibrate?.([10, 20, 10]);
     playPetChirp();
     setPuddle((p) => {
-      const next = Math.max(0, p - 1 / 3);
-      if (next <= 0) {
+      const next = p - 1 / 3;
+      if (next <= 0.01) {
         setWashing(true);
         setTimeout(() => setWashing(false), 650);
         onWash?.();
