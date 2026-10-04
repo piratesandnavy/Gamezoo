@@ -7,10 +7,10 @@
 
 ## Glow Gammon Upgrade
 
-- [ ] Enforce official maximum-dice, higher-die, bar-entry, and bearing-off rules
-- [ ] Add the opening-roll ceremony and upgraded tumbling pip dice
-- [ ] Add tactile checker selection, travel, hit, and stack motion
-- [ ] Rebuild board geometry with compressed stacks and clear point numbering
-- [ ] Restyle the board and glossy black-versus-cream arcade checkers
-- [ ] Add blocked-turn messaging and the standard GameZoo results screen
-- [ ] Verify rule tests and mobile gameplay
+- [x] Enforce official maximum-dice, higher-die, bar-entry, and bearing-off rules
+- [x] Add the opening-roll ceremony and upgraded tumbling pip dice
+- [x] Add tactile checker selection, travel, hit, and stack motion
+- [x] Rebuild board geometry with compressed stacks and clear point numbering
+- [x] Restyle the board and glossy black-versus-cream arcade checkers
+- [x] Add blocked-turn messaging and the standard GameZoo results screen
+- [x] Verify rule tests and mobile gameplay

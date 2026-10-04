@@ -413,7 +413,7 @@ export default function BackgammonGame({ onGameOver }: GameComponentProps) {
           <GameOverScreen gameId="backgammon" score={finalScore} isWin={won} statLine={`${won && gs.off[1] === 0 ? "Gammon · " : ""}${gs.hits} hits · ${playerPips} pips · ${difficulty}`} onRestart={restart} skipSave />
         </div>
       )}
-      {!isOver && <ControlHint controls="Tap checker → marked point" duration={5000} />}
+      {!isOver && <div className="hidden sm:block"><ControlHint controls="Tap checker → marked point" duration={5000} /></div>}
     </div>
   );
 }
