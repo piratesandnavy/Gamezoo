@@ -182,10 +182,43 @@ export default function ResolutionCard({ challenge, onClose }: ResolutionCardPro
               <p className="text-xs italic text-muted-foreground/70">"{challenge.challenger_message}"</p>
             )}
 
-            {/* Trash talk back */}
+            {/* Trash talk — one slim strip that drops down to a text box */}
             {challenge.opponent_id && (
-              <div className="text-left">
-                <DuelChat challengeId={challenge.id} opponentName={theirName} compact />
+              <div>
+                <button
+                  onClick={() => setShowChat((s) => !s)}
+                  aria-expanded={showChat}
+                  className="w-full py-1"
+                >
+                  <span className="block h-px w-full bg-gradient-to-r from-transparent via-neon-yellow/50 to-transparent" />
+                  <span className="my-1 flex items-center justify-center gap-1.5 font-display text-[10px] tracking-widest text-muted-foreground transition-colors hover:text-foreground">
+                    <motion.span
+                      animate={{ rotate: showChat ? 180 : 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="flex"
+                    >
+                      <ChevronDown className="h-3.5 w-3.5" />
+                    </motion.span>
+                    {showChat ? "HIDE TRASH TALK" : "ADD TRASH TALK"}
+                  </span>
+                  <span className="block h-px w-full bg-gradient-to-r from-transparent via-neon-yellow/50 to-transparent" />
+                </button>
+
+                <AnimatePresence initial={false}>
+                  {showChat && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="overflow-hidden"
+                    >
+                      <div className="pt-2">
+                        <DuelChat challengeId={challenge.id} opponentName={theirName} minimal />
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             )}
 
