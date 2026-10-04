@@ -5,7 +5,7 @@ import { PET_OVERLAYS, type PetLook } from './pet-cosmetics';
 
 interface Anchors {
   headTop: number; headCx: number; headW: number;
-  eyeY: number; eyeCx: number; eyeSpan: number;
+  eyeY: number; eyeCx: number; eyeSpan: number; eyeLeft: number; eyeRight: number;
   neckY: number; faceW: number;
 }
 
@@ -23,6 +23,7 @@ export function computeAnchors(sprite: PixelAnimalSprite | null): Anchors {
   const fallback: Anchors = {
     headTop: b.minY, headCx: (b.minX + b.maxX + 1) / 2, headW: (b.maxX - b.minX + 1) * 0.7,
     eyeY: b.minY + Math.round(h * 0.3), eyeCx: (b.minX + b.maxX + 1) / 2, eyeSpan: (b.maxX - b.minX + 1) * 0.5,
+    eyeLeft: b.minX + Math.round((b.maxX - b.minX) * 0.28), eyeRight: b.maxX - Math.round((b.maxX - b.minX) * 0.28),
     neckY: b.minY + Math.round(h * 0.55), faceW: (b.maxX - b.minX + 1) * 0.7,
   };
   if (!sprite) return fallback;
@@ -61,6 +62,7 @@ export function computeAnchors(sprite: PixelAnimalSprite | null): Anchors {
     }
   }
   let eyeY = fallback.eyeY, eyeCx = faceCx, eyeSpan = faceW * 0.6;
+  let eyeLeft = fallback.eyeLeft, eyeRight = fallback.eyeRight;
   if (eyes.length >= 2) {
     // pick the row cluster with most hits
     const byRow = new Map<number, number[]>();
@@ -69,9 +71,11 @@ export function computeAnchors(sprite: PixelAnimalSprite | null): Anchors {
     const minX = Math.min(...xs), maxX = Math.max(...xs);
     if (maxX - minX >= 2) {
       eyeY = row; eyeCx = (minX + maxX + 1) / 2; eyeSpan = maxX - minX + 1;
+      eyeLeft = minX;
+      eyeRight = maxX;
     }
   }
-  return { headTop: b.minY, headCx, headW: Math.max(headW, 3), eyeY, eyeCx, eyeSpan, neckY: b.minY + Math.round(h * 0.55), faceW: Math.max(faceW, 3) };
+  return { headTop: b.minY, headCx, headW: Math.max(headW, 3), eyeY, eyeCx, eyeSpan, eyeLeft, eyeRight, neckY: b.minY + Math.round(h * 0.55), faceW: Math.max(faceW, 3) };
 }
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));

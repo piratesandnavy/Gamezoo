@@ -45,9 +45,10 @@ export default function DragonTraitLayer({ sprite, size, progress, layer }: Prop
 
   if (!sprite || traits.length === 0) return null;
   const has = (t: string) => traits.includes(t as any);
-  const hx = Math.round(a.headCx), ht = a.headTop, half = Math.max(2, Math.round(a.headW / 3));
-  const ex = Math.round(a.eyeCx), ey = a.eyeY, es = Math.max(2, Math.round(a.eyeSpan / 2));
-  const wy = Math.round(a.neckY);
+  const hx = Math.round(a.headCx), ht = a.headTop;
+  const hornInset = Math.max(3, Math.round(a.headW * 0.28));
+  const ey = a.eyeY;
+  const wy = Math.round(a.neckY + 1);
 
   const pop = { initial: { scale: 0, opacity: 0 }, animate: { scale: 1, opacity: 1 }, transition: { type: 'spring' as const, stiffness: 260, damping: 14 } };
 
@@ -56,17 +57,20 @@ export default function DragonTraitLayer({ sprite, size, progress, layer }: Prop
     return (
       <svg viewBox="-8 -8 48 48" width={size * 1.5} height={size * 1.5} shapeRendering="crispEdges" aria-hidden="true"
         className="pointer-events-none absolute left-1/2 top-1/2 -z-10 -translate-x-1/2 -translate-y-1/2">
-        {[-1, 1].map((d) => (
-          <motion.g key={d} style={{ transformOrigin: `${d < 0 ? b.minX : b.maxX}px ${wy}px` }}
-            animate={{ rotate: [0, d * -12, 0] }} transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}>
-            {[0, 1, 2, 3, 4].map((i) => {
-              const x0 = d < 0 ? b.minX - 1 - i * 2 : b.maxX + 1 + i * 2;
-              const h = 7 - i;
-              return <rect key={i} x={d < 0 ? x0 - 1 : x0} y={wy - h - i} width={2} height={h} fill={WING} opacity={0.85 - i * 0.1} />;
-            })}
-            <rect x={d < 0 ? b.minX - 11 : b.maxX + 1} y={wy - 1} width={10} height={1} fill={GLOW} />
-          </motion.g>
-        ))}
+        {[-1, 1].map((d) => {
+          const rootX = d < 0 ? b.minX + 1 : b.maxX;
+          const outerX = rootX + d * 10;
+          const sweepX = rootX + d * 7;
+          return (
+            <motion.g key={d} style={{ transformOrigin: `${rootX}px ${wy}px` }}
+              animate={{ rotate: [d * 2, d * -7, d * 2] }} transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut', delay: d > 0 ? 0.08 : 0 }}>
+              {/* Shoulder-rooted, swept-back bat wing; the far edge folds toward the flank. */}
+              <path d={`M ${rootX} ${wy} L ${rootX + d * 3} ${wy - 6} L ${outerX} ${wy - 8} L ${sweepX} ${wy - 2} L ${rootX + d * 9} ${wy + 3} L ${rootX + d * 4} ${wy + 1} Z`} fill={WING} opacity="0.82" />
+              <path d={`M ${rootX} ${wy} L ${rootX + d * 3} ${wy - 6} L ${outerX} ${wy - 8} M ${rootX} ${wy} L ${sweepX} ${wy - 2} M ${rootX} ${wy} L ${rootX + d * 9} ${wy + 3}`} fill="none" stroke={GLOW} strokeWidth="1" />
+              <rect x={d < 0 ? rootX - 2 : rootX} y={wy - 1} width={2} height={3} fill={WING} />
+            </motion.g>
+          );
+        })}
       </svg>
     );
   }
@@ -78,31 +82,26 @@ export default function DragonTraitLayer({ sprite, size, progress, layer }: Prop
         <motion.g {...pop} style={{ transformOrigin: `${hx}px ${ht}px` }}>
           {[-1, 1].map((d) => {
             // Swept-back draconic horn: thick base, curving outward and up, hooked tip
-            const bx = hx + d * half;
+            const bx = hx + d * hornInset;
             const px = (dx: number) => (d > 0 ? bx + dx : bx - dx - 1);
             const main: [number, number][] = [
-              [0, 0], [1, 0],           // base
-              [0, 1], [1, 1],           // thick lower shaft
-              [1, 2], [2, 2],           // sweep outward
-              [2, 3], [3, 3],
-              [3, 4], [4, 4],
-              [4, 5],                   // curl
+              [0, -1], [1, -1],         // base overlaps the crown so it feels attached
+              [0, 0], [1, 0],
+              [1, 1], [2, 1],
+              [2, 2], [3, 2],
+              [3, 3], [4, 3],
             ];
-            const tip: [number, number][] = [[5, 5], [5, 6]]; // hooked dark tip
-            const tine: [number, number][] = [[0, 2], [1, 3]]; // smaller inner tine (satanic fork)
+            const tip: [number, number][] = [[4, 4], [5, 4]];
             return (
               <g key={d}>
                 <g fill={HORN}>
                   {main.map(([dx, dy], i) => (
-                    <rect key={i} x={px(dx)} y={ht - 1 - dy} width={1} height={1} />
-                  ))}
-                  {tine.map(([dx, dy], i) => (
-                    <rect key={`t${i}`} x={px(dx)} y={ht - 1 - dy} width={1} height={1} opacity={0.85} />
+                    <rect key={i} x={px(dx)} y={ht - dy} width={1} height={1} />
                   ))}
                 </g>
                 <g fill={GLOW}>
                   {tip.map(([dx, dy], i) => (
-                    <rect key={`p${i}`} x={px(dx)} y={ht - 1 - dy} width={1} height={1} />
+                    <rect key={`p${i}`} x={px(dx)} y={ht - dy} width={1} height={1} />
                   ))}
                 </g>
               </g>
@@ -111,15 +110,15 @@ export default function DragonTraitLayer({ sprite, size, progress, layer }: Prop
         </motion.g>
       )}
       {has('eyes') && (
-        <motion.g {...pop} style={{ transformOrigin: `${ex}px ${ey}px` }}>
-          {[-1, 1].map((d) => {
-            const x = d < 0 ? ex - es - 1 : ex + es;
+        <motion.g {...pop} style={{ transformOrigin: `${a.eyeCx}px ${ey}px` }}>
+          {[a.eyeLeft, a.eyeRight].map((x) => {
             return (
-              <g key={d}>
-                <rect x={x} y={ey - 1} width={1} height={2} fill={HORN} />
-                <motion.rect x={x} y={ey - 1} width={1} height={2} fill="hsl(var(--background))"
+              <g key={x}>
+                <rect x={x - 1} y={ey - 1} width={3} height={3} fill={HORN} opacity="0.82" />
+                <rect x={x} y={ey - 1} width={1} height={3} fill="hsl(var(--foreground))" opacity="0.9" />
+                <motion.rect x={x} y={ey} width={1} height={2} fill="hsl(var(--background))"
                   animate={{ scaleX: [0.35, 0.35, 1, 0.35] }} transition={{ duration: 3, repeat: Infinity }}
-                  style={{ transformOrigin: `${x + 0.5}px ${ey}px` }} />
+                  style={{ transformOrigin: `${x + 0.5}px ${ey + 1}px` }} />
               </g>
             );
           })}
