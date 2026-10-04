@@ -416,7 +416,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
                 size="sm"
                 onClick={toggleDragonForm}
                 aria-label={`Switch to ${showDragonForm ? 'original' : 'dragon'} form`}
-                className="absolute right-4 top-[11px] z-30 h-auto min-h-0 gap-1 rounded-none bg-transparent px-0 py-0 font-display text-[9px] uppercase tracking-widest text-muted-foreground hover:bg-transparent hover:text-foreground focus-visible:ring-1 focus-visible:ring-primary/50 md:right-7"
+                className="absolute right-4 top-[11px] z-30 h-auto min-h-0 gap-1 rounded-none bg-transparent px-0 py-0 font-display text-[9px] font-normal uppercase tracking-widest text-muted-foreground hover:bg-transparent hover:text-foreground focus-visible:ring-1 focus-visible:ring-primary/50 md:right-7"
               >
                 <RefreshCw className="h-3 w-3" aria-hidden="true" />
                 {showDragonForm ? 'ORIGINAL' : 'DRAGON'}
