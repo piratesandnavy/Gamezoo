@@ -14,3 +14,4 @@
 - Ascended pets: the stage dragon toggle (`gz_pet_form_<id>`) also drives gameplay; `isDragonFormActive` in `src/lib/pet-sprite.ts` + `drawMiniDragon` in `src/lib/dragon-sprite.ts` are the only path for games to swap the pet for the dragon, so the form choice stays consistent.
 - Build action games on a requestAnimationFrame canvas with ref-held simulation state and authored formations; reserve React state for HUD/results, keeping controls responsive and deterministic.
 - Backgammon move choices come from full-turn sequence evaluation, enforcing maximum dice usage and the higher-die rule rather than validating each die in isolation.
+- Route all game undo/redo controls through `ProHistoryButton`, so free players consistently see a lock and open Plans while Pro/Ultra players retain history actions.
