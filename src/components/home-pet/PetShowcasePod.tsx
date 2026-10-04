@@ -103,6 +103,7 @@ export default function PetShowcasePod({
         setWashing(true);
         setTimeout(() => setWashing(false), 650);
         onWash?.();
+        return 0;
       }
       return next;
     });
