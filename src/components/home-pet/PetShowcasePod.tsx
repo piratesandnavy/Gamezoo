@@ -52,6 +52,7 @@ export default function PetShowcasePod({
 
   const scale = Math.max(2, Math.round(size / 32));
   const rendered = 32 * scale;
+  const wearingGlasses = look?.pet_face === 'shades' || look?.pet_face === 'cyber_goggles';
 
   const [rippleKey, setRippleKey] = useState(0);
   const poke = useCallback(() => {
@@ -112,7 +113,7 @@ export default function PetShowcasePod({
               : { duration: expression.bobDuration, repeat: Infinity, ease: 'easeInOut', x: { duration: 0.2, repeat: 0 }, rotate: { duration: 0.3 } }
           }
         >
-          {!ascended && <DragonTraitLayer sprite={sprite} size={rendered} progress={dragonProgress} layer="back" />}
+          {!ascended && <DragonTraitLayer sprite={sprite} size={rendered} progress={dragonProgress} layer="back" suppressEyes={wearingGlasses} />}
           {ascended ? (
             <CelestialWyrm sprite={sprite} size={rendered} rippleKey={rippleKey} />
           ) : sprite ? (
@@ -122,7 +123,7 @@ export default function PetShowcasePod({
           )}
           {!ascended && look && sprite && <PetCosmeticLayer sprite={sprite} scale={scale} look={look} />}
           {!ascended && <PetEmotionRig sprite={sprite} size={rendered} expression={expression} />}
-          {!ascended && <DragonTraitLayer sprite={sprite} size={rendered} progress={dragonProgress} layer="front" />}
+          {!ascended && <DragonTraitLayer sprite={sprite} size={rendered} progress={dragonProgress} layer="front" suppressEyes={wearingGlasses} />}
           {!ascended && wounded && sprite && <BattleWounds size={rendered} />}
         </motion.button>
       </div>
