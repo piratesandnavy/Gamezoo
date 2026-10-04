@@ -37,22 +37,23 @@ const STAGE_ORDER = ['dormant', 'awake', 'playful', 'bonded'];
 
 /** Vitality meter — intentionally monochrome to keep the stage calm. Shared by mobile + desktop. */
 function DesktopMeter({ label, value, icon: Icon }: { label: string; value: number; icon: typeof Zap }) {
-  const v = Math.max(0, Math.min(100, value));
+  const v = Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : 0;
   const low = v < 30;
+  const empty = Math.round(v) <= 0;
   return (
     <div className="min-w-0">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <span className="flex items-center gap-1.5 font-display text-[9px] tracking-widest text-primary">
+        <span className={`flex items-center gap-1.5 font-display text-[9px] tracking-widest ${empty ? 'text-destructive' : 'text-primary'}`}>
           <Icon className="h-3.5 w-3.5" aria-hidden="true" /> {label}
         </span>
-        <span className="font-display text-[10px] tabular-nums text-foreground">{Math.round(v)}%</span>
+        <span className={`font-display text-[10px] tabular-nums ${empty ? 'text-destructive' : 'text-foreground'}`}>{Math.round(v)}%</span>
       </div>
       <div className="relative h-1.5 overflow-hidden rounded-full bg-muted">
         <motion.div
-          className="h-full rounded-full bg-primary shadow-[0_0_10px_hsl(var(--primary)/0.55)]"
+          className={`h-full rounded-full ${empty ? 'bg-destructive shadow-[0_0_10px_hsl(var(--destructive)/0.6)]' : 'bg-primary shadow-[0_0_10px_hsl(var(--primary)/0.55)]'}`}
           initial={{ width: 0 }}
-          animate={{ width: `${v}%`, opacity: low ? [1, 0.45, 1] : 1 }}
-          transition={{ width: { duration: 0.6 }, opacity: { duration: 1.2, repeat: low ? Infinity : 0 } }}
+          animate={{ width: `${v}%`, opacity: empty ? 1 : low ? [1, 0.45, 1] : 1 }}
+          transition={{ width: { duration: 0.6 }, opacity: { duration: 1.2, repeat: low && !empty ? Infinity : 0 } }}
         />
       </div>
     </div>
