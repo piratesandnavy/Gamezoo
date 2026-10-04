@@ -408,7 +408,7 @@ export default function Profile() {
             <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} />
             {petEmoji &&
             <div
-              onClick={() => openProfileSection("overview", "pet-widget-section")}
+              onClick={() => openProfileSection("collection", "pet-widget-section")}
               className={`absolute -bottom-4 -right-1 h-10 w-10 rounded-full flex items-center justify-center text-xl bg-background border-[3px] z-10 cursor-pointer ${petEmoji.species === "fish" ? "bg-sky-100/20" : ""}`}
               style={{
                 "--pet-attn-color": petAttentionColor ?? "hsl(25 80% 55%)",
@@ -538,7 +538,7 @@ export default function Profile() {
               <Button
                 size="sm"
                 variant="outline"
-                onClick={() => openProfileSection("overview", "pet-widget-section")}
+                onClick={() => openProfileSection("collection", "pet-widget-section")}
                 className="font-display text-[10px] tracking-widest border-destructive/50 text-destructive hover:bg-destructive/20 h-7"
               >
                 RESCUE
@@ -593,10 +593,6 @@ export default function Profile() {
           </div>
 
           <TabsContent value="overview" className="mt-0 space-y-8 focus-visible:outline-none">
-        {/* Pet Sticker Widget */}
-        <div id="pet-widget-section">
-          <PetStickerWidget />
-        </div>
 
         {/* Continue Playing */}
         {recentGames.length > 0 && (
@@ -669,7 +665,11 @@ export default function Profile() {
 
           </TabsContent>
 
-          <TabsContent value="collection" className="mt-0 focus-visible:outline-none">
+          <TabsContent value="collection" className="mt-0 space-y-8 focus-visible:outline-none">
+        {/* Pet roster, postcards & sticker album (care lives on the homepage stage) */}
+        <div id="pet-widget-section">
+          <PetStickerWidget />
+        </div>
         {/* Collectibles & Shop */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
