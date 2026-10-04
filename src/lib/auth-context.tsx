@@ -67,17 +67,26 @@ function clearCachedProfile() {
   } catch {}
 }
 
-async function fetchProfile(authUser: User): Promise<UserProfile> {
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("user_id", authUser.id)
-    .single();
+function seedProfile(authUser: User): UserProfile {
+  const cached = loadCachedProfile();
+  if (cached && cached.id === authUser.id) return cached;
+  const meta = (authUser.user_metadata || {}) as Record<string, any>;
+  return {
+    id: authUser.id,
+    username: meta.username || meta.full_name || authUser.email?.split("@")[0] || "Player",
+    email: authUser.email || "",
+    avatarUrl: meta.avatar_url || "",
+    points: 0, gems: 0, streak: 0, level: 1,
+    isSubscribed: false, subscriptionTier: "free",
+    collectibles: [], joinedAt: authUser.created_at,
+  };
+}
 
-  const { data: collectibles } = await supabase
-    .from("collectibles")
-    .select("*")
-    .eq("user_id", authUser.id);
+async function fetchProfile(authUser: User): Promise<UserProfile> {
+  const [{ data: profile }, { data: collectibles }] = await Promise.all([
+    supabase.from("profiles").select("*").eq("user_id", authUser.id).single(),
+    supabase.from("collectibles").select("*").eq("user_id", authUser.id),
+  ]);
 
   return {
     id: authUser.id,
@@ -165,38 +174,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // No separate getSession() call to race against it.
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (session?.user) {
+        const authUser = session.user;
+        // Instant: show signed-in state right away from session/cache.
+        setUser((prev) => (prev && prev.id === authUser.id ? prev : seedProfile(authUser)));
         // Use setTimeout to avoid potential Supabase deadlock during callback
         setTimeout(async () => {
-          // Track referral on first sign-in after signup
           if (event === "SIGNED_IN") {
-            const referrer = localStorage.getItem("gamezoo_referrer");
-            if (referrer) {
-              localStorage.removeItem("gamezoo_referrer");
-              const { data: referrerProfile } = await supabase
-                .from("profiles")
-                .select("user_id")
-                .eq("username", referrer)
-                .single();
-              if (referrerProfile && referrerProfile.user_id !== session.user.id) {
-                await supabase.from("referrals").insert({
-                  referrer_id: referrerProfile.user_id,
-                  referred_id: session.user.id,
-                });
-              }
-            }
-
-            // Grant welcome gift on first sign-in
-            await grantWelcomeGift(session.user.id);
-
-            // Emit signup quest completion (one-shot — listener guards by URL).
-            try {
-              const { emitQuestComplete } = await import("@/hooks/use-quest-tracker");
-              emitQuestComplete("rung1_signup", "+50 💎 + a free pet 🐣");
-            } catch {/* no-op */}
+            // Non-blocking side tasks: referral, welcome gift, quest.
+            (async () => {
+              try {
+                const referrer = localStorage.getItem("gamezoo_referrer");
+                if (referrer) {
+                  localStorage.removeItem("gamezoo_referrer");
+                  const { data: referrerProfile } = await supabase
+                    .from("profiles").select("user_id").eq("username", referrer).single();
+                  if (referrerProfile && referrerProfile.user_id !== authUser.id) {
+                    await supabase.from("referrals").insert({
+                      referrer_id: referrerProfile.user_id,
+                      referred_id: authUser.id,
+                    });
+                  }
+                }
+                await grantWelcomeGift(authUser.id);
+                const { emitQuestComplete } = await import("@/hooks/use-quest-tracker");
+                emitQuestComplete("rung1_signup", "+50 💎 + a free pet 🐣");
+              } catch {/* no-op */}
+            })();
           }
-          const profile = await fetchProfile(session.user);
-          setUser(profile);
-          cacheProfile(profile); // Strategy 4: persist for instant hydration
+          try {
+            const profile = await fetchProfile(authUser);
+            setUser(profile);
+            cacheProfile(profile);
+          } catch {/* keep seeded profile */}
           setLoading(false);
         }, 0);
       } else {
@@ -250,8 +259,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = async (email: string, password: string): Promise<string | null> => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    return error ? error.message : null;
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) return error.message;
+    if (data.user) {
+      setUser(seedProfile(data.user));
+      try {
+        const profile = await fetchProfile(data.user);
+        setUser(profile);
+        cacheProfile(profile);
+      } catch {/* seeded profile stays */}
+    }
+    return null;
   };
 
   const signup = async (email: string, username: string, password: string): Promise<string | null> => {
