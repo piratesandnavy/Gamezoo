@@ -173,12 +173,15 @@ export default function ActiveChallenges() {
       .maybeSingle()
       .then(({ data }) => {
         if (cancelled || !data) return;
+        const mutationTraits = data.mutation_traits && typeof data.mutation_traits === "object" && !Array.isArray(data.mutation_traits)
+          ? data.mutation_traits as Record<string, unknown>
+          : null;
         setPet({
           name: data.name || "Your Pet",
           species: data.species,
           rarity: data.rarity || "common",
           mood: (data.dominant_mood as MoodKey | null) ?? null,
-          dragonProgress: readMutationState(data.mutation_traits).ascensionProgress,
+          dragonProgress: readMutationState(mutationTraits).ascensionProgress,
         });
       });
     return () => { cancelled = true; };
