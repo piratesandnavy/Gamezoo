@@ -1,144 +1,225 @@
-import { useState, useRef, useEffect } from "react";
-import { motion } from "framer-motion";
+import { useState, useRef, useEffect, useCallback } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Crown, Undo2, Lock } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { playMove, playSelect, playCapture, playInvalid, playVictory, playGameOver, playPromotion } from "@/lib/game-sounds";
 import { useTeslaInput } from "@/hooks/use-tesla-input";
+import { useSpaceStart } from "@/hooks/use-space-start";
+import { useScreenShake } from "@/hooks/use-screen-shake";
+import DifficultyPicker from "@/components/games/DifficultyPicker";
+import type { DifficultyLevel } from "@/hooks/use-difficulty";
+import { useAuth } from "@/lib/auth-context";
+import { toast } from "sonner";
+import {
+  type Board, type Move, initBoard, legalMoves, applyMove, count, pickAiMove, isWhite,
+} from "@/lib/checkers-logic";
 
-type Piece = null|"w"|"b"|"W"|"B";
-function initBoard():Piece[][]{
-  const b:Piece[][]=Array.from({length:8},()=>Array(8).fill(null));
-  for(let r=0;r<3;r++)for(let c=0;c<8;c++)if((r+c)%2===1)b[r][c]="b";
-  for(let r=5;r<8;r++)for(let c=0;c<8;c++)if((r+c)%2===1)b[r][c]="w";
-  return b;
+const DIFF_BONUS: Record<DifficultyLevel, number> = { chill: 1, normal: 1.5, hard: 2.25, insane: 3 };
+
+function Puck({ white, king }: { white: boolean; king: boolean }) {
+  return (
+    <motion.div
+      layout
+      initial={{ scale: 0.6, opacity: 0 }}
+      animate={{ scale: 1, opacity: 1 }}
+      className={`relative flex h-[78%] w-[78%] items-center justify-center rounded-full border-2 ${
+        white
+          ? "border-neon-cyan bg-neon-cyan/25 shadow-[0_0_12px_hsl(var(--neon-cyan)/0.7)]"
+          : "border-neon-magenta bg-neon-magenta/25 shadow-[0_0_12px_hsl(var(--neon-magenta)/0.7)]"
+      }`}
+    >
+      <div className={`absolute inset-[18%] rounded-full border ${white ? "border-neon-cyan/60" : "border-neon-magenta/60"}`} />
+      {king && <Crown className={`relative h-1/2 w-1/2 ${white ? "text-neon-cyan" : "text-neon-magenta"} drop-shadow-[0_0_6px_currentColor]`} />}
+    </motion.div>
+  );
 }
 
-function isOwn(p:Piece,white:boolean){return white?(p==="w"||p==="W"):(p==="b"||p==="B");}
-function isEnemy(p:Piece,white:boolean){return p!==null&&!isOwn(p,white);}
+export default function CheckersGame({ onGameOver }: GameComponentProps) {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const isPro = user?.subscriptionTier === "pro" || user?.subscriptionTier === "ultra";
+  const { shakeClass, triggerShake } = useScreenShake();
 
-export default function CheckersGame({gameId,onGameOver}:GameComponentProps){
-  const startRef=useRef(Date.now());const savedRef=useRef(false);
-  const [started,setStarted]=useState(false);
-  const [board,setBoard]=useState(initBoard);
-  const [selected,setSelected]=useState<[number,number]|null>(null);
-  const [validMoves,setValidMoves]=useState<Array<{r:number;c:number;jr?:number;jc?:number}>>([]);
-  const [whiteTurn,setWhiteTurn]=useState(true);
-  const [gameOver,setGameOver]=useState(false);
-  const [whiteCount,setWhiteCount]=useState(12);const [blackCount,setBlackCount]=useState(12);
+  const startRef = useRef(Date.now());
+  const savedRef = useRef(false);
+  const aiTimer = useRef<number | null>(null);
+  const [started, setStarted] = useState(false);
+  const [difficulty, setDifficulty] = useState<DifficultyLevel>("normal");
+  const [board, setBoard] = useState<Board>(initBoard);
+  const [history, setHistory] = useState<Board[]>([]);
+  const [selected, setSelected] = useState<[number, number] | null>(null);
+  const [whiteTurn, setWhiteTurn] = useState(true);
+  const [result, setResult] = useState<null | "win" | "lose">(null);
+  const [captures, setCaptures] = useState(0);
+  const [bestChain, setBestChain] = useState(0);
+  const [lastMove, setLastMove] = useState<Move | null>(null);
+  const [popup, setPopup] = useState<{ id: number; text: string } | null>(null);
+  const [cursor, setCursor] = useState<[number, number]>([5, 0]);
 
-  function getMoves(b:Piece[][],r:number,c:number):Array<{r:number;c:number;jr?:number;jc?:number}>{
-    const p=b[r][c];if(!p)return[];
-    const isW=p==="w"||p==="W";const isKing=p==="W"||p==="B";
-    const dirs=isKing?[-1,1]:(isW?[-1]:[1]);
-    const moves:Array<{r:number;c:number;jr?:number;jc?:number}>=[];
-    dirs.forEach(dr=>{[-1,1].forEach(dc=>{
-      const nr=r+dr,nc=c+dc;
-      if(nr<0||nr>=8||nc<0||nc>=8)return;
-      if(!b[nr][nc])moves.push({r:nr,c:nc});
-      else if(isEnemy(b[nr][nc],isW)){
-        const jr=nr+dr,jc=nc+dc;
-        if(jr>=0&&jr<8&&jc>=0&&jc<8&&!b[jr][jc])moves.push({r:jr,c:jc,jr:nr,jc:nc});
-      }
-    });});
-    return moves;
-  }
+  const playerMoves = whiteTurn && !result ? legalMoves(board, true) : [];
+  const mustJump = playerMoves.some((m) => m.captures.length > 0);
+  const movesFromSel = selected ? playerMoves.filter((m) => m.path[0][0] === selected[0] && m.path[0][1] === selected[1]) : [];
+  const { white: whiteCount, black: blackCount } = count(board);
 
-  const handleClick=(r:number,c:number)=>{
-    if(gameOver||!whiteTurn)return;
-    if(selected){
-      const move=validMoves.find(m=>m.r===r&&m.c===c);
-      if(move){
-        const nb=board.map(row=>[...row]);
-        nb[r][c]=nb[selected[0]][selected[1]];nb[selected[0]][selected[1]]=null;
-        if(move.jr!==undefined){nb[move.jr][move.jc!]=null;setBlackCount(bc=>bc-1);playCapture();}
-        else{playMove();}
-        const wasKing = nb[r][c] === "W";
-        if(r===0&&nb[r][c]==="w"){nb[r][c]="W";if(!wasKing)playPromotion();}
-        setBoard(nb);setSelected(null);setValidMoves([]);
-        const bc2=nb.flat().filter(p=>p==="b"||p==="B").length;
-        if(bc2===0){setGameOver(true);return;}
+  const flash = (text: string) => setPopup({ id: Date.now(), text });
+
+  // Detect player having no moves
+  useEffect(() => {
+    if (started && whiteTurn && !result && legalMoves(board, true).length === 0) setResult("lose");
+  }, [board, whiteTurn, result, started]);
+
+  const runAi = useCallback((b: Board) => {
+    aiTimer.current = window.setTimeout(() => {
+      const m = pickAiMove(b, difficulty);
+      if (!m) { setResult("win"); return; }
+      const nb = applyMove(b, m);
+      if (m.captures.length) { playCapture(); if (m.captures.length > 1) triggerShake("medium"); }
+      else playMove();
+      if (m.promotes) playPromotion();
+      setBoard(nb); setLastMove(m);
+      if (count(nb).white === 0) setResult("lose");
+      setWhiteTurn(true);
+    }, 450);
+  }, [difficulty, triggerShake]);
+
+  useEffect(() => () => { if (aiTimer.current) clearTimeout(aiTimer.current); }, []);
+
+  const handleClick = (r: number, c: number) => {
+    if (result || !whiteTurn) return;
+    if (selected) {
+      const m = movesFromSel.find((mv) => { const e = mv.path[mv.path.length - 1]; return e[0] === r && e[1] === c; });
+      if (m) {
+        const nb = applyMove(board, m);
+        setHistory((h) => [...h, board]);
+        const n = m.captures.length;
+        if (n) {
+          playCapture();
+          setCaptures((x) => x + n);
+          setBestChain((x) => Math.max(x, n));
+          if (n >= 2) { flash(n === 2 ? "DOUBLE JUMP!" : n === 3 ? "TRIPLE JUMP!" : `${n}x CHAIN!`); triggerShake(n >= 3 ? "heavy" : "medium"); }
+        } else playMove();
+        if (m.promotes) { playPromotion(); flash("CROWNED!"); }
+        setBoard(nb); setSelected(null); setLastMove(m);
+        if (count(nb).black === 0) { setResult("win"); return; }
         setWhiteTurn(false);
-        // AI move
-        setTimeout(()=>{
-          const allMoves:Array<{fr:number;fc:number;r:number;c:number;jr?:number;jc?:number}>=[];
-          for(let rr=0;rr<8;rr++)for(let cc=0;cc<8;cc++)if(isOwn(nb[rr][cc],false))getMoves(nb,rr,cc).forEach(m=>allMoves.push({fr:rr,fc:cc,...m}));
-          if(allMoves.length===0){setGameOver(true);return;}
-          const jumps=allMoves.filter(m=>m.jr!==undefined);
-          const pick=(jumps.length>0?jumps:allMoves)[Math.floor(Math.random()*(jumps.length>0?jumps:allMoves).length)];
-          const ab=nb.map(row=>[...row]);
-          ab[pick.r][pick.c]=ab[pick.fr][pick.fc];ab[pick.fr][pick.fc]=null;
-          if(pick.jr!==undefined){ab[pick.jr][pick.jc!]=null;setWhiteCount(wc=>wc-1);playCapture();}
-          else{playMove();}
-          if(pick.r===7&&ab[pick.r][pick.c]==="b"){ab[pick.r][pick.c]="B";playPromotion();}
-          setBoard(ab);
-          const wc2=ab.flat().filter(p=>p==="w"||p==="W").length;
-          if(wc2===0)setGameOver(true);
-          setWhiteTurn(true);
-        },400);
+        runAi(nb);
         return;
       }
-      setSelected(null);setValidMoves([]);
-      playInvalid();
     }
-    if(isOwn(board[r][c],true)){setSelected([r,c]);setValidMoves(getMoves(board,r,c));playSelect();}
+    if (isWhite(board[r][c])) {
+      const has = playerMoves.some((mv) => mv.path[0][0] === r && mv.path[0][1] === c);
+      if (has) { setSelected([r, c]); playSelect(); }
+      else { setSelected(null); playInvalid(); if (mustJump) toast("A jump is available — captures are required!"); }
+      return;
+    }
+    setSelected(null);
+    playInvalid();
   };
 
-  useEffect(()=>{
-    if(gameOver&&!savedRef.current){
-      savedRef.current=true;
-      const won = whiteCount>0&&blackCount===0;
-      if(won) playVictory(); else playGameOver();
-      const sc=won?500+whiteCount*20:whiteCount*20;
-      onGameOver(sc,Math.round((Date.now()-startRef.current)/1000));
+  const undo = () => {
+    if (!isPro) {
+      toast("Undo is a Pro feature", { action: { label: "Upgrade", onClick: () => navigate("/subscribe") } });
+      return;
     }
-  },[gameOver,whiteCount,blackCount,onGameOver]);
+    if (!whiteTurn || result || history.length === 0) return;
+    setBoard(history[history.length - 1]);
+    setHistory((h) => h.slice(0, -1));
+    setSelected(null); setLastMove(null);
+  };
 
-  const restart=()=>{savedRef.current=false;startRef.current=Date.now();setBoard(initBoard());setSelected(null);setValidMoves([]);setWhiteTurn(true);setGameOver(false);setWhiteCount(12);setBlackCount(12);setStarted(true);setCursor([0,0]);};
+  useEffect(() => {
+    if (result && !savedRef.current) {
+      savedRef.current = true;
+      if (result === "win") playVictory(); else playGameOver();
+      const base = (result === "win" ? 500 : 0) + whiteCount * 20 + captures * 15 + bestChain * 25;
+      onGameOver(Math.round(base * DIFF_BONUS[difficulty]), Math.round((Date.now() - startRef.current) / 1000));
+    }
+  }, [result, whiteCount, captures, bestChain, difficulty, onGameOver]);
 
-  // Tesla cursor for grid navigation
-  const [cursor,setCursor]=useState<[number,number]>([0,0]);
+  const restart = useCallback(() => {
+    if (aiTimer.current) clearTimeout(aiTimer.current);
+    savedRef.current = false; startRef.current = Date.now();
+    setBoard(initBoard()); setHistory([]); setSelected(null); setWhiteTurn(true); setResult(null);
+    setCaptures(0); setBestChain(0); setLastMove(null); setStarted(true); setCursor([5, 0]);
+  }, []);
+
+  useSpaceStart(restart, !started || !!result);
+
   useTeslaInput({
-    onUp:()=>setCursor(([r,c])=>[Math.max(0,r-1),c]),
-    onDown:()=>setCursor(([r,c])=>[Math.min(7,r+1),c]),
-    onLeft:()=>setCursor(([r,c])=>[r,Math.max(0,c-1)]),
-    onRight:()=>setCursor(([r,c])=>[r,Math.min(7,c+1)]),
-    onConfirm:()=>handleClick(cursor[0],cursor[1]),
-  },started&&!gameOver&&whiteTurn);
+    onUp: () => setCursor(([r, c]) => [Math.max(0, r - 1), c]),
+    onDown: () => setCursor(([r, c]) => [Math.min(7, r + 1), c]),
+    onLeft: () => setCursor(([r, c]) => [r, Math.max(0, c - 1)]),
+    onRight: () => setCursor(([r, c]) => [r, Math.min(7, c + 1)]),
+    onConfirm: () => handleClick(cursor[0], cursor[1]),
+  }, started && !result && whiteTurn);
 
-  if(!started)return(
-    <div className="text-center space-y-4 py-8">
-      <p className="text-[11rem] leading-none animate-float">🔴</p>
+  if (!started) return (
+    <div className="text-center space-y-5 py-8">
+      <div className="mx-auto flex h-40 w-40 items-center justify-center animate-float"><Puck white king /></div>
       <p className="font-display text-4xl text-foreground">NEON CHECKERS</p>
-      <p className="text-sm text-muted-foreground">Jump and capture all opponent pieces. Click to select and move.</p>
+      <p className="mx-auto max-w-sm text-sm text-muted-foreground">Chain jumps for big combos. Captures are required. Harder opponents pay more.</p>
+      <DifficultyPicker value={difficulty} onChange={setDifficulty} />
       <button onClick={restart} className="rounded-lg bg-secondary px-6 py-2 font-display text-sm text-secondary-foreground tracking-wider hover:bg-secondary/90">PLAY</button>
     </div>
   );
 
-  const validSet=new Set(validMoves.map(m=>`${m.r},${m.c}`));
-  return(
-    <div className="flex flex-col h-full w-full gap-2">
-      <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm flex-shrink-0">
-        <span className="font-display">⬜ {whiteCount} vs ⬛ {blackCount}</span>
-        <span className="text-xs text-muted-foreground">{whiteTurn?"Your turn":"AI thinking..."}</span>
+  const destSet = new Set(movesFromSel.map((m) => m.path[m.path.length - 1].join(",")));
+  const pathSet = new Set(movesFromSel.flatMap((m) => m.path.slice(1, -1).map((s) => s.join(","))));
+  const jumpers = new Set(mustJump ? playerMoves.map((m) => m.path[0].join(",")) : []);
+  const lastSet = new Set(lastMove ? [lastMove.path[0].join(","), lastMove.path[lastMove.path.length - 1].join(",")] : []);
+
+  return (
+    <div className={`relative flex flex-col h-full w-full gap-2 touch-none ${shakeClass}`}>
+      <div className="flex items-center justify-between gap-2 rounded-lg bg-muted/50 neon-border px-3 py-2 text-sm flex-shrink-0">
+        <span className="font-display flex items-center gap-2">
+          <span className="text-neon-cyan">{whiteCount}</span><span className="text-muted-foreground">vs</span><span className="text-neon-magenta">{blackCount}</span>
+        </span>
+        <span className={`text-xs ${mustJump ? "text-neon-yellow" : "text-muted-foreground"}`}>
+          {result ? "" : !whiteTurn ? "AI thinking…" : mustJump ? "Jump required!" : "Your turn"}
+        </span>
+        <button
+          onClick={undo}
+          disabled={isPro && (!whiteTurn || !!result || history.length === 0)}
+          className="flex items-center gap-1 rounded-md border border-border/50 px-2 py-1 font-display text-[10px] tracking-wider text-foreground disabled:opacity-40"
+          aria-label={isPro ? "Undo move" : "Undo move (Pro)"}
+        >
+          {isPro ? <Undo2 className="h-3 w-3" /> : <Lock className="h-3 w-3 text-neon-yellow" />}
+          UNDO{!isPro && <span className="text-neon-yellow">PRO</span>}
+        </button>
       </div>
-      <div className="flex-1 min-h-0 flex items-center justify-center">
-        <div className="grid gap-0 rounded-lg overflow-hidden border border-secondary/30" style={{gridTemplateColumns:"repeat(8,1fr)",aspectRatio:'8/8',height:'100%',maxWidth:'100%'}}>
-          {board.map((row,r)=>row.map((cell,c)=>{
-            const light=(r+c)%2===0;const isSel=selected?.[0]===r&&selected?.[1]===c;const isV=validSet.has(`${r},${c}`);const isCur=cursor[0]===r&&cursor[1]===c;
-            return(
-              <div key={`${r}-${c}`} onClick={()=>handleClick(r,c)} className={`aspect-square flex items-center justify-center cursor-pointer ${light?"bg-muted/15":"bg-muted/45"} ${isSel?"ring-2 ring-neon-yellow":isCur?"ring-2 ring-primary/60":""} ${isV?"bg-neon-green/20":""}`}>
-                {cell&&<span className={`text-xl ${cell==="w"||cell==="W"?"drop-shadow-[0_0_4px_hsl(var(--secondary))]":"drop-shadow-[0_0_4px_hsl(var(--foreground))]"}`}>
-                  {cell==="w"?"⚪":cell==="W"?"👑":cell==="b"?"⚫":"🖤"}
-                </span>}
+
+      <div className="relative flex-1 min-h-0 flex items-center justify-center">
+        <div className="grid gap-0 rounded-lg overflow-hidden border-2 border-neon-cyan/30 shadow-[0_0_24px_hsl(var(--neon-cyan)/0.15)]" style={{ gridTemplateColumns: "repeat(8,1fr)", aspectRatio: "1/1", height: "100%", maxWidth: "100%" }}>
+          {board.map((row, r) => row.map((cell, c) => {
+            const k = `${r},${c}`;
+            const dark = (r + c) % 2 === 1;
+            const isSel = selected?.[0] === r && selected?.[1] === c;
+            const isCur = cursor[0] === r && cursor[1] === c;
+            return (
+              <div key={k} onClick={() => handleClick(r, c)}
+                className={`relative aspect-square flex items-center justify-center cursor-pointer ${dark ? "bg-muted/50" : "bg-background"} ${lastSet.has(k) ? "bg-neon-purple/20" : ""} ${isSel ? "ring-2 ring-inset ring-neon-yellow" : isCur ? "ring-2 ring-inset ring-primary/60" : ""} ${jumpers.has(k) && !isSel ? "animate-pulse ring-2 ring-inset ring-neon-yellow/60" : ""}`}>
+                {destSet.has(k) && <div className="absolute h-1/3 w-1/3 rounded-full bg-neon-green/60 shadow-[0_0_10px_hsl(var(--neon-green))]" />}
+                {pathSet.has(k) && <div className="absolute h-1/5 w-1/5 rounded-full bg-neon-green/30" />}
+                {cell && <Puck white={isWhite(cell)} king={cell === "W" || cell === "B"} />}
               </div>
             );
           }))}
         </div>
+        <AnimatePresence>
+          {popup && (
+            <motion.p key={popup.id} initial={{ opacity: 0, y: 10, scale: 0.8 }} animate={{ opacity: 1, y: -10, scale: 1.1 }} exit={{ opacity: 0 }}
+              onAnimationComplete={() => setTimeout(() => setPopup((p) => (p?.id === popup.id ? null : p)), 500)}
+              className="pointer-events-none absolute font-display text-2xl font-black text-neon-yellow drop-shadow-[0_0_10px_hsl(var(--neon-yellow))]">
+              {popup.text}
+            </motion.p>
+          )}
+        </AnimatePresence>
       </div>
-      {gameOver&&(
-        <motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3">
-          <p className={`font-display text-xl ${whiteCount>0&&blackCount===0?"text-neon-green":"text-destructive"}`}>
-            {whiteCount>0&&blackCount===0?"YOU WIN!":"AI WINS"}
-          </p>
+
+      {result && (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center space-y-3">
+          <p className={`font-display text-xl ${result === "win" ? "text-neon-green" : "text-destructive"}`}>{result === "win" ? "YOU WIN!" : "AI WINS"}</p>
           <button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">REMATCH</button>
         </motion.div>
       )}
