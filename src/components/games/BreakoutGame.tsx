@@ -375,7 +375,7 @@ export default function BreakoutGame({ gameId, onGameOver }: GameComponentProps)
         if (b.stuck) { b.x = s.px; b.y = PADDLE_Y - BALL_R - 1; if (fireReq || s.stuckTimer <= 0) { launch(b); playBounce(); } }
       }
       s.laserCooldown = Math.max(0, s.laserCooldown - dt);
-      if (s.timers.laser > 0 && s.laserCooldown <= 0 && (fireReq || true)) {
+      if (s.timers.laser > 0 && s.laserCooldown <= 0) {
         s.lasers.push({ x: s.px - s.pw / 2 + 4, y: PADDLE_Y }, { x: s.px + s.pw / 2 - 4, y: PADDLE_Y });
         s.laserCooldown = 0.35; playShoot();
       }
