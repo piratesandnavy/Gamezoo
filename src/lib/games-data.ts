@@ -1039,11 +1039,11 @@ const _GAMES: Game[] = [
 
 export const DUEL_READY_IDS = new Set([
   "flap-dash", "snake", "pong", "breakout", "space-invaders", "pacman", "asteroids",
-  "ruin-dash", "stack-snap", "frogger", "galaga", "pick-lock", "solitaire",
+  "ruin-dash", "stack-snap", "frogger", "galaga", "beat-block", "pick-lock", "solitaire",
 ]);
 
-// Vaulted: hidden from discovery and duel pickers. Beat Block remains unlisted until its replacement passes gameplay review.
-export const VAULTED_IDS = new Set<string>(["slice-storm", "color-gate", "beat-block"]);
+// Vaulted: hidden from discovery and duel pickers. slice-storm: low quality, no clear win/lose loop. color-gate: removed at owner's request.
+export const VAULTED_IDS = new Set<string>(["slice-storm", "color-gate"]);
 
 export const ORIGINAL_IDS = new Set([
   "sudoflow", "peg-pop", "pacman", "snake", "chess", "solitaire", "backgammon",

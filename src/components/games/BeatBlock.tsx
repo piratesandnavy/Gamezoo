@@ -87,6 +87,7 @@ export default function BeatBlock({ gameId, onGameOver }: GameComponentProps) {
   const [progress, setProgress] = useState(0);
   const [difficulty, setDifficulty] = useState<DifficultyLevel>("normal");
   const settings = SETTINGS[difficulty];
+  const sector = Math.min(4, Math.floor(progress / 25) + 1);
 
   const reset = useCallback(() => {
     const lives = difficulty === "chill" ? 5 : difficulty === "normal" ? 4 : difficulty === "hard" ? 3 : 2;
@@ -330,7 +331,7 @@ export default function BeatBlock({ gameId, onGameOver }: GameComponentProps) {
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 touch-none select-none">
       <div className="flex h-9 items-center justify-between gap-2 font-mono text-xs tracking-wider">
-        <div className="flex items-center gap-3"><span className="text-primary">{score.toLocaleString()}</span><span className="text-muted-foreground">COMBO {combo}</span></div>
+        <div className="flex items-center gap-3"><span className="text-primary">{score.toLocaleString()}</span><span className="text-muted-foreground">COMBO {combo}</span><span className="hidden text-muted-foreground sm:inline">SECTOR {sector}/4</span></div>
         <div className="flex items-center gap-1.5 text-muted-foreground"><Activity className="h-3.5 w-3.5 text-secondary" />{settings.bpm} BPM</div>
         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={togglePause} aria-label={phase === "paused" ? "Resume" : "Pause"}>{phase === "paused" ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}</Button>
       </div>
