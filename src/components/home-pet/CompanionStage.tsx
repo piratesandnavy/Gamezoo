@@ -412,16 +412,17 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
             {ascended && (
               <Button
                 type="button"
-                variant="outline"
+                variant="ghost"
                 size="sm"
                 onClick={toggleDragonForm}
                 aria-label={`Switch to ${showDragonForm ? 'original' : 'dragon'} form`}
-                className="absolute right-3 top-3 z-30 h-8 border-neon-yellow/40 bg-card/80 px-2 font-display text-[9px] tracking-widest text-neon-yellow backdrop-blur hover:bg-neon-yellow/10 md:right-7"
+                className="absolute right-4 top-[11px] z-30 h-auto min-h-0 gap-1 rounded-none bg-transparent px-0 py-0 font-display text-[9px] uppercase tracking-widest text-muted-foreground hover:bg-transparent hover:text-foreground focus-visible:ring-1 focus-visible:ring-primary/50 md:right-7"
               >
-                <RefreshCw className="mr-1.5 h-3 w-3" aria-hidden="true" />
+                <RefreshCw className="h-3 w-3" aria-hidden="true" />
                 {showDragonForm ? 'ORIGINAL' : 'DRAGON'}
               </Button>
             )}
+
             <div className="absolute bottom-0 left-1/2 z-10 -translate-x-1/2 md:hidden">
               <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={150} floatToken={token} stats={statsProp} look={petLook} ascended={ascended && showDragonForm} wounded={wounded} dragonProgress={dragonProgress} />
             </div>
