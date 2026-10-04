@@ -17,7 +17,7 @@
 
 ## Mobile Controls and Pro Undo
 
-- [ ] Hide the fullscreen close button on mobile
-- [ ] Gate every game undo control behind Pro/Ultra without changing its caption
-- [ ] Remove Block Builder's obsolete gem charge for undo/redo
-- [ ] Verify affected games and mobile HUD layout
+- [x] Hide the fullscreen close button on mobile
+- [x] Gate every game undo control behind Pro/Ultra without changing its caption
+- [x] Remove Block Builder's obsolete gem charge for undo/redo
+- [x] Verify affected games and mobile HUD layout
