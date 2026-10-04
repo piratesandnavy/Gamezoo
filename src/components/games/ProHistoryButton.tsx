@@ -1,5 +1,4 @@
-import type { ComponentType } from "react";
-import { Lock } from "lucide-react";
+import { Lock, type LucideIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth-context";
@@ -8,7 +7,7 @@ import { cn } from "@/lib/utils";
 interface ProHistoryButtonProps {
   action: "Undo" | "Redo";
   available: boolean;
-  icon: ComponentType<{ className?: string; size?: number }>;
+  icon: LucideIcon;
   onActivate: () => void;
   className?: string;
   iconClassName?: string;

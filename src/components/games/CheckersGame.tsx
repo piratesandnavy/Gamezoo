@@ -9,7 +9,6 @@ import { useScreenShake } from "@/hooks/use-screen-shake";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
 import GameOverScreen from "@/components/games/GameOverScreen";
 import type { DifficultyLevel } from "@/hooks/use-difficulty";
-import { useAuth } from "@/lib/auth-context";
 import { toast } from "sonner";
 import ProHistoryButton from "@/components/games/ProHistoryButton";
 import {
@@ -37,7 +36,6 @@ function Puck({ white, king }: { white: boolean; king: boolean }) {
 }
 
 export default function CheckersGame({ onGameOver }: GameComponentProps) {
-  const { user } = useAuth();
   const { shakeClass, triggerShake } = useScreenShake();
 
   const startRef = useRef(Date.now());
