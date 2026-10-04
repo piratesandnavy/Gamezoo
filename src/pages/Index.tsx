@@ -833,28 +833,34 @@ function HeroCarousel() {
           <Link
             to={`/game/${game.id}`}
             state={{ autoStart: true }}
-            className="w-full max-w-sm md:max-w-xl rounded-2xl gradient-card neon-border p-8 md:p-11 text-center space-y-4 md:space-y-5 hover:scale-[0.98] transition-transform"
+            className="block w-full max-w-sm md:max-w-xl overflow-hidden rounded-2xl gradient-card neon-border text-center hover:scale-[0.98] transition-transform"
           >
-            {game.heroImage ? (
-              <img
-                src={game.heroImage}
-                alt={game.title}
-                className="h-24 md:h-32 w-auto object-contain drop-shadow-lg mx-auto"
-              />
-            ) : (
-              <span className="text-7xl md:text-8xl block">{game.emoji}</span>
-            )}
-            <div className="space-y-2 md:space-y-2.5">
-              <span className="rounded-full bg-primary/10 px-3 py-1 text-[10px] md:text-[11px] font-display tracking-widest text-primary">
+            <div className="relative">
+              {game.heroImage ? (
+                <img
+                  src={game.heroImage}
+                  alt={game.title}
+                  className="aspect-[16/9] w-full object-cover"
+                />
+              ) : (
+                <div className="flex aspect-[16/9] w-full items-center justify-center bg-muted/20">
+                  <span className="text-7xl md:text-8xl">{game.emoji}</span>
+                </div>
+              )}
+              <span className="absolute inset-x-0 -bottom-0 mx-auto w-fit translate-y-1/2 rounded-full border border-primary/30 bg-background px-3 py-1 text-[10px] md:text-[11px] font-display tracking-widest text-primary shadow-lg">
                 ⭐ FEATURED
               </span>
-              <h3 className="font-display text-2xl md:text-3xl font-black tracking-wide text-foreground">
-                {game.title}
-              </h3>
-              <p className="text-sm md:text-[15px] text-muted-foreground line-clamp-2">{game.description}</p>
             </div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-neon-green/10 border border-neon-green/30 px-6 md:px-7 py-2 md:py-2.5 font-display text-sm md:text-[15px] tracking-wider text-neon-green">
-              <Gamepad2 className="h-4 w-4 md:h-[18px] md:w-[18px]" /> PLAY NOW
+            <div className="space-y-4 p-6 pt-8 md:space-y-5 md:p-9 md:pt-10">
+              <div className="space-y-2 md:space-y-2.5">
+                <h3 className="font-display text-2xl md:text-3xl font-black tracking-wide text-foreground">
+                  {game.title}
+                </h3>
+                <p className="text-sm md:text-[15px] text-muted-foreground line-clamp-2">{game.description}</p>
+              </div>
+              <div className="inline-flex items-center gap-2 rounded-full bg-neon-green/10 border border-neon-green/30 px-6 md:px-7 py-2 md:py-2.5 font-display text-sm md:text-[15px] tracking-wider text-neon-green">
+                <Gamepad2 className="h-4 w-4 md:h-[18px] md:w-[18px]" /> PLAY NOW
+              </div>
             </div>
           </Link>
         </div>
