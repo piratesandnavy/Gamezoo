@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/auth-context";
 import { useChallenge } from "@/hooks/use-challenge";
 import { toast } from "sonner";
 import { fireConfetti } from "@/lib/confetti";
+import DuelChat from "@/components/DuelChat";
 
 export interface ResolvedChallenge {
   id: string;
@@ -85,10 +86,19 @@ export default function ResolutionCard({ challenge, onClose }: ResolutionCardPro
     const url = `${window.location.origin}/game/${challenge.game_id}`;
 
     if (navigator.share) {
-      try { await navigator.share({ title: "GameZoo Challenge Result", text, url }); } catch {}
-    } else {
+      try { await navigator.share({ title: "GameZoo Challenge Result", text, url }); return; }
+      catch (e: any) { if (e?.name === "AbortError") return; }
+    }
+    try {
       await navigator.clipboard.writeText(`${text}\n${url}`);
-      toast.success("Result copied!");
+      toast.success("Result copied! Paste it anywhere 📋");
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = `${text}\n${url}`;
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      ok ? toast.success("Result copied!") : toast.error("Couldn't share — copy blocked by your browser");
     }
   };
 
@@ -169,6 +179,13 @@ export default function ResolutionCard({ challenge, onClose }: ResolutionCardPro
             {/* Original trash talk */}
             {challenge.challenger_message && (
               <p className="text-xs italic text-muted-foreground/70">"{challenge.challenger_message}"</p>
+            )}
+
+            {/* Trash talk back */}
+            {challenge.opponent_id && (
+              <div className="text-left">
+                <DuelChat challengeId={challenge.id} opponentName={theirName} compact />
+              </div>
             )}
 
             {/* Action buttons */}
