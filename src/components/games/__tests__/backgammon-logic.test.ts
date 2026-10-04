@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   PLAYER, AI, BAR_PLAYER, BAR_AI, OFF,
   initialBoard, newState, allInHome,
-  getValidMovesForPiece, applyMovePure, hasAnyMove,
+  getValidMovesForPiece, applyMovePure, hasAnyMove, getLegalTurnMoves,
   type GameState,
 } from "@/lib/backgammon-logic";
 
@@ -300,6 +300,46 @@ describe("Backgammon Logic", () => {
       b[0] = -2; b[2] = -2; // blocks die 1 and 3
       // but die 2 → index 1 is open
       expect(hasAnyMove(b, [1, 0], [0, 0], [2], PLAYER)).toBe(true);
+    });
+  });
+
+  describe("getLegalTurnMoves — official turn priority", () => {
+    it("forces the higher die when only one die can be played", () => {
+      const b = emptyBoard();
+      b[0] = 1;
+      b[2] = -2; // blocks die 2
+      b[4] = -2; // blocks the follow-up after die 3
+      const state = makeState({ points: b, dice: [2, 3], rolled: true });
+      expect(getLegalTurnMoves(state, PLAYER)).toEqual([{ from: 0, to: 3, die: 3 }]);
+    });
+
+    it("rejects a first move that prevents playing both dice", () => {
+      const b = emptyBoard();
+      b[0] = 1;
+      b[2] = -2;
+      const state = makeState({ points: b, dice: [1, 2], rolled: true });
+      const moves = getLegalTurnMoves(state, PLAYER);
+      expect(moves).toContainEqual({ from: 0, to: 1, die: 1 });
+      expect(moves).not.toContainEqual({ from: 0, to: 2, die: 2 });
+    });
+
+    it("keeps all four moves available for doubles", () => {
+      const b = emptyBoard();
+      b[0] = 1;
+      const state = makeState({ points: b, dice: [1, 1, 1, 1], rolled: true });
+      const first = getLegalTurnMoves(state, PLAYER)[0];
+      expect(first).toEqual({ from: 0, to: 1, die: 1 });
+      const afterOne = applyMovePure(state, first.from, first.to, PLAYER, first.die);
+      expect(afterOne.dice).toHaveLength(3);
+      expect(getLegalTurnMoves(afterOne, PLAYER)).toHaveLength(1);
+    });
+
+    it("forces bar entry before board moves while preserving maximum dice", () => {
+      const b = emptyBoard();
+      b[10] = 1;
+      const state = makeState({ points: b, bar: [1, 0], dice: [2, 4], rolled: true });
+      const moves = getLegalTurnMoves(state, PLAYER);
+      expect(moves.every(move => move.from === BAR_PLAYER)).toBe(true);
     });
   });
 });
