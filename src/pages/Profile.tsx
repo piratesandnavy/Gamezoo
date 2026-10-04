@@ -1,3 +1,4 @@
+import GemPurchaseDialog from "@/components/GemPurchaseDialog";
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { getRecentGamesFromStorage } from "@/hooks/use-game-session";
 import GameCard from "@/components/GameCard";
@@ -133,6 +134,7 @@ export default function Profile() {
   const [userAchievements, setUserAchievements] = useState<any[]>([]);
   const [collectibleVisibleCount, setCollectibleVisibleCount] = useState(6);
   const gemShopData = useGemShopData();
+  const [showGemStore, setShowGemStore] = useState(false);
   const [petEmoji, setPetEmoji] = useState<{emoji: string;species: string;} | null>(null);
   const [petNeedsAttention, setPetNeedsAttention] = useState(false);
   const [petAttentionColor, setPetAttentionColor] = useState<string | null>(null);
@@ -692,10 +694,16 @@ export default function Profile() {
               <ShieldCheck className="h-5 w-5 text-primary" />
               COLLECTIBLES
             </h2>
-            <span className="flex items-center gap-1 rounded-full bg-neon-yellow/10 border border-neon-yellow/30 px-3 py-1 text-sm font-display text-neon-yellow">
+            <button
+              type="button"
+              onClick={() => setShowGemStore(true)}
+              aria-label="Buy more gems"
+              className="flex items-center gap-1 rounded-full bg-neon-yellow/10 border border-neon-yellow/30 px-3 py-1 text-sm font-display text-neon-yellow cursor-pointer"
+            >
               <Gem className="h-3.5 w-3.5" />
               {user.gems.toLocaleString()}
-            </span>
+            </button>
+            <GemPurchaseDialog open={showGemStore} onOpenChange={setShowGemStore} />
           </div>
 
           <Tabs defaultValue="collection" className="w-full">
