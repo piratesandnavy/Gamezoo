@@ -15,7 +15,7 @@ export default function StackSnap({ onGameOver }: GameComponentProps) {
   const [gameOver, setGameOver] = useState(false);
   const [score, setScore] = useState(0);
   const s = useRef({
-    blocks: [] as Block[], currentBlock: null as Block | null,
+    blocks: [{ x: W / 2 - 50, y: H - 30, w: 100, dir: 1, placed: true }] as Block[], currentBlock: null as Block | null,
     score: 0, over: false, speed: 2, scrollY: 0,
     colors: ["#ff5252", "#ff9800", "#ffd600", "#4caf50", "#2196f3", "#9c27b0", "#e91e63", "#00bcd4"]
   });
