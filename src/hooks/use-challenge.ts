@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { awardDuelWinRewards } from "@/lib/duel-rewards";
 import { markDuelSeen } from "@/components/DuelSettlementAlert";
+import { getLastDifficulty } from "@/lib/duel-difficulty";
 
 export interface Challenge {
   id: string;

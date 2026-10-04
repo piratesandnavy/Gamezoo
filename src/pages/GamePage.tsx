@@ -1,3 +1,4 @@
+import { NO_AUTOSTART_GAMES } from "@/lib/duel-difficulty";
 import DragonPlayingBadge from "@/components/home-pet/DragonPlayingBadge";
 import React, { useState, useCallback, useRef, useEffect, useMemo, lazy, Suspense } from "react";
 import { useParams, Navigate, Link, useLocation, useSearchParams, useNavigate } from "react-router-dom";
