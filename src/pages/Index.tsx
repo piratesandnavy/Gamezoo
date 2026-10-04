@@ -1281,7 +1281,7 @@ export default function Index() {
             </div>
             <span className="ml-auto font-display text-[10px] tracking-widest text-muted-foreground">{sh.games.length}</span>
           </div>
-          <div className="-mx-8 flex gap-4 overflow-x-auto px-8 pb-3 snap-x snap-mandatory scrollbar-hide sm:mx-0 sm:px-0">
+          <div className="-mx-8 flex gap-4 overflow-x-auto px-8 pb-3 snap-x snap-mandatory scrollbar-hide scroll-px-8 sm:mx-0 sm:px-0 sm:scroll-px-0">
             {sh.games.map((game, i) => (
               <div key={game.id} className="w-[220px] sm:w-[260px] snap-start shrink-0">
                 <GameCard game={game} index={i} isHidden={hiddenSet.has(game.id)} craved={game.id === cravedGameId} />
@@ -1315,7 +1315,7 @@ export default function Index() {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -30 }}
               transition={{ duration: 0.3, ease: "easeInOut" }}
-              className="-mx-8 flex gap-6 overflow-x-auto px-8 pb-4 snap-x snap-mandatory scrollbar-hide sm:mx-0 sm:px-0"
+              className="-mx-8 flex gap-6 overflow-x-auto px-8 pb-4 snap-x snap-mandatory scrollbar-hide scroll-px-8 sm:mx-0 sm:px-0 sm:scroll-px-0"
             >
               {popularGames.map((game, i) => (
                 <div key={game.id} className="w-[280px] sm:w-[300px] snap-start shrink-0">
