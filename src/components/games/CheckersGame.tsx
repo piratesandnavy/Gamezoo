@@ -12,7 +12,7 @@ import type { DifficultyLevel } from "@/hooks/use-difficulty";
 import { toast } from "sonner";
 import ProHistoryButton from "@/components/games/ProHistoryButton";
 import {
-  type Board, type Move, initBoard, legalMoves, applyMove, count, pickAiMove, isWhite,
+  type Board, type Move, initBoard, legalMoves, applyMove, count, pickAiMove, isWhite, isMandatoryJump,
 } from "@/lib/checkers-logic";
 
 const DIFF_BONUS: Record<DifficultyLevel, number> = { chill: 1, normal: 1.5, hard: 2.25, insane: 3 };
@@ -56,8 +56,9 @@ export default function CheckersGame({ onGameOver }: GameComponentProps) {
   const [popup, setPopup] = useState<{ id: number; text: string } | null>(null);
   const [cursor, setCursor] = useState<[number, number]>([5, 0]);
 
-  const playerMoves = whiteTurn && !result ? legalMoves(board, true) : [];
-  const mustJump = playerMoves.some((m) => m.captures.length > 0);
+  const forced = isMandatoryJump(difficulty);
+  const playerMoves = whiteTurn && !result ? legalMoves(board, true, forced) : [];
+  const mustJump = forced && playerMoves.some((m) => m.captures.length > 0);
   const movesFromSel = selected ? playerMoves.filter((m) => m.path[0][0] === selected[0] && m.path[0][1] === selected[1]) : [];
   const { white: whiteCount, black: blackCount } = count(board);
 
@@ -65,8 +66,8 @@ export default function CheckersGame({ onGameOver }: GameComponentProps) {
 
   // Detect player having no moves
   useEffect(() => {
-    if (started && whiteTurn && !result && legalMoves(board, true).length === 0) setResult("lose");
-  }, [board, whiteTurn, result, started]);
+    if (started && whiteTurn && !result && legalMoves(board, true, forced).length === 0) setResult("lose");
+  }, [board, whiteTurn, result, started, forced]);
 
   const runAi = useCallback((b: Board) => {
     aiTimer.current = window.setTimeout(() => {
@@ -164,8 +165,9 @@ export default function CheckersGame({ onGameOver }: GameComponentProps) {
     <div className="text-center space-y-5 py-8">
       <div className="mx-auto flex h-40 w-40 items-center justify-center animate-float"><Puck white king /></div>
       <p className="font-display text-4xl text-foreground">NEON CHECKERS</p>
-      <p className="mx-auto max-w-sm text-sm text-muted-foreground">Chain jumps for big combos. Captures are required. Harder opponents pay more.</p>
+      <p className="mx-auto max-w-sm text-sm text-muted-foreground">{forced ? "Official rules: captures are required. Harder opponents pay more." : "Casual rules: jumps are optional. Harder opponents pay more."}</p>
       <DifficultyPicker value={difficulty} onChange={setDifficulty} />
+      <p className="text-[10px] font-display tracking-widest text-muted-foreground">{{ chill: "CHILL · RANDOM AI · OPTIONAL JUMPS", normal: "NORMAL · GREEDY AI · OPTIONAL JUMPS", hard: "HARD · OFFICIAL RULES", insane: "INSANE · OFFICIAL RULES · DEEP AI" }[difficulty]}</p>
       <button onClick={restart} className="rounded-lg bg-secondary px-6 py-2 font-display text-sm text-secondary-foreground tracking-wider hover:bg-secondary/90">PLAY</button>
     </div>
   );
