@@ -79,11 +79,6 @@ export default function PetShowcasePod({
 
   return (
     <div className="relative flex select-none flex-col items-center justify-end">
-      {ascended && (
-        <div className="pointer-events-none absolute left-1/2 top-1/2 z-0 -translate-x-1/2 -translate-y-[58%]">
-          <CelestialWyrm sprite={sprite} size={rendered * 2.6} rippleKey={rippleKey} />
-        </div>
-      )}
       {/* Mood aura — hidden on minimal faceoff rows */}
       {vis && !minimal && (
         <div
@@ -118,15 +113,17 @@ export default function PetShowcasePod({
           }
         >
           {!ascended && <DragonTraitLayer sprite={sprite} size={rendered} progress={dragonProgress} layer="back" />}
-          {sprite ? (
+          {ascended ? (
+            <CelestialWyrm sprite={sprite} size={rendered} rippleKey={rippleKey} />
+          ) : sprite ? (
             <PixelAnimal sprite={sprite} scale={scale} mood={mood ?? undefined} />
           ) : (
             <PixelEgg size={rendered} />
           )}
-          {look && sprite && <PetCosmeticLayer sprite={sprite} scale={scale} look={look} />}
-          <PetEmotionRig sprite={sprite} size={rendered} expression={expression} />
+          {!ascended && look && sprite && <PetCosmeticLayer sprite={sprite} scale={scale} look={look} />}
+          {!ascended && <PetEmotionRig sprite={sprite} size={rendered} expression={expression} />}
           {!ascended && <DragonTraitLayer sprite={sprite} size={rendered} progress={dragonProgress} layer="front" />}
-          {wounded && sprite && <BattleWounds size={rendered} />}
+          {!ascended && wounded && sprite && <BattleWounds size={rendered} />}
         </motion.button>
       </div>
 
