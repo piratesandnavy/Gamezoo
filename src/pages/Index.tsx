@@ -1281,7 +1281,7 @@ export default function Index() {
             </div>
             <span className="ml-auto font-display text-[10px] tracking-widest text-muted-foreground">{sh.games.length}</span>
           </div>
-          <div className="flex gap-4 overflow-x-auto pb-3 snap-x snap-mandatory scrollbar-hide">
+          <div className="-mx-8 flex gap-4 overflow-x-auto px-8 pb-3 snap-x snap-mandatory scrollbar-hide sm:mx-0 sm:px-0">
             {sh.games.map((game, i) => (
               <div key={game.id} className="w-[220px] sm:w-[260px] snap-start shrink-0">
                 <GameCard game={game} index={i} isHidden={hiddenSet.has(game.id)} craved={game.id === cravedGameId} />
@@ -1315,7 +1315,7 @@ export default function Index() {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -30 }}
               transition={{ duration: 0.3, ease: "easeInOut" }}
-              className="flex gap-6 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-hide"
+              className="-mx-8 flex gap-6 overflow-x-auto px-8 pb-4 snap-x snap-mandatory scrollbar-hide sm:mx-0 sm:px-0"
             >
               {popularGames.map((game, i) => (
                 <div key={game.id} className="w-[280px] sm:w-[300px] snap-start shrink-0">
@@ -1453,7 +1453,7 @@ export default function Index() {
               COMING SOON TO ULTRA
             </h2>
           </div>
-          <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-hide">
+          <div className="-mx-8 flex gap-4 overflow-x-auto px-8 pb-2 scrollbar-hide sm:mx-0 sm:px-0">
             {[
               { title: "Void Arena", emoji: "🕳️", genre: "Battle Royale", status: "Early Access — April 2026" },
               { title: "Chrono Drift", emoji: "⏳", genre: "Puzzle RPG", status: "Early Access — May 2026" },
