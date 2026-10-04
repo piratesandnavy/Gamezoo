@@ -28,6 +28,9 @@ export default function StackSnap({ onGameOver }: GameComponentProps) {
 
   const spawnBlock = () => {
     const st = s.current;
+    if (st.blocks.length === 0) {
+      st.blocks.push({ x: W / 2 - 50, y: H - 30, w: 100, dir: 1, placed: true });
+    }
     const lastBlock = st.blocks[st.blocks.length - 1];
     st.currentBlock = {
       x: -80, y: lastBlock.y - 25, w: lastBlock.w, dir: 1, placed: false
