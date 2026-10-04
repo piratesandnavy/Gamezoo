@@ -230,6 +230,15 @@ export default function ActiveChallenges() {
 
   return (
     <div className="space-y-3">
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="w-full border-neon-yellow/30 text-neon-yellow hover:bg-neon-yellow/10 hover:text-neon-yellow"
+        onClick={() => setPickerOpen(true)}
+      >
+        <Swords className="mr-2 h-4 w-4" /> Find an open challenge
+      </Button>
       {active.length > 0 && (
         <div className="space-y-2">
           <p className="font-display text-[10px] tracking-widest text-neon-yellow flex items-center gap-1">
@@ -261,6 +270,16 @@ export default function ActiveChallenges() {
           {recent.map((c) => <ChallengeRow key={c.id} c={c} userId={user.id} onCancel={handleCancel} onDelete={handleDelete} />)}
         </div>
       )}
+      <PetDuelModal
+        open={pickerOpen}
+        onOpenChange={setPickerOpen}
+        petName={pet?.name || "Your Pet"}
+        species={pet?.species}
+        rarity={pet?.rarity}
+        mood={pet?.mood}
+        look={look}
+        dragonProgress={pet?.dragonProgress}
+      />
     </div>
   );
 }
