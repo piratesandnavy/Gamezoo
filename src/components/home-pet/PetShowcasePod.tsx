@@ -93,11 +93,19 @@ export default function PetShowcasePod({
     return () => clearInterval(id);
   }, [tickled, minimal]);
 
+  // Each sponge tap scrubs away a third of the puddle; the final tap bursts bubbles and restores cleanliness.
   const wash = useCallback(() => {
-    setWashing(true);
     navigator.vibrate?.([10, 20, 10]);
-    setTimeout(() => { setPuddle(0); setWashing(false); }, 650);
-    onWash?.();
+    playPetChirp();
+    setPuddle((p) => {
+      const next = Math.max(0, p - 1 / 3);
+      if (next <= 0) {
+        setWashing(true);
+        setTimeout(() => setWashing(false), 650);
+        onWash?.();
+      }
+      return next;
+    });
   }, [onWash]);
 
   useEffect(() => () => {
