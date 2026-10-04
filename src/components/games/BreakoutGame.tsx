@@ -569,15 +569,20 @@ export default function BreakoutGame({ gameId, onGameOver }: GameComponentProps)
 
   if (!started) {
     return (
-      <div className="text-center space-y-4 py-8">
-        <p className="text-[9rem] leading-none animate-float">🧱</p>
-        <p className="font-display text-4xl text-foreground">BRICK BREAKER</p>
+      <div className="text-center space-y-3 py-4">
+        <p className="text-6xl leading-none animate-float">💥</p>
+        <p className="font-display text-2xl sm:text-3xl text-foreground tracking-wide">CYBER SMASH</p>
         <p className="text-sm text-muted-foreground max-w-sm mx-auto">Smash through 6 neon wall formations. Catch power-ups, chain combos, and blow up explosive bricks!</p>
-        <div className="flex flex-wrap justify-center gap-2 text-[11px] font-display tracking-wider">
-          {PU_KINDS.map(k => <span key={k} className="rounded-full border border-border bg-muted/40 px-2 py-0.5 text-muted-foreground">{PU_META[k].icon} · {PU_META[k].label}</span>)}
+        <div className="flex flex-wrap justify-center gap-1.5 text-[11px] font-display tracking-wider">
+          {PU_KINDS.map(k => (
+            <span key={k} title={PU_META[k].label} className="rounded-full border border-border bg-muted/40 px-2 py-0.5 text-muted-foreground">
+              <span className="sm:hidden">{PU_META[k].icon}</span>
+              <span className="hidden sm:inline">{PU_META[k].icon} · {PU_META[k].label}</span>
+            </span>
+          ))}
         </div>
         <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} />
-        <button onClick={restart} className="rounded-lg bg-secondary px-6 py-2 font-display text-sm text-secondary-foreground tracking-wider hover:bg-secondary/90">BREAK</button>
+        <button onClick={restart} className="rounded-lg bg-secondary px-6 py-2 font-display text-sm text-secondary-foreground tracking-wider hover:bg-secondary/90">SMASH</button>
       </div>
     );
   }
