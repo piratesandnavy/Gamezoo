@@ -392,8 +392,11 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
     setSeizedPet(null);
   }, [user?.id]);
 
-  // Available consumables for this game
-  const availableConsumables = !isWin ? GAME_CONSUMABLES[gameId] || ["revive"] : [];
+  // Only offer consumables that the current game can actually apply.
+  // A purchase must never deduct gems without changing gameplay.
+  const availableConsumables = !isWin && onRevive && GAME_CONSUMABLES[gameId]?.includes("revive")
+    ? (["revive"] as ConsumableKey[])
+    : [];
 
   // Collapsed secondary details ("no one reads these")
   const [showDetails, setShowDetails] = useState(false);
@@ -597,9 +600,9 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
                         setConsumableBuying(null);
                         if (result.success) {
                           await refreshProfile();
-                          if (isRevive && onRevive) {
+                          if (isRevive) {
                             setReviveUsed(true);
-                            onRevive();
+                            onRevive?.();
                           }
                         }
                       }}
