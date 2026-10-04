@@ -91,7 +91,11 @@ function calculateDecayedStat(
   ratePerHour: number,
 ): number {
   if (ratePerHour === 0) return storedValue;
-  const elapsed = (Date.now() - new Date(updatedAt).getTime()) / (1000 * 60 * 60);
+  const updatedMs = new Date(updatedAt).getTime();
+  if (!Number.isFinite(updatedMs) || !Number.isFinite(storedValue)) {
+    return Math.max(0, Math.min(100, Number.isFinite(storedValue) ? storedValue : 0));
+  }
+  const elapsed = (Date.now() - updatedMs) / (1000 * 60 * 60);
   return Math.max(0, Math.min(100, storedValue - elapsed * ratePerHour));
 }
 
