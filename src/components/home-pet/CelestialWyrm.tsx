@@ -95,7 +95,7 @@ export default function CelestialWyrm({ sprite, size, rippleKey = 0 }: Props) {
         ctx.globalAlpha = back ? 0.55 : 1;
         // membrane: rows fan out from the arm joint, tapering to the tips
         for (let i = 0; i < 5; i++) {
-          const fx = ax - 1 + i * 2;                  // finger strut x positions
+          const fx = ax + 1 - i * 2;                  // finger strut x positions
           const reach = Math.round(spread - i * 1.4); // each finger shorter than the last
           const droop = Math.round(lift * (i / 4));
           ctx.fillStyle = membrane;
@@ -104,7 +104,7 @@ export default function CelestialWyrm({ sprite, size, rippleKey = 0 }: Props) {
         // finger bones along the top edge of the membrane
         ctx.fillStyle = bone;
         for (let i = 0; i < 5; i++) {
-          const fx = ax - 1 + i * 2;
+          const fx = ax + 1 - i * 2;
           const reach = Math.round(spread - i * 1.4);
           ctx.fillRect(fx, ay - reach + Math.round(lift * (i / 4)), 1, 1);
         }

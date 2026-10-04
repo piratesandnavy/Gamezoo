@@ -20,16 +20,30 @@ export function drawMiniDragon(
     const s = i / N;
     pts.push({ x: (-14 + s * 24) * u, y: Math.sin(s * Math.PI * 2 - t * 0.15) * 3 * u - s * 3 * u, r: (1.2 + Math.sin(s * Math.PI * 0.9) * 2.6) * u });
   }
-  // small wings
+  // small bat-like wings: membrane fan with finger struts, both sides visible
   const w = pts[Math.round(N * 0.6)];
-  const flap = Math.sin(t * 0.3) * 2 * u;
-  ctx.fillStyle = '#e040a0';
-  ctx.beginPath();
-  ctx.moveTo(w.x - 2 * u, w.y - w.r);
-  ctx.lineTo(w.x - 5 * u, w.y - w.r - 6 * u + flap);
-  ctx.lineTo(w.x + 4 * u, w.y - w.r - 5 * u + flap);
-  ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#5ce1ff'; ctx.fillRect(w.x - 5 * u, w.y - w.r - 6 * u + flap, 9 * u, Math.max(1, u * 0.8));
+  const drawWing = (phase: number, back: boolean) => {
+    const lift = Math.sin(phase) * 2.5 * u;
+    const spread = 6.5 * u + Math.sin(phase) * u;
+    const ax = w.x, ay = w.y - w.r;
+    ctx.globalAlpha = back ? 0.5 : 1;
+    for (let i = 0; i < 4; i++) {
+      const fx = ax + u - i * 1.8 * u;
+      const reach = spread - i * 1.2 * u;
+      const droop = lift * (i / 3);
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.fillRect(fx, ay - reach + droop, Math.max(1, u * 0.9), reach);
+      ctx.fillStyle = body;
+      ctx.globalAlpha = (back ? 0.5 : 1) * 0.9;
+      ctx.fillRect(fx, ay - reach + droop, Math.max(1, u * 0.7), reach * 0.92);
+      ctx.globalAlpha = back ? 0.5 : 1;
+      ctx.fillStyle = '#e040a0';
+      ctx.fillRect(fx, ay - reach + droop, Math.max(1, u * 0.8), Math.max(1, u * 0.8));
+    }
+    ctx.globalAlpha = 1;
+  };
+  drawWing(t * 0.25 - 0.9, true);
+  drawWing(t * 0.25, false);
   // body
   ctx.fillStyle = 'rgba(0,0,0,0.45)';
   pts.forEach((p) => { ctx.beginPath(); ctx.arc(p.x, p.y, p.r + u * 0.7, 0, Math.PI * 2); ctx.fill(); });
