@@ -3,7 +3,8 @@ import { getDragonBuffs } from '@/lib/dragon-buffs';
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
-import { useActivePet, buildPetFrames, drawPet } from "@/lib/pet-sprite";
+import { useActivePet, buildPetFrames, drawPet, isDragonFormActive } from "@/lib/pet-sprite";
+import { drawMiniDragon } from "@/lib/dragon-sprite";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import { useSpaceStart } from "@/hooks/use-space-start";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
@@ -53,6 +54,8 @@ export default function FlapDash({ onGameOver }: GameComponentProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const activePet = useActivePet();
   const petFramesRef = useRef<HTMLCanvasElement[] | null>(null);
+  const dragonRef = useRef(false);
+  dragonRef.current = isDragonFormActive(activePet);
   useEffect(() => { petFramesRef.current = buildPetFrames(activePet?.species); }, [activePet?.species]);
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
@@ -161,7 +164,9 @@ export default function FlapDash({ onGameOver }: GameComponentProps) {
 
       const blink = st.timer < invuln && Math.floor(st.timer / 5) % 2 === 0;
       if (!blink) {
-        if (th.pet && petFramesRef.current) {
+        if (dragonRef.current) {
+          drawMiniDragon(ctx, st.birdX, st.birdY, 40, st.timer, { tilt: st.birdAngle });
+        } else if (th.pet && petFramesRef.current) {
           if (level >= 3) {
             ctx.save(); ctx.globalAlpha = 0.35; ctx.fillStyle = "#05d9e8";
             ctx.beginPath(); ctx.arc(st.birdX, st.birdY, 22 + Math.sin(st.timer * 0.2) * 3, 0, Math.PI * 2); ctx.fill(); ctx.restore();
