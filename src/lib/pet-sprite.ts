@@ -1,8 +1,15 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { getAnimalById } from '@/lib/pixel-animals';
+import { readMutationState } from '@/lib/pet-mutation';
 
-export interface ActivePet { name: string; species: string; rarity: string; mood: string | null }
+export interface ActivePet { id: string; name: string; species: string; rarity: string; mood: string | null; ascended: boolean }
+
+/** True when the pet is ascended and its owner left the stage toggle on Dragon — the dragon plays, the pet rests. */
+export function isDragonFormActive(pet: ActivePet | null | undefined): boolean {
+  if (!pet?.ascended) return false;
+  try { return localStorage.getItem(`gz_pet_form_${pet.id}`) !== 'original'; } catch { return true; }
+}
 
 let cache: ActivePet | null | undefined;
 let inflight: Promise<ActivePet | null> | null = null;
@@ -12,13 +19,13 @@ async function loadActivePet(): Promise<ActivePet | null> {
   if (!session) return null;
   const { data } = await supabase
     .from('home_pets')
-    .select('name, species, rarity, dominant_mood')
+    .select('id, name, species, rarity, dominant_mood, mutation_traits')
     .eq('user_id', session.user.id)
     .eq('is_active', true)
     .is('seized_at', null)
     .maybeSingle();
   if (!data) return null;
-  return { name: data.name || data.species, species: data.species, rarity: data.rarity, mood: data.dominant_mood };
+  return { id: data.id, name: data.name || data.species, species: data.species, rarity: data.rarity, mood: data.dominant_mood, ascended: readMutationState(data.mutation_traits as any).isDragonAscended };
 }
 
 /** The signed-in user's active pet (cached for the session). */

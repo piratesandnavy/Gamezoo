@@ -1,3 +1,5 @@
+import { useActivePet, isDragonFormActive } from '@/lib/pet-sprite';
+import { drawMiniDragon } from '@/lib/dragon-sprite';
 import { useState, useEffect, useRef, useCallback } from "react";
 import { ChevronLeft, ChevronRight, Zap } from "lucide-react";
 import type { GameComponentProps } from "@/pages/GamePage";
@@ -114,6 +116,10 @@ export default function BreakoutGame({ gameId, onGameOver }: GameComponentProps)
   const [boardScale, setBoardScale] = useState(1);
   const startTimeRef = useRef(Date.now());
   const savedRef = useRef(false);
+  const activePet = useActivePet();
+  const dragonRef = useRef(false);
+  dragonRef.current = isDragonFormActive(activePet);
+  const lastPxRef = useRef(0);
   const keysRef = useRef<Set<string>>(new Set());
   const pointerXRef = useRef<number | null>(null);
   const fireRequestRef = useRef(false);
@@ -497,6 +503,10 @@ export default function BreakoutGame({ gameId, onGameOver }: GameComponentProps)
       ctx.fillStyle = pcol; roundRect(s.px - s.pw / 2, PADDLE_Y, s.pw, PADDLE_H, 3.5); ctx.fill();
       ctx.shadowBlur = 0;
       ctx.fillStyle = withAlpha(pal.foreground, 0.5); ctx.fillRect(s.px - s.pw / 2 + 4, PADDLE_Y + 1.5, s.pw - 8, 1.5);
+      if (dragonRef.current) {
+        const dv = s.px - lastPxRef.current; lastPxRef.current = s.px;
+        drawMiniDragon(ctx, s.px, PADDLE_Y - 9, 26, t / 16, { facing: dv < -0.3 ? -1 : 1, tilt: Math.max(-0.3, Math.min(0.3, dv * 0.04)) });
+      }
       if (s.timers.laser > 0) { ctx.fillStyle = pal.secondary; ctx.fillRect(s.px - s.pw / 2 + 2, PADDLE_Y - 4, 4, 4); ctx.fillRect(s.px + s.pw / 2 - 6, PADDLE_Y - 4, 4, 4); }
 
       // Balls + trails

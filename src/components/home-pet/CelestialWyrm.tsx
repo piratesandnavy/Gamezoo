@@ -83,6 +83,18 @@ export default function CelestialWyrm({ sprite, size, rippleKey = 0 }: Props) {
         pts.push({ x, y, r });
       }
 
+      // small evolving wings (grow later): sprout from the upper spine, flap with the wave
+      const wa = pts[Math.round(N * 0.62)];
+      const flap = Math.sin(t * 5) * 2;
+      const wingC = '#e040a0', edge = '#5ce1ff';
+      for (let i = 0; i < 4; i++) {
+        const len = 5 - i;
+        ctx.fillStyle = wingC; ctx.globalAlpha = 0.9 - i * 0.15;
+        ctx.fillRect(Math.round(wa.x - 3 + i * 2), Math.round(wa.y - wa.r - 1 - len + flap * (i / 3)), 2, len);
+      }
+      ctx.globalAlpha = 1; ctx.fillStyle = edge;
+      ctx.fillRect(Math.round(wa.x - 3), Math.round(wa.y - wa.r - 7 + flap * 0.3), 8, 1);
+
       // outline pass then fill pass for a crisp pixel edge
       pts.forEach((p) => { ctx.fillStyle = dark; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 1, 0, Math.PI * 2); ctx.fill(); });
       pts.forEach((p, i) => {
