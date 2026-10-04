@@ -21,3 +21,13 @@
 - [x] Gate every game undo control behind Pro/Ultra without changing its caption
 - [x] Remove Block Builder's obsolete gem charge for undo/redo
 - [x] Verify affected games and mobile HUD layout
+
+## Beat Block Rebuild
+
+- [ ] Vault the current Beat Block from discovery, Daily Challenge, and duels during replacement
+- [ ] Rebuild controls with buffered jump, variable jump height, and reliable duck input
+- [ ] Replace random spawning with deterministic authored rhythm tracks
+- [ ] Add beat-accuracy grades, combo scoring, checkpoints, and escalating obstacle language
+- [ ] Replace the childlike block art with a serious audiovisual tunnel and responsive effects
+- [ ] Integrate difficulty, pet/dragon presence, sound, and the standard results screen
+- [ ] Verify mobile and desktop gameplay, controls, and game completion
