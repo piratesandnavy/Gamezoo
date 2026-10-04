@@ -65,8 +65,8 @@ export default function PetRedemption({
     queryKey: ["hidden-games-list"],
     staleTime: 2 * 60 * 1000,
     queryFn: async () => {
-      const { data } = await supabase.from("hidden_games").select("game_id");
-      return new Set((data ?? []).map((d) => d.game_id));
+      const { data } = await supabase.rpc("get_hidden_game_ids");
+      return new Set((data ?? []) as string[]);
     },
   });
 
