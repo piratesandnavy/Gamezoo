@@ -7,7 +7,10 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import GamePickerModal from "@/components/GamePickerModal";
+import PetDuelModal from "@/components/home-pet/PetDuelModal";
+import { usePetLook } from "@/components/home-pet/pet-cosmetics";
+import { readMutationState } from "@/lib/pet-mutation";
+import type { MoodKey } from "@/components/home-pet/mood-config";
 
 function ChallengeRow({ c, userId, onCancel, onDelete }: { c: Challenge; userId: string; onCancel: (id: string) => void; onDelete: (id: string) => void }) {
   const isChallenger = c.challenger_id === userId;
@@ -150,6 +153,36 @@ export default function ActiveChallenges() {
   const { challenges, loading, refetch } = useMyChallenges();
   const { cancelChallenge, deleteChallenge } = useChallenge();
   const [pickerOpen, setPickerOpen] = useState(false);
+  const look = usePetLook();
+  const [pet, setPet] = useState<{
+    name: string;
+    species: string;
+    rarity: string;
+    mood: MoodKey | null;
+    dragonProgress: number;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!pickerOpen || !user) return;
+    let cancelled = false;
+    supabase
+      .from("home_pets")
+      .select("name, species, rarity, dominant_mood, mutation_traits")
+      .eq("user_id", user.id)
+      .eq("is_active", true)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (cancelled || !data) return;
+        setPet({
+          name: data.name || "Your Pet",
+          species: data.species,
+          rarity: data.rarity || "common",
+          mood: (data.dominant_mood as MoodKey | null) ?? null,
+          dragonProgress: readMutationState(data.mutation_traits).ascensionProgress,
+        });
+      });
+    return () => { cancelled = true; };
+  }, [pickerOpen, user]);
 
   if (!user) return null;
   if (loading) return (
@@ -178,7 +211,16 @@ export default function ActiveChallenges() {
           <Swords className="h-6 w-6 text-muted-foreground mx-auto mb-2 group-hover:text-primary transition-colors" />
           <p className="text-sm text-muted-foreground group-hover:text-foreground transition-colors">No challenges yet. Tap to pick a game!</p>
         </div>
-        <GamePickerModal open={pickerOpen} onOpenChange={setPickerOpen} mode="challenge" />
+        <PetDuelModal
+          open={pickerOpen}
+          onOpenChange={setPickerOpen}
+          petName={pet?.name || "Your Pet"}
+          species={pet?.species}
+          rarity={pet?.rarity}
+          mood={pet?.mood}
+          look={look}
+          dragonProgress={pet?.dragonProgress}
+        />
       </>
     );
   }
