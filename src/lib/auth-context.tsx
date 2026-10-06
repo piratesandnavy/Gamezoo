@@ -1,6 +1,7 @@
 import { claimAvatarBounty } from "@/lib/avatar-bounty";
 import { createContext, useContext, useState, useEffect, useRef, useCallback, ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useQueryClient } from "@tanstack/react-query";
 import type { User } from "@supabase/supabase-js";
 import { rollRandomAnimal, type PixelAnimalSprite } from "@/lib/pixel-animals";
 
@@ -112,6 +113,7 @@ async function fetchProfile(authUser: User): Promise<UserProfile> {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
   // Strategy 4: Hydrate instantly from cached profile
   const [user, setUser] = useState<UserProfile | null>(() => loadCachedProfile());
   const [loading, setLoading] = useState(true);
@@ -215,6 +217,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           // Explicit sign-out: clear immediately
           setUser(null);
           clearCachedProfile();
+          queryClient.clear();
           setLoading(false);
         } else {
           // Could be a transient failure (network blip, SW interference).
@@ -294,9 +297,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = async () => {
-    await supabase.auth.signOut();
+    // Clear local state first so the UI flips to guest mode instantly,
+    // even if the network sign-out is slow or fails.
     setUser(null);
     clearCachedProfile();
+    queryClient.clear();
+    try { await supabase.auth.signOut(); } catch { /* local state already cleared */ }
   };
 
   const updateProfile = async (updates: Partial<Pick<UserProfile, "username" | "avatarUrl">>) => {
