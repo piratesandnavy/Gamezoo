@@ -385,20 +385,26 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
           {/* Header strip */}
           <div className="relative z-20 flex items-start justify-between gap-3 border-b border-primary/20 bg-background/40 px-4 py-3 md:px-7 md:py-4">
             <div className="min-w-0">
+              {sheltered ? (
+                <p className="font-display text-[9px] tracking-[0.3em] text-destructive">🚨 IMPOUNDED AT SHELTER</p>
+              ) : (
               <p className="flex items-center gap-1.5 font-display text-[9px] tracking-[0.3em] text-secondary">
                 <Swords className="h-3 w-3" aria-hidden="true" /> ARENA CHAMPION
               </p>
+              )}
               <div className="mt-1 flex min-w-0 flex-wrap items-center gap-2">
                 <Link to="/profile" className="truncate font-display text-xl uppercase text-foreground transition-colors hover:text-primary md:text-3xl">{petName}</Link>
                 <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 font-display text-[9px] uppercase tracking-widest text-primary">{stageLabel}</span>
                 <span className="rounded-full border border-neon-yellow/30 bg-neon-yellow/10 px-2.5 py-0.5 font-display text-[9px] uppercase tracking-widest text-neon-yellow">{pet.rarity}</span>
               </div>
             </div>
+            {!sheltered && (
             <div className="shrink-0 text-right">
               <p className="font-display text-[9px] tracking-widest text-muted-foreground">RANK</p>
               <p className="font-display text-sm text-neon-yellow md:text-lg">{rankFor(pet.duelRating ?? 1000).tier.toUpperCase()} {pet.duelRating ?? 1000}</p>
               <p className="font-display text-[9px] tracking-widest text-muted-foreground">PWR {Number(traits?.duelPower) || 0} · {duelWins}W–{duelLosses}L</p>
             </div>
+            )}
           </div>
 
           {/* Spotlight stage with synthwave grid floor */}
@@ -429,13 +435,24 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
             <div className="absolute bottom-2 left-1/2 z-10 hidden -translate-x-1/2 md:block">
               <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={220} floatToken={token} stats={statsProp} look={petLook} ascended={ascended && showDragonForm} wounded={wounded} dragonProgress={dragonProgress} onWash={() => care('cleanliness', '+ 🧼')} />
             </div>
-            {vis && <p className="absolute left-4 top-3 z-20 font-display text-[9px] uppercase tracking-widest text-muted-foreground md:left-7">{vis.label} · {expression?.label}</p>}
+            {sheltered && (
+              <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20">
+                <div className="absolute inset-0 bg-destructive/10" />
+                <div className="absolute inset-0 opacity-60 [background-image:repeating-linear-gradient(90deg,hsl(var(--destructive)/0.75)_0px,hsl(var(--destructive)/0.75)_3px,transparent_3px,transparent_44px)] shadow-[inset_0_0_60px_hsl(var(--destructive)/0.35)]" />
+                <div className="absolute left-1/2 top-1/3 -translate-x-1/2 -translate-y-1/2 -rotate-12 rounded-md border-2 border-destructive/80 bg-background/60 px-4 py-1.5 font-display text-lg tracking-[0.3em] text-destructive backdrop-blur-sm md:text-2xl">
+                  IMPOUNDED
+                </div>
+              </div>
+            )}
+            {vis && !sheltered && <p className="absolute left-4 top-3 z-20 font-display text-[9px] uppercase tracking-widest text-muted-foreground md:left-7">{vis.label} · {expression?.label}</p>}
             {/* desktop HUD meters flank the stage */}
+            {!sheltered && (
             <div className="absolute left-7 top-1/2 z-20 hidden w-44 -translate-y-1/2 space-y-4 rounded-lg border border-border/50 bg-card/70 p-4 backdrop-blur md:block">
               <DesktopMeter label="ENERGY" value={energy} icon={Zap} />
               <DesktopMeter label="HAPPY" value={pet.happinessValue} icon={Heart} />
             </div>
-            {craving && (
+            )}
+            {craving && !sheltered && (
               <div className="absolute right-7 top-1/2 z-20 hidden w-56 -translate-y-1/2 rounded-lg border border-primary/30 bg-card/70 p-4 backdrop-blur md:block">
                 <p className="font-display text-[8px] tracking-widest text-primary">TODAY'S CRAVING</p>
                 <p className="mt-1.5 flex gap-2 text-sm leading-snug text-foreground"><MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />{craving}</p>
@@ -446,6 +463,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
           <div className="relative z-20 space-y-3 px-4 pb-4 md:px-7 md:pb-6">
             {sheltered ? triageBanner : wounded ? <TriageDock petName={petName} /> : null}
 
+            {!sheltered && (<>
             <div className="grid grid-cols-2 gap-4 md:hidden">
               <DesktopMeter label="ENERGY" value={energy} icon={Zap} />
               <DesktopMeter label="HAPPY" value={pet.happinessValue} icon={Heart} />
@@ -487,10 +505,11 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
                 </Button>
               </div>
             </div>
+            </>)}
           </div>
         </div>
 
-        {pet.id && <PetExhibitStrip petId={pet.id} petName={petName} stage={pet.stage} />}
+        {pet.id && !sheltered && <PetExhibitStrip petId={pet.id} petName={petName} stage={pet.stage} />}
       </motion.div>
 
       <EvolutionCelebration
