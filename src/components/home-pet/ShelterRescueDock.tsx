@@ -46,28 +46,53 @@ export default function ShelterRescueDock({ petId, petName, shelteredAt, service
       .then(({ count }) => setWins(Math.min(total, count ?? 0)));
   }, [user, shelteredAt, total]);
 
+  const playGame = async () => {
+    let hidden = new Set<string>();
+    try {
+      const { data } = await supabase.rpc('get_hidden_game_ids');
+      hidden = new Set((data ?? []) as string[]);
+    } catch { /* fall back to all games */ }
+    const pool = GAMES.filter((g) => !g.externalUrl && !hidden.has(g.id) && g.status !== 'vaulted');
+    const list = pool.length ? pool : GAMES.filter((g) => !g.externalUrl);
+    const game = list[Math.floor(Math.random() * list.length)];
+    navigate(`/game/${game.id}`);
+  };
+
   const payFine = async () => {
     if (!user || busy) return;
-    if ((user.gems ?? 0) < fine) {
-      toast({ title: `Need ${fine - (user.gems ?? 0)} more gems`, description: `Or win ${total - wins} more game${total - wins === 1 ? '' : 's'} to bring ${petName} home free.` });
-      return;
-    }
     setBusy(true);
-    const { data: prof } = await supabase.from('profiles').select('gems').eq('user_id', user.id).single();
-    const gems = prof?.gems ?? 0;
-    if (gems < fine) { setBusy(false); return; }
-    await supabase.from('profiles').update({ gems: gems - fine }).eq('user_id', user.id);
-    const now = new Date().toISOString();
-    await supabase.from('home_pets').update({
-      seized_at: null, seized_reason: null, donated_at: null, neglect_strikes: 0, community_service_remaining: 0,
-      nourishment_value: 60, happiness_value: 60, cleanliness_value: 60, rest_value: 60,
-      nourishment_updated_at: now, happiness_updated_at: now, cleanliness_updated_at: now, rest_updated_at: now,
-    }).eq('id', petId);
-    await supabase.from('zoo_residents').update({ rescued_at: now }).eq('original_owner_id', user.id).is('rescued_at', null).eq('name', petName);
-    toast({ title: `${petName} is home! 🏡`, description: 'Keep them fed and happy so they stay.' });
-    await refreshProfile?.();
-    await onRescued();
-    setBusy(false);
+    try {
+      const { data: prof, error: profErr } = await supabase.from('profiles').select('gems').eq('user_id', user.id).maybeSingle();
+      if (profErr) throw profErr;
+      const gems = prof?.gems ?? user.gems ?? 0;
+      if (gems < fine) {
+        toast({ title: `Need ${fine - gems} more gems`, description: `Or win ${total - wins} more game${total - wins === 1 ? '' : 's'} to bring ${petName} home free.` });
+        return;
+      }
+      if (!prof) throw new Error('Profile not found');
+      const { error: gemErr } = await supabase.from('profiles').update({ gems: gems - fine }).eq('user_id', user.id);
+      if (gemErr) throw gemErr;
+      const now = new Date().toISOString();
+      const { error: petErr } = await supabase.from('home_pets').update({
+        seized_at: null, seized_reason: null, donated_at: null, neglect_strikes: 0, community_service_remaining: 0,
+        nourishment_value: 60, happiness_value: 60, cleanliness_value: 60, rest_value: 60,
+        nourishment_updated_at: now, happiness_updated_at: now, cleanliness_updated_at: now, rest_updated_at: now,
+        returned_via: 'fine',
+      } as any).eq('id', petId);
+      if (petErr) {
+        await supabase.from('profiles').update({ gems }).eq('user_id', user.id);
+        throw petErr;
+      }
+      await supabase.from('zoo_residents').update({ rescued_at: now }).eq('original_owner_id', user.id).is('rescued_at', null).eq('name', petName);
+      toast({ title: `${petName} is home! 🏡`, description: 'Keep them fed and happy so they stay.' });
+      await refreshProfile?.();
+      await onRescued();
+    } catch (e) {
+      console.error('Shelter fine failed', e);
+      toast({ title: 'Payment didn’t go through', description: 'No gems were taken. Please try again.', variant: 'destructive' });
+    } finally {
+      setBusy(false);
+    }
   };
 
   const pct = Math.round((wins / total) * 100);
