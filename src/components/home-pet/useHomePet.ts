@@ -650,6 +650,17 @@ export function useHomePet() {
     };
   }
 
+  useEffect(() => {
+    if (!user) {
+      // Signed out: drop the previous player's pet so the stage returns to guest mode.
+      setPet(null);
+      setAllPets([]);
+      setPostcards([]);
+      setUnreadPostcardCount(0);
+      setNeglectTier('none');
+      setShowSeizureCutscene(false);
+    }
+  }, [user]);
   useEffect(() => { loadPet(); }, [loadPet]);
   useEffect(() => {
     const onHatched = () => { loadPet(); };
