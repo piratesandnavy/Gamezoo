@@ -122,10 +122,13 @@ export default function BeatBlock({ gameId, onGameOver }: GameComponentProps) {
 
   useEffect(() => {
     const keyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+      if (simRef.current.phase !== "playing") return;
       if (["Space", "ArrowUp", "ArrowDown"].includes(event.code)) event.preventDefault();
       if ((event.code === "Space" || event.code === "ArrowUp") && !event.repeat) jumpDown();
       if (event.code === "ArrowDown") duckDown();
-      if (event.code === "KeyP" && simRef.current.phase === "playing") { simRef.current.phase = "paused"; setPhase("paused"); }
+      if (event.code === "KeyP") { simRef.current.phase = "paused"; setPhase("paused"); }
     };
     const keyUp = (event: KeyboardEvent) => {
       if (event.code === "Space" || event.code === "ArrowUp") jumpUp();
@@ -242,7 +245,7 @@ export default function BeatBlock({ gameId, onGameOver }: GameComponentProps) {
           const x = PLAYER_X + (event.beat - beat) * ((W - PLAYER_X + 90) / travelBeats);
           if (x < PLAYER_X - settings.grace) {
             sim.resolved.add(index);
-            const safe = event.kind === "jump" ? sim.playerY < GROUND - 48 : event.kind === "duck" ? sim.ducking && sim.playerY >= GROUND - 2 : (event.lane === 0 ? sim.playerY < GROUND - 42 : sim.ducking);
+            const safe = event.kind === "jump" ? sim.playerY < GROUND - 48 : event.kind === "duck" ? sim.ducking && sim.playerY >= GROUND - 2 : (event.lane === 0 ? sim.ducking : sim.playerY < GROUND - 42);
             const grade = safe ? gradeEvent(event, beat) : "MISS";
             sim.grade = grade; sim.gradeLife = 0.7;
             if (grade === "MISS") {

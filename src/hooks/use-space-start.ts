@@ -8,6 +8,8 @@ export function useSpaceStart(onStart: () => void, enabled: boolean) {
   useEffect(() => {
     if (!enabled) return;
     const handler = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
       if (e.code === "Space") {
         e.preventDefault();
         onStart();
