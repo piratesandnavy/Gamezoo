@@ -6,6 +6,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth-context';
 import { toast } from '@/hooks/use-toast';
 import ZooPostcard from './ZooPostcard';
+import { GAMES } from '@/lib/games-data';
 
 interface ShelterPostcard {
   id: string;
