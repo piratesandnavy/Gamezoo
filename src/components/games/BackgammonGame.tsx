@@ -130,7 +130,7 @@ export default function BackgammonGame({ onGameOver }: GameComponentProps) {
   const announcePass = useCallback((nextTurn: "player" | "ai") => {
     setNotice("NO LEGAL MOVES");
     playWhoosh();
-    window.setTimeout(() => {
+    aiTimerRef.current = window.setTimeout(() => {
       setNotice(null);
       setGs(previous => ({ ...previous, turn: nextTurn, rolled: false, dice: [], selected: null, validMoves: [] }));
     }, 900);
@@ -220,9 +220,9 @@ export default function BackgammonGame({ onGameOver }: GameComponentProps) {
 
   useEffect(() => {
     if (!started || opening || isOver || motionLocked || !gs.rolled) return;
-    if (legalMoves.length > 0) return;
+    if (legalMoves.length > 0 || gs.dice.length === 0) return;
     announcePass(gs.turn === "player" ? "ai" : "player");
-  }, [announcePass, gs.rolled, gs.turn, isOver, legalMoves.length, motionLocked, opening, started]);
+  }, [announcePass, gs.dice.length, gs.rolled, gs.turn, isOver, legalMoves.length, motionLocked, opening, started]);
 
   useEffect(() => {
     if (!started || opening || isOver || gs.turn !== "ai" || gs.rolled || notice) return;
