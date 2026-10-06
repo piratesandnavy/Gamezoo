@@ -305,11 +305,53 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
             </motion.div>
             <div aria-hidden="true" className="absolute -bottom-2 left-1/2 h-6 w-28 -translate-x-1/2 rounded-[50%] bg-primary/10 blur-xl" />
           </div>
-          <div className="space-y-2">
+          <div className="space-y-3">
             <p className="font-display text-lg uppercase tracking-wide text-foreground sm:text-xl md:text-2xl">Your pet is waiting to hatch</p>
-            <p className="text-sm text-muted-foreground">
-              {isAuthenticated ? 'Tap your animal card to awaken your first pet!' : 'Play 1 game to awaken your first pet card!'}
-            </p>
+            {/* Five subtitle styles to choose from — pick one, remove the rest */}
+            {(() => {
+              const subtitle = isAuthenticated ? 'Tap your animal card to awaken your first pet!' : 'Play 1 game to awaken your first pet card!';
+              const optionTag = (n: string) => (
+                <span className="font-display text-[9px] tracking-widest text-muted-foreground/60">{n}</span>
+              );
+              return (
+                <div className="space-y-2.5">
+                  <div className="space-y-1">
+                    {optionTag('STYLE 1 · CYAN QUEST')}
+                    <p className="text-base font-medium text-primary sm:text-lg" style={{ textShadow: '0 0 12px hsl(var(--primary)/0.5)' }}>
+                      {subtitle}
+                    </p>
+                  </div>
+                  <div className="space-y-1">
+                    {optionTag('STYLE 2 · ARCADE GOLD')}
+                    <p className="text-base font-semibold tracking-wide text-neon-yellow sm:text-lg">
+                      {subtitle}
+                    </p>
+                  </div>
+                  <div className="space-y-1">
+                    {optionTag('STYLE 3 · MISSION CAPSULE')}
+                    <p className="inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/15 px-4 py-1.5 text-sm font-semibold text-primary sm:text-base">
+                      <span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-primary" aria-hidden="true" />
+                      {subtitle}
+                    </p>
+                  </div>
+                  <div className="space-y-1">
+                    {optionTag('STYLE 4 · WHITE + HIGHLIGHT')}
+                    <p className="text-base font-medium text-foreground sm:text-lg">
+                      <span className="font-bold text-primary underline decoration-primary/40 underline-offset-2">
+                        {isAuthenticated ? 'Tap your animal card' : 'Play 1 game'}
+                      </span>{' '}
+                      {isAuthenticated ? 'to awaken your first pet!' : 'to awaken your first pet card!'}
+                    </p>
+                  </div>
+                  <div className="space-y-1">
+                    {optionTag('STYLE 5 · ATTRACT SCREEN')}
+                    <p className="font-mono text-xs font-semibold uppercase tracking-widest text-neon-cyan/90 sm:text-sm">
+                      [ {subtitle} ]
+                    </p>
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         </div>
       </Link>
