@@ -31,7 +31,7 @@ export default function ZooAnimal({ animal, pathWidth, baselineY, onTap }: Props
   const reacting = animal.state === "react";
   const leaving = animal.state === "leaving";
   const sprite = getAnimalById(animal.speciesId) ?? getAnimalById(animal.exhibit?.species ?? "");
-  const scale = typeof window !== "undefined" && window.innerWidth >= 768 ? 1.5 : 1.25;
+  const scale = typeof window !== "undefined" && window.innerWidth >= 768 ? 3 : 2.5;
 
   return (
     <button
