@@ -1,6 +1,8 @@
 import { motion, AnimatePresence } from "framer-motion";
 import type { ZooEventId } from "@/lib/zoo-keeper/zoo-config";
 
+import PixelIcon, { EVENT_ICON } from "./PixelIcon";
+
 interface Props {
   active: { id: ZooEventId; emoji: string; label: string } | null;
   onTap: () => void;
@@ -34,7 +36,7 @@ export default function ZooEvents({ active, onTap }: Props) {
                 transition={{ duration: 4 + (i % 3), repeat: Infinity, delay: i * 0.2 }}
                 aria-hidden
               >
-                {["🎉", "🎊", "🎈", "✨"][i % 4]}
+                {i % 4 === 3 ? <PixelIcon id="spark" size={14} /> : <PixelIcon id="confetti" size={12} style={{ transform: `rotate(${i * 40}deg)` }} />}
               </motion.div>
             ))}
           </div>
@@ -52,7 +54,7 @@ export default function ZooEvents({ active, onTap }: Props) {
                 transition={{ duration: 0.8 + (i % 4) * 0.1, repeat: Infinity, delay: (i % 6) * 0.15 }}
                 aria-hidden
               >
-                💧
+                <PixelIcon id="drop" size={8} />
               </motion.div>
             ))}
           </div>
@@ -73,7 +75,7 @@ export default function ZooEvents({ active, onTap }: Props) {
                 transition={{ duration: 6 + i, repeat: Infinity }}
                 aria-hidden
               >
-                🦋
+                <PixelIcon id="fly" size={20} />
               </motion.div>
             ))}
           </div>
@@ -91,7 +93,7 @@ export default function ZooEvents({ active, onTap }: Props) {
             aria-label="Catch the shooting star"
             style={{ filter: "drop-shadow(0 0 16px hsl(45 100% 70%))" }}
           >
-            🌟
+            <PixelIcon id="star" size={40} />
           </motion.button>
         )}
 
@@ -104,7 +106,7 @@ export default function ZooEvents({ active, onTap }: Props) {
             transition={{ duration: 4 }}
             aria-hidden
           >
-            🚚
+            <PixelIcon id="truck" size={56} />
           </motion.div>
         )}
 
@@ -116,7 +118,7 @@ export default function ZooEvents({ active, onTap }: Props) {
               transition={{ duration: 1.4, repeat: Infinity }}
               aria-hidden
             >
-              🎂🎈
+              <PixelIcon id="cake" size={40} />
             </motion.div>
           </div>
         )}
@@ -128,7 +130,7 @@ export default function ZooEvents({ active, onTap }: Props) {
           exit={{ opacity: 0 }}
           className="absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-background/80 border border-border text-sm font-medium backdrop-blur-md"
         >
-          <span aria-hidden>{active.emoji}</span> {active.label}
+          <span className="inline-flex items-center gap-1.5"><PixelIcon id={EVENT_ICON[active.id]} size={16} /> {active.label}</span>
         </motion.div>
       </motion.div>
     </AnimatePresence>

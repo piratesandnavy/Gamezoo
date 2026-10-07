@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import PixelIcon, { NEED_ICON } from "./PixelIcon";
 import type { NeedKey } from "@/lib/zoo-keeper/zoo-config";
 
 interface Props {
@@ -62,7 +63,7 @@ export default function RadialActionMenu({ x, y, highlight, onAction, onClose }:
               )}
               aria-label={a.label}
             >
-              <span aria-hidden>{a.emoji}</span>
+              <PixelIcon id={NEED_ICON[a.id]} size={26} />
             </motion.button>
           );
         })}
