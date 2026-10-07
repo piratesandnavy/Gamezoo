@@ -8,8 +8,15 @@ import type { NeedKey } from "./zoo-config";
 
 export type ZooAnimalState = "wander" | "idle" | "need" | "react" | "leaving";
 
+export interface ExhibitInfo {
+  petId: string; ownerId: string; ownerName: string; name: string; species: string;
+  stage: string; duelRating: number; streak: number; isMine: boolean;
+}
+
 export interface ZooAnimalRuntime {
   id: string;
+  /** Set when this is a real player's pet on loan to the zoo. */
+  exhibit?: ExhibitInfo;
   speciesId: string;
   emoji: string;
   rarity: string;
