@@ -7,6 +7,7 @@ import pegPopHero from "@/assets/peg-pop-hero.png";
 import dungeonCrawlHero from "@/assets/dungeon-crawl-hero.jpg";
 import neonCheckersHero from "@/assets/neon-checkers-hero.jpg";
 import cyberSmashHero from "@/assets/cyber-smash-hero.jpg";
+import slide2048HeroAsset from "@/assets/slide-2048-hero.jpg.asset.json";
 
 export interface Game {
   id: string;
@@ -817,6 +818,7 @@ const _GAMES: Game[] = [
     rating: 4.8,
     color: "amber",
     emoji: "🔢",
+    heroImage: slide2048HeroAsset.url,
     keywords: ["2048", "slide", "merge", "number", "puzzle", "indie"],
   },
   {
