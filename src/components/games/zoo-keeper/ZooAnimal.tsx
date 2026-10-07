@@ -2,6 +2,9 @@ import { motion } from "framer-motion";
 import type { ZooAnimalRuntime } from "@/lib/zoo-keeper/animal-ai";
 import { NEEDS } from "@/lib/zoo-keeper/zoo-config";
 import { cn } from "@/lib/utils";
+import PixelAnimal from "@/components/collectibles/PixelAnimal";
+import { getAnimalById } from "@/lib/pixel-animals";
+import PixelIcon, { NEED_ICON } from "./PixelIcon";
 
 interface Props {
   animal: ZooAnimalRuntime;
@@ -27,6 +30,8 @@ export default function ZooAnimal({ animal, pathWidth, baselineY, onTap }: Props
   const need = animal.need ? NEEDS[animal.need] : null;
   const reacting = animal.state === "react";
   const leaving = animal.state === "leaving";
+  const sprite = getAnimalById(animal.speciesId) ?? getAnimalById(animal.exhibit?.speciesId ?? "");
+  const scale = typeof window !== "undefined" && window.innerWidth >= 768 ? 1.5 : 1.25;
 
   return (
     <button
@@ -53,7 +58,7 @@ export default function ZooAnimal({ animal, pathWidth, baselineY, onTap }: Props
         transition={{ duration: 0.6 }}
         className="text-5xl leading-none"
       >
-        <span aria-hidden>{animal.emoji}</span>
+        {sprite ? <PixelAnimal sprite={sprite} scale={scale} staticOnly /> : <span aria-hidden>{animal.emoji}</span>}
       </motion.div>
 
       {animal.exhibit && (
@@ -75,10 +80,10 @@ export default function ZooAnimal({ animal, pathWidth, baselineY, onTap }: Props
           style={{ transform: `translateX(-50%) scaleX(${animal.facing})` }}
         >
           <span
-            className="inline-block bg-background/80 border border-border rounded-full px-1.5 py-0.5 backdrop-blur-sm shadow"
+            className="inline-flex bg-background/80 border border-border rounded-full px-1.5 py-0.5 backdrop-blur-sm shadow"
             aria-hidden
           >
-            {need.emoji}
+            <PixelIcon id={NEED_ICON[animal.need!]} size={20} />
           </span>
         </motion.div>
       )}
@@ -91,7 +96,7 @@ export default function ZooAnimal({ animal, pathWidth, baselineY, onTap }: Props
           transition={{ duration: 0.6, repeat: Infinity }}
           aria-hidden
         >
-          💨
+          <PixelIcon id="confetti" size={8} />
         </motion.div>
       )}
     </button>

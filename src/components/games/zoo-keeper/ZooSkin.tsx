@@ -1,5 +1,7 @@
 import { ZOO_SKINS, type ZooSkinId } from "@/lib/zoo-keeper/zoo-config";
 
+import PixelIcon, { SKIN_DECOR } from "./PixelIcon";
+
 interface Props {
   skinId: ZooSkinId;
   /** Day/night progress 0..1 (0 = dawn, 0.5 = night, 1 = dawn again). */
@@ -27,10 +29,8 @@ export default function ZooSkin({ skinId, cyclePhase }: Props) {
         style={{ background: skin.mid }}
       >
         <div className="absolute inset-0 flex items-end justify-around opacity-70 pb-2 text-3xl">
-          {skin.decor.map((d, i) => (
-            <span key={i} aria-hidden style={{ filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.4))" }}>
-              {d}
-            </span>
+          {(SKIN_DECOR[skin.id] ?? SKIN_DECOR.default).map((d, i) => (
+            <PixelIcon key={i} id={d} size={i % 2 ? 40 : 52} style={{ filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.4))" }} />
           ))}
         </div>
       </div>
@@ -64,7 +64,7 @@ export default function ZooSkin({ skinId, cyclePhase }: Props) {
         }}
         aria-hidden
       >
-        {nightStrength > 0.4 ? "🌙" : "☀️"}
+        <PixelIcon id={nightStrength > 0.4 ? "moon" : "sun"} size={36} />
       </div>
     </div>
   );
