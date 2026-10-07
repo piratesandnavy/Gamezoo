@@ -46,7 +46,7 @@ export default function ZooAnimal({ animal, pathWidth, baselineY, onTap }: Props
         transform: `translate(-50%, -100%) scaleX(${animal.facing})`,
         filter: RARITY_AURA[animal.rarity] ?? RARITY_AURA.common,
       }}
-      aria-label={`${animal.speciesId} (${animal.rarity})`}
+      aria-label={animal.exhibit ? `${animal.exhibit.name}, exhibit by ${animal.exhibit.ownerName}` : `${animal.speciesId} (${animal.rarity})`}
     >
       <motion.div
         animate={reacting ? { scale: [1, 1.25, 1] } : { scale: 1 }}
@@ -55,6 +55,15 @@ export default function ZooAnimal({ animal, pathWidth, baselineY, onTap }: Props
       >
         <span aria-hidden>{animal.emoji}</span>
       </motion.div>
+
+      {animal.exhibit && (
+        <div
+          className="absolute -top-6 left-1/2 whitespace-nowrap rounded-full border border-primary/60 bg-background/80 px-1.5 py-0.5 font-display text-[8px] tracking-widest text-primary backdrop-blur-sm"
+          style={{ transform: `translateX(-50%) scaleX(${animal.facing})` }}
+        >
+          🎟️ {animal.exhibit.name.toUpperCase()}
+        </div>
+      )}
 
       {/* Need bubble */}
       {need && !reacting && !leaving && (

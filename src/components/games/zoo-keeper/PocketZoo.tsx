@@ -11,6 +11,8 @@ import ZooAnimal from "./ZooAnimal";
 import ZooEvents from "./ZooEvents";
 import RadialActionMenu from "./RadialActionMenu";
 import TakeHomeDialog from "./TakeHomeDialog";
+import ExhibitPlaque from "./ExhibitPlaque";
+import type { ExhibitInfo } from "@/lib/zoo-keeper/animal-ai";
 
 interface Props {
   /** Current Joy score state owned by parent (so back-press can ship it). */
@@ -62,6 +64,20 @@ function pickEvent(isPro: boolean): { id: ZooEventId; emoji: string; label: stri
   return pool[0];
 }
 
+interface ExhibitRow {
+  id: string; owner_id: string; owner_name: string; name: string; species: string; emoji: string;
+  rarity: string; stage: string; duel_rating: number; current_streak: number;
+}
+
+function makeExhibitAnimal(row: ExhibitRow, myId?: string): ZooAnimalRuntime {
+  const a = makeAnimal(`ex-${row.id}-${Math.random().toString(36).slice(2, 6)}`, row.species, row.emoji, row.rarity, "free", 0.9);
+  const exhibit: ExhibitInfo = {
+    petId: row.id, ownerId: row.owner_id, ownerName: row.owner_name, name: row.name, species: row.species,
+    stage: row.stage, duelRating: row.duel_rating, streak: row.current_streak, isMine: row.owner_id === myId,
+  };
+  return { ...a, exhibit, need: null };
+}
+
 export default function PocketZoo({ joy, setJoy, isPro, isUltra, skinId = "default" }: Props) {
   const { user } = useAuth();
   const sceneRef = useRef<HTMLDivElement>(null);
@@ -86,6 +102,22 @@ export default function PocketZoo({ joy, setJoy, isPro, isUltra, skinId = "defau
 
   // Day/night cycle
   const cyclePhaseRef = useRef<number>(0);
+
+  // Real players' pets on loan to the zoo
+  const exhibitsRef = useRef<ExhibitRow[]>([]);
+  const [plaque, setPlaque] = useState<ZooAnimalRuntime | null>(null);
+  useEffect(() => {
+    if (!user?.id) return;
+    supabase.rpc("get_exhibit_pets", { _limit: 6 }).then(({ data }) => {
+      const rows = (data ?? []) as ExhibitRow[];
+      exhibitsRef.current = rows;
+      const first = rows.slice(0, 3).map(r => makeExhibitAnimal(r, user.id));
+      if (first.length) {
+        animalsRef.current = [...first, ...animalsRef.current.slice(0, Math.max(2, TARGET_ANIMALS - first.length))];
+        forceRender(n => n + 1);
+      }
+    });
+  }, [user?.id]);
 
   // Initial population
   useEffect(() => {
@@ -141,16 +173,22 @@ export default function PocketZoo({ joy, setJoy, isPro, isUltra, skinId = "defau
     const id = window.setInterval(() => {
       const list = animalsRef.current;
       if (list.length < TARGET_ANIMALS) {
-        animalsRef.current = [...list, rollAnimal(isPro, isUltra)];
+        const onScreen = new Set(list.map(a => a.exhibit?.petId).filter(Boolean));
+        const waiting = exhibitsRef.current.filter(r => !onScreen.has(r.id));
+        const next = waiting.length && Math.random() < 0.5
+          ? makeExhibitAnimal(waiting[Math.floor(Math.random() * waiting.length)], user?.id)
+          : rollAnimal(isPro, isUltra);
+        animalsRef.current = [...list, next];
         forceRender(n => n + 1);
       }
     }, SPAWN_INTERVAL_MS);
     return () => window.clearInterval(id);
-  }, [isPro, isUltra]);
+  }, [isPro, isUltra, user?.id]);
 
   // Tap an animal → open radial menu
   const handleTap = useCallback((a: ZooAnimalRuntime, sx: number, sy: number) => {
     playUIClick();
+    if (a.exhibit) { setPlaque(a); return; }
     setSelected({ a, x: sx, y: sy });
   }, []);
 
@@ -310,6 +348,15 @@ export default function PocketZoo({ joy, setJoy, isPro, isUltra, skinId = "defau
           />
         )}
       </AnimatePresence>
+
+      <ExhibitPlaque
+        animal={plaque}
+        onClose={() => setPlaque(null)}
+        onTipped={(t) => {
+          animalsRef.current = animalsRef.current.map(x => x.id === t.id ? { ...x, state: "react" as const, stateRemaining: 1200 } : x);
+          setJoy(j => j + 5);
+        }}
+      />
 
       {/* Take home dialog */}
       <TakeHomeDialog
