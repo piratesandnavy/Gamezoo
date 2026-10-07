@@ -30,9 +30,10 @@ export default function ZooEvents({ active, onTap }: Props) {
             {Array.from({ length: 24 }).map((_, i) => (
               <motion.div
                 key={i}
-                className="absolute text-2xl"
-                initial={{ y: -20, x: `${(i * 47) % 100}%`, opacity: 0 }}
-                animate={{ y: "100%", opacity: [0, 1, 0], rotate: 360 }}
+                className="absolute top-0 text-2xl"
+                style={{ left: `${(i * 47) % 100}%` }}
+                initial={{ y: -20, opacity: 0 }}
+                animate={{ y: 800, opacity: [0, 1, 0], rotate: 360 }}
                 transition={{ duration: 4 + (i % 3), repeat: Infinity, delay: i * 0.2 }}
                 aria-hidden
               >
@@ -48,9 +49,10 @@ export default function ZooEvents({ active, onTap }: Props) {
             {Array.from({ length: 30 }).map((_, i) => (
               <motion.div
                 key={i}
-                className="absolute text-base text-primary/60"
-                initial={{ y: -10, x: `${(i * 31) % 100}%`, opacity: 0.7 }}
-                animate={{ y: "120%" }}
+                className="absolute top-0 text-base text-primary/60"
+                style={{ left: `${(i * 31 + 3) % 100}%` }}
+                initial={{ y: -20, opacity: 0.7 }}
+                animate={{ y: 900 }}
                 transition={{ duration: 0.8 + (i % 4) * 0.1, repeat: Infinity, delay: (i % 6) * 0.15 }}
                 aria-hidden
               >
