@@ -141,6 +141,13 @@
       "when": 1791149343439,
       "tag": "0019_challenge_difficulty",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1791344130559,
+      "tag": "0020_pocket_zoo_exhibit_tips",
+      "breakpoints": true
     }
   ]
 }

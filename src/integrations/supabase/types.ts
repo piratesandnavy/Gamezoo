@@ -288,6 +288,50 @@ export type Database = {
           },
         ]
       }
+      exhibit_tips: {
+        Row: {
+          amount: number
+          collected: boolean
+          created_at: string
+          emoji: string
+          id: string
+          kind: string
+          owner_id: string
+          pet_id: string
+          visitor_id: string
+        }
+        Insert: {
+          amount: number
+          collected?: boolean
+          created_at?: string
+          emoji: string
+          id?: string
+          kind: string
+          owner_id: string
+          pet_id: string
+          visitor_id: string
+        }
+        Update: {
+          amount?: number
+          collected?: boolean
+          created_at?: string
+          emoji?: string
+          id?: string
+          kind?: string
+          owner_id?: string
+          pet_id?: string
+          visitor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exhibit_tips_pet_id_fkey"
+            columns: ["pet_id"]
+            isOneToOne: false
+            referencedRelation: "home_pets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       featured_games: {
         Row: {
           featured_at: string
@@ -1122,6 +1166,7 @@ export type Database = {
       cancel_challenge: { Args: { challenge_id: string }; Returns: undefined }
       claim_avatar_quest: { Args: never; Returns: Json }
       claim_pet_scavenge: { Args: { _pet_id: string }; Returns: Json }
+      collect_exhibit_tips: { Args: { _pet_id: string }; Returns: number }
       collect_pet_exhibit: {
         Args: { _end?: boolean; _pet_id: string }
         Returns: Json
@@ -1164,6 +1209,24 @@ export type Database = {
           wins: number
         }[]
       }
+      get_exhibit_pets: {
+        Args: { _limit?: number }
+        Returns: {
+          current_streak: number
+          duel_rating: number
+          emoji: string
+          exhibit_since: string
+          id: string
+          mutation_traits: Json
+          name: string
+          owner_id: string
+          owner_name: string
+          rarity: string
+          species: string
+          stage: string
+        }[]
+      }
+      get_exhibit_tip_summary: { Args: { _pet_id: string }; Returns: Json }
       get_featured_game_ids: {
         Args: never
         Returns: {
@@ -1236,6 +1299,10 @@ export type Database = {
       }
       resolve_challenge: { Args: { challenge_id: string }; Returns: undefined }
       start_pet_exhibit: { Args: { _pet_id: string }; Returns: string }
+      tip_exhibit_pet: {
+        Args: { _amount: number; _kind: string; _pet_id: string }
+        Returns: Json
+      }
       update_rock_state: { Args: { _updates: Json }; Returns: undefined }
     }
     Enums: {
