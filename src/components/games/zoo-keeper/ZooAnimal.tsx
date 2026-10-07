@@ -63,7 +63,7 @@ export default function ZooAnimal({ animal, pathWidth, baselineY, onTap }: Props
 
       {animal.exhibit && (
         <div
-          className="absolute -top-6 left-1/2 whitespace-nowrap rounded-full border border-primary/60 bg-background/80 px-1.5 py-0.5 font-display text-[8px] tracking-widest text-primary backdrop-blur-sm"
+          className="absolute -top-3 left-1/2 whitespace-nowrap rounded-full border border-primary/60 bg-background/80 px-1.5 py-0.5 font-display text-[8px] tracking-widest text-primary backdrop-blur-sm"
           style={{ transform: `translateX(-50%) scaleX(${animal.facing})` }}
         >
           🎟️ {animal.exhibit.name.toUpperCase()}
@@ -76,7 +76,7 @@ export default function ZooAnimal({ animal, pathWidth, baselineY, onTap }: Props
           initial={{ y: -5, opacity: 0 }}
           animate={{ y: [-5, -15, -10], opacity: 1 }}
           transition={{ duration: 1.6, repeat: Infinity, repeatType: "reverse" }}
-          className="absolute -top-8 left-1/2 -translate-x-1/2 text-2xl"
+          className="absolute -top-12 left-1/2 -translate-x-1/2 text-2xl"
           style={{ transform: `translateX(-50%) scaleX(${animal.facing})` }}
         >
           <span
