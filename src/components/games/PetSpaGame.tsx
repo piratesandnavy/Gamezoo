@@ -66,7 +66,9 @@ export default function PetSpaGame({ gameId, onGameOver }: GameComponentProps) {
 
   const gems = user?.gems ?? 0;
   const bill = tier.cost + cart.reduce((s, id) => s + (BOUTIQUE.find((b) => b.id === id)?.cost || 0), 0);
-  const rooms = program ? ROOMS.slice(ROOMS.length - program.rooms) : [];
+  // Programs play the first N rooms so the journey always starts with the bath
+  // and matches each program's tagline (Refresh = rinse & fluff, Restore = full ritual).
+  const rooms = program ? ROOMS.slice(0, program.rooms) : [];
   const room = rooms[roomIdx];
 
   const admit = useCallback(async () => {

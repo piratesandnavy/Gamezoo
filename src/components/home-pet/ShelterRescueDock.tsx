@@ -116,7 +116,7 @@ export default function ShelterRescueDock({ petId, petName, shelteredAt, service
         </div>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2">
-        <Button onClick={() => document.getElementById('games')?.scrollIntoView({ behavior: 'smooth' }) ?? navigate('/')}
+        <Button disabled={busy} onClick={playGame}
           className="h-11 font-display text-[10px] tracking-widest">
           <Gamepad2 className="mr-1.5 h-4 w-4" /> WIN A GAME
         </Button>
