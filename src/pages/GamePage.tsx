@@ -101,6 +101,7 @@ const GAME_COMPONENTS: Record<string, React.LazyExoticComponent<React.ComponentT
   "infinite-button": lazy(() => import("@/components/games/InfiniteButtonGame")),
   "dot-connect": lazy(() => import("@/components/games/DotConnectGame")),
   "sudoflow": lazy(() => import("@/components/games/SudoFlowGame")),
+  "pet-spa": lazy(() => import("@/components/games/PetSpaGame")),
   "pixel-pet": lazy(() => import("@/components/games/PixelPetGame")),
   "galaxy-swarm-ultra": lazy(() => import("@/components/games/GalaxySwarmUltraGame")),
 };
