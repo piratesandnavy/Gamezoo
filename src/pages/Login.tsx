@@ -225,11 +225,6 @@ export default function Login() {
           </Button>
         </div>
 
-        <p className="text-center text-[11px] leading-relaxed text-muted-foreground/80">
-          {isHomeScreenApp
-            ? "Email keeps you inside the GameZoo app. Google & Apple open your browser to finish."
-            : "Email stays on gamezoo.app. Google & Apple open their own sign-in page."}
-        </p>
 
         <p className="text-center text-sm text-muted-foreground">
           {isSignup ? "Already have an account?" : "New to GameZoo?"}{" "}
