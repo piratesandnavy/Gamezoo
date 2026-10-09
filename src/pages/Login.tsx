@@ -29,10 +29,6 @@ export default function Login() {
   const rawRedirect = searchParams.get("redirect") || "";
   const returnTo = rawRedirect.startsWith("/") && !rawRedirect.startsWith("//") ? rawRedirect : "/";
 
-  const isHomeScreenApp =
-    typeof window !== "undefined" &&
-    (window.matchMedia?.("(display-mode: standalone)").matches ||
-      (navigator as any).standalone === true);
 
   const handleForgot = async () => {
     if (!email) return toast.error("Enter your email first");
