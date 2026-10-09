@@ -31,7 +31,7 @@ export default function DuelLeaderboardRow({ entry, rank, isMe }: { entry: DuelE
           <p className="truncate text-sm font-semibold text-foreground">{entry.username}</p>
           {isMe && <span className="shrink-0 text-[9px] font-bold text-primary">YOU</span>}
         </div>
-        <p className="truncate text-xs text-muted-foreground">{entry.pet_name} · {entry.species.replaceAll('_', ' ')}</p>
+        <p className="truncate text-xs text-muted-foreground">{entry.pet_name} · {entry.species.replace(/_/g, ' ')}</p>
         <p className="mt-1 text-[11px] tabular-nums"><span className="text-neon-green">{entry.wins}W</span><span className="text-muted-foreground"> / </span><span className="text-secondary">{entry.losses}L</span><span className="text-muted-foreground"> · {winRate}% wins</span></p>
       </div>
       <div className="text-right">
