@@ -5,7 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import { GAMES } from "@/lib/games-data";
 import { Button } from "@/components/ui/button";
-import type { Challenge } from "@/hooks/use-challenge";
+import { useChallenge, type Challenge } from "@/hooks/use-challenge";
+import { toast } from "sonner";
 
 const SEEN_KEY = "gz_seen_duel_results";
 
@@ -25,7 +26,9 @@ export function markDuelSeen(id: string) {
 export default function DuelSettlementAlert() {
   const { user, refreshProfile } = useAuth();
   const navigate = useNavigate();
-  const [queue, setQueue] = useState<(Challenge & { otherName: string })[]>([]);
+  const { createChallenge } = useChallenge();
+  const [busy, setBusy] = useState(false);
+  const [queue, setQueue] = useState<(Challenge & { otherName: string | null })[]>([]);
   // Keep refreshProfile in a ref so its changing identity can't retrigger the effect loop.
   const refreshRef = useRef(refreshProfile);
   refreshRef.current = refreshProfile;
@@ -49,7 +52,7 @@ export default function DuelSettlementAlert() {
       if (!fresh.length) return;
       const ids = [...new Set(fresh.map((c) => (c.challenger_id === userId ? c.opponent_id : c.challenger_id)).filter(Boolean))] as string[];
       const { data: names } = await supabase.rpc("get_public_profiles", { _ids: ids });
-      const nameOf = (id: string | null) => (names as any[] | null)?.find((n) => n.user_id === id)?.username || "your opponent";
+      const nameOf = (id: string | null) => (names as any[] | null)?.find((n) => n.user_id === id)?.username || null;
       if (!alive) return;
       // Mark as seen immediately so a re-check never re-fires for the same duels.
       fresh.forEach((c) => seen!.add(c.id));
@@ -71,6 +74,23 @@ export default function DuelSettlementAlert() {
   const tie = !c.winner_id;
   const game = GAMES.find((g) => g.id === c.game_id);
   const dismiss = () => { markDuelSeen(c.id); setQueue((q) => q.slice(1)); };
+  const vsLabel = c.otherName ? `@${c.otherName}` : "a guest player";
+
+  const rematch = async () => {
+    if (busy) return;
+    setBusy(true);
+    const created = await createChallenge(c.game_id, c.wager_gems, undefined, "Rematch! 🔥", undefined, c.difficulty ?? undefined);
+    setBusy(false);
+    if (!created) return;
+    const link = `${window.location.origin}/challenge/${created.id}`;
+    const text = won ? "Rematch? Try to take it back 🔥" : "Rematch! I want my revenge 🔥";
+    dismiss();
+    if (navigator.share) {
+      try { await navigator.share({ title: "🎮 GameZoo Duel", text, url: link }); return; } catch { /* fall through */ }
+    }
+    try { await navigator.clipboard.writeText(link); toast.success("Rematch link copied — send it to your opponent ⚔️"); }
+    catch { toast.success("Rematch created! Find it in your duels."); }
+  };
 
   return (
     <div className="fixed inset-x-3 bottom-20 z-[60] mx-auto max-w-sm rounded-xl border border-neon-yellow/40 bg-card/95 p-4 shadow-lg backdrop-blur-xl animate-in slide-in-from-bottom-4">
@@ -84,17 +104,17 @@ export default function DuelSettlementAlert() {
         {won ? "YOU WON!" : tie ? "IT'S A TIE" : "YOU LOST"}
       </p>
       <p className="text-sm text-muted-foreground">
-        {game?.emoji} {game?.title || c.game_id} vs @{c.otherName}: <span className="text-foreground">{mine ?? "—"}</span> to <span className="text-foreground">{theirs ?? "—"}</span>
+        {game?.emoji} {game?.title || c.game_id} vs {vsLabel}: <span className="text-foreground">{mine ?? "—"}</span> to <span className="text-foreground">{theirs ?? "—"}</span>
       </p>
       <p className="mt-1 text-xs text-muted-foreground">
         {won ? `+${c.wager_gems * 2} gems and XP are yours.` : tie ? "Your wager came back." : "Your pet got hurt — patch it up on the homepage."}
       </p>
       <div className="mt-3 flex gap-2">
-        <Button size="sm" className="flex-1 font-display text-xs tracking-wider" onClick={() => { dismiss(); navigate(won || tie ? "/profile" : "/"); }}>
+        <Button size="sm" className="flex-1 font-display text-xs tracking-wider" onClick={() => { dismiss(); navigate(won || tie ? "/profile?tab=duels#recent-duels" : "/"); }}>
           {won || tie ? "VIEW DUELS" : "HEAL PET"}
         </Button>
-        <Button size="sm" variant="outline" className="flex-1 font-display text-xs tracking-wider" onClick={() => { dismiss(); navigate(`/game/${c.game_id}`); }}>
-          REMATCH
+        <Button size="sm" variant="outline" disabled={busy} className="flex-1 font-display text-xs tracking-wider" onClick={rematch}>
+          {busy ? "…" : `REMATCH · ${c.wager_gems}💎`}
         </Button>
       </div>
     </div>
