@@ -76,7 +76,7 @@ function ChallengeRow({ c, userId, onCancel, onDelete }: { c: Challenge; userId:
       <div className="flex-1 min-w-0">
         <p className="text-sm text-foreground truncate">{game?.title || c.game_id}</p>
         <p className="text-[10px] text-muted-foreground font-display tracking-wider">
-          vs {opponentName || (c.status === "open" ? "waiting..." : "opponent")} • {c.wager_gems} <Gem className="inline h-2.5 w-2.5" />
+          vs {opponentName || (c.status === "open" ? "waiting..." : "guest player")} • {c.wager_gems} <Gem className="inline h-2.5 w-2.5" />
         </p>
       </div>
       <div className="text-right shrink-0">
@@ -204,10 +204,18 @@ export default function ActiveChallenges() {
     if (ok) refetch();
   };
 
-  const active = challenges.filter((c) => c.status === "open" || c.status === "accepted");
+  const now = Date.now();
+  const isExpiredOpen = (c: Challenge) => c.status === "open" && new Date(c.expires_at).getTime() < now;
+  const active = challenges.filter((c) => (c.status === "open" || c.status === "accepted") && !isExpiredOpen(c));
+  const expired = challenges.filter(isExpiredOpen);
   const recent = challenges.filter((c) => c.status === "completed").slice(0, 5);
 
-  if (active.length === 0 && recent.length === 0) {
+  const clearExpired = async () => {
+    for (const c of expired) { if (c.challenger_id === user.id) await cancelChallenge(c.id); }
+    refetch();
+  };
+
+  if (active.length === 0 && recent.length === 0 && expired.length === 0) {
     return (
       <>
         <div className="text-center py-4 cursor-pointer group" onClick={() => setPickerOpen(true)}>
@@ -247,8 +255,18 @@ export default function ActiveChallenges() {
           {active.map((c) => <ChallengeRow key={c.id} c={c} userId={user.id} onCancel={handleCancel} onDelete={handleDelete} />)}
         </div>
       )}
+      {expired.length > 0 && (
+        <div className="flex items-center justify-between rounded-lg border border-border/20 bg-muted/20 px-3 py-2">
+          <p className="font-display text-[10px] tracking-widest text-muted-foreground">
+            {expired.length} EXPIRED · GEMS REFUNDED ON CLEAR
+          </p>
+          <Button variant="ghost" size="sm" className="h-6 px-2 text-[10px] text-muted-foreground hover:text-destructive" onClick={clearExpired}>
+            <Trash2 className="h-3 w-3 mr-1" /> Clear expired
+          </Button>
+        </div>
+      )}
       {recent.length > 0 && (
-        <div className="space-y-2">
+        <div id="recent-duels" className="space-y-2 scroll-mt-28">
           <div className="flex items-center justify-between">
             <p className="font-display text-[10px] tracking-widest text-muted-foreground flex items-center gap-1">
               <Trophy className="h-3 w-3" /> RECENT
