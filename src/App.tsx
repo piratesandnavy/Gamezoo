@@ -15,6 +15,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Index from "./pages/Index";
 const Login = lazy(() => import("./pages/Login"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const Subscribe = lazy(() => import("./pages/Subscribe"));
 const VipClub = lazy(() => import("./pages/VipClub"));
 const Profile = lazy(() => import("./pages/Profile"));

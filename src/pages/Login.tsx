@@ -9,6 +9,7 @@ import { motion } from "framer-motion";
 import Seo from "@/components/Seo";
 import { lovable } from "@/integrations/lovable/index";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 export default function Login() {
   const [searchParams] = useSearchParams();
@@ -31,6 +32,15 @@ export default function Login() {
     (window.matchMedia?.("(display-mode: standalone)").matches ||
       (navigator as any).standalone === true);
   const [showSocial, setShowSocial] = useState(!isHomeScreenApp);
+
+  const handleForgot = async () => {
+    if (!email) return toast.error("Enter your email first");
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    if (error) toast.error(error.message);
+    else toast.success("Reset link sent — check your email.");
+  };
 
   if (isAuthenticated) return <Navigate to={returnTo} replace />;
 
@@ -205,6 +215,11 @@ export default function Login() {
               minLength={6}
               className="bg-muted/50 border-border focus:border-primary"
             />
+            {!isSignup && (
+              <button type="button" onClick={handleForgot} className="text-xs text-primary hover:underline">
+                Forgot password?
+              </button>
+            )}
           </div>
 
           <Button
