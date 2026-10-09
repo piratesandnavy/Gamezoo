@@ -215,7 +215,7 @@ export default function ActiveChallenges() {
     refetch();
   };
 
-  if (active.length === 0 && recent.length === 0) {
+  if (active.length === 0 && recent.length === 0 && expired.length === 0) {
     return (
       <>
         <div className="text-center py-4 cursor-pointer group" onClick={() => setPickerOpen(true)}>
@@ -255,8 +255,18 @@ export default function ActiveChallenges() {
           {active.map((c) => <ChallengeRow key={c.id} c={c} userId={user.id} onCancel={handleCancel} onDelete={handleDelete} />)}
         </div>
       )}
+      {expired.length > 0 && (
+        <div className="flex items-center justify-between rounded-lg border border-border/20 bg-muted/20 px-3 py-2">
+          <p className="font-display text-[10px] tracking-widest text-muted-foreground">
+            {expired.length} EXPIRED · GEMS REFUNDED ON CLEAR
+          </p>
+          <Button variant="ghost" size="sm" className="h-6 px-2 text-[10px] text-muted-foreground hover:text-destructive" onClick={clearExpired}>
+            <Trash2 className="h-3 w-3 mr-1" /> Clear expired
+          </Button>
+        </div>
+      )}
       {recent.length > 0 && (
-        <div className="space-y-2">
+        <div id="recent-duels" className="space-y-2 scroll-mt-28">
           <div className="flex items-center justify-between">
             <p className="font-display text-[10px] tracking-widest text-muted-foreground flex items-center gap-1">
               <Trophy className="h-3 w-3" /> RECENT
