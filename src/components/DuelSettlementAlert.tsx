@@ -79,7 +79,7 @@ export default function DuelSettlementAlert() {
   const rematch = async () => {
     if (busy) return;
     setBusy(true);
-    const created = await createChallenge(c.game_id, c.wager_gems, undefined, "Rematch! 🔥", undefined, c.difficulty ?? undefined);
+    const created = await createChallenge(c.game_id, c.wager_gems, undefined, "Rematch! 🔥", undefined, (c as { difficulty?: string | null }).difficulty ?? undefined);
     setBusy(false);
     if (!created) return;
     const link = `${window.location.origin}/challenge/${created.id}`;
