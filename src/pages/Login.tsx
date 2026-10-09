@@ -85,6 +85,18 @@ export default function Login() {
           </p>
         </div>
 
+        {isHomeScreenApp && (
+          <div className="rounded-lg border border-primary/40 bg-primary/5 p-3 text-xs text-muted-foreground text-center">
+            Sign in with email below to stay inside the GameZoo app.
+            {!showSocial && (
+              <button type="button" onClick={() => setShowSocial(true)} className="block mx-auto mt-2 text-primary hover:underline font-medium">
+                Use Google or Apple instead (opens your browser)
+              </button>
+            )}
+          </div>
+        )}
+
+        {showSocial && (<>
         {/* Google Sign In */}
         <Button
           type="button"
@@ -119,7 +131,7 @@ export default function Login() {
           onClick={async () => {
             setAppleLoading(true);
             const result = await lovable.auth.signInWithOAuth("apple", {
-              redirect_uri: window.location.origin,
+              redirect_uri: window.location.origin + returnTo,
             });
             if (result.error) {
               toast.error(result.error.message || "Apple sign-in failed");
@@ -143,12 +155,15 @@ export default function Login() {
             </>
           )}
         </Button>
+        </>)}
+        {showSocial && (
         <div className="relative">
           <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-border" /></div>
           <div className="relative flex justify-center text-xs uppercase">
             <span className="bg-card px-2 text-muted-foreground font-display tracking-widest">OR</span>
           </div>
         </div>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
