@@ -81,6 +81,7 @@ function AppShell({ seasonBanner }: { seasonBanner: string | null }) {
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/login" element={<Login />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/subscribe" element={<Subscribe />} />
             <Route path="/vip-club" element={<VipClub />} />
             <Route path="/profile" element={<Profile />} />
