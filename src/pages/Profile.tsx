@@ -89,7 +89,25 @@ export default function Profile() {
   const [claimingMilestone, setClaimingMilestone] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [activeChallengeCount, setActiveChallengeCount] = useState(0);
-  const [profileTab, setProfileTab] = useState<"overview" | "collection" | "duels">("overview");
+  const [profileTab, setProfileTab] = useState<"overview" | "collection" | "duels">(() => {
+    try {
+      const t = new URLSearchParams(window.location.search).get("tab");
+      return t === "duels" || t === "collection" ? t : "overview";
+    } catch { return "overview"; }
+  });
+  useEffect(() => {
+    if (!window.location.hash) return;
+    const id = window.location.hash.slice(1);
+    let tries = 0;
+    const t = window.setInterval(() => {
+      const el = document.getElementById(id);
+      if (el || ++tries > 20) {
+        window.clearInterval(t);
+        el?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }, 150);
+    return () => window.clearInterval(t);
+  }, []);
   const [missingPet, setMissingPet] = useState<{ name: string; emoji: string; reason: 'seized' | 'donated' } | null>(null);
   const [hatchedCollectibleIds, setHatchedCollectibleIds] = useState<Set<string>>(new Set());
 

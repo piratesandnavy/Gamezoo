@@ -204,8 +204,16 @@ export default function ActiveChallenges() {
     if (ok) refetch();
   };
 
-  const active = challenges.filter((c) => c.status === "open" || c.status === "accepted");
+  const now = Date.now();
+  const isExpiredOpen = (c: Challenge) => c.status === "open" && new Date(c.expires_at).getTime() < now;
+  const active = challenges.filter((c) => (c.status === "open" || c.status === "accepted") && !isExpiredOpen(c));
+  const expired = challenges.filter(isExpiredOpen);
   const recent = challenges.filter((c) => c.status === "completed").slice(0, 5);
+
+  const clearExpired = async () => {
+    for (const c of expired) { if (c.challenger_id === user.id) await cancelChallenge(c.id); }
+    refetch();
+  };
 
   if (active.length === 0 && recent.length === 0) {
     return (
