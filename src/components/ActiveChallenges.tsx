@@ -76,7 +76,7 @@ function ChallengeRow({ c, userId, onCancel, onDelete }: { c: Challenge; userId:
       <div className="flex-1 min-w-0">
         <p className="text-sm text-foreground truncate">{game?.title || c.game_id}</p>
         <p className="text-[10px] text-muted-foreground font-display tracking-wider">
-          vs {opponentName || (c.status === "open" ? "waiting..." : "opponent")} • {c.wager_gems} <Gem className="inline h-2.5 w-2.5" />
+          vs {opponentName || (c.status === "open" ? "waiting..." : "guest player")} • {c.wager_gems} <Gem className="inline h-2.5 w-2.5" />
         </p>
       </div>
       <div className="text-right shrink-0">
