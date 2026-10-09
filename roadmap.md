@@ -2,9 +2,9 @@
 
 ## Duel Arena Leaderboard
 
-- [ ] Build shared compact rankings with top-three medals, records, and tier progress
-- [ ] Replace the profile avatar popup and Duels & Quests ladder with the shared leaderboard
-- [ ] Verify both signed-in entry points and challenge launching
+- [x] Build shared compact rankings with top-three medals, records, and tier progress
+- [x] Replace the profile avatar popup and Duels & Quests ladder with the shared leaderboard
+- [x] Verify both signed-in entry points and challenge launching
 
 - [x] Rebuild Psychedelic Escape with an adult, serious visual direction
 - [x] Add responsive precision controls, authored levels, hazards, and progression
