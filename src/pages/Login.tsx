@@ -26,6 +26,12 @@ export default function Login() {
   const rawRedirect = searchParams.get("redirect") || "";
   const returnTo = rawRedirect.startsWith("/") && !rawRedirect.startsWith("//") ? rawRedirect : "/";
 
+  const isHomeScreenApp =
+    typeof window !== "undefined" &&
+    (window.matchMedia?.("(display-mode: standalone)").matches ||
+      (navigator as any).standalone === true);
+  const [showSocial, setShowSocial] = useState(!isHomeScreenApp);
+
   if (isAuthenticated) return <Navigate to={returnTo} replace />;
 
   const handleSubmit = async (e: React.FormEvent) => {
