@@ -354,7 +354,7 @@ export default function ResolutionCard({ challenge, onClose }: ResolutionCardPro
                   {rematchCreating ? "CREATING..." : `ESCALATE TO ${escalateTo.toUpperCase()} — ${escalateWager} GEMS`}
                 </Button>
               )}
-              {(lost || tied) && (
+              {(lost || tied || !escalateTo) && (
                 <Button
                   onClick={() => handleRematch()}
                   disabled={rematchCreating}
