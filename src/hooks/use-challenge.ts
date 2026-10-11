@@ -147,10 +147,9 @@ export function useChallenge() {
     if (isChallenger && c.challenger_score === null && (c.status === "open" || c.status === "accepted")) {
       await supabase.from("challenges").update({ challenger_score: score }).eq("id", challengeId);
       if (c.status === "open" || c.opponent_score === null) {
-        toast.success("Score locked in! Waiting for your friend...");
         setActiveChallengeId(null);
         queryClient.invalidateQueries({ queryKey: ["my-challenges"] });
-        return null;
+        return { ...c, challenger_score: score, pending: true, challengerName: user.username || "You" };
       }
     } else {
       if (c.status !== "accepted") {
@@ -173,6 +172,12 @@ export function useChallenge() {
 
     const otherScore = isChallenger ? c.opponent_score : c.challenger_score;
     if (otherScore !== null) {
+      const readRating = async () => {
+        const { data: p } = await supabase.from("home_pets").select("duel_rating")
+          .eq("user_id", user.id).eq("is_active", true).maybeSingle();
+        return (p as any)?.duel_rating as number | undefined;
+      };
+      const ratingBefore = await readRating();
       await supabase.rpc("resolve_challenge", { challenge_id: challengeId });
       await refreshProfile();
 
@@ -215,14 +220,19 @@ export function useChallenge() {
         markDuelSeen(resolved.id);
         queryClient.invalidateQueries({ queryKey: ["my-challenges"] });
 
+        const ratingAfter = await readRating();
         return {
           ...resolved,
+          ratingBefore,
+          ratingAfter,
           challengerName: p1.data?.username || "Player",
           opponentName: p2.data?.username || "Opponent",
         };
       }
     } else {
-      toast.success("Score submitted! Waiting for opponent...");
+      setActiveChallengeId(null);
+      queryClient.invalidateQueries({ queryKey: ["my-challenges"] });
+      return { ...c, [updateField]: score, pending: true };
     }
 
     setActiveChallengeId(null);
