@@ -6,6 +6,7 @@ import { useDifficulty } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
 import { useTeslaInput } from "@/hooks/use-tesla-input";
 import { playBounce, playScore, playVictory, playGameOver } from "@/lib/game-sounds";
+import GameOverScreen from "@/components/games/GameOverScreen";
 
 const W = 300, H = 400, PADDLE_W = 60, PADDLE_H = 8, BALL_R = 6;
 
@@ -126,10 +127,15 @@ export default function PongGame({ gameId, onGameOver }: GameComponentProps) {
         <PaddleButtons stateRef={stateRef} />
       )}
       {gameOver && (
-        <motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3">
-          <p className={`font-display text-xl ${playerScore>=5?"text-neon-green":"text-destructive"}`}>{playerScore>=5?"YOU WIN!":"AI WINS"}</p>
-          <button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">REMATCH</button>
-        </motion.div>
+        <GameOverScreen
+          gameId={gameId || "pong"}
+          score={playerScore * 100}
+          isWin={playerScore >= 5}
+          statLine={`Final: You ${playerScore} – AI ${aiScore} • ${difficulty.label}`}
+          onRestart={restart}
+          durationSeconds={Math.round((Date.now() - startRef.current) / 1000)}
+          skipSave
+        />
       )}
     </div>
   );
