@@ -298,6 +298,13 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
     window.addEventListener("gamezoo:session-saved", handler);
     return () => window.removeEventListener("gamezoo:session-saved", handler);
   }, [skipSave]);
+
+  // Guests earn their starter pet on their first finished game.
+  const { loading: authLoading } = useAuth();
+  useEffect(() => {
+    if (authLoading || user?.id) return;
+    import("@/lib/guest-pet").then((m) => m.awardGuestPetIfFirstGame()).catch(() => {});
+  }, [authLoading, user?.id]);
   // Track fullscreen state so we can emphasize the challenge CTA
   const [isFullscreen, setIsFullscreen] = useState(false);
   useEffect(() => {
