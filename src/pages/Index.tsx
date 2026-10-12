@@ -1234,13 +1234,37 @@ export default function Index() {
           </div>
 
           {/* Featured games carousel below the search bar */}
-          {!searchQuery && (
+          {!searchQuery && isAuthenticated && (
             <div className="mt-6 relative z-10">
               <HeroCarousel />
             </div>
           )}
+
+          {/* Locked arcade gate for guests */}
+          {!isAuthenticated && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4 }}
+              className="relative z-10 mx-auto mt-6 w-full max-w-md overflow-hidden rounded-2xl gradient-card neon-border p-6 text-center"
+            >
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full border border-primary/40 bg-primary/10">
+                <Lock className="h-5 w-5 text-primary" />
+              </div>
+              <h3 className="font-display text-lg font-black tracking-wider text-foreground">ARCADE LOCKED</h3>
+              <p className="mt-2 text-sm text-muted-foreground">
+                70+ arcade games, link duels & pet progression. Sign up free to unlock.
+              </p>
+              <Link to="/login?mode=signup" className="mt-4 block">
+                <Button className="w-full font-display text-sm tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan">
+                  <Gamepad2 className="mr-2 h-4 w-4" /> UNLOCK THE ARCADE
+                </Button>
+              </Link>
+            </motion.div>
+          )}
         </div>
       </section>
+      {isAuthenticated && (<>
       {searchQuery && (
         <section className="container pt-6 pb-8">
           <div className="space-y-4">
@@ -1492,6 +1516,7 @@ export default function Index() {
           </div>
         </section>
       )}
+      </>)}
     </div>
   );
 }
