@@ -148,12 +148,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    const animal = rollRandomAnimal();
+    // A guest who already earned a starter pet keeps it on sign-up.
+    const { readGuestPet, guestPetSprite, clearGuestPet } = await import("@/lib/guest-pet");
+    const guest = readGuestPet();
+    const guestSprite = guestPetSprite(guest);
+    const animal = guestSprite ?? rollRandomAnimal();
     const { data: insertedCol, error } = await supabase
       .from("collectibles")
       .insert({
         user_id: userId,
-        name: animal.name,
+        name: guest?.named ? guest.name : animal.name,
         icon: animal.emoji,
         rarity: animal.rarity,
         game_id: `welcome-gift-${animal.id}`,
@@ -166,7 +170,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await supabase
         .from("welcome_gift_log" as any)
         .insert({ user_id: userId, collectible_id: insertedCol.id });
-      setPendingReveal(animal);
+      clearGuestPet();
+      if (guestSprite && guest?.named) {
+        const { ensurePetExists } = await import("@/components/home-pet/create-pet-helper");
+        const pet = await ensurePetExists(userId);
+        if (pet?.id) await supabase.from("home_pets").update({ name: guest.name, naming_complete: true }).eq("id", pet.id);
+        window.dispatchEvent(new CustomEvent("gamezoo:pet-hatched"));
+      } else {
+        setPendingReveal(animal);
+      }
     }
   };
 

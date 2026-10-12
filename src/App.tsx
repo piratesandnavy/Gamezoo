@@ -5,6 +5,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import PetCelebration from "@/components/home-pet/PetCelebration";
 import MutationReveal from "@/components/home-pet/MutationReveal";
 import FirstGameBanner from "@/components/onboarding/FirstGameBanner";
+import GuestPetAward from "@/components/onboarding/GuestPetAward";
 import PetSpectator from "@/components/home-pet/PetSpectator";
 import DuelSettlementAlert from "@/components/DuelSettlementAlert";
 import { Toaster } from "@/components/ui/toaster";
@@ -99,6 +100,7 @@ function AppShell({ seasonBanner }: { seasonBanner: string | null }) {
       </main>
       <Footer />
       <InstallBanner />
+      <GuestPetAward />
 
       {/* Welcome gift reveal overlay */}
       {pendingReveal && (
