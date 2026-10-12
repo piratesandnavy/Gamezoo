@@ -26,6 +26,8 @@ import ShelterRescueDock from './ShelterRescueDock';
 import { toast } from '@/hooks/use-toast';
 import { cacheDragonProgress } from '@/lib/dragon-buffs';
 import { rankFor } from '@/lib/duel-rank';
+import PixelAnimal from '@/components/collectibles/PixelAnimal';
+import { readGuestPet, guestPetSprite, type GuestPet } from '@/lib/guest-pet';
 
 const STAGE_LABEL: Record<string, string> = {
   dormant: 'Dormant',
@@ -122,6 +124,14 @@ function StandbyStage({ tosses, onToss }: { tosses: number; onToss: () => void }
 export default function CompanionStage({ onBountyChange }: { onBountyChange?: (gameId: string | null) => void }) {
   const navigate = useNavigate();
   const { pet, loading, interactStat, isAuthenticated, reloadPet, postcards, markPostcardRead } = useHomePet();
+  const [guestPet, setGuestPet] = useState<GuestPet | null>(() => readGuestPet());
+  useEffect(() => {
+    const sync = () => setGuestPet(readGuestPet());
+    window.addEventListener('gamezoo:pet-hatched', sync);
+    window.addEventListener('focus', sync);
+    return () => { window.removeEventListener('gamezoo:pet-hatched', sync); window.removeEventListener('focus', sync); };
+  }, []);
+  const guestSprite = guestPetSprite(guestPet);
   const { refreshProfile } = useAuth();
   const petLook = usePetLook();
   const [liveTraits, setLiveTraits] = useState<Record<string, any> | null>(null);
