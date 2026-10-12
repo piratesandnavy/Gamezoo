@@ -277,6 +277,25 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
     return <StandbyStage tosses={summonTosses} onToss={summonToss} />;
   }
 
+  if (!pet && !isAuthenticated && guestSprite && guestPet) {
+    return (
+      <Link
+        to="/login"
+        className="relative mx-auto block w-full max-w-5xl overflow-hidden rounded-2xl border border-primary/40 bg-card shadow-[0_0_30px_hsl(var(--primary)/0.2)] transition-colors hover:border-primary/70 md:bg-card/60"
+      >
+        <div className="relative flex flex-col items-center gap-3 px-4 py-6 text-center sm:py-12">
+          <motion.div animate={{ y: [0, -6, 0] }} transition={{ duration: 2, repeat: Infinity }}>
+            <PixelAnimal sprite={guestSprite} scale={4} />
+          </motion.div>
+          <p className="font-display text-2xl uppercase tracking-wide text-foreground">{guestPet.name} hatched!</p>
+          <p className="font-mono text-xs font-semibold uppercase tracking-widest text-neon-cyan/90 sm:text-sm">
+            [ Sign up free to keep {guestPet.name} forever ]
+          </p>
+        </div>
+      </Link>
+    );
+  }
+
   if (!pet) {
     return (
       <Link
