@@ -302,12 +302,16 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
     return () => window.removeEventListener("gamezoo:session-saved", handler);
   }, [skipSave]);
 
-  // Guests earn their starter pet on their first finished game.
+  // Guests earn their starter pet on their first finished game that meets the hatch goal.
   const { loading: authLoading } = useAuth();
+  const [guestHatchMissed, setGuestHatchMissed] = useState<{ target: number; unit: string } | null>(null);
   useEffect(() => {
     if (authLoading || user?.id) return;
-    import("@/lib/guest-pet").then((m) => m.awardGuestPetIfFirstGame()).catch(() => {});
-  }, [authLoading, user?.id]);
+    import("@/lib/guest-pet").then((m) => {
+      const awarded = m.awardGuestPetIfFirstGame(gameId, score);
+      if (!awarded) setGuestHatchMissed(m.guestHatchGoal(gameId));
+    }).catch(() => {});
+  }, [authLoading, user?.id, gameId, score]);
   // Track fullscreen state so we can emphasize the challenge CTA
   const [isFullscreen, setIsFullscreen] = useState(false);
   useEffect(() => {
