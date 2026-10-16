@@ -15,7 +15,7 @@ const plans = [
     color: "primary",
     border: "neon-border",
     glow: "",
-    features: ["Access to 85+ free games", "Basic profile & stats", "Community leaderboards", "2 pet habitat slots"],
+    features: ["Access to free arcade catalog", "Community leaderboards", "2 pet habitat slots", "Standard gem & XP rewards"],
   },
   {
     id: "pro",
@@ -27,7 +27,7 @@ const plans = [
     border: "neon-border-magenta",
     glow: "glow-magenta",
     popular: true,
-    features: ["All free games + PRO games", "AI Game Creator", "2x points multiplier", "5 pet habitat slots", "Pro pet activities"],
+    features: ["All Free games + PRO catalog unlocked", "Unlimited in-game Undo & move history", "2x points & score multiplier", "5 pet habitat slots", "Pro pet activities & expedited recovery"],
   },
   {
     id: "ultra",
@@ -38,7 +38,7 @@ const plans = [
     color: "accent",
     border: "border border-accent/30",
     glow: "glow-purple",
-    features: ["All games unlocked", "AI Game Creator", "5x points multiplier", "Unlimited pet habitat slots", "VIP Club: daily spin & legendary shop", "Community Discord"],
+    features: ["All games completely unlocked", "5x points multiplier & accelerated gem earnings", "Unlimited pet habitat slots", "VIP Club access: Daily Lucky Spin wheel & Legendary Shop", "Exclusive Ultra profile aura & community Discord"],
   },
 ];
 
