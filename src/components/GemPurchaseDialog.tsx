@@ -23,9 +23,10 @@ export default function GemPurchaseDialog({ open, onOpenChange }: { open: boolea
     }
     setPurchasing(priceId);
     try {
-      const { data, error } = await supabase.functions.invoke("create-gem-payment", { body: { priceId } });
+      const returnPath = window.location.pathname + window.location.search;
+      const { data, error } = await supabase.functions.invoke("create-gem-payment", { body: { priceId, returnPath } });
       if (error) throw error;
-      if (data?.url) window.open(data.url, "_blank");
+      if (data?.url) window.location.href = data.url;
     } catch {
       toast.error("Failed to start purchase");
     } finally {

@@ -9,6 +9,7 @@ import { Apple, Bandage, Candy, Check, Heart, MessageCircle, PawPrint, Play, Ref
 import { Button } from '@/components/ui/button';
 import { useHomePet } from './useHomePet';
 import PetShowcasePod from './PetShowcasePod';
+import ZooPostcard from './ZooPostcard';
 import PetDuelModal from './PetDuelModal';
 import PetShopDialog from './PetShopDialog';
 import { MOOD_VISUALS, type MoodKey } from './mood-config';
@@ -169,6 +170,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
     </div>
   ) : null;
   const sheltered = !!(pet?.seizedAt || pet?.donatedAt);
+  const [stagePostcardOpen, setStagePostcardOpen] = useState(false);
   const shelterPostcard = sheltered && pet
     ? (postcards?.find((c) => c.residentName === (pet.name || pet.species)) ?? postcards?.[0] ?? null)
     : null;
@@ -458,12 +460,34 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
               </Button>
             )}
 
+            {!sheltered && (<>
             <div className="absolute bottom-0 left-1/2 z-10 -translate-x-1/2 md:hidden">
               <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={150} floatToken={token} stats={statsProp} look={petLook} ascended={ascended && showDragonForm} wounded={wounded} dragonProgress={dragonProgress} onWash={() => care('cleanliness', '+ 🧼')} />
             </div>
             <div className="absolute bottom-2 left-1/2 z-10 hidden -translate-x-1/2 md:block">
               <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={220} floatToken={token} stats={statsProp} look={petLook} ascended={ascended && showDragonForm} wounded={wounded} dragonProgress={dragonProgress} onWash={() => care('cleanliness', '+ 🧼')} />
             </div>
+            </>)}
+            {sheltered && (
+              <button
+                type="button"
+                aria-label={shelterPostcard ? `Open postcard from ${petName}` : 'Empty cage'}
+                onClick={() => shelterPostcard && setStagePostcardOpen(true)}
+                className="absolute inset-0 z-10 cursor-pointer [perspective:500px]"
+              >
+                {shelterPostcard && (
+                  <span className="absolute bottom-8 left-1/2 block -translate-x-1/2 md:bottom-12">
+                    <span className="block h-16 w-28 rounded-sm border border-primary/60 bg-card shadow-[0_14px_18px_hsl(var(--background)/0.8),0_0_14px_hsl(var(--primary)/0.35)] [transform:rotateX(58deg)_rotateZ(-12deg)] md:h-24 md:w-40">
+                      <span className="absolute inset-1.5 rounded-sm border border-dashed border-primary/30" />
+                      <span className="absolute right-2 top-2 h-4 w-3.5 border border-secondary/60 bg-secondary/20 md:h-6 md:w-5" />
+                      <span className="absolute left-2.5 top-3 h-px w-10 bg-muted-foreground/40 md:w-16" />
+                      <span className="absolute left-2.5 top-5 h-px w-8 bg-muted-foreground/40 md:top-7 md:w-12" />
+                      <span className="absolute bottom-3 left-2.5 text-sm md:text-lg">✉️</span>
+                    </span>
+                  </span>
+                )}
+              </button>
+            )}
             {sheltered && (
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20">
                 <div className="absolute inset-0 bg-destructive/10" />
@@ -472,6 +496,18 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
                   IMPOUNDED
                 </div>
               </div>
+            )}
+            {sheltered && shelterPostcard && (
+              <ZooPostcard
+                open={stagePostcardOpen}
+                onClose={() => setStagePostcardOpen(false)}
+                petName={shelterPostcard.residentName}
+                petEmoji={shelterPostcard.residentEmoji}
+                petSpecies={shelterPostcard.residentSpecies}
+                petRarity={shelterPostcard.residentRarity}
+                message={shelterPostcard.message}
+                onMarkRead={() => markPostcardRead?.(shelterPostcard.id)}
+              />
             )}
             {vis && !sheltered && <p className="absolute left-4 top-3 z-20 font-display text-[9px] uppercase tracking-widest text-muted-foreground md:left-7">{vis.label} · {expression?.label}</p>}
             {/* desktop HUD meters flank the stage */}

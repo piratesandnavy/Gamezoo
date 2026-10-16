@@ -20,29 +20,29 @@ export default function QuickBugReport() {
 
   const handleClick = async () => {
     setCapturing(true);
-    try {
+    setScreenshot(null);
+    const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), 2500));
+    const capture = (async () => {
       const { default: html2canvas } = await import("html2canvas");
       const canvas = await html2canvas(document.body, {
         useCORS: true,
         logging: false,
         scale: Math.min(window.devicePixelRatio || 1, 2),
+        imageTimeout: 1500,
       });
-      const blob = await new Promise<Blob | null>((resolve) =>
-        canvas.toBlob(resolve, "image/png")
-      );
+      return await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+    })().catch(() => null);
+    try {
+      const blob = await Promise.race([capture, timeout]);
       if (blob) {
-        setScreenshot(
-          new File([blob], `gamezoo-bug-${Date.now()}.png`, { type: "image/png" })
-        );
+        setScreenshot(new File([blob], `gamezoo-bug-${Date.now()}.png`, { type: "image/png" }));
       } else {
-        setScreenshot(null);
+        toast.info("Couldn't capture the screen — you can still describe the bug");
       }
-    } catch {
-      setScreenshot(null);
-      toast.info("Couldn't capture the screen — you can still describe the bug");
+    } finally {
+      setCapturing(false);
+      setOpen(true);
     }
-    setCapturing(false);
-    setOpen(true);
   };
 
   return (
