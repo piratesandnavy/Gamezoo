@@ -23,6 +23,11 @@ export const PET_OVERLAYS: Record<string, PixelOverlay> = {
     palette: { c: '#22d3ee', d: '#0e7490', w: '#ffffff' },
     rows: ['...w...', '.ccccc.', 'ccccccc', 'ddddddd'],
   },
+  santa_hat: {
+    slot: 'pet_head',
+    palette: { r: '#ef4444', d: '#991b1b', w: '#ffffff', s: '#e2e8f0' },
+    rows: ['.....ww', '....rrw', '...rrd.', '..rrrr.', '.rrdrrr', 'wwwwwww', 'swswsws'],
+  },
   shades: {
     slot: 'pet_face',
     palette: { k: '#0a0a0a', g: '#e879f9' },

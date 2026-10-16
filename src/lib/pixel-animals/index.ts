@@ -7,6 +7,8 @@ import { uncommonAnimals } from './uncommon';
 import { rareAnimals } from './rare';
 import { epicAnimals } from './epic';
 import { legendaryAnimals } from './legendary';
+import { prestigeAnimals } from './prestige';
+export { prestigeAnimals, PRESTIGE_TIER } from './prestige';
 
 export const ALL_ANIMALS: PixelAnimalSprite[] = [
   ...commonAnimals,
@@ -14,6 +16,8 @@ export const ALL_ANIMALS: PixelAnimalSprite[] = [
   ...rareAnimals,
   ...epicAnimals,
   ...legendaryAnimals,
+  // Prestige Breeds resolve by id but are never in ANIMALS_BY_RARITY (no random drops).
+  ...prestigeAnimals,
 ];
 
 export const ANIMALS_BY_RARITY: Record<Rarity, PixelAnimalSprite[]> = {
