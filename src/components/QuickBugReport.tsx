@@ -63,7 +63,7 @@ export default function QuickBugReport() {
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-lg p-4 sm:p-6 max-h-[85vh] overflow-y-auto scrollbar-hide">
+        <DialogContent className="w-[calc(100%-2rem)] max-w-lg rounded-2xl gradient-card neon-border p-0 shadow-[0_0_28px_hsl(var(--primary)/0.12)] max-h-[85vh] overflow-y-auto scrollbar-hide">
           <BugReportForm
             key={open ? "open" : "closed"}
             externalOpen

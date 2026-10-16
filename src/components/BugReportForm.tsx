@@ -189,9 +189,9 @@ export default function BugReportForm({ externalOpen, defaultGameName, screensho
   const handleDismiss = () => setSubmitted(false);
 
   return (
-    <div ref={containerRef} className="mx-auto w-full rounded-xl gradient-card neon-border overflow-hidden">
+    <div ref={containerRef} className={externalOpen ? "w-full overflow-hidden" : "mx-auto w-full rounded-xl gradient-card neon-border overflow-hidden"}>
         <button
-        onClick={() => setOpen(!open)}
+        onClick={() => !externalOpen && setOpen(!open)}
         className="w-full flex items-center justify-between p-6 sm:px-8">
         
           <div className="flex items-center gap-3">
@@ -200,7 +200,7 @@ export default function BugReportForm({ externalOpen, defaultGameName, screensho
               REPORT A BUG
             </h2>
           </div>
-          <motion.div animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.2 }}>
+          <motion.div className={externalOpen ? "hidden" : ""} animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.2 }}>
             <ChevronDown className="h-5 w-5 text-muted-foreground" />
           </motion.div>
         </button>
