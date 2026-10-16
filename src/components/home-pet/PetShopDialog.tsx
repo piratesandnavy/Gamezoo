@@ -6,6 +6,7 @@ import { useAuth } from '@/lib/auth-context';
 import { toast } from '@/hooks/use-toast';
 import { playSelect } from '@/lib/game-sounds';
 import PetShowcasePod from './PetShowcasePod';
+import PrestigeKennel from './PrestigeKennel';
 import GemPurchaseDialog from '@/components/GemPurchaseDialog';
 import { PET_OVERLAYS, PET_COSMETICS_EVENT, type PetLook } from './pet-cosmetics';
 import {
@@ -27,10 +28,11 @@ const RARITY_STYLE: Record<string, string> = {
   legendary: 'border-neon-yellow/60 text-neon-yellow',
 };
 
-const TABS: { key: 'all' | PetSlot; label: string }[] = [
+const TABS: { key: 'all' | PetSlot | 'prestige'; label: string }[] = [
   { key: 'all', label: 'ALL' },
   { key: 'pet_head', label: 'HATS' },
   { key: 'pet_face', label: 'SHADES' },
+  { key: 'prestige', label: 'PRESTIGE' },
 ];
 
 interface Props {
@@ -51,7 +53,7 @@ export default function PetShopDialog({ open, onOpenChange, species, rarity, moo
   const [equipped, setEquipped] = useState<Partial<Record<PetSlot, string>>>({});
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
-  const [tab, setTab] = useState<'all' | PetSlot>('all');
+  const [tab, setTab] = useState<'all' | PetSlot | 'prestige'>('all');
   const [tryOn, setTryOn] = useState<StoreItem | null>(null);
   const [showGemShop, setShowGemShop] = useState(false);
 
@@ -173,7 +175,7 @@ export default function PetShopDialog({ open, onOpenChange, species, rarity, moo
 
         {/* Tabs */}
         <div className="flex items-center justify-between gap-2">
-          <div className="flex gap-1">
+          <div className="flex flex-wrap gap-1">
             {TABS.map((t) => (
               <button
                 key={t.key}
@@ -192,7 +194,9 @@ export default function PetShopDialog({ open, onOpenChange, species, rarity, moo
         </div>
 
         {/* Items */}
-        {loading ? (
+        {tab === 'prestige' ? (
+          <PrestigeKennel />
+        ) : loading ? (
           <div className="flex justify-center py-10"><Loader2 className="h-5 w-5 animate-spin text-primary" /></div>
         ) : (
           <div className="grid gap-2">

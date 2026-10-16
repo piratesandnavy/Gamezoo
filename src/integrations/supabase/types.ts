@@ -1221,6 +1221,7 @@ export type Database = {
     }
     Functions: {
       accept_challenge: { Args: { _challenge_id: string }; Returns: Json }
+      adopt_prestige_breed: { Args: { _breed: string }; Returns: Json }
       adopt_shelter_pet: { Args: { _resident_id: string }; Returns: Json }
       award_user_gems: {
         Args: { _amount: number; _reason: string; _user_id: string }

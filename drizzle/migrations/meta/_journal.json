@@ -169,6 +169,13 @@
       "when": 1792134803377,
       "tag": "0023_allow_uncommon_collectible_rarity",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1792136877448,
+      "tag": "0024_adopt_prestige_breed",
+      "breakpoints": true
     }
   ]
 }
