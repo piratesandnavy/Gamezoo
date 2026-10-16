@@ -22,3 +22,5 @@
 - Pocket Zoo visitor snacks/tips go only through the tip_exhibit_pet / collect_exhibit_tips DB functions (caps enforced server-side), so tip economy limits can't be bypassed client-side.
 
 - Persist returning-player hatch assignments in `hatch_trials`; awaken through `complete_hatch_trial` only after the saved session matches the assigned game, difficulty, and goal, keeping retries stable and gem charges atomic.
+
+- Prestige Breeds live in `src/lib/pixel-animals/prestige.ts` (in ALL_ANIMALS for lookup, never in ANIMALS_BY_RARITY) and are granted only via the `adopt_prestige_breed` DB function, so tier gating can't be bypassed and they never enter random drops.
