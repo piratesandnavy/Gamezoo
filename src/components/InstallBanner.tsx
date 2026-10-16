@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
+import { useAuth } from "@/lib/auth-context";
+import { readGuestPet } from "@/lib/guest-pet";
 import { useInstallPrompt } from "@/hooks/use-install-prompt";
 import { Download, X, Share, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,6 +15,8 @@ export default function InstallBanner() {
     () => localStorage.getItem(DISMISSED_KEY) === "1"
   );
   const [expanded, setExpanded] = useState(false);
+  const { pathname } = useLocation();
+  const { isAuthenticated } = useAuth();
 
   const dismiss = () => {
     setDismissed(true);
@@ -19,6 +24,9 @@ export default function InstallBanner() {
   };
 
   if (dismissed || isInstalled) return null;
+  // Never cover gameplay; first-time guests see it only after hatching their pet.
+  if (pathname.startsWith("/game/")) return null;
+  if (!isAuthenticated && !readGuestPet()) return null;
   if (!installPrompt && !isIOS) return null;
 
   /* ── iOS full-screen tutorial ── */
