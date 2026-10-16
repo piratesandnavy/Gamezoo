@@ -31,6 +31,8 @@ interface SaveSessionParams {
 export interface SaveSessionResult {
   /** Raw score the user actually achieved. */
   rawScore: number;
+  hatchCompleted?: boolean;
+  hatchError?: string;
   /** Gems awarded after per-game tuning + caps. */
   gemsAwarded: number;
   /** XP awarded (baseXP + score), never capped. */
@@ -208,7 +210,7 @@ export function useGameSession() {
         pet_perks: perks.labels,
       };
 
-      const { error } = await supabase.from("game_sessions").insert([
+      const { data: savedSession, error } = await supabase.from("game_sessions").insert([
         {
           user_id: user.id,
           game_id: gameId,
@@ -218,7 +220,7 @@ export function useGameSession() {
           metadata: enrichedMetadata,
           device_type: deviceType ?? null,
         } as any,
-      ]);
+      ]).select("id").single();
 
       if (error) {
         console.error("Failed to save game session:", error.message);
@@ -230,6 +232,19 @@ export function useGameSession() {
           normalizedScore: 0,
           petBonus: null,
         };
+      }
+
+      let hatchCompleted = false;
+      let hatchError: string | undefined;
+      if (metadata?.hatch_trial_id && savedSession?.id) {
+        const { data, error: trialError } = await supabase.rpc('complete_hatch_trial', { _session_id: savedSession.id });
+        const result = data as { completed?: boolean; error?: string } | null;
+        hatchCompleted = result?.completed === true;
+        hatchError = trialError?.message ?? result?.error;
+        if (hatchCompleted) {
+          window.dispatchEvent(new Event('gamezoo:pet-hatched'));
+          queryClient.invalidateQueries({ queryKey: ['hatch-trial'] });
+        }
       }
 
       // 4b. Companion XP bonus + subscriber points multiplier (Pro 2x, Ultra 5x).
@@ -285,6 +300,8 @@ export function useGameSession() {
 
       return {
         rawScore: score,
+        hatchCompleted,
+        hatchError,
         gemsAwarded: allowedGems,
         xpAwarded,
         capNotice,

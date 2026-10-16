@@ -50,7 +50,7 @@ function drawBird(ctx: CanvasRenderingContext2D, x: number, y: number, angle: nu
   ctx.restore();
 }
 
-export default function FlapDash({ onGameOver }: GameComponentProps) {
+export default function FlapDash({ onGameOver, hatchDifficulty, hatchNoUndo }: GameComponentProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const activePet = useActivePet();
   const petFramesRef = useRef<HTMLCanvasElement[] | null>(null);
@@ -60,7 +60,7 @@ export default function FlapDash({ onGameOver }: GameComponentProps) {
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started, setStarted] = useState(false);
-  const [baseDifficulty, setBaseDifficulty] = useState<DifficultyLevel>("normal");
+  const [baseDifficulty, setBaseDifficulty] = useState<DifficultyLevel>(hatchDifficulty ?? "normal");
   const [gameOver, setGameOver] = useState(false);
   const [score, setScore] = useState(0);
   const s = useRef({
@@ -216,7 +216,7 @@ export default function FlapDash({ onGameOver }: GameComponentProps) {
             className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 rounded-b-lg bg-background/80 p-4 text-center backdrop-blur-sm"
           >
             <p className="text-sm text-foreground">Tap or press Space to flap through the pipes</p>
-            <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} />
+            <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} locked={!!hatchDifficulty} />
             <button onClick={begin} className="min-h-11 rounded-lg bg-primary px-8 py-2 font-display text-primary-foreground shadow-lg">
               START
             </button>

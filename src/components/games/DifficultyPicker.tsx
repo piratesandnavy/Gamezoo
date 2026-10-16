@@ -11,9 +11,10 @@ const OPTIONS: { level: DifficultyLevel; emoji: string; label: string; color: st
 interface DifficultyPickerProps {
   value: DifficultyLevel;
   onChange: (level: DifficultyLevel) => void;
+  locked?: boolean;
 }
 
-export default function DifficultyPicker({ value, onChange }: DifficultyPickerProps) {
+export default function DifficultyPicker({ value, onChange, locked }: DifficultyPickerProps) {
   return (
     <div className="flex flex-col items-center gap-1.5">
       <p className="text-[10px] font-display tracking-widest text-muted-foreground uppercase">Difficulty</p>
@@ -25,6 +26,7 @@ export default function DifficultyPicker({ value, onChange }: DifficultyPickerPr
               key={opt.level}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
+              disabled={locked}
               onClick={() => onChange(opt.level)}
               className={`
                 relative flex flex-col items-center gap-0.5 rounded-lg border px-2.5 py-1.5 font-display text-[9px] tracking-wider transition-all

@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button';
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
@@ -287,6 +288,7 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
   const [seizedPet, setSeizedPet] = useState<{ name: string; emoji: string; serviceRemaining: number; serviceTotal: number } | null>(null);
   const [showHomecoming, setShowHomecoming] = useState(false);
   const [petBonus, setPetBonus] = useState<{ petName: string; bonusGems: number; bonusXp: number; labels: string[] } | null>(null);
+  const [hatchResult, setHatchResult] = useState<{ completed: boolean; error?: string } | null>(null);
   const [rewards, setRewards] = useState<{ gems: number; xp: number; capNotice: string | null } | null>(null);
 
   // When the host page saved the session, listen for its broadcast result.
@@ -297,6 +299,7 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
       if (!d) return;
       setRewards({ gems: d.gemsAwarded ?? 0, xp: d.xpAwarded ?? 0, capNotice: d.capNotice ?? null });
       if (d.petBonus) setPetBonus(d.petBonus);
+      if (new URLSearchParams(window.location.search).has("hatch")) setHatchResult({ completed: d.hatchCompleted === true, error: d.hatchError });
     };
     window.addEventListener("gamezoo:session-saved", handler);
     return () => window.removeEventListener("gamezoo:session-saved", handler);
@@ -586,6 +589,11 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
               className="space-y-1.5">
+              {hatchResult && <div className="space-y-2 rounded-lg border border-primary/40 bg-primary/10 p-3">
+                <p className="font-display text-xs text-primary">🥚 {hatchResult.completed ? 'YOUR MYSTERY EGG IS READY!' : 'THE SHELL IS STILL CLOSED'}</p>
+                <p className="text-xs text-muted-foreground">{hatchResult.completed ? 'Meet your new companion.' : hatchResult.error ?? 'Try again — your game and difficulty stay the same.'}</p>
+                {hatchResult.completed && <Button className="w-full font-display" onClick={() => navigate('/profile')}>HATCH & NAME MY PET</Button>}
+              </div>}
               {guestHatchMissed &&
                 <div className="mb-1.5 space-y-1.5 rounded-xl border border-primary/40 bg-primary/10 px-3 py-2.5 text-left">
                   <p className="font-display text-[11px] tracking-[0.15em] text-primary">🥚 THE SHELL WOBBLED, BUT DIDN'T CRACK!</p>

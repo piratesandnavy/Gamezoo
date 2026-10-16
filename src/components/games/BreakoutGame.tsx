@@ -103,9 +103,9 @@ function buildStage(idx: number, pal: Palette): Brick[] {
 
 interface HudState { score: number; lives: number; stage: number; combo: number; effects: { kind: PUKind; left: number }[]; banner: string | null; }
 
-export default function BreakoutGame({ gameId, onGameOver }: GameComponentProps) {
+export default function BreakoutGame({ gameId, onGameOver, hatchDifficulty }: GameComponentProps) {
   const [started, setStarted] = useState(false);
-  const [baseDifficulty, setBaseDifficulty] = useState<DifficultyLevel>("normal");
+  const [baseDifficulty, setBaseDifficulty] = useState<DifficultyLevel>(hatchDifficulty ?? "normal");
   const [gameOver, setGameOver] = useState(false);
   const [final, setFinal] = useState({ score: 0, stage: 1, bricks: 0, bestCombo: 0, win: false });
   const [hud, setHud] = useState<HudState>({ score: 0, lives: 3, stage: 1, combo: 0, effects: [], banner: null });
@@ -591,7 +591,7 @@ export default function BreakoutGame({ gameId, onGameOver }: GameComponentProps)
             </span>
           ))}
         </div>
-        <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} />
+        <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} locked={!!hatchDifficulty} />
         <button onClick={restart} className="rounded-lg bg-secondary px-6 py-2 font-display text-sm text-secondary-foreground tracking-wider hover:bg-secondary/90">SMASH</button>
       </div>
     );

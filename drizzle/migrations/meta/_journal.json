@@ -148,6 +148,27 @@
       "when": 1791344130559,
       "tag": "0020_pocket_zoo_exhibit_tips",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1792134473386,
+      "tag": "0021_mystery_hatch_trials",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1792134748236,
+      "tag": "0022_hatch_trial_rarity_goals",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1792134803377,
+      "tag": "0023_allow_uncommon_collectible_rarity",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,2 @@
+ALTER TABLE public.collectibles DROP CONSTRAINT collectibles_rarity_check;
+ALTER TABLE public.collectibles ADD CONSTRAINT collectibles_rarity_check CHECK (rarity IN ('common','uncommon','rare','epic','legendary'));

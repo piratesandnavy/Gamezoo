@@ -13,6 +13,7 @@ import SuggestGameForm from "@/components/SuggestGameForm";
 import BugReportForm from "@/components/BugReportForm";
 import CategoryPills, { CATEGORY_ALL, loadStoredCategory, persistCategory } from "@/components/CategoryPills";
 import CompanionStage from "@/components/home-pet/CompanionStage";
+import MysteryHatchCard from "@/components/home-pet/MysteryHatchCard";
 import { useTypewriterPhrases } from "@/hooks/use-typewriter";
 
 import { Textarea } from "@/components/ui/textarea";
@@ -1174,6 +1175,7 @@ export default function Index() {
           {!searchQuery && (
             <div className="relative z-10 mt-3 sm:mt-6">
               <CompanionStage onBountyChange={setCravedGameId} />
+              <MysteryHatchCard pendingOnly />
             </div>
           )}
 

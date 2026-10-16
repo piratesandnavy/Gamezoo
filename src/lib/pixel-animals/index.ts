@@ -47,3 +47,9 @@ export function rollRandomAnimal(): PixelAnimalSprite {
   const pool = ANIMALS_BY_RARITY[rarity];
   return pool[Math.floor(Math.random() * pool.length)];
 }
+
+/** Longest suffix first preserves multi-word species IDs on collectible cards. */
+export function animalFromCollectibleGameId(gameId: string) {
+  return [...ALL_ANIMALS].sort((a, b) => b.id.length - a.id.length)
+    .find(a => gameId === a.id || gameId.endsWith(`-${a.id}`));
+}

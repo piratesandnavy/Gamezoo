@@ -557,6 +557,70 @@ export type Database = {
         }
         Relationships: []
       }
+      hatch_trials: {
+        Row: {
+          collectible_id: string
+          completed_at: string | null
+          created_at: string
+          difficulty: string
+          game_id: string
+          id: string
+          pet_id: string | null
+          rarity: string
+          session_id: string | null
+          target_score: number
+          user_id: string
+        }
+        Insert: {
+          collectible_id: string
+          completed_at?: string | null
+          created_at?: string
+          difficulty: string
+          game_id: string
+          id?: string
+          pet_id?: string | null
+          rarity: string
+          session_id?: string | null
+          target_score: number
+          user_id: string
+        }
+        Update: {
+          collectible_id?: string
+          completed_at?: string | null
+          created_at?: string
+          difficulty?: string
+          game_id?: string
+          id?: string
+          pet_id?: string | null
+          rarity?: string
+          session_id?: string | null
+          target_score?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hatch_trials_collectible_id_fkey"
+            columns: ["collectible_id"]
+            isOneToOne: true
+            referencedRelation: "collectibles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hatch_trials_pet_id_fkey"
+            columns: ["pet_id"]
+            isOneToOne: false
+            referencedRelation: "home_pets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hatch_trials_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "game_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hidden_games: {
         Row: {
           game_id: string
@@ -1162,6 +1226,7 @@ export type Database = {
         Args: { _amount: number; _reason: string; _user_id: string }
         Returns: Json
       }
+      begin_hatch_trial: { Args: { _collectible_id: string }; Returns: Json }
       buy_pet_treat_pack: { Args: { _pet_id: string }; Returns: Json }
       cancel_challenge: { Args: { challenge_id: string }; Returns: undefined }
       claim_avatar_quest: { Args: never; Returns: Json }
@@ -1171,6 +1236,7 @@ export type Database = {
         Args: { _end?: boolean; _pet_id: string }
         Returns: Json
       }
+      complete_hatch_trial: { Args: { _session_id: string }; Returns: Json }
       conjure_card_for_ultra: { Args: { _user_id: string }; Returns: Json }
       duel_rank_tier: { Args: { _rating: number }; Returns: string }
       get_admin_metrics: { Args: { days?: number }; Returns: Json }
@@ -1297,6 +1363,7 @@ export type Database = {
         Args: { _challenge_id: string; _display_name: string; _score: number }
         Returns: string
       }
+      reroll_hatch_trial: { Args: { _trial_id: string }; Returns: Json }
       resolve_challenge: { Args: { challenge_id: string }; Returns: undefined }
       start_pet_exhibit: { Args: { _pet_id: string }; Returns: string }
       tip_exhibit_pet: {

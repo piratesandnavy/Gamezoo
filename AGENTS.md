@@ -20,3 +20,5 @@
 - Rhythm runners use authored beat maps with elapsed-time scoring and buffered unified input; random obstacle spawning cannot define rhythm gameplay.
 - Duel difficulty lives on `challenges.difficulty`, stamped by `createChallenge` from `src/lib/duel-difficulty.ts` (last-picked level); games read it via the active challenge to lock their picker, and winners escalate one tier from ResolutionCard, so duel scores always compare at the same difficulty.
 - Pocket Zoo visitor snacks/tips go only through the tip_exhibit_pet / collect_exhibit_tips DB functions (caps enforced server-side), so tip economy limits can't be bypassed client-side.
+
+- Persist returning-player hatch assignments in `hatch_trials`; awaken through `complete_hatch_trial` only after the saved session matches the assigned game, difficulty, and goal, keeping retries stable and gem charges atomic.
