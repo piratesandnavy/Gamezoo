@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import type { GameComponentProps } from "@/pages/GamePage";
 import { useActivePet, buildPetFrames, drawPet, isDragonFormActive } from "@/lib/pet-sprite";
 import { drawMiniDragon } from "@/lib/dragon-sprite";
+import { useEquippedCosmetic, drawFlapTrail } from "@/lib/game-skins";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import { useSpaceStart } from "@/hooks/use-space-start";
 import DifficultyPicker from "@/components/games/DifficultyPicker";
@@ -57,6 +58,10 @@ export default function FlapDash({ onGameOver, hatchDifficulty, hatchNoUndo }: G
   const dragonRef = useRef(false);
   dragonRef.current = isDragonFormActive(activePet);
   useEffect(() => { petFramesRef.current = buildPetFrames(activePet?.species); }, [activePet?.species]);
+  const trailSkin = useEquippedCosmetic('flap_trail', 'trail');
+  const trailRef = useRef<string | null>(null);
+  trailRef.current = trailSkin;
+  const trailYs = useRef<number[]>([]);
   const startRef = useRef(Date.now());
   const savedRef = useRef(false);
   const [started, setStarted] = useState(false);
@@ -162,6 +167,9 @@ export default function FlapDash({ onGameOver, hatchDifficulty, hatchNoUndo }: G
         ctx.fillStyle = th.lip; ctx.fillRect(p.x - 3, p.gapY + p.gapH, 46, 15);
       });
 
+      trailYs.current.push(st.birdY);
+      if (trailYs.current.length > 12) trailYs.current.shift();
+      drawFlapTrail(ctx, trailRef.current, st.birdX, trailYs.current, st.timer);
       const blink = st.timer < invuln && Math.floor(st.timer / 5) % 2 === 0;
       if (!blink) {
         if (dragonRef.current) {
