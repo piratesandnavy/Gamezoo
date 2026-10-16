@@ -128,7 +128,7 @@ export default function Navbar() {
               {muted ? <VolumeOff className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
             </Button>
           )}
-          {isAuthenticated && location.pathname === "/profile" && <NotificationToggle />}
+          <QuickBugReport />
           {isAuthenticated && user ? (
             <>
               {location.pathname === "/profile" ? (
