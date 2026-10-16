@@ -1,6 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
 import { getSpeciesConfig } from './species-config';
-import { getAnimalById } from '@/lib/pixel-animals';
+import { animalFromCollectibleGameId } from '@/lib/pixel-animals';
 
 /**
  * Creates a home_pets row for a user — only from a real collectible.
@@ -34,10 +34,8 @@ export async function ensurePetExists(userId: string) {
   // useHomePet can poll for the welcome gift to arrive.
   if (!col) return null;
 
-  const parts = col.game_id.split('-');
-  const animalName = parts[parts.length - 1];
-  const sprite = getAnimalById(animalName);
-  const species = sprite ? animalName : 'cat';
+  const sprite = animalFromCollectibleGameId(col.game_id);
+  const species = sprite?.id ?? 'cat';
   const emoji = (sprite?.emoji || col.icon) ?? getSpeciesConfig(species).emoji;
   const rarity = col.rarity || 'common';
 

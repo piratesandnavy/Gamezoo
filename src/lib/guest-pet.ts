@@ -42,7 +42,7 @@ export function awardGuestPetIfFirstGame(gameId?: string, score = 0): boolean {
     return true;
   }
   const goal = gameId ? GUEST_HATCH_GOALS[gameId] : null;
-  if (goal && score < goal.target) return false;
+  if (!goal || score < goal.target) return false;
   try { sessionStorage.removeItem('gz_onboard_first_game'); } catch { /* ignore */ }
   const pool = ANIMALS_BY_RARITY.common;
   const sprite = pool[Math.floor(Math.random() * pool.length)];

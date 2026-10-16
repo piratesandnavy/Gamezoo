@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { animalFromCollectibleGameId } from '@/lib/pixel-animals';
 import { beginHatchTrial, hatchTrialUrl } from '@/lib/hatch-trials';
 import { stageDecayFactor } from '@/lib/pet-stage-perks';
 import { useState, useEffect, useCallback } from 'react';
@@ -849,12 +850,11 @@ export function useHomePet() {
     let chosen: any = null;
     let species = '';
     for (const col of unused) {
-      const parts = (col.game_id || '').split('-');
-      const animalName = parts[parts.length - 1];
-      const sprite = getAnimalById(animalName);
+      const sprite = animalFromCollectibleGameId(col.game_id || '');
+      const animalName = sprite?.id;
       if (sprite) {
         chosen = col;
-        species = animalName;
+        species = sprite.id;
         break;
       }
     }
@@ -900,6 +900,7 @@ export function useHomePet() {
     }
 
     setNoCardsLeft(false);
+    await beginHatchTrial(chosen.id);
     await loadPet();
   }, [user, loadPet, loadAllPets]);
 

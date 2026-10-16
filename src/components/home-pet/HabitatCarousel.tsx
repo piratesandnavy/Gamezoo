@@ -131,7 +131,7 @@ export default function HabitatCarousel({
           }}
         >
           <div className="shrink-0 flex items-center justify-center" style={{ width: 40, height: 40 }}>
-            {activeSprite ? (
+            {active.stage === "dormant" ? <span className="text-2xl">🥚</span> : activeSprite ? (
               <PixelAnimal sprite={activeSprite} scale={1.2} staticOnly />
             ) : (
               <span className="text-2xl">{active.emoji}</span>
@@ -142,10 +142,10 @@ export default function HabitatCarousel({
               className="text-sm font-display font-bold tracking-wider truncate"
               style={{ color: activeConfig.textColor }}
             >
-              {active.name || 'Unnamed'}
+              {active.stage === 'dormant' ? 'Mystery egg' : active.name || 'Unnamed'}
             </p>
             <p className="text-[9px] font-display tracking-widest uppercase truncate" style={{ color: `${activeConfig.textColor}cc` }}>
-              {activeSpeciesName} · <span style={{ color: activeConfig.color }}>{activeConfig.label}</span>
+              {active.stage === 'dormant' ? 'Mystery' : activeSpeciesName} · <span style={{ color: activeConfig.color }}>{activeConfig.label}</span>
               {' · '}
               {activeAway ? (
                 <span className="text-destructive">At the Zoo</span>
@@ -257,12 +257,12 @@ export default function HabitatCarousel({
               title={
                 isAway
                   ? `${p.name || p.species} is at the shelter — tap to redeem`
-                  : (p.name || p.species)
+                  : (p.stage === 'dormant' ? 'Mystery egg' : p.name || p.species)
               }
             >
               {/* Sprite or emoji fallback */}
               <div className="flex items-center justify-center" style={{ height: 44 }}>
-                {sprite ? (
+                {p.stage === "dormant" ? <span className="text-3xl">🥚</span> : sprite ? (
                   <PixelAnimal sprite={sprite} scale={1.4} staticOnly />
                 ) : (
                   <span className="text-3xl">{p.emoji}</span>
@@ -272,7 +272,7 @@ export default function HabitatCarousel({
                 className="text-[9px] font-display tracking-wider truncate max-w-full"
                 style={{ color: isActive ? config.textColor : 'hsl(var(--muted-foreground))' }}
               >
-                {p.name || p.species.slice(0, 6)}
+                {p.stage === 'dormant' ? 'Egg' : p.name || p.species.slice(0, 6)}
               </span>
 
               {/* Swap loading overlay */}
