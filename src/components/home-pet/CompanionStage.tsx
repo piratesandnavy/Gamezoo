@@ -15,7 +15,7 @@ import PetDuelModal from './PetDuelModal';
 import PetShopDialog from './PetShopDialog';
 import { MOOD_VISUALS, type MoodKey } from './mood-config';
 import { getExpression } from './pet-expression';
-import { getPetBounty, BOUNTY_EVENT, BOUNTY_XP, type PetBounty } from '@/lib/pet-bounties';
+import { getPetBounty, DIRTY_THRESHOLD, BOUNTY_EVENT, BOUNTY_XP, type PetBounty } from '@/lib/pet-bounties';
 import { getSpeciesConfig } from './species-config';
 import EvolutionCelebration from './EvolutionCelebration';
 import { fireConfetti } from '@/lib/confetti';
@@ -213,11 +213,11 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
 
   useEffect(() => {
     if (!pet) { setBounty(null); onBountyChange?.(null); return; }
-    const b = getPetBounty(pet.dominantMood ?? null, petName);
+    const b = getPetBounty(pet.dominantMood ?? null, petName, (pet.cleanlinessValue ?? 100) < DIRTY_THRESHOLD);
     setBounty(b);
     onBountyChange?.(b && !b.done ? b.gameId : null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pet?.id, pet?.dominantMood]);
+  }, [pet?.id, pet?.dominantMood, (pet?.cleanlinessValue ?? 100) < DIRTY_THRESHOLD]);
 
   useEffect(() => {
     const onDone = () => setBounty((b) => (b ? { ...b, done: true } : b));
