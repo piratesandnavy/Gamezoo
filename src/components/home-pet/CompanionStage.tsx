@@ -427,37 +427,38 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
         {/* BATTLE COLOSSEUM — one responsive arena: header strip, spotlight stage, HUD, actions */}
         <div className="relative">
           {/* Header strip */}
-          <div className="relative z-20 flex items-start justify-between gap-3 border-b border-primary/20 bg-background/40 px-4 py-3 md:px-7 md:py-4">
-            <div className="min-w-0">
-              {sheltered ? (
-                <p className="font-display text-[9px] tracking-[0.3em] text-destructive">🚨 IMPOUNDED AT SHELTER</p>
-              ) : (
-              <p className="flex items-center gap-1.5 font-display text-[9px] tracking-[0.3em] text-secondary">
+          <div className="relative z-20 border-b border-primary/20 bg-background/40 px-4 py-2.5 md:px-7 md:py-4">
+            {sheltered ? (
+              <p className="font-display text-[9px] tracking-[0.3em] text-destructive">🚨 IMPOUNDED AT SHELTER</p>
+            ) : (
+              <p className="hidden items-center gap-1.5 font-display text-[9px] tracking-[0.3em] text-secondary md:flex">
                 <Swords className="h-3 w-3" aria-hidden="true" /> ARENA CHAMPION
               </p>
+            )}
+            {/* Row 1: identity + rank */}
+            <div className="flex min-w-0 items-center gap-3 md:mt-1">
+              <Link to="/profile" title={petName} className="min-w-0 flex-1 truncate font-display text-lg uppercase text-foreground transition-colors hover:text-primary md:text-3xl">{petName}</Link>
+              {!sheltered && (
+                <div className="shrink-0 text-right leading-tight">
+                  <p className="font-display text-xs text-neon-yellow md:text-lg">{rankFor(pet.duelRating ?? 1000).tier.toUpperCase()} {pet.duelRating ?? 1000}</p>
+                  <p className="font-display text-[8px] tracking-widest text-muted-foreground md:text-[9px]">PWR {Number(traits?.duelPower) || 0} · {duelWins}W–{duelLosses}L</p>
+                </div>
               )}
-              <div className="mt-1 flex min-w-0 flex-wrap items-center gap-2">
-                <Link to="/profile" className="truncate font-display text-xl uppercase text-foreground transition-colors hover:text-primary md:text-3xl">{petName}</Link>
-                <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 font-display text-[9px] uppercase tracking-widest text-primary">{stageLabel}</span>
-                <span className="rounded-full border border-neon-yellow/30 bg-neon-yellow/10 px-2.5 py-0.5 font-display text-[9px] uppercase tracking-widest text-neon-yellow">{pet.rarity}</span>
-              </div>
+            </div>
+            {/* Row 2: badges + full streak track */}
+            <div className="mt-1.5 flex flex-wrap items-center gap-2">
+              <span className="rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 font-display text-[8px] uppercase tracking-widest text-primary md:text-[9px]">{stageLabel}</span>
+              <span className="rounded-full border border-neon-yellow/30 bg-neon-yellow/10 px-2 py-0.5 font-display text-[8px] uppercase tracking-widest text-neon-yellow md:text-[9px]">{pet.rarity}</span>
               {!sheltered && (
                 <CareStreakIndicator
                   streak={pet.currentStreak ?? 0}
                   stage={pet.stage}
                   lastCareDay={pet.lastCareDay}
                   showTrack
-                  className="mt-2 min-w-40 px-2.5 py-1.5"
+                  className="ml-auto min-w-40 px-2.5 py-1"
                 />
               )}
             </div>
-            {!sheltered && (
-            <div className="shrink-0 text-right">
-              <p className="font-display text-[9px] tracking-widest text-muted-foreground">RANK</p>
-              <p className="font-display text-sm text-neon-yellow md:text-lg">{rankFor(pet.duelRating ?? 1000).tier.toUpperCase()} {pet.duelRating ?? 1000}</p>
-              <p className="font-display text-[9px] tracking-widest text-muted-foreground">PWR {Number(traits?.duelPower) || 0} · {duelWins}W–{duelLosses}L</p>
-            </div>
-            )}
           </div>
 
           {/* Spotlight stage with synthwave grid floor */}
