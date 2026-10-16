@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/lib/auth-context";
 import { User, LogOut, Crown, Volume2, VolumeOff, Joystick, Maximize2, Minimize2 } from "lucide-react";
-import NotificationToggle from "@/components/NotificationToggle";
+import QuickBugReport from "@/components/QuickBugReport";
 import giraffeLogo from "@/assets/giraffe-logo.png";
 import { Button } from "@/components/ui/button";
 import { setMuted, isMuted } from "@/lib/game-sounds";
