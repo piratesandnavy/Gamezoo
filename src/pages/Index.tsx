@@ -1129,7 +1129,7 @@ export default function Index() {
   }, [sortBy, searchQuery, liveStats, visibleGames, categoryFilter]);
 
   return (
-    <div className="min-h-screen">
+    <div className={isAuthenticated ? "min-h-screen" : ""}>
       {/* Hero + Featured Games Carousel */}
       <section className={`relative overflow-hidden pt-4 sm:pt-6 ${isAuthenticated ? "pb-8 md:pt-10 md:pb-14" : "pb-4 md:pt-4 md:pb-4"}`}>
         {/* Glow blobs */}
