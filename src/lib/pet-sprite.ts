@@ -32,9 +32,16 @@ async function loadActivePet(): Promise<ActivePet | null> {
 export function useActivePet() {
   const [pet, setPet] = useState<ActivePet | null>(cache ?? null);
   useEffect(() => {
-    if (cache !== undefined) { setPet(cache); return; }
-    inflight ??= loadActivePet().catch(() => null);
-    inflight.then((p) => { cache = p; setPet(p); });
+    let alive = true;
+    const load = () => {
+      inflight ??= loadActivePet().catch(() => null);
+      inflight.then((p) => { cache = p; if (alive) setPet(p); });
+    };
+    if (cache !== undefined) setPet(cache); else load();
+    // Stage swaps invalidate the cache so games always get the pet on stage.
+    const onChange = () => { cache = undefined; inflight = null; load(); };
+    window.addEventListener('gamezoo:pet-active-changed', onChange);
+    return () => { alive = false; window.removeEventListener('gamezoo:pet-active-changed', onChange); };
   }, []);
   return pet;
 }
