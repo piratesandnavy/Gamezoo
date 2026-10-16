@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Diamond, Swords } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -278,6 +279,8 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
   const [reviveUsed, setReviveUsed] = useState(false);
   const [consumableBuying, setConsumableBuying] = useState<string | null>(null);
   const hasPlayedSound = useRef(false);
+  const rescuePetIdRef = useRef<string | null>(null);
+  const navigate = useNavigate();
   const hasSavedSession = useRef(false);
   const [petEmoji, setPetEmoji] = useState<string | undefined>(undefined);
   const [petSpecies, setPetSpecies] = useState<string | undefined>(undefined);
@@ -392,7 +395,7 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
       happiness_updated_at: now,
       cleanliness_updated_at: now,
       rest_updated_at: now,
-    } as any).eq('user_id', user.id);
+    } as any).eq('user_id', user.id).eq('id', rescuePetIdRef.current ?? '');
 
     // Mark zoo resident as rescued
     await supabase.from('zoo_residents').update({
