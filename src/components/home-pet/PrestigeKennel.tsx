@@ -54,7 +54,7 @@ export default function PrestigeKennel() {
         return (
           <div key={a.id} className={`flex flex-col items-center gap-2 rounded-xl border bg-muted/20 p-3 ${need === 'ultra' ? 'border-neon-yellow/40' : 'border-primary/40'}`}>
             <div className={unlocked ? '' : 'opacity-60'}>
-              <PixelAnimal animal={a} size={64} />
+              <PixelAnimal sprite={a} scale={2} staticOnly />
             </div>
             <p className="font-display text-[10px] tracking-wide text-foreground">{a.name}</p>
             <span className={`rounded-full border px-1.5 py-0.5 font-display text-[8px] uppercase tracking-widest ${need === 'ultra' ? 'border-neon-yellow/60 text-neon-yellow' : 'border-primary/50 text-primary'}`}>
