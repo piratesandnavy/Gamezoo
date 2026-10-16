@@ -298,19 +298,21 @@ export default function Profile() {
     }
   };
 
-  const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-    if (file.size > 2 * 1024 * 1024) {
-      toast.error("Image must be under 2MB");
+    if (!file || !user) return;
+    if (file.size > 15 * 1024 * 1024) {
+      toast.error("Image must be under 15MB");
       return;
     }
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      updateProfile({ avatarUrl: reader.result as string });
+    try {
+      const { uploadAvatar } = await import("@/lib/avatar-upload");
+      const url = await uploadAvatar(user.id, file);
+      await updateProfile({ avatarUrl: url });
       toast.success("Avatar updated!");
-    };
-    reader.readAsDataURL(file);
+    } catch {
+      toast.error("Couldn't upload that image");
+    }
   };
 
   const openProfileSection = (tab: "overview" | "collection" | "duels", sectionId: string) => {
