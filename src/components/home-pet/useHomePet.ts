@@ -153,6 +153,7 @@ function calculateServiceGames(petStrikes: number): number {
 
 export interface PetSummary {
   id: string;
+  stage?: PetStage;
   name: string | null;
   species: string;
   emoji: string;
@@ -188,12 +189,13 @@ export function useHomePet() {
     if (!user) return;
     const { data: rows } = await supabase
       .from('home_pets')
-      .select('id, name, species, emoji, rarity, is_active, seized_at, donated_at, awakened_at, bond_level, seizure_fine, service_total, community_service_remaining, collectible_id')
+      .select('id, stage, name, species, emoji, rarity, is_active, seized_at, donated_at, awakened_at, bond_level, seizure_fine, service_total, community_service_remaining, collectible_id')
       .eq('user_id', user.id)
       .order('awakened_at', { ascending: true });
     if (rows) {
       setAllPets(rows.map((r: any) => ({
         id: r.id,
+        stage: r.stage,
         name: r.name,
         species: r.species,
         emoji: r.emoji,
