@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Diamond, Swords } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -278,6 +279,8 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
   const [reviveUsed, setReviveUsed] = useState(false);
   const [consumableBuying, setConsumableBuying] = useState<string | null>(null);
   const hasPlayedSound = useRef(false);
+  const rescuePetIdRef = useRef<string | null>(null);
+  const navigate = useNavigate();
   const hasSavedSession = useRef(false);
   const [petEmoji, setPetEmoji] = useState<string | undefined>(undefined);
   const [petSpecies, setPetSpecies] = useState<string | undefined>(undefined);
@@ -329,13 +332,17 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
       if (!user?.id) return;
 
       // 2. Fetch pet data AFTER session is saved (so the win is already in DB)
-      const { data } = await supabase
+      // Accounts can hold several pets — prefer the impounded one, else the active companion.
+      const { data: pets } = await supabase
         .from("home_pets")
-        .select("emoji, species, name, seized_at, donated_at, community_service_remaining, service_total")
-        .eq("user_id", user.id)
-        .maybeSingle();
+        .select("id, emoji, species, name, seized_at, donated_at, community_service_remaining, service_total, is_active")
+        .eq("user_id", user.id);
+      const list = (pets ?? []) as any[];
+      const data = list.find((p) => (p.seized_at || p.donated_at) && (p.community_service_remaining ?? 0) > 0)
+        ?? list.find((p) => p.is_active) ?? list[0];
 
       if (!data) return;
+      rescuePetIdRef.current = data.id;
       if (data.emoji) setPetEmoji(data.emoji);
       if (data.species) setPetSpecies(data.species);
 
@@ -388,7 +395,7 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
       happiness_updated_at: now,
       cleanliness_updated_at: now,
       rest_updated_at: now,
-    } as any).eq('user_id', user.id);
+    } as any).eq('user_id', user.id).eq('id', rescuePetIdRef.current ?? '');
 
     // Mark zoo resident as rescued
     await supabase.from('zoo_residents').update({
@@ -575,13 +582,29 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
               className="space-y-1.5">
+              {seizedPet && !showHomecoming && seizedPet.serviceRemaining > 0 &&
+                <div className="mb-1.5 space-y-1.5 rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2.5 text-left">
+                  <p className="font-display text-[11px] tracking-[0.15em] text-destructive">💔 RESCUE MISSION</p>
+                  <p className="text-xs text-foreground/90">
+                    {seizedPet.name} is waiting at the shelter — {seizedPet.serviceRemaining} more win{seizedPet.serviceRemaining > 1 ? "s" : ""} to bring them home free.
+                  </p>
+                  <Progress value={((seizedPet.serviceTotal - seizedPet.serviceRemaining) / seizedPet.serviceTotal) * 100} className="h-1.5" />
+                  <p className="text-[10px] text-muted-foreground">{seizedPet.serviceTotal - seizedPet.serviceRemaining}/{seizedPet.serviceTotal} wins</p>
+                </div>
+              }
               <button
                 onClick={() => {if (isWin) resetDeathStreak(gameId);onRestart();}}
                 className="w-full rounded-lg bg-primary px-4 py-2.5 font-display text-sm tracking-wider text-primary-foreground hover:bg-primary/90">
                 {isWin ? "PLAY AGAIN" : "TRY AGAIN"}
               </button>
 
-              {gameData && !gameData.externalUrl && gameData.status !== "vaulted" && (isDuelReady(gameId) || score > 0) &&
+              {seizedPet && !showHomecoming && seizedPet.serviceRemaining > 0 ?
+                <button
+                  onClick={() => navigate("/")}
+                  className="w-full rounded-lg border border-primary/40 px-4 py-2.5 font-display text-xs tracking-wider text-primary hover:bg-primary/10">
+                  🏠 RETURN TO SHELTER
+                </button>
+              : gameData && !gameData.externalUrl && gameData.status !== "vaulted" && (isDuelReady(gameId) || score > 0) &&
                 <ChallengeButton
                   gameId={gameId}
                   gameTitle={gameData.title}
@@ -629,17 +652,6 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
 
             {/* Pet reaction stays, but quiet and below the actions */}
             <PetGameReaction celebrate={isWin || (personalBest !== null && score > personalBest)} />
-
-            {/* Pet rescue progress — only when it actually matters */}
-            {seizedPet && !showHomecoming &&
-              <div className="space-y-1 rounded-lg border border-border/40 bg-muted/20 px-3 py-2 text-left">
-                <p className="text-[11px] text-muted-foreground">
-                  {isWin && seizedPet.serviceRemaining > 0 ? "🎉 One step closer" : `💔 ${seizedPet.name} is still waiting`}
-                  {" "}({seizedPet.serviceTotal - seizedPet.serviceRemaining}/{seizedPet.serviceTotal} wins)
-                </p>
-                <Progress value={((seizedPet.serviceTotal - seizedPet.serviceRemaining) / seizedPet.serviceTotal) * 100} className="h-1.5" />
-              </div>
-            }
 
             {/* Everything else, collapsed */}
             <div>
