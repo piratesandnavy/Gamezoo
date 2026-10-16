@@ -24,6 +24,7 @@ import { useAuth } from '@/lib/auth-context';
 import { readMutationState, wyrmPreviewForced, isPetWounded } from '@/lib/pet-mutation';
 import TriageDock from './TriageDock';
 import ShelterRescueDock from './ShelterRescueDock';
+import CareStreakIndicator from './CareStreakIndicator';
 import { toast } from '@/hooks/use-toast';
 import { cacheDragonProgress } from '@/lib/dragon-buffs';
 import { rankFor } from '@/lib/duel-rank';
@@ -428,6 +429,15 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
                 <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 font-display text-[9px] uppercase tracking-widest text-primary">{stageLabel}</span>
                 <span className="rounded-full border border-neon-yellow/30 bg-neon-yellow/10 px-2.5 py-0.5 font-display text-[9px] uppercase tracking-widest text-neon-yellow">{pet.rarity}</span>
               </div>
+              {!sheltered && (
+                <CareStreakIndicator
+                  streak={pet.currentStreak ?? 0}
+                  stage={pet.stage}
+                  lastCareDay={pet.lastCareDay}
+                  showTrack
+                  className="mt-2 min-w-40 px-2.5 py-1.5"
+                />
+              )}
             </div>
             {!sheltered && (
             <div className="shrink-0 text-right">

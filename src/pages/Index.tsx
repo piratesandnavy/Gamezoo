@@ -13,7 +13,6 @@ import SuggestGameForm from "@/components/SuggestGameForm";
 import BugReportForm from "@/components/BugReportForm";
 import CategoryPills, { CATEGORY_ALL, loadStoredCategory, persistCategory } from "@/components/CategoryPills";
 import CompanionStage from "@/components/home-pet/CompanionStage";
-import CareStreakIndicator from "@/components/home-pet/CareStreakIndicator";
 import { useTypewriterPhrases } from "@/hooks/use-typewriter";
 
 import { Textarea } from "@/components/ui/textarea";
@@ -142,18 +141,8 @@ function BannerPill() {
     const id = setInterval(() => setIdx((i) => (i + 1) % 2), 5000);
     return () => clearInterval(id);
   }, []);
-  if (isAuthenticated && careProgress) {
-    return (
-      <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5 }}>
-        <CareStreakIndicator
-          streak={careProgress.current_streak ?? 0}
-          stage={careProgress.stage}
-          lastCareDay={careProgress.interaction_day_reset}
-          showTrack
-        />
-      </motion.div>
-    );
-  }
+  // Care streak now lives inside the companion card; signed-in players get no top pill.
+  if (isAuthenticated && careProgress) return null;
 
   return (
     <motion.div
