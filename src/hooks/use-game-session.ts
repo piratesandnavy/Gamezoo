@@ -242,7 +242,7 @@ export function useGameSession() {
         hatchCompleted = result?.completed === true;
         hatchError = trialError?.message ?? result?.error;
         if (hatchCompleted) {
-          window.dispatchEvent(new Event('pet-state-changed'));
+          window.dispatchEvent(new Event('gamezoo:pet-hatched'));
           queryClient.invalidateQueries({ queryKey: ['hatch-trial'] });
         }
       }

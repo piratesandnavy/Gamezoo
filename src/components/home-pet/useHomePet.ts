@@ -29,6 +29,7 @@ const RECOVERY_AMOUNTS = {
 
 export interface HomePetState {
   id: string;
+  collectibleId?: string | null;
   name: string | null;
   species: string;
   emoji: string;
@@ -558,6 +559,7 @@ export function useHomePet() {
       species: data.species,
       emoji: data.emoji,
       rarity: data.rarity,
+      collectibleId: data.collectible_id ?? null,
       namingComplete: data.naming_complete ?? false,
       nourishmentValue: decayed?.nourishment ?? Number(data.nourishment_value ?? 100),
       happinessValue: decayed?.happiness ?? Number(data.happiness_value ?? 100),

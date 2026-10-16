@@ -184,7 +184,7 @@ export default function CheckersGame({ onGameOver, hatchDifficulty, hatchNoUndo 
       <p className="mx-auto max-w-sm text-sm text-muted-foreground">{forced ? "Official rules: captures are required. Harder opponents pay more." : "Casual rules: jumps are optional. Harder opponents pay more."}</p>
       {lockedDifficulty ? (
         <p className="mx-auto inline-block rounded-full border border-neon-magenta/60 bg-neon-magenta/15 px-4 py-1.5 font-display text-xs tracking-widest text-neon-magenta shadow-[0_0_12px_hsl(var(--neon-magenta)/0.4)]">
-          🔒 DUEL LOCKED TO {lockedDifficulty.toUpperCase()}
+          🔒 {hatchDifficulty ? "HATCH TRIAL" : "DUEL"} · {lockedDifficulty.toUpperCase()}
         </p>
       ) : (
         <DifficultyPicker value={difficulty} onChange={setDifficulty} />
@@ -213,7 +213,7 @@ export default function CheckersGame({ onGameOver, hatchDifficulty, hatchNoUndo 
         </span>
         <ProHistoryButton
           action="Undo"
-          available={whiteTurn && !result && history.length > 0}
+          available={!hatchNoUndo && whiteTurn && !result && history.length > 0}
           icon={Undo2}
           onActivate={undo}
           className="gap-1 rounded-md border border-border/50 px-2 py-1 font-display text-[10px] tracking-wider text-foreground disabled:opacity-40"
