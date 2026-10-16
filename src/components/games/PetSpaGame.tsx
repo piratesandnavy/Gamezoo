@@ -9,6 +9,7 @@ import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
 import { playSelect, playScore, playVictory, playInvalid } from "@/lib/game-sounds";
 import type { GameComponentProps } from "@/pages/GamePage";
+import { PET_COSMETICS_EVENT } from "@/components/home-pet/pet-cosmetics";
 
 /* ── Spa catalog ── */
 type Tier = { id: string; name: string; cost: number; mult: number; perks: string };
@@ -46,6 +47,18 @@ const BOUTIQUE: Boutique[] = [
   { id: "tea", name: "Herbal Tea", cost: 8, pts: 20 },
 ];
 
+type Gift = { kind: "sachet" | "ribbon" | "portrait" | "finish"; icon: string; title: string; perk: string };
+/** What the last suite's choice gives the pet. Lounge gifts are real rewards; shorter programs show their finish. */
+function giftFor(roomId: string, label: string): Gift {
+  if (roomId === "lounge") {
+    if (label === "Sachet") return { kind: "sachet", icon: "🌸", title: "Herbal Sachet", perk: "Stays clean twice as long for 24h" };
+    if (label === "Ribbon") return { kind: "ribbon", icon: "🎀", title: "Silk Ribbon", perk: "Wearable bow — equipped now" };
+    return { kind: "portrait", icon: "🖼️", title: "Keepsake Portrait", perk: "Added to your Collection" };
+  }
+  const icon = roomId === "bath" ? "♨" : roomId === "steam" ? "≋" : "✂";
+  return { kind: "finish", icon, title: `${label} treatment`, perk: "Signature finish of this visit" };
+}
+
 const SERVICE_MS = 1700;
 type Phase = "reception" | "program" | "room" | "choice" | "exit" | "over";
 
@@ -63,6 +76,7 @@ export default function PetSpaGame({ gameId, onGameOver }: GameComponentProps) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [final, setFinal] = useState({ score: 0, dur: 0 });
+  const [pick, setPick] = useState<{ label: string; pts: number; roomId: string } | null>(null);
   const start = useRef(Date.now());
 
   const gems = user?.gems ?? 0;
@@ -98,23 +112,50 @@ export default function PetSpaGame({ gameId, onGameOver }: GameComponentProps) {
     return () => clearTimeout(t);
   }, [phase, svcIdx, room]);
 
-  const choose = (pts: number) => {
+  const choose = (label: string, pts: number) => {
     playSelect();
     setPoints((p) => p + pts);
+    setPick({ label, pts, roomId: room?.id || "" });
     if (roomIdx < rooms.length - 1) { setRoomIdx((i) => i + 1); setSvcIdx(0); setPhase("room"); }
     else { playVictory(); setPhase("exit"); }
   };
 
   const total = Math.round(((program?.base || 0) + points) * tier.mult);
-  const checkout = () => {
+  const gift = pick ? giftFor(pick.roomId, pick.label) : null;
+  const checkout = async () => {
     const dur = Math.floor((Date.now() - start.current) / 1000);
     setFinal({ score: total, dur });
     setPhase("over");
     onGameOver(total, dur);
+    if (!user || !pet) return;
+    const now = new Date().toISOString();
+    // Every spa visit actually washes the pet on stage.
+    const wash: Record<string, unknown> = { cleanliness_value: 100, cleanliness_updated_at: now };
+    if (gift?.kind === "sachet") {
+      wash.happiness_value = 100; wash.happiness_updated_at = now;
+      try { localStorage.setItem(`gz_sachet_until_${pet.id}`, String(Date.now() + 24 * 3600 * 1000)); } catch { /* noop */ }
+    }
+    await supabase.from("home_pets").update(wash as any).eq("id", pet.id).eq("user_id", user.id);
+    if (gift?.kind === "ribbon") {
+      const { data: item } = await supabase.from("gem_store_items").select("id").eq("metadata->>overlay", "ribbon").maybeSingle();
+      if (item) {
+        const { data: owned } = await supabase.from("user_purchases").select("id").eq("user_id", user.id).eq("item_id", item.id).maybeSingle();
+        if (!owned) await supabase.from("user_purchases").insert({ user_id: user.id, item_id: item.id, gems_spent: 0 });
+        await supabase.from("user_active_cosmetics").delete().eq("user_id", user.id).eq("slot", "pet_head").is("game_id", null);
+        await supabase.from("user_active_cosmetics").insert({ user_id: user.id, slot: "pet_head", item_id: item.id, game_id: null });
+        window.dispatchEvent(new Event(PET_COSMETICS_EVENT));
+      }
+    }
+    if (gift?.kind === "portrait") {
+      const date = new Date().toLocaleDateString();
+      await supabase.from("collectibles").insert({ user_id: user.id, name: `${pet.name}'s Spa Portrait · ${date}`, icon: "🖼️", rarity: "rare", game_id: `spa-portrait-${pet.id}-${Date.now()}` });
+      refreshProfile();
+    }
+    window.dispatchEvent(new Event("gamezoo:pet-refresh"));
   };
 
   const restart = () => {
-    setPhase("reception"); setCart([]); setProgram(null); setRoomIdx(0); setSvcIdx(0); setPoints(0); setTier(TIERS[0]);
+    setPhase("reception"); setCart([]); setProgram(null); setRoomIdx(0); setSvcIdx(0); setPoints(0); setTier(TIERS[0]); setPick(null);
   };
 
   if (phase === "over") {
