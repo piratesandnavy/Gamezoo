@@ -246,17 +246,11 @@ export function useHomePet() {
         const fiveDaysAgo = new Date(Date.now() - 5 * 24 * 60 * 60 * 1000);
         const isHibernating = lastVisit && lastVisit < fiveDaysAgo && !data.hibernation_start;
 
-        if (isHibernating) {
-          await supabase.from('home_pets').update({
-            hibernation_start: lastVisit!.toISOString(),
-            last_visit: new Date().toISOString(),
-          }).eq('id', data.id);
-        } else {
-          await supabase.from('home_pets').update({
-            last_visit: new Date().toISOString(),
-            hibernation_start: null,
-          }).eq('id', data.id);
-        }
+        // Visit stamp is bookkeeping — never block the pet reveal on it.
+        void supabase.from('home_pets').update(isHibernating
+          ? { hibernation_start: lastVisit!.toISOString(), last_visit: new Date().toISOString() }
+          : { last_visit: new Date().toISOString(), hibernation_start: null },
+        ).eq('id', data.id).then(() => {});
 
         // Calculate current stats using client-side decay
         const nourishment = calculateDecayedStat(

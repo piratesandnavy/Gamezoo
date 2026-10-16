@@ -355,12 +355,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) return error.message;
     if (data.user) {
+      // Show signed-in state instantly; full profile loads in the background
+      // (onAuthStateChange SIGNED_IN also refreshes it).
       setUser(seedProfile(data.user));
-      try {
-        const profile = await fetchProfile(data.user);
-        setUser(profile);
-        cacheProfile(profile);
-      } catch {/* seeded profile stays */}
+      fetchProfile(data.user).then((profile) => { setUser(profile); cacheProfile(profile); }).catch(() => {});
     }
     return null;
   };
