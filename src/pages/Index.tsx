@@ -714,7 +714,7 @@ function HeroAIBuilderSlide() {
 
 function HeroIntro() {
   return (
-    <div className="text-center space-y-2 sm:space-y-5 -mx-6 px-4 sm:mx-0 sm:px-2">
+    <div className="text-center space-y-2 sm:space-y-3 -mx-6 px-4 sm:mx-0 sm:px-2">
       <BannerPill />
       <GlitchHero />
     </div>
@@ -1129,9 +1129,9 @@ export default function Index() {
   }, [sortBy, searchQuery, liveStats, visibleGames, categoryFilter]);
 
   return (
-    <div className="min-h-screen">
+    <div className={isAuthenticated ? "min-h-screen" : ""}>
       {/* Hero + Featured Games Carousel */}
-      <section className="relative overflow-hidden pt-4 pb-8 sm:pt-8 md:pt-28 md:pb-14">
+      <section className={`relative overflow-hidden pt-4 sm:pt-6 ${isAuthenticated ? "pb-8 md:pt-10 md:pb-14" : "pb-4 md:pt-4 md:pb-4"}`}>
         {/* Glow blobs */}
         <div className="absolute inset-0 opacity-20">
           <div className="absolute top-1/4 left-1/4 h-64 w-64 rounded-full bg-primary/30 blur-[100px]" />
@@ -1183,7 +1183,7 @@ export default function Index() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3, duration: 0.5 }}
-              className="relative z-10 mx-auto mt-3 flex w-full max-w-md flex-col gap-2 sm:mt-5 sm:flex-row sm:items-center sm:justify-center sm:gap-4"
+              className="relative z-10 mx-auto mt-3 flex w-full max-w-md flex-col gap-2 sm:mt-4 sm:flex-row sm:items-center sm:justify-center sm:gap-4"
             >
               <Link to="/login" className="w-full sm:w-auto">
                 <Button
