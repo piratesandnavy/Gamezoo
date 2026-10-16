@@ -5,7 +5,7 @@ import TreatToss from './TreatToss';
 import ScavengeRun from './ScavengeRun';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Apple, Bandage, Candy, Check, Heart, MessageCircle, PawPrint, Play, RefreshCw, ShoppingBag, Sparkles, Swords, Zap } from 'lucide-react';
+import { Apple, Bandage, Candy, Check, ChevronDown, Heart, MessageCircle, PawPrint, Play, RefreshCw, ShoppingBag, Sparkles, Swords, Ticket, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useHomePet } from './useHomePet';
 import PetShowcasePod from './PetShowcasePod';
@@ -30,6 +30,7 @@ import { cacheDragonProgress } from '@/lib/dragon-buffs';
 import { rankFor } from '@/lib/duel-rank';
 import PixelAnimal from '@/components/collectibles/PixelAnimal';
 import { readGuestPet, guestPetSprite, type GuestPet } from '@/lib/guest-pet';
+import { getStagePerk } from '@/lib/pet-stage-perks';
 
 const STAGE_LABEL: Record<string, string> = {
   dormant: 'Dormant',
@@ -204,6 +205,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
   const [duelOpen, setDuelOpen] = useState(false);
   const [tossOpen, setTossOpen] = useState(false);
   const [shopOpen, setShopOpen] = useState(false);
+  const [zooOpen, setZooOpen] = useState(false);
   const [bounty, setBounty] = useState<PetBounty | null>(null);
 
   const petName = pet?.name || pet?.species || 'Your pet';
