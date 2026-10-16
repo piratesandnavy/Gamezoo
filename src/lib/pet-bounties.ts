@@ -9,6 +9,8 @@ export interface PetBounty {
   mood: string | null;
   line: string;
   done: boolean;
+  /** Craving forced to Pet Spa because the pet was dirty. */
+  spa?: boolean;
 }
 
 const KEY = 'gz_pet_bounty_v1';
@@ -60,8 +62,26 @@ function write(b: PetBounty) {
 }
 
 /** Returns today's bounty, generating it once per day per mood. */
-export function getPetBounty(mood: string | null, petName: string): PetBounty | null {
+export const DIRTY_THRESHOLD = 25;
+
+/** `dirty` undefined = keep whatever craving is stored (e.g. session checks). */
+export function getPetBounty(mood: string | null, petName: string, dirty?: boolean): PetBounty | null {
   const existing = read();
+  const spaGame = GAMES.find((g) => g.id === 'pet-spa' && g.status !== 'vaulted');
+  if (dirty && spaGame) {
+    if (existing?.spa && !existing.done) return existing;
+    if (!existing?.spa || existing.done === false) {
+      const b: PetBounty = { date: todayKey(), gameId: spaGame.id, gameTitle: spaGame.title, mood: mood ?? null,
+        line: `I'm all grubby… take me to ${spaGame.title}!`, done: false, spa: true };
+      write(b);
+      return b;
+    }
+  }
+  if (dirty === false && existing?.spa && !existing.done) {
+    try { localStorage.removeItem(KEY); } catch { /* no-op */ }
+    return getPetBounty(mood, petName);
+  }
+  if (existing?.spa) return existing;
   // Re-roll if the stored craving points at a game that no longer exists or was vaulted.
   const stillPlayable = existing && GAMES.some((g) => g.id === existing.gameId && g.status !== 'vaulted');
   if (existing && existing.mood === (mood ?? null) && stillPlayable) return existing;
