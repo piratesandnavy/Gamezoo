@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useAuth } from "@/lib/auth-context";
-import { readGuestPet } from "@/lib/guest-pet";
 import { useInstallPrompt } from "@/hooks/use-install-prompt";
 import { Download, X, Share, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
