@@ -8,7 +8,7 @@ import { getExpression, EXPRESSIONS, type ExpressionInput } from './pet-expressi
 import { MOOD_VISUALS, type MoodKey } from './mood-config';
 import { playPetChirp } from '@/lib/game-sounds';
 import PetCosmeticLayer from './PetCosmeticLayer';
-import type { PetLook } from './pet-cosmetics';
+import { PET_BACKDROPS, PET_AURAS, type PetLook } from './pet-cosmetics';
 import CelestialWyrm from './CelestialWyrm';
 import DragonTraitLayer from './DragonTraitLayer';
 import PixelEgg from './PixelEgg';
@@ -116,6 +116,42 @@ export default function PetShowcasePod({
 
   return (
     <div className="relative flex select-none flex-col items-center justify-end">
+      {/* Equipped stage backdrop */}
+      {!minimal && look?.pet_backdrop && PET_BACKDROPS[look.pet_backdrop] && (() => {
+        const bd = PET_BACKDROPS[look.pet_backdrop!];
+        return (
+          <div className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 overflow-hidden rounded-3xl"
+            style={{ width: rendered * 1.5, height: rendered * 1.15, background: bd.background }}>
+            {bd.particle && [0, 1, 2, 3, 4, 5].map((i) => (
+              <motion.span key={i} className="absolute text-xs text-foreground/60"
+                style={{ left: `${8 + i * 16}%` }}
+                initial={{ y: -12 }} animate={{ y: rendered * 1.2 }}
+                transition={{ duration: 4 + (i % 3), repeat: Infinity, delay: i * 0.6, ease: 'linear' }}>
+                {bd.particle}
+              </motion.span>
+            ))}
+          </div>
+        );
+      })()}
+      {/* Equipped aura: particles orbit the pet */}
+      {!minimal && look?.pet_aura && PET_AURAS[look.pet_aura] && (() => {
+        const au = PET_AURAS[look.pet_aura!];
+        return (
+          <motion.div className="pointer-events-none absolute left-1/2 top-2 z-[15] -translate-x-1/2"
+            style={{ width: rendered, height: rendered }}
+            animate={{ rotate: 360 }} transition={{ duration: 9, repeat: Infinity, ease: 'linear' }}>
+            {[0, 1, 2, 3, 4, 5].map((i) => {
+              const ang = (i / 6) * Math.PI * 2;
+              return (
+                <span key={i} className="absolute text-sm"
+                  style={{ left: `${50 + Math.cos(ang) * 48}%`, top: `${50 + Math.sin(ang) * 48}%`, color: au.color, textShadow: `0 0 8px ${au.color}`, transform: 'translate(-50%,-50%)' }}>
+                  {au.particle}
+                </span>
+              );
+            })}
+          </motion.div>
+        );
+      })()}
       {/* Mood aura — hidden on minimal faceoff rows */}
       {vis && !minimal && (
         <div
