@@ -8,7 +8,8 @@ import { playSelect } from '@/lib/game-sounds';
 import PetShowcasePod from './PetShowcasePod';
 import PrestigeKennel from './PrestigeKennel';
 import GemPurchaseDialog from '@/components/GemPurchaseDialog';
-import { PET_OVERLAYS, PET_COSMETICS_EVENT, type PetLook } from './pet-cosmetics';
+import { PET_OVERLAYS, PET_BACKDROPS, PET_AURAS, PET_COSMETICS_EVENT, type PetLook } from './pet-cosmetics';
+import { supabase } from '@/integrations/supabase/client';
 import {
   fetchStoreItems,
   fetchUserPurchases,
@@ -19,7 +20,16 @@ import {
   type StoreItem,
 } from '@/lib/gem-store';
 
-type PetSlot = 'pet_head' | 'pet_face';
+type PetSlot = 'pet_head' | 'pet_face' | 'pet_backdrop' | 'pet_aura' | 'flap_trail';
+type TabKey = 'all' | 'pet_head' | 'pet_face' | 'stage' | 'treats' | 'games' | 'stickers' | 'prestige';
+const EQUIPPABLE: PetSlot[] = ['pet_head', 'pet_face', 'pet_backdrop', 'pet_aura', 'flap_trail'];
+const PET_LOOK_SLOTS = ['pet_head', 'pet_face', 'pet_backdrop', 'pet_aura'] as const;
+const TAB_SUBS: Record<Exclude<TabKey, 'prestige'>, string[]> = {
+  all: ['pet_head', 'pet_face', 'pet_backdrop', 'pet_aura'],
+  pet_head: ['pet_head'], pet_face: ['pet_face'], stage: ['pet_backdrop', 'pet_aura'],
+  treats: ['pet_treat'], games: ['flap_trail'], stickers: ['duel_sticker'],
+};
+const ALL_SUBS = [...new Set(Object.values(TAB_SUBS).flat())];
 
 const RARITY_STYLE: Record<string, string> = {
   common: 'border-border text-muted-foreground',
@@ -28,10 +38,14 @@ const RARITY_STYLE: Record<string, string> = {
   legendary: 'border-neon-yellow/60 text-neon-yellow',
 };
 
-const TABS: { key: 'all' | PetSlot | 'prestige'; label: string }[] = [
+const TABS: { key: TabKey; label: string }[] = [
   { key: 'all', label: 'ALL' },
   { key: 'pet_head', label: 'HATS' },
-  { key: 'pet_face', label: 'SHADES' },
+  { key: 'pet_face', label: 'FACE' },
+  { key: 'stage', label: 'STAGE' },
+  { key: 'treats', label: 'TREATS' },
+  { key: 'games', label: 'GAME SKINS' },
+  { key: 'stickers', label: 'STICKERS' },
   { key: 'prestige', label: 'PRESTIGE' },
 ];
 
@@ -53,22 +67,22 @@ export default function PetShopDialog({ open, onOpenChange, species, rarity, moo
   const [equipped, setEquipped] = useState<Partial<Record<PetSlot, string>>>({});
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
-  const [tab, setTab] = useState<'all' | PetSlot | 'prestige'>('all');
+  const [tab, setTab] = useState<TabKey>('all');
   const [tryOn, setTryOn] = useState<StoreItem | null>(null);
   const [showGemShop, setShowGemShop] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
     const [store, purchases, actives] = await Promise.all([
-      fetchStoreItems('cosmetic'),
+      fetchStoreItems(),
       user ? fetchUserPurchases(user.id) : Promise.resolve([]),
       user ? fetchActiveCosmetics(user.id) : Promise.resolve([]),
     ]);
-    setItems(store.filter((i) => i.sub_category === 'pet_head' || i.sub_category === 'pet_face'));
+    setItems(store.filter((i) => ALL_SUBS.includes(i.sub_category)));
     setOwned(new Set(purchases.filter((p) => !p.session_id).map((p) => p.item_id)));
     const eq: Partial<Record<PetSlot, string>> = {};
     actives.forEach((a) => {
-      if (a.slot === 'pet_head' || a.slot === 'pet_face') eq[a.slot] = a.item_id;
+      if (EQUIPPABLE.includes(a.slot as PetSlot) && !a.game_id) eq[a.slot as PetSlot] = a.item_id;
     });
     setEquipped(eq);
     setLoading(false);
@@ -78,26 +92,47 @@ export default function PetShopDialog({ open, onOpenChange, species, rarity, moo
     if (open) { setTryOn(null); load(); }
   }, [open, load]);
 
-  const overlayOf = (item: StoreItem) => (item.metadata as { overlay?: string })?.overlay ?? '';
+  const overlayOf = (item: StoreItem) => {
+    const m = (item.metadata ?? {}) as { overlay?: string; backdrop?: string; aura?: string };
+    return m.overlay ?? m.backdrop ?? m.aura ?? '';
+  };
+  const known = (k: string) => !!(PET_OVERLAYS[k] || PET_BACKDROPS[k] || PET_AURAS[k]);
 
   /** What the pet is showing right now: equipped look, with try-on swapped in. */
   const previewLook = useMemo(() => {
     const look: PetLook = {};
-    (['pet_head', 'pet_face'] as PetSlot[]).forEach((slot) => {
+    PET_LOOK_SLOTS.forEach((slot) => {
       const id = equipped[slot];
       const item = items.find((i) => i.id === id);
       const key = item ? overlayOf(item) : '';
-      if (key && PET_OVERLAYS[key]) look[slot] = key;
+      if (key && known(key)) look[slot] = key;
     });
     if (tryOn) {
       const key = overlayOf(tryOn);
-      if (key && PET_OVERLAYS[key]) look[tryOn.sub_category as PetSlot] = key;
+      if (key && known(key)) look[tryOn.sub_category as (typeof PET_LOOK_SLOTS)[number]] = key;
     }
     return look;
   }, [equipped, items, tryOn]);
 
-  const visible = tab === 'all' ? items : items.filter((i) => i.sub_category === tab);
-  const ownedCount = items.filter((i) => owned.has(i.id)).length;
+  const visible = tab === 'prestige' ? [] : items.filter((i) => TAB_SUBS[tab].includes(i.sub_category));
+  const collectible = items.filter((i) => i.category === 'cosmetic');
+  const ownedCount = collectible.filter((i) => owned.has(i.id)).length;
+  const canEquip = (i: StoreItem) => EQUIPPABLE.includes(i.sub_category as PetSlot);
+
+  const handleTreat = async (item: StoreItem) => {
+    if (!user) { toast({ title: 'Sign in to shop', description: 'Log in to buy pet treats.' }); return; }
+    setBusy(item.id);
+    const { data: pet } = await supabase.from('home_pets').select('id').eq('user_id', user.id).eq('is_active', true).maybeSingle();
+    if (!pet) { setBusy(null); toast({ title: 'No pet on stage', description: 'Bring a pet home first.' }); return; }
+    const res = await purchaseItem(user.id, item, user.gems);
+    if (!res.success) { setBusy(null); toast({ title: 'Purchase failed', description: res.error, variant: 'destructive' }); return; }
+    await supabase.from('home_pets').update({ happiness_value: 100, happiness_updated_at: new Date().toISOString() }).eq('id', pet.id);
+    window.dispatchEvent(new Event('gamezoo:pet-refresh'));
+    try { playSelect(); } catch { /* audio optional */ }
+    await refreshProfile();
+    setBusy(null);
+    toast({ title: `${item.icon} ${petName} loved the ${item.name}!`, description: `Happiness maxed · −${item.cost} 💎` });
+  };
 
   const handleBuy = async (item: StoreItem) => {
     if (!user) { toast({ title: 'Sign in to shop', description: 'Log in to buy pet items.' }); return; }
@@ -109,15 +144,22 @@ export default function PetShopDialog({ open, onOpenChange, species, rarity, moo
       return;
     }
     setOwned((prev) => new Set([...prev, item.id]));
-    await equipCosmetic(user.id, item.id, item.sub_category as PetSlot);
-    setEquipped((prev) => ({ ...prev, [item.sub_category as PetSlot]: item.id }));
+    if (canEquip(item)) {
+      await equipCosmetic(user.id, item.id, item.sub_category as PetSlot);
+      setEquipped((prev) => ({ ...prev, [item.sub_category as PetSlot]: item.id }));
+    }
     setTryOn(null);
     window.dispatchEvent(new Event(PET_COSMETICS_EVENT));
     try { playSelect(); } catch { /* audio optional */ }
     try { navigator.vibrate?.(15); } catch { /* haptics optional */ }
     await refreshProfile();
     setBusy(null);
-    toast({ title: `${item.icon} ${item.name} is on ${petName}!`, description: `−${item.cost} 💎` });
+    toast({
+      title: item.sub_category === 'duel_sticker' ? `${item.icon} ${item.name} added to your duel chat!`
+        : item.sub_category === 'flap_trail' ? `${item.icon} ${item.name} equipped in Flap Dash!`
+        : `${item.icon} ${item.name} is on ${petName}!`,
+      description: `−${item.cost} 💎`,
+    });
   };
 
   const handleEquip = async (item: StoreItem) => {
@@ -189,7 +231,7 @@ export default function PetShopDialog({ open, onOpenChange, species, rarity, moo
             ))}
           </div>
           <span className="font-display text-[9px] tracking-widest text-muted-foreground">
-            OWNED {ownedCount}/{items.length}
+            OWNED {ownedCount}/{collectible.length}
           </span>
         </div>
 
@@ -215,7 +257,7 @@ export default function PetShopDialog({ open, onOpenChange, species, rarity, moo
                     aria-label={`Try on ${item.name}`}
                     className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border/50 bg-background/60 text-xl active:scale-95"
                   >
-                    {item.sub_category === 'pet_head' ? <Crown className="h-5 w-5 text-primary" /> : <Glasses className="h-5 w-5 text-secondary" />}
+                    {item.sub_category === 'pet_head' ? <Crown className="h-5 w-5 text-primary" /> : item.sub_category === 'pet_face' ? <Glasses className="h-5 w-5 text-secondary" /> : <span aria-hidden="true">{item.icon}</span>}
                   </button>
 
                   <div className="min-w-0 flex-1">
@@ -232,7 +274,13 @@ export default function PetShopDialog({ open, onOpenChange, species, rarity, moo
                     </div>
                   </div>
 
-                  {isOwned ? (
+                  {item.category === 'consumable' ? (
+                    <Button size="sm" disabled={working} onClick={() => handleTreat(item)} className="h-9 min-w-[84px] font-display text-[9px] tracking-widest">
+                      {working ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <>FEED {item.cost} 💎</>}
+                    </Button>
+                  ) : isOwned && !canEquip(item) ? (
+                    <span className="min-w-[84px] text-center font-display text-[9px] tracking-widest text-primary">OWNED ✓</span>
+                  ) : isOwned ? (
                     <Button
                       size="sm"
                       variant="outline"
