@@ -32,7 +32,7 @@ export const PET_OVERLAYS: Record<string, PixelOverlay> = {
   ribbon: {
     slot: 'pet_head',
     palette: { p: '#f472b6', d: '#be185d', w: '#fce7f3' },
-    rows: ['pp...pp', 'pwp.pwp', 'ppddDpp'.replace('D', 'd'), '.pd.dp.', '.d...d.'],
+    rows: ['pp...pp', 'pwp.pwp', 'ppdddpp', '.pd.dp.', '.d...d.'],
   },
   reindeer_antlers: {
     slot: 'pet_head',
