@@ -397,7 +397,9 @@ export function useHomePet() {
             // No collectible yet (welcome gift still landing). Don't block the
             // stage — show the egg now and retry quietly in the background.
             setPet(null);
-            setTimeout(() => window.dispatchEvent(new CustomEvent('gamezoo:pet-refresh')), 1500);
+            const w = window as any;
+            w.__gzPetRetries = (w.__gzPetRetries ?? 0) + 1;
+            if (w.__gzPetRetries <= 4) setTimeout(() => window.dispatchEvent(new CustomEvent('gamezoo:pet-refresh')), 1500);
           } else {
             const { data: newPet, error: fetchErr } = await supabase
               .from('home_pets')
