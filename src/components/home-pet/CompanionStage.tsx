@@ -462,7 +462,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
           </div>
 
           {/* Spotlight stage with synthwave grid floor */}
-          <div className="relative h-[310px] overflow-hidden md:h-[440px]">
+          <div className="relative h-[230px] overflow-hidden md:h-[440px]">
             <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-secondary/10 via-background/0 to-primary/10" />
             <div aria-hidden="true" className="absolute left-1/2 top-0 h-full w-[70%] -translate-x-1/2 bg-[radial-gradient(ellipse_at_top,hsl(var(--primary)/0.22),transparent_65%)] md:w-[50%]" />
             <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[45%] [perspective:300px]">
@@ -507,7 +507,7 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
                 className="absolute inset-0 z-10 touch-pan-y"
               >
                 <div className="absolute bottom-0 left-1/2 -translate-x-1/2 md:hidden">
-                  <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={150} floatToken={token} stats={statsProp} look={petLook} ascended={ascended && showDragonForm} wounded={wounded} dragonProgress={dragonProgress} onWash={() => care('cleanliness', '+ 🧼')} />
+                  <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={130} floatToken={token} stats={statsProp} look={petLook} ascended={ascended && showDragonForm} wounded={wounded} dragonProgress={dragonProgress} onWash={() => care('cleanliness', '+ 🧼')} />
                 </div>
                 <div className="absolute bottom-2 left-1/2 hidden -translate-x-1/2 md:block">
                   <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={220} floatToken={token} stats={statsProp} look={petLook} ascended={ascended && showDragonForm} wounded={wounded} dragonProgress={dragonProgress} onWash={() => care('cleanliness', '+ 🧼')} />
@@ -563,7 +563,17 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
                 onMarkRead={() => markPostcardRead?.(shelterPostcard.id)}
               />
             )}
-            {vis && !sheltered && <p className="absolute left-4 top-3 z-20 font-display text-[9px] uppercase tracking-widest text-muted-foreground md:left-7">{vis.label} · {expression?.label}</p>}
+            {craving && !sheltered && (
+              <button type="button" onClick={bounty && !bounty.done ? playBounty : undefined}
+                aria-label={bounty && !bounty.done ? `Play craving: ${craving}` : craving}
+                className="absolute left-1/2 top-6 z-20 flex w-[86%] max-w-xs -translate-x-1/2 items-start gap-2 rounded-lg border-2 border-primary/60 bg-card/90 px-3 py-2 text-left shadow-[0_0_14px_hsl(var(--primary)/0.3)] backdrop-blur md:hidden">
+                <MessageCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+                <span className="min-w-0 flex-1 text-xs leading-snug text-foreground">{craving}</span>
+                {bounty && !bounty.done && <span className="shrink-0 self-center rounded border border-primary/50 bg-primary/15 px-1.5 py-0.5 font-display text-[8px] tracking-widest text-primary">PLAY ▷</span>}
+                <span aria-hidden="true" className="absolute -bottom-[7px] left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-b-2 border-r-2 border-primary/60 bg-card" />
+              </button>
+            )}
+            {vis && !sheltered && <p className="absolute left-4 hidden top-3 z-20 font-display text-[9px] uppercase tracking-widest text-muted-foreground md:left-7">{vis.label} · {expression?.label}</p>}
             {/* desktop HUD meters flank the stage */}
             {!sheltered && (
             <div className="absolute left-7 top-1/2 z-20 hidden w-44 -translate-y-1/2 space-y-4 rounded-lg border border-border/50 bg-card/70 p-4 backdrop-blur md:block">
@@ -579,15 +589,15 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
             )}
           </div>
 
-          <div className="relative z-20 space-y-3 px-4 pb-4 md:px-7 md:pb-6">
+          <div className="relative z-20 space-y-2.5 pt-2.5 px-4 pb-3 md:pt-0 md:space-y-3 md:px-7 md:pb-6">
             {sheltered ? triageBanner : wounded ? <TriageDock petName={petName} /> : null}
 
             {!sheltered && (<>
-            <div className="grid grid-cols-2 gap-4 md:hidden">
+            <div className="grid grid-cols-2 gap-3 md:hidden">
               <DesktopMeter label="ENERGY" value={energy} icon={Zap} />
               <DesktopMeter label="HAPPY" value={pet.happinessValue} icon={Heart} />
             </div>
-            {craving && (
+            {false && craving && (
               <p className="flex gap-2 border-l-2 border-primary bg-muted/20 px-3 py-2 text-xs leading-relaxed text-foreground md:hidden">
                 <MessageCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />{craving}
               </p>
@@ -628,7 +638,17 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
           </div>
         </div>
 
-        {pet.id && !sheltered && <PetExhibitStrip petId={pet.id} petName={petName} stage={pet.stage} />}
+        {pet.id && !sheltered && (
+          <div className="relative border-t border-border/40">
+            <button type="button" onClick={() => setZooOpen(o => !o)} aria-expanded={zooOpen}
+              className="flex min-h-11 w-full items-center gap-2 px-4 py-2 text-left md:px-10">
+              <Ticket className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              <span className="flex-1 font-display text-[9px] tracking-widest text-muted-foreground">POCKET ZOO · +{getStagePerk(pet.stage).exhibitRate} 💎/HR</span>
+              <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${zooOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+            </button>
+            {zooOpen && <div className="[&>div]:border-t-0"><PetExhibitStrip petId={pet.id} petName={petName} stage={pet.stage} /></div>}
+          </div>
+        )}
       </motion.div>
 
       <EvolutionCelebration
