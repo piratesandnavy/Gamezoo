@@ -189,7 +189,7 @@ export default function BugReportForm({ externalOpen, defaultGameName, screensho
   const handleDismiss = () => setSubmitted(false);
 
   return (
-    <div ref={containerRef} className="mx-auto w-full rounded-xl gradient-card neon-border overflow-hidden">
+    <div ref={containerRef} className={externalOpen ? "w-full overflow-hidden" : "mx-auto w-full rounded-xl gradient-card neon-border overflow-hidden"}>
         <button
         onClick={() => setOpen(!open)}
         className="w-full flex items-center justify-between p-6 sm:px-8">
