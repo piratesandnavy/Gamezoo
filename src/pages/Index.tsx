@@ -1183,7 +1183,7 @@ export default function Index() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3, duration: 0.5 }}
-              className="relative z-10 mx-auto mt-3 flex w-full max-w-md flex-col gap-2 sm:mt-5 sm:flex-row sm:items-center sm:justify-center sm:gap-4"
+              className="relative z-10 mx-auto mt-3 flex w-full max-w-md flex-col gap-2 sm:mt-4 sm:flex-row sm:items-center sm:justify-center sm:gap-4"
             >
               <Link to="/login" className="w-full sm:w-auto">
                 <Button
