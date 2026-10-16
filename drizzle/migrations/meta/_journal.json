@@ -148,6 +148,13 @@
       "when": 1791344130559,
       "tag": "0020_pocket_zoo_exhibit_tips",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1792134473386,
+      "tag": "0021_mystery_hatch_trials",
+      "breakpoints": true
     }
   ]
 }
