@@ -83,7 +83,7 @@ const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 /** Draws equipped pixel accessories fitted to each sprite's head and eyes. */
 export default function PetCosmeticLayer({ sprite, scale, look }: { sprite: PixelAnimalSprite | null; scale: number; look: PetLook }) {
   const a = useMemo(() => computeAnchors(sprite), [sprite]);
-  const items = Object.values(look).filter(Boolean) as string[];
+  const items = [look.pet_head, look.pet_face].filter(Boolean) as string[];
   if (!items.length) return null;
   return (
     <div className="pointer-events-none absolute inset-0 z-20">

@@ -610,7 +610,8 @@ export function useHomePet() {
   useEffect(() => {
     const onHatched = () => { loadPet(); };
     window.addEventListener('gamezoo:pet-hatched', onHatched);
-    return () => window.removeEventListener('gamezoo:pet-hatched', onHatched);
+    window.addEventListener('gamezoo:pet-refresh', onHatched);
+    return () => { window.removeEventListener('gamezoo:pet-hatched', onHatched); window.removeEventListener('gamezoo:pet-refresh', onHatched); };
   }, [loadPet]);
 
   // Client-side stat decay ticker
