@@ -1,10 +1,11 @@
 # Roadmap
 
 ## Mystery Hatch Trials
-- [ ] Keep guest five-pipe introduction and existing egg sources
-- [ ] Add persistent random, rarity-linked trials with hidden species until completion
-- [ ] Reclassify giraffe as Rare and align animal rarity taxonomy
-- [ ] Verify trial launch, difficulty lock, failed retry, and successful awakening
+- [x] Keep guest five-pipe introduction and existing egg sources
+- [x] Add persistent random, rarity-linked trials with hidden species until completion
+- [x] Reclassify giraffe as Rare and align animal rarity taxonomy
+- [x] Verify guest gates, rarity mapping, trial goals, and mobile/desktop difficulty lock
+- [ ] Verify a real returning-player trial through failure, retry, and successful awakening — requesting account has no unused cards or dormant egg
 
 ## Duel Arena Leaderboard
 

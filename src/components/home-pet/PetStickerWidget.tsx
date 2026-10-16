@@ -150,6 +150,7 @@ export default function PetStickerWidget() {
       animate={{ opacity: 1, y: 0 }}
       className="rounded-2xl gradient-card neon-border p-4 space-y-4"
     >
+      <MysteryHatchCard pendingOnly />
       {/* Neglect warning banner */}
       <AnimatePresence>
         {neglectTier === 'warning' && (

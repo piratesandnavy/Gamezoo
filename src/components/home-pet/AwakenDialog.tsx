@@ -1,11 +1,9 @@
 import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles, Gem, Loader2, Lock } from 'lucide-react';
+import { Sparkles, Gem, Loader2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import PixelAnimal from '@/components/collectibles/PixelAnimal';
-import { getAnimalById, RARITY_CONFIG, type Rarity } from '@/lib/pixel-animals';
-import { getSpeciesConfig } from './species-config';
+import { RARITY_CONFIG, type Rarity } from '@/lib/pixel-animals';
 import { useToast } from '@/hooks/use-toast';
 import type { Collectible } from '@/lib/auth-context';
 import CardSourcesPanel from './CardSourcesPanel';
