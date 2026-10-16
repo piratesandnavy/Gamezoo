@@ -329,13 +329,17 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
       if (!user?.id) return;
 
       // 2. Fetch pet data AFTER session is saved (so the win is already in DB)
-      const { data } = await supabase
+      // Accounts can hold several pets — prefer the impounded one, else the active companion.
+      const { data: pets } = await supabase
         .from("home_pets")
-        .select("emoji, species, name, seized_at, donated_at, community_service_remaining, service_total")
-        .eq("user_id", user.id)
-        .maybeSingle();
+        .select("id, emoji, species, name, seized_at, donated_at, community_service_remaining, service_total, is_active")
+        .eq("user_id", user.id);
+      const list = (pets ?? []) as any[];
+      const data = list.find((p) => (p.seized_at || p.donated_at) && (p.community_service_remaining ?? 0) > 0)
+        ?? list.find((p) => p.is_active) ?? list[0];
 
       if (!data) return;
+      rescuePetIdRef.current = data.id;
       if (data.emoji) setPetEmoji(data.emoji);
       if (data.species) setPetSpecies(data.species);
 
