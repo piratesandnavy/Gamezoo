@@ -582,13 +582,29 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
               className="space-y-1.5">
+              {seizedPet && !showHomecoming && seizedPet.serviceRemaining > 0 &&
+                <div className="mb-1.5 space-y-1.5 rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2.5 text-left">
+                  <p className="font-display text-[11px] tracking-[0.15em] text-destructive">💔 RESCUE MISSION</p>
+                  <p className="text-xs text-foreground/90">
+                    {seizedPet.name} is waiting at the shelter — {seizedPet.serviceRemaining} more win{seizedPet.serviceRemaining > 1 ? "s" : ""} to bring them home free.
+                  </p>
+                  <Progress value={((seizedPet.serviceTotal - seizedPet.serviceRemaining) / seizedPet.serviceTotal) * 100} className="h-1.5" />
+                  <p className="text-[10px] text-muted-foreground">{seizedPet.serviceTotal - seizedPet.serviceRemaining}/{seizedPet.serviceTotal} wins</p>
+                </div>
+              }
               <button
                 onClick={() => {if (isWin) resetDeathStreak(gameId);onRestart();}}
                 className="w-full rounded-lg bg-primary px-4 py-2.5 font-display text-sm tracking-wider text-primary-foreground hover:bg-primary/90">
                 {isWin ? "PLAY AGAIN" : "TRY AGAIN"}
               </button>
 
-              {gameData && !gameData.externalUrl && gameData.status !== "vaulted" && (isDuelReady(gameId) || score > 0) &&
+              {seizedPet && !showHomecoming && seizedPet.serviceRemaining > 0 ?
+                <button
+                  onClick={() => navigate("/")}
+                  className="w-full rounded-lg border border-primary/40 px-4 py-2.5 font-display text-xs tracking-wider text-primary hover:bg-primary/10">
+                  🏠 RETURN TO SHELTER
+                </button>
+              : gameData && !gameData.externalUrl && gameData.status !== "vaulted" && (isDuelReady(gameId) || score > 0) &&
                 <ChallengeButton
                   gameId={gameId}
                   gameTitle={gameData.title}
