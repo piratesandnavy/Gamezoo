@@ -50,7 +50,9 @@ export default function FirstGameBanner() {
               </motion.div>
               <h2 className="font-display text-lg tracking-widest text-foreground">AWAKEN YOUR FIRST PET</h2>
               <p className="mt-3 text-sm text-muted-foreground">
-                Finish 1 run to crack the shell. Any score counts — even a quick crash will awaken your companion!
+                {isFlapDash
+                  ? "Prove your skills: clear at least 5 pipes to crack the shell and awaken your companion!"
+                  : "Finish 1 run to crack the shell and awaken your companion!"}
               </p>
               <button
                 onClick={start}
@@ -65,7 +67,7 @@ export default function FirstGameBanner() {
       {badge && (
         <div className="pointer-events-none fixed right-3 top-16 z-40 flex items-center gap-1 rounded-full border border-primary/50 bg-card/90 px-3 py-1 backdrop-blur">
           <motion.span animate={{ rotate: [0, -10, 10, 0] }} transition={{ duration: 1.2, repeat: Infinity }}>🥚</motion.span>
-          <span className="font-display text-[10px] tracking-widest text-foreground">1 RUN TO HATCH</span>
+          <span className="font-display text-[10px] tracking-widest text-foreground">{isFlapDash ? "5 PIPES TO HATCH" : "1 RUN TO HATCH"}</span>
         </div>
       )}
     </>
