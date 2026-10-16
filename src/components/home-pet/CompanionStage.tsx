@@ -4,7 +4,7 @@ import PetExhibitStrip from './PetExhibitStrip';
 import TreatToss from './TreatToss';
 import ScavengeRun from './ScavengeRun';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Apple, Bandage, Candy, Check, Heart, MessageCircle, PawPrint, Play, RefreshCw, ShoppingBag, Sparkles, Swords, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useHomePet } from './useHomePet';
@@ -125,7 +125,19 @@ function StandbyStage({ tosses, onToss }: { tosses: number; onToss: () => void }
  */
 export default function CompanionStage({ onBountyChange }: { onBountyChange?: (gameId: string | null) => void }) {
   const navigate = useNavigate();
-  const { pet, loading, interactStat, isAuthenticated, reloadPet, postcards, markPostcardRead } = useHomePet();
+  const { pet, loading, interactStat, isAuthenticated, reloadPet, postcards, markPostcardRead, allPets, setActivePetId } = useHomePet();
+  const [swipeDir, setSwipeDir] = useState(1);
+  const swipePets = useMemo(() => allPets.filter(p => !p.seizedAt && !p.donatedAt), [allPets]);
+  const swipingRef = useRef(false);
+  const swipeTo = useCallback(async (dir: number) => {
+    if (swipingRef.current || swipePets.length < 2 || !pet) return;
+    const i = swipePets.findIndex(p => p.id === pet.id);
+    const next = swipePets[((i < 0 ? 0 : i) + dir + swipePets.length) % swipePets.length];
+    if (!next || next.id === pet.id) return;
+    swipingRef.current = true;
+    setSwipeDir(dir);
+    try { await setActivePetId(next.id); } finally { swipingRef.current = false; }
+  }, [swipePets, pet, setActivePetId]);
   const [guestPet, setGuestPet] = useState<GuestPet | null>(() => readGuestPet());
   useEffect(() => {
     const sync = () => setGuestPet(readGuestPet());
@@ -471,12 +483,43 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
             )}
 
             {!sheltered && (<>
-            <div className="absolute bottom-0 left-1/2 z-10 -translate-x-1/2 md:hidden">
-              <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={150} floatToken={token} stats={statsProp} look={petLook} ascended={ascended && showDragonForm} wounded={wounded} dragonProgress={dragonProgress} onWash={() => care('cleanliness', '+ 🧼')} />
-            </div>
-            <div className="absolute bottom-2 left-1/2 z-10 hidden -translate-x-1/2 md:block">
-              <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={220} floatToken={token} stats={statsProp} look={petLook} ascended={ascended && showDragonForm} wounded={wounded} dragonProgress={dragonProgress} onWash={() => care('cleanliness', '+ 🧼')} />
-            </div>
+            <AnimatePresence initial={false} custom={swipeDir} mode="popLayout">
+              <motion.div
+                key={pet.id}
+                custom={swipeDir}
+                variants={{
+                  enter: (d: number) => ({ x: d * 160, opacity: 0, scale: 0.85 }),
+                  center: { x: 0, opacity: 1, scale: 1 },
+                  exit: (d: number) => ({ x: d * -160, opacity: 0, scale: 0.85 }),
+                }}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ type: 'spring', stiffness: 520, damping: 38, mass: 0.7 }}
+                drag={swipePets.length > 1 ? 'x' : false}
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={0.35}
+                onDragEnd={(_, info) => {
+                  if (info.offset.x < -50 || info.velocity.x < -400) swipeTo(1);
+                  else if (info.offset.x > 50 || info.velocity.x > 400) swipeTo(-1);
+                }}
+                className="absolute inset-0 z-10 touch-pan-y"
+              >
+                <div className="absolute bottom-0 left-1/2 -translate-x-1/2 md:hidden">
+                  <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={150} floatToken={token} stats={statsProp} look={petLook} ascended={ascended && showDragonForm} wounded={wounded} dragonProgress={dragonProgress} onWash={() => care('cleanliness', '+ 🧼')} />
+                </div>
+                <div className="absolute bottom-2 left-1/2 hidden -translate-x-1/2 md:block">
+                  <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.dominantMood} size={220} floatToken={token} stats={statsProp} look={petLook} ascended={ascended && showDragonForm} wounded={wounded} dragonProgress={dragonProgress} onWash={() => care('cleanliness', '+ 🧼')} />
+                </div>
+              </motion.div>
+            </AnimatePresence>
+            {swipePets.length > 1 && (
+              <div className="absolute left-1/2 top-3 z-20 flex -translate-x-1/2 gap-1.5" aria-label="Swipe to switch pets">
+                {swipePets.map(p => (
+                  <span key={p.id} className={`h-1.5 rounded-full transition-all ${p.id === pet.id ? 'w-4 bg-primary' : 'w-1.5 bg-muted-foreground/40'}`} />
+                ))}
+              </div>
+            )}
             </>)}
             {sheltered && (
               <button
