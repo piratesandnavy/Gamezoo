@@ -26,6 +26,8 @@ export default function FirstGameBanner() {
 
   const start = () => { setOpen(false); setBadge(true); };
 
+  const isFlapDash = pathname.startsWith('/game/flap-dash');
+
   return (
     <>
       <AnimatePresence>

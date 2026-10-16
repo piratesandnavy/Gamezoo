@@ -586,6 +586,15 @@ export default function GameOverScreen({ gameId, score, isWin = false, statLine,
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
               className="space-y-1.5">
+              {guestHatchMissed &&
+                <div className="mb-1.5 space-y-1.5 rounded-xl border border-primary/40 bg-primary/10 px-3 py-2.5 text-left">
+                  <p className="font-display text-[11px] tracking-[0.15em] text-primary">🥚 THE SHELL WOBBLED, BUT DIDN'T CRACK!</p>
+                  <p className="text-xs text-foreground/90">
+                    Clear {guestHatchMissed.target} {guestHatchMissed.unit} to awaken your companion ({Math.min(score, guestHatchMissed.target)}/{guestHatchMissed.target} cleared).
+                  </p>
+                  <Progress value={(Math.min(score, guestHatchMissed.target) / guestHatchMissed.target) * 100} className="h-1.5" />
+                </div>
+              }
               {seizedPet && !showHomecoming && seizedPet.serviceRemaining > 0 &&
                 <div className="mb-1.5 space-y-1.5 rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2.5 text-left">
                   <p className="font-display text-[11px] tracking-[0.15em] text-destructive">💔 RESCUE MISSION</p>
