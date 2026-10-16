@@ -121,25 +121,76 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const clearReveal = () => setPendingReveal(null);
 
-  /** Existing accounts: move a pet hatched while signed out into the collection. */
+  /** Existing accounts: move a pet hatched while signed out into the habitat (or collection if full). */
   const migrateGuestPetToExisting = async (userId: string) => {
     const { readGuestPet, guestPetSprite, clearGuestPet } = await import("@/lib/guest-pet");
     const guest = readGuestPet();
     const sprite = guestPetSprite(guest);
     if (!guest || !sprite) return;
-    const { error } = await supabase.from("collectibles").insert({
+    // Lock so INITIAL_SESSION + SIGNED_IN can't transfer the same pet twice.
+    if ((window as any).__gzGuestMigrating) return;
+    (window as any).__gzGuestMigrating = true;
+    try { await doMigrate(userId, guest, sprite, clearGuestPet); }
+    finally { (window as any).__gzGuestMigrating = false; }
+  };
+
+  const doMigrate = async (
+    userId: string,
+    guest: import("@/lib/guest-pet").GuestPet,
+    sprite: PixelAnimalSprite,
+    clearGuestPet: () => void,
+  ) => {
+    const petName = guest.named ? guest.name : sprite.name;
+    const { data: col, error } = await supabase.from("collectibles").insert({
       user_id: userId,
-      name: guest.named ? guest.name : sprite.name,
+      name: petName,
       icon: sprite.emoji,
       rarity: sprite.rarity,
       game_id: `guest-hatch-${sprite.id}`,
-    });
-    if (error) return;
+    }).select("id").single();
+    if (error || !col) return;
     clearGuestPet();
+
+    // Try to place the pet into the habitat (free — it was earned in play).
+    let placement: "active" | "habitat" | "collection" = "collection";
+    try {
+      const [{ data: profile }, { data: pets }] = await Promise.all([
+        supabase.from("profiles").select("subscription_tier").eq("user_id", userId).maybeSingle(),
+        supabase.from("home_pets").select("id").eq("user_id", userId),
+      ]);
+      const tier = (profile?.subscription_tier as string) || "free";
+      const limit = tier === "ultra" ? Infinity : tier === "pro" ? 5 : 2;
+      const count = pets?.length ?? 0;
+      if (count < limit) {
+        const isActive = count === 0;
+        const { error: petErr } = await supabase.from("home_pets").insert({
+          user_id: userId,
+          species: sprite.id,
+          emoji: sprite.emoji,
+          rarity: sprite.rarity,
+          collectible_id: col.id,
+          name: guest.named ? guest.name : null,
+          naming_complete: guest.named,
+          is_active: isActive,
+          stage: "awake",
+        });
+        if (!petErr) placement = isActive ? "active" : "habitat";
+      }
+    } catch { /* stays in collection */ }
+
     const { toast } = await import("sonner");
-    toast.success(`${guest.named ? guest.name : sprite.name} joined your collection!`, {
-      description: "Awaken it from your habitat with the + button.",
-    });
+    if (placement === "active") {
+      toast.success(`✨ ${petName} is now your active companion!`);
+    } else if (placement === "habitat") {
+      toast.success(`✨ ${petName} joined your habitat!`, {
+        description: "Switch to them anytime from your habitat strip.",
+      });
+    } else {
+      toast.success(`📦 ${petName} saved to your Collection!`, {
+        description: "Free a habitat slot or upgrade to bring them home.",
+      });
+    }
+    queryClient.invalidateQueries();
     window.dispatchEvent(new CustomEvent("gamezoo:pet-hatched"));
   };
 
@@ -216,6 +267,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser((prev) => (prev && prev.id === authUser.id ? prev : seedProfile(authUser)));
         // Use setTimeout to avoid potential Supabase deadlock during callback
         setTimeout(async () => {
+          if (event === "INITIAL_SESSION") {
+            // Restored session (e.g. OAuth redirect) with a device guest pet waiting.
+            migrateGuestPetToExisting(authUser.id).catch(() => {});
+          }
           if (event === "SIGNED_IN") {
             // Non-blocking side tasks: referral, welcome gift, quest.
             (async () => {
