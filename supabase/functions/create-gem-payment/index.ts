@@ -24,8 +24,11 @@ Deno.serve(async (req) => {
     const user = data.user;
     if (!user?.email) throw new Error("User not authenticated");
 
-    const { priceId } = await req.json();
+    const { priceId, returnPath } = await req.json();
     if (!priceId) throw new Error("Missing priceId");
+    // Only allow same-site relative paths to avoid open redirects.
+    const safePath = typeof returnPath === "string" && /^\/(?!\/)[^\s]*$/.test(returnPath) ? returnPath : "/vip-club";
+    const sep = safePath.includes("?") ? "&" : "?";
 
     const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", {
       apiVersion: "2025-08-27.basil",
@@ -37,13 +40,14 @@ Deno.serve(async (req) => {
       customerId = customers.data[0].id;
     }
 
+    const origin = req.headers.get("origin");
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
       customer_email: customerId ? undefined : user.email,
       line_items: [{ price: priceId, quantity: 1 }],
       mode: "payment",
-      success_url: `${req.headers.get("origin")}/vip-club?gems=purchased`,
-      cancel_url: `${req.headers.get("origin")}/vip-club`,
+      success_url: `${origin}${safePath}${sep}gems=purchased`,
+      cancel_url: `${origin}${safePath}`,
       metadata: {
         user_id: user.id,
         type: "gem_pack",

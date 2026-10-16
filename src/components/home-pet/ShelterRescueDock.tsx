@@ -7,6 +7,7 @@ import { useAuth } from '@/lib/auth-context';
 import { toast } from '@/hooks/use-toast';
 import ZooPostcard from './ZooPostcard';
 import { GAMES } from '@/lib/games-data';
+import GemPurchaseDialog from '@/components/GemPurchaseDialog';
 
 interface ShelterPostcard {
   id: string;
@@ -38,6 +39,8 @@ export default function ShelterRescueDock({ petId, petName, shelteredAt, service
   const [wins, setWins] = useState(0);
   const [busy, setBusy] = useState(false);
   const [postcardOpen, setPostcardOpen] = useState(false);
+  const [shortBy, setShortBy] = useState(0);
+  const [shopOpen, setShopOpen] = useState(false);
   const total = Math.max(1, serviceTotal);
 
   useEffect(() => {
@@ -67,9 +70,10 @@ export default function ShelterRescueDock({ petId, petName, shelteredAt, service
       if (profErr) throw profErr;
       const gems = prof?.gems ?? user.gems ?? 0;
       if (gems < fine) {
-        toast({ title: `Need ${fine - gems} more gems`, description: `Or win ${total - wins} more game${total - wins === 1 ? '' : 's'} to bring ${petName} home free.` });
+        setShortBy(fine - gems);
         return;
       }
+      setShortBy(0);
       if (!prof) throw new Error('Profile not found');
       const { error: gemErr } = await supabase.from('profiles').update({ gems: gems - fine }).eq('user_id', user.id);
       if (gemErr) throw gemErr;
@@ -115,6 +119,19 @@ export default function ShelterRescueDock({ petId, petName, shelteredAt, service
           <div className="h-full bg-primary transition-all" style={{ width: `${pct}%` }} />
         </div>
       </div>
+      {shortBy > 0 && (
+        <div role="alert" className="mt-3 flex items-center gap-2 rounded-lg border border-neon-yellow/40 bg-neon-yellow/10 p-2.5">
+          <div className="min-w-0 flex-1">
+            <p className="font-display text-[11px] tracking-wider text-neon-yellow">Need {shortBy} more gems</p>
+            <p className="text-[11px] leading-snug text-muted-foreground">Or win {total - wins} more game{total - wins === 1 ? '' : 's'} to bring {petName} home free.</p>
+          </div>
+          <Button size="sm" onClick={() => setShopOpen(true)}
+            className="h-9 shrink-0 font-display text-[10px] tracking-widest">
+            <Gem className="mr-1 h-3.5 w-3.5" /> BUY GEMS
+          </Button>
+        </div>
+      )}
+      <GemPurchaseDialog open={shopOpen} onOpenChange={setShopOpen} />
       <div className="mt-3 grid grid-cols-2 gap-2">
         <Button disabled={busy} onClick={playGame}
           className="h-11 font-display text-[10px] tracking-widest">
