@@ -246,17 +246,11 @@ export function useHomePet() {
         const fiveDaysAgo = new Date(Date.now() - 5 * 24 * 60 * 60 * 1000);
         const isHibernating = lastVisit && lastVisit < fiveDaysAgo && !data.hibernation_start;
 
-        if (isHibernating) {
-          await supabase.from('home_pets').update({
-            hibernation_start: lastVisit!.toISOString(),
-            last_visit: new Date().toISOString(),
-          }).eq('id', data.id);
-        } else {
-          await supabase.from('home_pets').update({
-            last_visit: new Date().toISOString(),
-            hibernation_start: null,
-          }).eq('id', data.id);
-        }
+        // Visit stamp is bookkeeping — never block the pet reveal on it.
+        void supabase.from('home_pets').update(isHibernating
+          ? { hibernation_start: lastVisit!.toISOString(), last_visit: new Date().toISOString() }
+          : { last_visit: new Date().toISOString(), hibernation_start: null },
+        ).eq('id', data.id).then(() => {});
 
         // Calculate current stats using client-side decay
         const nourishment = calculateDecayedStat(
@@ -397,21 +391,15 @@ export function useHomePet() {
           if (promoted) setPet(mapPetData(promoted));
         } else {
           const { ensurePetExists } = await import('./create-pet-helper');
-          let created = await ensurePetExists(user.id);
-
-          // No collectible yet? Wait briefly for the welcome gift to land
-          // (race fix: prevents creating a random penguin before the bird arrives).
-          if (!created) {
-            for (let i = 0; i < 5 && !created; i++) {
-              await new Promise(r => setTimeout(r, 1000));
-              created = await ensurePetExists(user.id);
-            }
-          }
+          const created = await ensurePetExists(user.id);
 
           if (!created) {
-            // Still no collectible after 5s — leave pet null. UI will show
-            // a friendly "hatching…" state and the next loadPet call will retry.
+            // No collectible yet (welcome gift still landing). Don't block the
+            // stage — show the egg now and retry quietly in the background.
             setPet(null);
+            const w = window as any;
+            w.__gzPetRetries = (w.__gzPetRetries ?? 0) + 1;
+            if (w.__gzPetRetries <= 4) setTimeout(() => window.dispatchEvent(new CustomEvent('gamezoo:pet-refresh')), 1500);
           } else {
             const { data: newPet, error: fetchErr } = await supabase
               .from('home_pets')
