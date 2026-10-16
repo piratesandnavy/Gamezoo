@@ -153,7 +153,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .eq("user_id", userId)
       .maybeSingle();
 
-    if (logRow) return;
+    if (logRow) { await migrateGuestPetToExisting(userId); return; }
 
     // Belt-and-suspenders: skip if any collectible already exists.
     const { data: existing } = await supabase
@@ -167,6 +167,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await supabase
         .from("welcome_gift_log" as any)
         .insert({ user_id: userId, collectible_id: (existing[0] as any).id });
+      await migrateGuestPetToExisting(userId);
       return;
     }
 
