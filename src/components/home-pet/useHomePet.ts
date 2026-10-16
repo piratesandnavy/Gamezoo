@@ -127,6 +127,11 @@ function calculateRestStat(storedValue: number, updatedAt: string, factor = 1): 
   return Math.max(0, storedValue - nightHours * (100 / 25) * factor);
 }
 
+/** Spa Sachet gift: pet gets dirty at half speed while the scent lasts. */
+function sachetFactor(petId: string): number {
+  try { return Number(localStorage.getItem(`gz_sachet_until_${petId}`) || 0) > Date.now() ? 0.5 : 1; } catch { return 1; }
+}
+
 function getNeglectTier(stats: { nourishment: number; happiness: number; cleanliness: number; rest: number }, strikes: number): NeglectTier {
   const vals = [stats.nourishment, stats.happiness, stats.cleanliness, stats.rest];
   const minStat = Math.min(...vals);
@@ -267,7 +272,7 @@ export function useHomePet() {
         const cleanliness = calculateDecayedStat(
           Number(data.cleanliness_value ?? 100),
           data.cleanliness_updated_at ?? new Date().toISOString(),
-          DEPLETION_RATES.cleanliness * stageDecayFactor(data.stage),
+          DEPLETION_RATES.cleanliness * stageDecayFactor(data.stage) * sachetFactor(data.id),
         );
         const rest = calculateRestStat(
           Number(data.rest_value ?? 100),
@@ -457,6 +462,7 @@ export function useHomePet() {
         .eq('user_id', user.id);
       if (actErr) throw actErr;
       await loadPet();
+      window.dispatchEvent(new CustomEvent('gamezoo:pet-active-changed'));
       return { ok: true };
     } catch (e: any) {
       // Roll back optimistic state
