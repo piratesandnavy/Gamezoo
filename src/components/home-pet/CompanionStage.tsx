@@ -627,6 +627,13 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
                 </Button>
               </div>
             </div>
+            <CareStreakIndicator
+              streak={pet.currentStreak ?? 0}
+              stage={pet.stage}
+              lastCareDay={pet.lastCareDay}
+              showTrack
+              className="w-full"
+            />
             </>)}
           </div>
         </div>
