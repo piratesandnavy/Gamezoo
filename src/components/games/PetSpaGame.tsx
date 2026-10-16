@@ -281,7 +281,7 @@ export default function PetSpaGame({ gameId, onGameOver }: GameComponentProps) {
                     <p className="text-sm text-foreground">{room.choice.prompt}</p>
                     <div className="grid grid-cols-3 gap-2">
                       {room.choice.options.map((o) => (
-                        <Button key={o.label} variant="outline" size="sm" onClick={() => choose(o.pts)}>{o.label}</Button>
+                        <Button key={o.label} variant="outline" size="sm" onClick={() => choose(o.label, o.pts)}>{o.label}</Button>
                       ))}
                     </div>
                   </div>
@@ -289,6 +289,18 @@ export default function PetSpaGame({ gameId, onGameOver }: GameComponentProps) {
                 {phase === "exit" && (
                   <div className="space-y-3 text-center">
                     <p className="font-display text-base text-foreground">{petName} is glowing.</p>
+                    {gift && (
+                      <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
+                        className="flex items-center gap-3 rounded-xl border border-accent/60 bg-accent/10 p-3 text-left shadow-[0_0_18px_hsl(var(--accent)/0.3)]">
+                        <motion.span className="text-3xl" animate={{ scale: [1, 1.12, 1] }} transition={{ duration: 1.6, repeat: Infinity }}>{gift.icon}</motion.span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block font-display text-[9px] tracking-[0.3em] text-accent">{gift.kind === "finish" ? "SIGNATURE FINISH" : "PARTING GIFT"}</span>
+                          <span className="block truncate font-display text-sm text-foreground">{gift.title}</span>
+                          <span className="block text-[11px] text-muted-foreground">{gift.perk}</span>
+                        </span>
+                        <span className="font-mono text-xs text-accent">+{pick?.pts}</span>
+                      </motion.div>
+                    )}
                     <p className="text-sm text-muted-foreground">{(program?.base || 0) + points} pts × {tier.mult}</p>
                     <Button className="w-full" onClick={checkout}>Check out · {total} pts</Button>
                   </div>
