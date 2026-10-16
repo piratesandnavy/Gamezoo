@@ -336,8 +336,8 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
           </div>
           <div className="space-y-3">
             <p className="font-display text-2xl leading-snug uppercase tracking-wide text-foreground sm:text-xl md:text-2xl">Your pet is waiting to hatch</p>
-            <p className="font-mono text-xs font-semibold uppercase tracking-widest text-neon-cyan/90 sm:text-sm">
-              [ {isAuthenticated ? 'Tap your animal card to awaken your first pet!' : 'Play 1 game to awaken your first pet card!'} ]
+            <p className={`font-mono font-semibold uppercase tracking-widest text-neon-cyan/90 ${isAuthenticated ? 'text-xs sm:text-sm' : 'whitespace-nowrap text-[11px] sm:text-sm'}`}>
+              [ {isAuthenticated ? 'Tap your animal card to awaken your first pet!' : 'Play to awaken your new pet'} ]
             </p>
           </div>
         </div>
