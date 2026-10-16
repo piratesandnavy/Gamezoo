@@ -45,6 +45,7 @@ import {
   Flame } from
 "lucide-react";
 import StatsBar from "@/components/StatsBar";
+import NotificationToggle from "@/components/NotificationToggle";
 import ActiveChallenges from "@/components/ActiveChallenges";
 import QuestLog from "@/components/onboarding/QuestLog";
 import { Button } from "@/components/ui/button";
@@ -477,7 +478,7 @@ export default function Profile() {
                 </div>
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 mt-3 pt-3 border-t border-border/30">
                   <div className="flex-1 min-w-0">
-                    <p className="font-display text-xs font-bold tracking-widest text-foreground">{tier.label}</p>
+                    <p className="font-display text-xs font-bold tracking-widest text-foreground flex items-center gap-1.5">{tier.label}<NotificationToggle /></p>
                     <p className="text-[10px] text-muted-foreground">
                       {user.subscriptionTier === "free" ?
                     "Free forever" :
