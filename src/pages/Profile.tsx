@@ -45,6 +45,7 @@ import {
   Flame } from
 "lucide-react";
 import StatsBar from "@/components/StatsBar";
+import NotificationToggle from "@/components/NotificationToggle";
 import ActiveChallenges from "@/components/ActiveChallenges";
 import QuestLog from "@/components/onboarding/QuestLog";
 import { Button } from "@/components/ui/button";
