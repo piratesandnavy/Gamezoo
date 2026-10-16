@@ -13,7 +13,6 @@ import SuggestGameForm from "@/components/SuggestGameForm";
 import BugReportForm from "@/components/BugReportForm";
 import CategoryPills, { CATEGORY_ALL, loadStoredCategory, persistCategory } from "@/components/CategoryPills";
 import CompanionStage from "@/components/home-pet/CompanionStage";
-import CareStreakIndicator from "@/components/home-pet/CareStreakIndicator";
 import { useTypewriterPhrases } from "@/hooks/use-typewriter";
 
 import { Textarea } from "@/components/ui/textarea";
