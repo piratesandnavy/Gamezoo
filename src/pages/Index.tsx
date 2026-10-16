@@ -714,7 +714,7 @@ function HeroAIBuilderSlide() {
 
 function HeroIntro() {
   return (
-    <div className="text-center space-y-2 sm:space-y-5 -mx-6 px-4 sm:mx-0 sm:px-2">
+    <div className="text-center space-y-2 sm:space-y-3 -mx-6 px-4 sm:mx-0 sm:px-2">
       <BannerPill />
       <GlitchHero />
     </div>
@@ -1131,7 +1131,7 @@ export default function Index() {
   return (
     <div className="min-h-screen">
       {/* Hero + Featured Games Carousel */}
-      <section className="relative overflow-hidden pt-4 pb-8 sm:pt-8 md:pt-28 md:pb-14">
+      <section className={`relative overflow-hidden pt-4 sm:pt-6 ${isAuthenticated ? "pb-8 md:pt-10 md:pb-14" : "pb-4 md:pt-4 md:pb-4"}`}>
         {/* Glow blobs */}
         <div className="absolute inset-0 opacity-20">
           <div className="absolute top-1/4 left-1/4 h-64 w-64 rounded-full bg-primary/30 blur-[100px]" />
