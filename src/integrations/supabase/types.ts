@@ -1363,6 +1363,7 @@ export type Database = {
         Args: { _challenge_id: string; _display_name: string; _score: number }
         Returns: string
       }
+      reroll_hatch_trial: { Args: { _trial_id: string }; Returns: Json }
       resolve_challenge: { Args: { challenge_id: string }; Returns: undefined }
       start_pet_exhibit: { Args: { _pet_id: string }; Returns: string }
       tip_exhibit_pet: {
