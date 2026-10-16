@@ -301,9 +301,6 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
           <Link to="/login?mode=signup" className="min-h-11 w-full max-w-xs rounded-lg bg-primary px-6 py-3 font-display text-sm text-primary-foreground shadow-lg">
             CREATE FREE ACCOUNT
           </Link>
-          <Link to="/login" className="font-mono text-xs text-neon-cyan underline-offset-4 hover:underline">
-            Already a player? Log in &amp; add {guestPet.name} to your collection
-          </Link>
         </div>
       </div>
     );

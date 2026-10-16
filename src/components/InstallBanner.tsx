@@ -26,7 +26,7 @@ export default function InstallBanner() {
   if (dismissed || isInstalled) return null;
   // Never cover gameplay; first-time guests see it only after hatching their pet.
   if (pathname.startsWith("/game/")) return null;
-  if (!isAuthenticated && !readGuestPet()) return null;
+  if (!isAuthenticated) return null;
   if (!installPrompt && !isIOS) return null;
 
   /* ── iOS full-screen tutorial ── */
