@@ -447,19 +447,10 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
                 </div>
               )}
             </div>
-            {/* Row 2: badges + full streak track */}
+            {/* Row 2: badges */}
             <div className="mt-1.5 flex flex-wrap items-center gap-2">
               <span className="rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 font-display text-[8px] uppercase tracking-widest text-primary md:text-[9px]">{stageLabel}</span>
               <span className="rounded-full border border-neon-yellow/30 bg-neon-yellow/10 px-2 py-0.5 font-display text-[8px] uppercase tracking-widest text-neon-yellow md:text-[9px]">{pet.rarity}</span>
-              {!sheltered && (
-                <CareStreakIndicator
-                  streak={pet.currentStreak ?? 0}
-                  stage={pet.stage}
-                  lastCareDay={pet.lastCareDay}
-                  showTrack
-                  className="ml-auto min-w-40 px-2.5 py-1"
-                />
-              )}
             </div>
           </div>
 
@@ -568,11 +559,11 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
             {craving && !sheltered && (
               <button type="button" onClick={bounty && !bounty.done ? playBounty : undefined}
                 aria-label={bounty && !bounty.done ? `Play craving: ${craving}` : craving}
-                className="absolute left-1/2 top-6 z-20 flex w-[86%] max-w-xs -translate-x-1/2 items-start gap-2 rounded-lg border-2 border-primary/60 bg-card/90 px-3 py-2 text-left shadow-[0_0_14px_hsl(var(--primary)/0.3)] backdrop-blur md:hidden">
+                className="absolute bottom-1.5 left-1/2 z-20 flex w-[86%] max-w-xs -translate-x-1/2 items-start gap-2 rounded-lg border-2 border-primary/60 bg-card/90 px-3 py-2 text-left shadow-[0_0_14px_hsl(var(--primary)/0.3)] backdrop-blur md:hidden">
                 <MessageCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
                 <span className="min-w-0 flex-1 text-xs leading-snug text-foreground">{craving}</span>
                 {bounty && !bounty.done && <span className="shrink-0 self-center rounded border border-primary/50 bg-primary/15 px-1.5 py-0.5 font-display text-[8px] tracking-widest text-primary">PLAY ▷</span>}
-                <span aria-hidden="true" className="absolute -bottom-[7px] left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-b-2 border-r-2 border-primary/60 bg-card" />
+                <span aria-hidden="true" className="absolute -top-[7px] left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-l-2 border-t-2 border-primary/60 bg-card" />
               </button>
             )}
             {vis && !sheltered && <p className="absolute left-4 hidden top-3 z-20 font-display text-[9px] uppercase tracking-widest text-muted-foreground md:left-7">{vis.label} · {expression?.label}</p>}
@@ -636,6 +627,13 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
                 </Button>
               </div>
             </div>
+            <CareStreakIndicator
+              streak={pet.currentStreak ?? 0}
+              stage={pet.stage}
+              lastCareDay={pet.lastCareDay}
+              showTrack
+              className="w-full"
+            />
             </>)}
           </div>
         </div>
