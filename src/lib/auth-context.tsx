@@ -121,6 +121,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const clearReveal = () => setPendingReveal(null);
 
+  /** Existing accounts: move a pet hatched while signed out into the collection. */
+  const migrateGuestPetToExisting = async (userId: string) => {
+    const { readGuestPet, guestPetSprite, clearGuestPet } = await import("@/lib/guest-pet");
+    const guest = readGuestPet();
+    const sprite = guestPetSprite(guest);
+    if (!guest || !sprite) return;
+    const { error } = await supabase.from("collectibles").insert({
+      user_id: userId,
+      name: guest.named ? guest.name : sprite.name,
+      icon: sprite.emoji,
+      rarity: sprite.rarity,
+      game_id: `guest-hatch-${sprite.id}`,
+    });
+    if (error) return;
+    clearGuestPet();
+    const { toast } = await import("sonner");
+    toast.success(`${guest.named ? guest.name : sprite.name} joined your collection!`, {
+      description: "Awaken it from your habitat with the + button.",
+    });
+    window.dispatchEvent(new CustomEvent("gamezoo:pet-hatched"));
+  };
+
   const grantWelcomeGift = async (userId: string) => {
     // Hardened idempotency: check the dedicated audit log first.
     // Even if the collectibles table was somehow cleared, the log
@@ -131,7 +153,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .eq("user_id", userId)
       .maybeSingle();
 
-    if (logRow) return;
+    if (logRow) { await migrateGuestPetToExisting(userId); return; }
 
     // Belt-and-suspenders: skip if any collectible already exists.
     const { data: existing } = await supabase
@@ -145,6 +167,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await supabase
         .from("welcome_gift_log" as any)
         .insert({ user_id: userId, collectible_id: (existing[0] as any).id });
+      await migrateGuestPetToExisting(userId);
       return;
     }
 

@@ -289,20 +289,23 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
 
   if (!pet && !isAuthenticated && guestSprite && guestPet) {
     return (
-      <Link
-        to="/login"
-        className="relative mx-auto block w-full max-w-5xl overflow-hidden rounded-2xl border border-primary/40 bg-card shadow-[0_0_30px_hsl(var(--primary)/0.2)] transition-colors hover:border-primary/70 md:bg-card/60"
-      >
+      <div className="relative mx-auto block w-full max-w-5xl overflow-hidden rounded-2xl border border-primary/40 bg-card shadow-[0_0_30px_hsl(var(--primary)/0.2)] md:bg-card/60">
         <div className="relative flex flex-col items-center gap-3 px-4 py-6 text-center sm:py-12">
           <motion.div animate={{ y: [0, -6, 0] }} transition={{ duration: 2, repeat: Infinity }}>
             <PixelAnimal sprite={guestSprite} scale={4} />
           </motion.div>
           <p className="font-display text-2xl uppercase tracking-wide text-foreground">{guestPet.name} hatched!</p>
-          <p className="font-mono text-xs font-semibold uppercase tracking-widest text-neon-cyan/90 sm:text-sm">
-            [ Sign up free to keep {guestPet.name} forever ]
+          <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+            Saved on this device only
           </p>
+          <Link to="/login?mode=signup" className="min-h-11 w-full max-w-xs rounded-lg bg-primary px-6 py-3 font-display text-sm text-primary-foreground shadow-lg">
+            CREATE FREE ACCOUNT
+          </Link>
+          <Link to="/login" className="font-mono text-xs text-neon-cyan underline-offset-4 hover:underline">
+            Already a player? Log in &amp; add {guestPet.name} to your collection
+          </Link>
         </div>
-      </Link>
+      </div>
     );
   }
 
