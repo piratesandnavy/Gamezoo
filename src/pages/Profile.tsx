@@ -760,8 +760,8 @@ export default function Profile() {
                         const isPixelAnimal =
                         c.source === "game" &&
                         typeof c.id === "string" &&
-                        (c as any).gameId?.startsWith("welcome-gift-");
-                        const pixelAnimalId = isPixelAnimal ? (c as any).gameId?.replace("welcome-gift-", "") : null;
+                        /^(welcome-gift-|guest-hatch-)/.test((c as any).gameId ?? "");
+                        const pixelAnimalId = isPixelAnimal ? (c as any).gameId?.replace(/^(welcome-gift-|guest-hatch-)/, "") : null;
                         const pixelSprite = pixelAnimalId ? getAnimalById(pixelAnimalId) : null;
 
                         const colors =
