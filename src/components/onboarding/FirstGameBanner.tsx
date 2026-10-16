@@ -34,7 +34,7 @@ export default function FirstGameBanner() {
         {open && (
           <motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[1000] flex items-start justify-center bg-background/90 px-4 pt-[10vh] backdrop-blur-md"
+            className="fixed inset-0 z-[1000] flex items-center justify-center bg-background/90 p-4 backdrop-blur-md"
           >
             <motion.div
               initial={{ scale: 0.9, y: 20 }} animate={{ scale: 1, y: 0 }}
