@@ -127,6 +127,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const guest = readGuestPet();
     const sprite = guestPetSprite(guest);
     if (!guest || !sprite) return;
+    // Lock so INITIAL_SESSION + SIGNED_IN can't transfer the same pet twice.
+    if ((window as any).__gzGuestMigrating) return;
+    (window as any).__gzGuestMigrating = true;
+    try { await doMigrate(userId, guest, sprite, clearGuestPet); }
+    finally { (window as any).__gzGuestMigrating = false; }
+  };
+
+  const doMigrate = async (
+    userId: string,
+    guest: import("@/lib/guest-pet").GuestPet,
+    sprite: PixelAnimalSprite,
+    clearGuestPet: () => void,
+  ) => {
     const petName = guest.named ? guest.name : sprite.name;
     const { data: col, error } = await supabase.from("collectibles").insert({
       user_id: userId,
@@ -254,6 +267,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser((prev) => (prev && prev.id === authUser.id ? prev : seedProfile(authUser)));
         // Use setTimeout to avoid potential Supabase deadlock during callback
         setTimeout(async () => {
+          if (event === "INITIAL_SESSION") {
+            // Restored session (e.g. OAuth redirect) with a device guest pet waiting.
+            migrateGuestPetToExisting(authUser.id).catch(() => {});
+          }
           if (event === "SIGNED_IN") {
             // Non-blocking side tasks: referral, welcome gift, quest.
             (async () => {
