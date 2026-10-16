@@ -50,7 +50,8 @@ export const COSMETIC_SLOTS = [
   "death_effect", "victory_effect",
   "profile_frame", "profile_badge",
   "zoo_accessory",
-  "pet_head", "pet_face",
+  "pet_head", "pet_face", "pet_backdrop", "pet_aura",
+  "flap_trail",
 ] as const;
 
 export type CosmeticSlot = (typeof COSMETIC_SLOTS)[number];
