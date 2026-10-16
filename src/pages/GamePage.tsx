@@ -1,3 +1,5 @@
+import { hatchGoal, type HatchTrial } from '@/lib/hatch-trials';
+import type { DifficultyLevel } from '@/hooks/use-difficulty';
 import { NO_AUTOSTART_GAMES } from "@/lib/duel-difficulty";
 import DragonPlayingBadge from "@/components/home-pet/DragonPlayingBadge";
 import React, { useState, useCallback, useRef, useEffect, useMemo, lazy, Suspense } from "react";
@@ -30,7 +32,9 @@ import { fireConfetti } from "@/lib/confetti";
 
 export interface GameComponentProps {
   gameId: string;
-  onGameOver: (score: number, durationSeconds?: number) => void;
+  onGameOver: (score: number, durationSeconds?: number, isWin?: boolean) => void;
+  hatchDifficulty?: DifficultyLevel;
+  hatchNoUndo?: boolean;
 }
 
 const GAME_COMPONENTS: Record<string, React.LazyExoticComponent<React.ComponentType<GameComponentProps>>> = {
@@ -227,6 +231,17 @@ export default function GamePage() {
   const [showRatingStars, setShowRatingStars] = useState(false);
   const [expandDesc, setExpandDesc] = useState(false);
   const { saveSession } = useGameSession();
+  const hatchId = new URLSearchParams(location.search).get('hatch');
+  const { data: hatchTrial, isLoading: hatchLoading } = useQuery({
+    queryKey: ['hatch-trial-game', hatchId, user?.id],
+    enabled: !!hatchId && !!user,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('hatch_trials').select('*').eq('id', hatchId ?? '').eq('user_id', user?.id ?? '').is('completed_at', null).maybeSingle();
+      if (error) throw error;
+      return data as HatchTrial | null;
+    },
+  });
+
   const { submitChallengeScore } = useChallenge();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
@@ -348,9 +363,9 @@ export default function GamePage() {
     };
   }, [gameId]);
 
-  const handleGameOver = useCallback(async (score: number, durationSeconds?: number) => {
+  const handleGameOver = useCallback(async (score: number, durationSeconds?: number, isWin?: boolean) => {
     if (!gameId) return;
-    void saveSession({ gameId, score, durationSeconds, deviceType: getDeviceType() }).then((result) => {
+    void saveSession({ gameId, score, durationSeconds, deviceType: getDeviceType(), isWin, metadata: hatchTrial?.game_id === gameId ? { hatch_trial_id: hatchTrial.id, base_difficulty: hatchTrial.difficulty, explicit_win: isWin === true } : undefined }).then((result) => {
       // Broadcast so end screens (skipSave) can show gems/XP without saving twice.
       window.dispatchEvent(new CustomEvent("gamezoo:session-saved", { detail: result }));
     }).catch(() => {});
@@ -383,7 +398,7 @@ export default function GamePage() {
       queryClient.invalidateQueries({ queryKey: ["game-stats", gameId] });
       scrollContainerRef.current?.scrollTo({ top: scrollContainerRef.current.scrollHeight, behavior: "smooth" });
     }, 500);
-  }, [gameId, user, saveSession, queryClient, submitChallengeScore, isDaily, dailyInfo]);
+  }, [gameId, user, saveSession, queryClient, submitChallengeScore, isDaily, dailyInfo, hatchTrial]);
 
   // Early returns moved below all hooks to avoid conditional hook calls
 
@@ -792,7 +807,10 @@ export default function GamePage() {
                       <CommunityGameRenderer htmlCode={communityGame.html_code} onGameOver={handleGameOver} creatorUsername={creatorProfile?.username} title={communityGame.title} />
                     ) : GameComponent ? (
                       <Suspense fallback={<p className="text-muted-foreground text-center py-8">Loading game…</p>}>
-                        <GameComponent gameId={gameId!} onGameOver={handleGameOver} />
+                        {hatchId && (hatchLoading || !hatchTrial || hatchTrial.game_id !== gameId) ? <p className="text-sm text-muted-foreground">{hatchLoading ? 'Loading hatch trial…' : 'This hatch trial is unavailable. Return to your habitat.'}</p> : <>
+                          {hatchTrial && <p className="mb-2 font-display text-xs text-primary">🥚 {hatchGoal(hatchTrial)} · {hatchTrial.difficulty.toUpperCase()}</p>}
+                          <GameComponent gameId={gameId ?? ''} onGameOver={handleGameOver} hatchDifficulty={hatchTrial?.difficulty} hatchNoUndo={hatchTrial?.rarity === 'legendary'} />
+                        </>}
                       </Suspense>
                     ) : (
                       <p className="text-muted-foreground text-center py-8">Game loading...</p>

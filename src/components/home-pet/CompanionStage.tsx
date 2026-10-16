@@ -1,3 +1,4 @@
+import MysteryHatchCard from './MysteryHatchCard';
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { playPetMunch, playPetPurr, playPetSplash, playPetYawn } from '@/lib/game-sounds';
 import PetExhibitStrip from './PetExhibitStrip';
@@ -322,6 +323,8 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
       </div>
     );
   }
+
+  if (pet?.stage === 'dormant' && !pet.seizedAt && !pet.donatedAt) return <MysteryHatchCard collectibleId={pet.collectibleId} />;
 
   if (!pet) {
     return (

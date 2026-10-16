@@ -1,3 +1,5 @@
+import { useNavigate } from 'react-router-dom';
+import { beginHatchTrial, hatchTrialUrl } from '@/lib/hatch-trials';
 import { stageDecayFactor } from '@/lib/pet-stage-perks';
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
@@ -168,6 +170,7 @@ export interface PetSummary {
 export interface MoodLogEntry { mood: string; at: string }
 
 export function useHomePet() {
+  const navigate = useNavigate();
   const { user, isAuthenticated } = useAuth();
   const [pet, setPet] = useState<HomePetState | null>(null);
   const [allPets, setAllPets] = useState<PetSummary[]>([]);
@@ -464,77 +467,14 @@ export function useHomePet() {
   const awakenCollectible = useCallback(async (collectibleId: string): Promise<{ ok: boolean; error?: string }> => {
     if (!user) return { ok: false, error: 'Not signed in' };
 
-    // Re-validate against fresh server state (race safety)
-    const [{ data: collectible }, { data: profile }, { data: existingPets }] = await Promise.all([
-      supabase.from('collectibles').select('id, game_id, rarity').eq('id', collectibleId).maybeSingle(),
-      supabase.from('profiles').select('gems, subscription_tier').eq('user_id', user.id).single(),
-      supabase.from('home_pets').select('id, collectible_id').eq('user_id', user.id),
-    ]);
-
-    if (!collectible) return { ok: false, error: 'Collectible not found' };
-    if (!profile) return { ok: false, error: 'Profile not found' };
-
-    const tier = (profile.subscription_tier as string) || 'free';
-    const limit = tier === 'ultra' ? Infinity : tier === 'pro' ? 5 : 2;
-    const currentCount = existingPets?.length ?? 0;
-    if (currentCount >= limit) {
-      return { ok: false, error: tier === 'free' ? 'Slots full — upgrade to Pro' : 'Slots full' };
+    try {
+      const trial = await beginHatchTrial(collectibleId);
+      navigate(hatchTrialUrl(trial));
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: e instanceof Error ? e.message : 'Could not prepare trial' };
     }
-
-    // Already linked
-    if (existingPets?.some(p => p.collectible_id === collectibleId)) {
-      return { ok: false, error: 'Already awakened' };
-    }
-
-    const rarity = (collectible.rarity || 'common') as string;
-    const COSTS: Record<string, number> = {
-      common: 50, uncommon: 100, rare: 250, epic: 500, legendary: 1000,
-    };
-    const cost = COSTS[rarity] ?? 50;
-    if ((profile.gems ?? 0) < cost) {
-      return { ok: false, error: `Need ${cost} gems` };
-    }
-
-    // Derive species from collectible game_id. Use pixel-animals sprite
-    // registry (full 40+ species set) — getSpeciesConfig only covers 11.
-    const { getSpeciesConfig } = await import('./species-config');
-    const { getAnimalById } = await import('@/lib/pixel-animals');
-    const parts = collectible.game_id.split('-');
-    const animalName = parts[parts.length - 1];
-    const sprite = getAnimalById(animalName);
-    const species = sprite ? animalName : 'cat';
-    const config = getSpeciesConfig(species);
-    const emoji = sprite?.emoji || (collectible as any).icon || config.emoji;
-
-    // Deduct gems
-    const { error: gemErr } = await supabase
-      .from('profiles')
-      .update({ gems: (profile.gems ?? 0) - cost })
-      .eq('user_id', user.id);
-    if (gemErr) return { ok: false, error: gemErr.message };
-
-    // Insert new resting pet
-    const { error: insertErr } = await supabase
-      .from('home_pets')
-      .insert({
-        user_id: user.id,
-        species,
-        emoji,
-        rarity,
-        collectible_id: collectibleId,
-        naming_complete: false,
-        is_active: false,
-        stage: 'awake', // skip dormant — they earned it
-      });
-    if (insertErr) {
-      // Refund gems on failure
-      await supabase.from('profiles').update({ gems: profile.gems }).eq('user_id', user.id);
-      return { ok: false, error: insertErr.message };
-    }
-
-    await loadAllPets();
-    return { ok: true };
-  }, [user, loadAllPets]);
+  }, [user, navigate]);
 
   const loadPostcards = useCallback(async () => {
     if (!user) return;
@@ -792,45 +732,9 @@ export function useHomePet() {
   const checkAwakening = useCallback(async () => {
     if (!pet || pet.stage !== 'dormant') return null;
 
-    const { count } = await supabase
-      .from('game_sessions')
-      .select('id', { count: 'exact', head: true })
-      .eq('user_id', user!.id);
-
-    const totalGames = count ?? 0;
-    if (totalGames < 3) return null;
-
-    const { data: sessions } = await supabase
-      .from('game_sessions')
-      .select('game_id')
-      .eq('user_id', user!.id)
-      .order('played_at', { ascending: false })
-      .limit(3);
-
-    if (!sessions || sessions.length < 3) return null;
-
-    const { GAMES } = await import('@/lib/games-data');
-    const genres = sessions
-      .map(s => GAMES.find(g => g.id === s.game_id)?.genre)
-      .filter(Boolean) as string[];
-
-    const mood = calculateMood(genres);
-
-    await supabase.from('home_pets').update({
-      stage: 'awake',
-      dominant_mood: mood,
-      games_played_count: totalGames,
-    }).eq('id', pet.id);
-
-    setPet(prev => prev ? {
-      ...prev,
-      stage: 'awake' as PetStage,
-      dominantMood: mood,
-      gamesPlayedCount: totalGames,
-    } : null);
-
-    return 'awake' as PetStage;
-  }, [pet, user]);
+    // Dormant pets awaken only after their assigned hatch trial.
+    return null;
+  }, [pet]);
 
   const wakeFromHibernation = useCallback(async () => {
     if (!pet || !pet.hibernationStart) return;

@@ -50,7 +50,7 @@ export default function AwakenDialog({
     const res = await onAwaken(c.id);
     setPendingId(null);
     if (res.ok) {
-      toast({ title: '✨ Awakened!', description: `${c.name} has joined your habitat. Tap to make them active.` });
+      toast({ title: '🥚 Hatch trial ready', description: 'Beat the assigned challenge to reveal your companion.' });
       onOpenChange(false);
     } else {
       toast({ title: "Couldn't awaken", description: res.error, variant: 'destructive' });
@@ -62,7 +62,7 @@ export default function AwakenDialog({
       <DialogContent className="max-w-md max-h-[85vh] overflow-y-auto scrollbar-hide">
         <DialogHeader>
           <DialogTitle className="font-display tracking-widest text-base flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-primary" /> Awaken Collectible
+            <Sparkles className="w-4 h-4 text-primary" /> Mystery Hatch Trials
           </DialogTitle>
         </DialogHeader>
 
@@ -93,9 +93,6 @@ export default function AwakenDialog({
         ) : (
           <div className="grid grid-cols-2 gap-3">
             {unawakened.map((c) => {
-              const parts = c.gameId.split('-');
-              const animalName = parts[parts.length - 1];
-              const sprite = getAnimalById(animalName);
               const rarityKey = (c.rarity as Rarity) in RARITY_CONFIG ? (c.rarity as Rarity) : 'common';
               const config = RARITY_CONFIG[rarityKey];
               const cost = RARITY_COSTS[c.rarity] ?? 50;
@@ -122,17 +119,13 @@ export default function AwakenDialog({
                   }}
                 >
                   <div className="flex items-center justify-center" style={{ height: 56 }}>
-                    {sprite ? (
-                      <PixelAnimal sprite={sprite} scale={1.6} staticOnly />
-                    ) : (
-                      <span className="text-4xl">{getSpeciesConfig(animalName).emoji}</span>
-                    )}
+                    <span className="text-4xl" aria-label="Mystery egg">🥚</span>
                   </div>
                   <p
                     className="text-[10px] font-display tracking-wider text-center truncate max-w-full"
                     style={{ color: config.textColor }}
                   >
-                    {c.name}
+                    Mystery egg
                   </p>
                   <span
                     className="text-[8px] font-display tracking-widest uppercase px-2 py-0.5 rounded-full"
@@ -168,7 +161,7 @@ export default function AwakenDialog({
         )}
 
         <p className="text-[9px] text-muted-foreground/60 font-display tracking-widest uppercase text-center pt-2">
-          Awakened pets join as resting · Tap to activate
+          Win your trial to hatch · Gems charged only after success
         </p>
       </DialogContent>
     </Dialog>

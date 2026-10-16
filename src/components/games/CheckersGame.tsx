@@ -38,7 +38,7 @@ function Puck({ white, king }: { white: boolean; king: boolean }) {
   );
 }
 
-export default function CheckersGame({ onGameOver }: GameComponentProps) {
+export default function CheckersGame({ onGameOver, hatchDifficulty, hatchNoUndo }: GameComponentProps) {
   const { shakeClass, triggerShake } = useScreenShake();
 
   const startRef = useRef(Date.now());
@@ -47,7 +47,7 @@ export default function CheckersGame({ onGameOver }: GameComponentProps) {
   const gameAreaRef = useRef<HTMLDivElement>(null);
   const [started, setStarted] = useState(false);
   const [boardSize, setBoardSize] = useState(0);
-  const [difficulty, setDifficulty] = useState<DifficultyLevel>("normal");
+  const [difficulty, setDifficulty] = useState<DifficultyLevel>(hatchDifficulty ?? "normal");
   const [board, setBoard] = useState<Board>(initBoard);
   const [history, setHistory] = useState<Board[]>([]);
   const [selected, setSelected] = useState<[number, number] | null>(null);
@@ -58,7 +58,7 @@ export default function CheckersGame({ onGameOver }: GameComponentProps) {
   const [lastMove, setLastMove] = useState<Move | null>(null);
   const [popup, setPopup] = useState<{ id: number; text: string } | null>(null);
   const [cursor, setCursor] = useState<[number, number]>([5, 0]);
-  const [lockedDifficulty, setLockedDifficulty] = useState<DifficultyLevel | null>(null);
+  const [lockedDifficulty, setLockedDifficulty] = useState<DifficultyLevel | null>(hatchDifficulty ?? null);
 
   // Duels lock to the challenger's difficulty so scores compare apples-to-apples.
   useEffect(() => {
@@ -145,7 +145,7 @@ export default function CheckersGame({ onGameOver }: GameComponentProps) {
   };
 
   const undo = () => {
-    if (!whiteTurn || result || history.length === 0) return;
+    if (hatchNoUndo || !whiteTurn || result || history.length === 0) return;
     setBoard(history[history.length - 1]);
     setHistory((h) => h.slice(0, -1));
     setSelected(null); setLastMove(null);
@@ -156,7 +156,7 @@ export default function CheckersGame({ onGameOver }: GameComponentProps) {
       savedRef.current = true;
       if (result === "win") playVictory(); else playGameOver();
       const base = (result === "win" ? 500 : 0) + whiteCount * 20 + captures * 15 + bestChain * 25;
-      onGameOver(Math.round(base * DIFF_BONUS[difficulty]), Math.round((Date.now() - startRef.current) / 1000));
+      onGameOver(Math.round(base * DIFF_BONUS[difficulty]), Math.round((Date.now() - startRef.current) / 1000), result === "win");
     }
   }, [result, whiteCount, captures, bestChain, difficulty, onGameOver]);
 

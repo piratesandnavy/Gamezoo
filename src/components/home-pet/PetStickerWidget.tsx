@@ -1,3 +1,4 @@
+import MysteryHatchCard from './MysteryHatchCard';
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { DoorOpen, Mail } from 'lucide-react';
@@ -116,6 +117,8 @@ export default function PetStickerWidget() {
       </>
     );
   }
+
+  if (pet?.stage === 'dormant' && !pet.seizedAt && !pet.donatedAt) return <MysteryHatchCard collectibleId={pet.collectibleId} />;
 
   // Single hatching ritual for any pet that still needs a name
   if (!pet.namingComplete) {
