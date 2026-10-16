@@ -11,7 +11,8 @@ import { prestigeAnimals, PRESTIGE_TIER } from '@/lib/pixel-animals';
 
 /** Subscriber-only dog breeds. Tier + one-per-breed are enforced by adopt_prestige_breed. */
 export default function PrestigeKennel() {
-  const { user, subscriptionTier } = useAuth();
+  const { user } = useAuth();
+  const subscriptionTier = user?.subscriptionTier ?? 'free';
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [adopted, setAdopted] = useState<Set<string>>(new Set());
