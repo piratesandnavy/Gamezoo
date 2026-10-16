@@ -89,6 +89,15 @@ async function fetchProfile(authUser: User): Promise<UserProfile> {
     supabase.from("collectibles").select("*").eq("user_id", authUser.id),
   ]);
 
+  // One-time migration: move legacy base64 avatars into storage.
+  if (profile?.avatar_url?.startsWith("data:")) {
+    const legacy = profile.avatar_url;
+    import("@/lib/avatar-upload")
+      .then(({ uploadAvatar }) => uploadAvatar(authUser.id, legacy))
+      .then((url) => supabase.from("profiles").update({ avatar_url: url }).eq("user_id", authUser.id))
+      .catch(() => {});
+  }
+
   return {
     id: authUser.id,
     username: profile?.username || authUser.email?.split("@")[0] || "Player",
