@@ -25,13 +25,15 @@ interface GameOverScreenProps {
   completionSummary?: string;
   statLine?: string;
   onRestart: () => void;
+  onNext?: () => void;
+  nextLabel?: string;
   onRevive?: () => void;
   durationSeconds?: number;
   /** Host already owns the single session write. */
   skipSave?: boolean;
 }
 
-export default function GameOverScreen({ gameId, score, isWin, outcome, completionSummary, statLine, onRestart, onRevive, durationSeconds, skipSave = false }: GameOverScreenProps) {
+export default function GameOverScreen({ gameId, score, isWin, outcome, completionSummary, statLine, onRestart, onNext, nextLabel = 'NEXT LEVEL', onRevive, durationSeconds, skipSave = false }: GameOverScreenProps) {
   const { user, refreshProfile, loading: authLoading } = useAuth();
   const { saveSession } = useGameSession();
   const navigate = useNavigate();
@@ -178,7 +180,8 @@ export default function GameOverScreen({ gameId, score, isWin, outcome, completi
         {saveFailed && <p role="status" className="mt-2 text-xs text-destructive">Your result couldn't be saved. Rewards aren't confirmed.</p>}
       </div>
       <div className="space-y-2">
-        {verdict === 'complete' ? <Button size="lg" className="w-full font-display" onClick={() => navigate('/')}><PawPrint /> BACK TO MY PET</Button> : <Button size="lg" className="w-full font-display" onClick={onRestart}><RotateCcw />{successful || record.isNewBest ? 'PLAY AGAIN' : 'TRY AGAIN'}</Button>}
+        {onNext ? <Button size="lg" className="w-full font-display" onClick={onNext}>{nextLabel}</Button> : verdict === 'complete' ? <Button size="lg" className="w-full font-display" onClick={() => navigate('/')}><PawPrint /> BACK TO MY PET</Button> : <Button size="lg" className="w-full font-display" onClick={onRestart}><RotateCcw />{successful || record.isNewBest ? 'PLAY AGAIN' : 'TRY AGAIN'}</Button>}
+        {onNext && <Button variant="outline" className="w-full min-h-11 font-display" onClick={onRestart}><RotateCcw /> PLAY AGAIN</Button>}
         {canChallenge && <ChallengeButton gameId={gameId} gameTitle={game?.title ?? gameId} score={score} compact className="w-full min-h-11" />}
         {verdict === 'complete' ? <Button size="lg" variant="outline" className="w-full font-display" onClick={onRestart}><RotateCcw /> ANOTHER VISIT</Button> : <Button size="lg" variant="outline" className="w-full font-display" onClick={() => navigate('/')}><Home /> BACK TO ARCADE</Button>}
       </div>

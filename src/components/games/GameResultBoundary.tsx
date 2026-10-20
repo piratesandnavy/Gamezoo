@@ -4,7 +4,7 @@ import type { GameComponentProps } from '@/pages/GamePage';
 
 /** Games with authored result screens keep their own retry state and completion details. */
 const AUTHORED_RESULTS = new Set([
-  'pet-spa', 'pixel-pet', 'snake', 'tetris', 'asteroids', 'breakout', 'pong',
+  'pet-spa', 'pixel-pet', 'snake', 'tetris', 'asteroids', 'breakout', 'pong', 'pacman',
   'donkey-kong', 'super-mario', 'bomberman', 'checkers', 'backgammon',
   'beat-block', 'stack-snap', 'flap-dash', 'frogger', 'loot-labyrinth', 'pick-lock',
 ]);
