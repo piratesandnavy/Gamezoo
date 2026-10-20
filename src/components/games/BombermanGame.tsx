@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { motion } from "framer-motion";
+import GameOverScreen from './GameOverScreen';
 import type { GameComponentProps } from "@/pages/GamePage";
 import { useDifficulty, type DifficultyLevel } from "@/hooks/use-difficulty";
 import DifficultyBadge from "@/components/games/DifficultyBadge";
@@ -88,11 +88,12 @@ export default function BombermanGame({gameId,onGameOver}:GameComponentProps){
 
   const won=enemies.every(e=>!e.alive);
   useEffect(()=>{if(won&&started&&!gameOver){playScore(); setScore(s=>s+300);playGameOver(); setGameOver(true);}},[won,started,gameOver]);
-  useEffect(()=>{if(gameOver&&!savedRef.current){savedRef.current=true;onGameOver(score,Math.round((Date.now()-startRef.current)/1000));}},[gameOver,score,onGameOver]);
+  useEffect(()=>{if(gameOver&&!savedRef.current){savedRef.current=true;onGameOver(score,Math.round((Date.now()-startRef.current)/1000),won);}},[gameOver,score,onGameOver,won]);
 
   const restart=()=>{savedRef.current=false;startRef.current=Date.now();setGrid(initGrid());setPx(0);setPy(0);pRef.current={x:0,y:0};setEnemies([{x:8,y:8,alive:true},{x:6,y:6,alive:true}]);setScore(0);setGameOver(false);setStarted(true);};
 
   <DifficultyPicker value={baseDifficulty} onChange={setBaseDifficulty} />
+  if(gameOver)return <GameOverScreen gameId={gameId} score={score} isWin={won} durationSeconds={Math.round((Date.now()-startRef.current)/1000)} onRestart={restart} skipSave />;
   if(!started)return(<div className="text-center space-y-4 py-8"><p className="text-[11rem] leading-none animate-float">💥</p><p className="font-display text-4xl text-foreground">BOOM BOY</p><p className="text-sm text-muted-foreground">Place bombs with Space, move with arrows. Blast enemies!</p><button onClick={restart} className="rounded-lg bg-neon-yellow px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90">BOOM!</button><p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">⚡ Enemies get smarter and faster as you score!</p></div>);
 
   return(<div className="flex flex-col h-full w-full gap-2">
@@ -119,6 +120,5 @@ export default function BombermanGame({gameId,onGameOver}:GameComponentProps){
       );
       return controls;
     })()}
-    {gameOver&&<motion.div initial={{opacity:0}} animate={{opacity:1}} className="text-center space-y-3"><p className={`font-display text-xl ${won?"text-neon-green":"text-destructive"}`}>{won?"ALL CLEAR!":"BLOWN UP!"}</p><button onClick={restart} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90">TRY AGAIN</button></motion.div>}
   </div>);
 }
