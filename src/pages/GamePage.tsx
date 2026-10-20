@@ -29,6 +29,8 @@ import { getActiveChallengeId, setActiveChallengeId, useChallenge } from "@/hook
 import { useScreenShake } from "@/hooks/use-screen-shake";
 import { getDailyChallengeInfo, markDailyComplete } from "@/components/DailyChallenge";
 import { getDeviceType } from "@/hooks/use-tesla-input";
+import ChallengeCountdown from '@/components/ChallengeCountdown';
+import { ChallengeRunProvider, type ChallengeRun } from '@/components/ChallengeRunContext';
 import { fireConfetti } from "@/lib/confetti";
 
 export interface GameComponentProps {
@@ -185,6 +187,20 @@ export default function GamePage() {
   const { user, isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
   const game = GAMES.find((g) => g.id === gameId);
+  const challengeRun = useMemo<ChallengeRun | null>(() => {
+    const state = location.state;
+    if (!state?.challengeMode || !state.challengeId || state.scoreToBeat == null) return null;
+    return { id: state.challengeId, target: state.scoreToBeat, challengerName: state.challengerName || 'Challenger', challengerAvatar: state.challengerAvatar, challengerPet: state.challengerPet ?? null, practice: state.challengePractice === true || state.anonymousChallenge === true, url: `https://www.gamezoo.app/challenge/${state.challengeId}` };
+  }, [location.state]);
+  const [countdownDone, setCountdownDone] = useState(false);
+  const finishCountdown = useCallback(() => {
+    setCountdownDone(true);
+    if (gameId && NO_AUTOSTART_GAMES.has(gameId)) return;
+    window.setTimeout(() => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', key: ' ', bubbles: true }));
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', key: ' ', bubbles: true }));
+    }, 0);
+  }, [gameId]);
   const isCommunityGame = gameId?.startsWith("community-");
 
   // Fetch community game if needed
@@ -247,6 +263,7 @@ export default function GamePage() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
   const [isFullscreen, setIsFullscreen] = useState(false);
+  useEffect(() => { if (challengeRun && location.state?.challengeCountdown) setIsFullscreen(true); }, [challengeRun, location.state]);
   // Tablets get mobile-style fullscreen (edge-to-edge, no sidebar)
   const [isMobileFullscreen, setIsMobileFullscreen] = useState(false);
   useEffect(() => {
@@ -372,17 +389,17 @@ export default function GamePage() {
     }).catch(() => {});
 
     // Check if this is a challenge game
-    const activeChallengeId = getActiveChallengeId();
-    if (activeChallengeId && !user) {
+    const activeChallengeId = challengeRun?.id ?? getActiveChallengeId();
+    if (activeChallengeId && (!user || challengeRun?.practice)) {
       // Guests: record their attempt on the challenge's public scoreboard.
       const { error } = await supabase.rpc("record_challenge_attempt" as any, {
-        _challenge_id: activeChallengeId, _score: score, _display_name: "Guest",
+        _challenge_id: activeChallengeId, _score: score, _display_name: user?.username || "Guest",
       });
       if (!error) toast.success(`Your ${score} is on the challenge board!`, { description: "Sign in to duel for gems and XP." });
       setActiveChallengeId(null);
     } else if (activeChallengeId) {
       const result = await submitChallengeScore(activeChallengeId, score);
-      if (result) {
+      if (result && !challengeRun) {
         setResolvedChallenge(result as ResolvedChallenge);
       }
     }
@@ -399,7 +416,7 @@ export default function GamePage() {
       queryClient.invalidateQueries({ queryKey: ["game-stats", gameId] });
       // Keep the result and its next actions in view instead of jumping to unrelated statistics.
     }, 500);
-  }, [gameId, user, saveSession, queryClient, submitChallengeScore, isDaily, dailyInfo, hatchTrial]);
+  }, [gameId, user, saveSession, queryClient, submitChallengeScore, isDaily, dailyInfo, hatchTrial, challengeRun]);
 
   // Early returns moved below all hooks to avoid conditional hook calls
 
@@ -802,6 +819,8 @@ export default function GamePage() {
                 }}
               >
                 {/* Fullscreen enter button removed — use navbar icon instead */}
+                {challengeRun && <p className="shrink-0 px-3 py-2 font-display text-xs text-center text-neon-yellow break-words">BEAT {challengeRun.challengerName} · {challengeRun.target.toLocaleString()}</p>}
+                <ChallengeRunProvider run={challengeRun}>
                 <div className="flex-1 min-h-0 p-3 flex flex-col items-center justify-center">
                   {canAccess ? (
                     isCommunityGame && communityGame ? (
@@ -811,6 +830,7 @@ export default function GamePage() {
                         {hatchId && (hatchLoading || !hatchTrial || hatchTrial.game_id !== gameId) ? <p className="text-sm text-muted-foreground">{hatchLoading ? 'Loading hatch trial…' : 'This hatch trial is unavailable. Return to your habitat.'}</p> : <>
                           {hatchTrial && <p className="mb-2 font-display text-xs text-primary">🥚 {hatchGoal(hatchTrial)} · {hatchTrial.difficulty.toUpperCase()}</p>}
                           <GameResultBoundary key={gameId} gameId={gameId ?? ''} onGameOver={handleGameOver}>{finish => <GameComponent gameId={gameId ?? ''} onGameOver={finish} hatchDifficulty={hatchTrial?.difficulty} hatchNoUndo={hatchTrial?.rarity === 'legendary'} />}</GameResultBoundary>
+                          {challengeRun && location.state?.challengeCountdown && !countdownDone && <ChallengeCountdown run={challengeRun} onComplete={finishCountdown} />}
                         </>}
                       </Suspense>
                     ) : (
@@ -829,6 +849,7 @@ export default function GamePage() {
                     </div>
                   )}
                 </div>
+                </ChallengeRunProvider>
               </motion.div>
             </div>
           </div>

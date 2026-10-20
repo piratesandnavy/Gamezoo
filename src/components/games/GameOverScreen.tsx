@@ -14,6 +14,9 @@ import { playVictory, playSelect } from '@/lib/game-sounds';
 import PetGameReaction from '@/components/home-pet/PetGameReaction';
 import PetHomecoming from '@/components/home-pet/PetHomecoming';
 import ChallengeButton from '@/components/ChallengeButton';
+import { useChallengeRun } from '@/components/ChallengeRunContext';
+import DuelFaceoff from '@/components/home-pet/DuelFaceoff';
+import { revengePostUrl } from '@/lib/challenge-entry';
 import ScoreComparison from './ScoreComparison';
 
 interface GameOverScreenProps {
@@ -36,6 +39,7 @@ export default function GameOverScreen({ gameId, score, isWin, outcome, completi
   const { user, refreshProfile, loading: authLoading } = useAuth();
   const { saveSession } = useGameSession();
   const navigate = useNavigate();
+  const challengeRun = useChallengeRun();
   const game = GAMES.find(g => g.id === gameId);
   const verdict = resolveGameOutcome(outcome, isWin);
   const successful = verdict === 'win' || verdict === 'complete';
@@ -165,6 +169,10 @@ export default function GameOverScreen({ gameId, score, isWin, outcome, completi
       {showHomecoming && seizedPet && <PetHomecoming petName={seizedPet.name} petEmoji={seizedPet.emoji} onPlaceHome={handlePlaceHome} />}
       <p className="mb-2 font-display text-xs text-muted-foreground">{game?.title ?? 'GameZoo'}</p>
       <h2 className={`font-display text-xl ${successful ? 'text-neon-green' : 'text-foreground'}`}>{title}</h2>
+      {challengeRun && <div className="mt-3 space-y-2">
+        <p className="font-display text-sm text-neon-yellow">{score > challengeRun.target ? 'TARGET BEATEN!' : score === challengeRun.target ? 'SCORES TIED' : 'REMATCH?'}</p>
+        <DuelFaceoff challengerName={challengeRun.challengerName} challengerAvatar={challengeRun.challengerAvatar} challengerPet={challengeRun.challengerPet} scoreToBeat={challengeRun.target} yourBest={score} isAuthenticated={!!user} presentation="result" />
+      </div>}
       {record.isNewBest && <p className="mt-2 flex items-center justify-center gap-2 font-display text-xs text-neon-yellow"><Trophy /> NEW PERSONAL BEST</p>}
       <div className="py-4">
         <p className="font-display text-5xl text-foreground">{score.toLocaleString()}</p>
@@ -180,7 +188,7 @@ export default function GameOverScreen({ gameId, score, isWin, outcome, completi
       <div className="space-y-2">
         {onNext ? <Button size="lg" className="w-full font-display" onClick={onNext}>{nextLabel}</Button> : verdict === 'complete' ? <Button size="lg" className="w-full font-display" onClick={() => navigate('/')}><PawPrint /> BACK TO MY PET</Button> : <Button size="lg" className="w-full font-display" onClick={onRestart}><RotateCcw />{successful || record.isNewBest ? 'PLAY AGAIN' : 'TRY AGAIN'}</Button>}
         {onNext && <Button variant="outline" className="w-full min-h-11 font-display" onClick={onRestart}><RotateCcw /> PLAY AGAIN</Button>}
-        {canChallenge && <ChallengeButton gameId={gameId} gameTitle={game?.title ?? gameId} score={score} compact className="w-full min-h-11" />}
+        {challengeRun ? <Button asChild variant="outline" size="lg" className="w-full font-display"><a href={revengePostUrl(challengeRun.challengerName, score, challengeRun.target, challengeRun.url)} target="_blank" rel="noopener noreferrer">𝕏 POST REVENGE SCORE</a></Button> : canChallenge && <ChallengeButton gameId={gameId} gameTitle={game?.title ?? gameId} score={score} compact className="w-full min-h-11" />}
         {verdict === 'complete' ? <Button size="lg" variant="outline" className="w-full font-display" onClick={onRestart}><RotateCcw /> ANOTHER VISIT</Button> : <Button size="lg" variant="outline" className="w-full font-display" onClick={() => navigate('/')}><Home /> BACK TO ARCADE</Button>}
       </div>
       <div className="py-3"><PetGameReaction celebrate={successful || record.isNewBest} gentle={!successful && !record.isNewBest} /></div>
