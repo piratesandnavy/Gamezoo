@@ -6,14 +6,14 @@ const CHEER = ['LET\'S GOOO!', 'We\'re unstoppable!', 'That was legendary!'];
 const SAD = ['Noooo… again?', 'I believe in you. One more!', 'We\'ll get them next time…'];
 
 /** The player's pet reacting on the game over screen. */
-export default function PetGameReaction({ celebrate }: { celebrate: boolean }) {
+export default function PetGameReaction({ celebrate, gentle = false }: { celebrate: boolean; gentle?: boolean }) {
   const pet = useActivePet();
   if (!pet) return null;
-  const lines = celebrate ? CHEER : SAD;
-  const line = lines[Math.floor(Math.random() * lines.length)];
+  const lines = celebrate ? CHEER : gentle ? ['Ready when you are.', 'One more together?', 'A fresh round awaits.'] : SAD;
+  const line = lines[0];
   const stats = celebrate
     ? { nourishment: 100, happiness: 100, cleanliness: 100, rest: 100 }
-    : { nourishment: 60, happiness: 15, cleanliness: 60, rest: 30 };
+    : { nourishment: 60, happiness: gentle ? 60 : 15, cleanliness: 60, rest: gentle ? 60 : 30 };
 
   return (
     <motion.div
@@ -28,7 +28,7 @@ export default function PetGameReaction({ celebrate }: { celebrate: boolean }) {
         transition={{ duration: celebrate ? 0.6 : 1.2, repeat: Infinity }}
       >
         <PetShowcasePod species={pet.species} rarity={pet.rarity} mood={pet.mood} size={64} stats={stats} />
-        {!celebrate && (
+        {!celebrate && !gentle && (
           <>
             {[0, 1].map((i) => (
               <motion.span
@@ -46,7 +46,7 @@ export default function PetGameReaction({ celebrate }: { celebrate: boolean }) {
       </motion.div>
       <div className="max-w-[160px] rounded-xl border border-border/50 bg-muted/40 px-3 py-2 text-left">
         <p className="font-display text-[9px] tracking-widest text-primary">{pet.name.toUpperCase()}</p>
-        <p className="text-xs text-foreground">{celebrate ? '🎉 ' : '😭 '}{line}</p>
+         <p className="text-xs text-foreground">{celebrate ? '🎉 ' : gentle ? '' : '😭 '}{line}</p>
       </div>
     </motion.div>
   );
