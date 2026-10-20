@@ -188,7 +188,7 @@ export default function GameOverScreen({ gameId, score, isWin, outcome, completi
         {showDetails ? 'Less' : newAchievements.length ? `Details · ${newAchievements.length} achievements` : hasProgress ? 'Pet progress & details' : 'Run details'}<ChevronDown className={showDetails ? 'rotate-180' : ''} />
       </Button>
       {showDetails && <div id="game-result-details" className="space-y-4 border-t border-border pt-3 text-left text-xs">
-        {newAchievements.length > 0 && <div className="space-y-2"><p className="font-display text-neon-yellow">ACHIEVEMENTS UNLOCKED</p>{newAchievements.map(achievement => <p key={achievement.id} className="text-muted-foreground">{achievement.icon} {achievement.name}</p>)}</div>}
+        {newAchievements.length > 0 && <div className="space-y-2"><p className="font-display text-neon-yellow">ACHIEVEMENTS UNLOCKED</p>{newAchievements.map(achievement => <p key={achievement.key} className="text-muted-foreground">{achievement.emoji} {achievement.label}</p>)}</div>}
         {hatch && <div className="space-y-2">
           <p className="font-display text-primary">{hatch.completed ? 'YOUR MYSTERY EGG IS READY' : 'MYSTERY EGG PROGRESS'}</p>
           <p className="text-muted-foreground">{hatch.completed ? 'Meet your new companion.' : hatch.error ?? 'Try again with the same game and difficulty.'}</p>
