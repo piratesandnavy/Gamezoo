@@ -14,7 +14,6 @@ import { playVictory, playSelect } from '@/lib/game-sounds';
 import PetGameReaction from '@/components/home-pet/PetGameReaction';
 import PetHomecoming from '@/components/home-pet/PetHomecoming';
 import ChallengeButton from '@/components/ChallengeButton';
-import AchievementPopup from './AchievementPopup';
 import ScoreComparison from './ScoreComparison';
 
 interface GameOverScreenProps {
@@ -164,7 +163,6 @@ export default function GameOverScreen({ gameId, score, isWin, outcome, completi
   return (
     <section aria-label="Game result" className="mx-auto w-full max-w-sm max-h-full overflow-y-auto overscroll-contain scrollbar-hide px-2 py-4 text-center">
       {showHomecoming && seizedPet && <PetHomecoming petName={seizedPet.name} petEmoji={seizedPet.emoji} onPlaceHome={handlePlaceHome} />}
-      <AchievementPopup achievements={newAchievements} />
       <p className="mb-2 font-display text-xs text-muted-foreground">{game?.title ?? 'GameZoo'}</p>
       <h2 className={`font-display text-xl ${successful ? 'text-neon-green' : 'text-foreground'}`}>{title}</h2>
       {record.isNewBest && <p className="mt-2 flex items-center justify-center gap-2 font-display text-xs text-neon-yellow"><Trophy /> NEW PERSONAL BEST</p>}
@@ -187,9 +185,10 @@ export default function GameOverScreen({ gameId, score, isWin, outcome, completi
       </div>
       <div className="py-3"><PetGameReaction celebrate={successful || record.isNewBest} gentle={!successful && !record.isNewBest} /></div>
       <Button variant="ghost" size="sm" className="text-xs text-muted-foreground" aria-expanded={showDetails} aria-controls="game-result-details" onClick={() => setShowDetails(v => !v)}>
-        {showDetails ? 'Less' : hasProgress ? 'Pet progress & details' : 'Run details'}<ChevronDown className={showDetails ? 'rotate-180' : ''} />
+        {showDetails ? 'Less' : newAchievements.length ? `Details · ${newAchievements.length} achievements` : hasProgress ? 'Pet progress & details' : 'Run details'}<ChevronDown className={showDetails ? 'rotate-180' : ''} />
       </Button>
       {showDetails && <div id="game-result-details" className="space-y-4 border-t border-border pt-3 text-left text-xs">
+        {newAchievements.length > 0 && <div className="space-y-2"><p className="font-display text-neon-yellow">ACHIEVEMENTS UNLOCKED</p>{newAchievements.map(achievement => <p key={achievement.id} className="text-muted-foreground">{achievement.icon} {achievement.name}</p>)}</div>}
         {hatch && <div className="space-y-2">
           <p className="font-display text-primary">{hatch.completed ? 'YOUR MYSTERY EGG IS READY' : 'MYSTERY EGG PROGRESS'}</p>
           <p className="text-muted-foreground">{hatch.completed ? 'Meet your new companion.' : hatch.error ?? 'Try again with the same game and difficulty.'}</p>
