@@ -12,6 +12,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { fireConfetti } from "@/lib/confetti";
 import { toast } from "sonner";
 import DuelFaceoff from "@/components/home-pet/DuelFaceoff";
+import { canAutoEnterChallenge } from '@/lib/challenge-entry';
 import Seo from "@/components/Seo";
 
 
@@ -50,6 +51,22 @@ export default function ChallengePage() {
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [GameComponent, setGameComponent] = useState<React.ComponentType<any> | null>(null);
   const [yourBest, setYourBest] = useState<number | null>(null);
+
+  const autoEntered = useRef(false);
+  useEffect(() => {
+    if (authLoading || loading || !challenge || autoEntered.current || !canAutoEnterChallenge(challenge, user?.id)) return;
+    const available = GAMES.find(g => g.id === challenge.game_id);
+    if (!available || available.status === 'vaulted' || available.externalUrl) return;
+    autoEntered.current = true;
+    const formal = challenge.status === 'accepted' && challenge.opponent_id === user?.id;
+    setActiveChallengeId(formal ? challenge.id : null);
+    navigate(`/game/${challenge.game_id}`, { replace: true, state: {
+      challengeMode: true, challengeId: challenge.id, scoreToBeat: challenge.challenger_score,
+      challengerName: challengerProfile?.username || 'Challenger', challengerPet,
+      challengerAvatar: challengerProfile?.avatar_url, challengeCountdown: true,
+      challengePractice: !formal, anonymousChallenge: !user,
+    } });
+  }, [authLoading, loading, challenge, user?.id, challengerProfile, challengerPet, navigate]);
 
   // Viewer's personal best on the challenged game (powers the faceoff card)
   useEffect(() => {
@@ -148,13 +165,16 @@ export default function ChallengePage() {
         scoreToBeat: challenge.challenger_score,
         challengerName: challengerProfile?.username || "Challenger",
         challengerPet,
+        challengerAvatar: challengerProfile?.avatar_url,
+        challengeCountdown: true,
       },
     });
   }, [challenge, isAuthenticated, user, acceptChallenge, navigate, challengerProfile, challengerPet]);
 
   const handlePlayAnonymous = useCallback(() => {
     if (!challenge || !game) return;
-    // For anonymous users, navigate directly to the game
+    setActiveChallengeId(null);
+    // Guests never enroll in a gem wager
     navigate(`/game/${challenge.game_id}`, {
       state: {
         challengeMode: true,
@@ -162,7 +182,10 @@ export default function ChallengePage() {
         scoreToBeat: challenge.challenger_score,
         challengerName: challengerProfile?.username || "Challenger",
         anonymousChallenge: true,
+        challengePractice: true,
         challengerPet,
+        challengerAvatar: challengerProfile?.avatar_url,
+        challengeCountdown: true,
       },
     });
   }, [challenge, game, navigate, challengerProfile, challengerPet]);

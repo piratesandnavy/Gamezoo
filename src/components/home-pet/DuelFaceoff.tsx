@@ -8,6 +8,8 @@ import { usePetLook } from "./pet-cosmetics";
 import { useHomePet } from "./useHomePet";
 import { getStagePerk } from "@/lib/pet-stage-perks";
 import { DUEL_WIN_XP } from "@/lib/duel-rewards";
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import { useAuth } from '@/lib/auth-context';
 import type { PetLook } from "./pet-cosmetics";
 
 export interface FaceoffPet {
@@ -20,6 +22,8 @@ export interface FaceoffPet {
 }
 
 interface DuelFaceoffProps {
+  challengerAvatar?: string;
+  presentation?: 'default' | 'countdown' | 'result';
   challengerName: string;
   challengerPet: FaceoffPet | null;
   scoreToBeat: number | null;
@@ -44,6 +48,7 @@ function Corner({
   scoreLabel,
   accent,
   dormantHint,
+  avatar,
 }: {
   label: string;
   sub: string;
@@ -52,6 +57,7 @@ function Corner({
   scoreLabel: string;
   accent: "yellow" | "cyan";
   dormantHint?: string;
+  avatar?: string;
 }) {
   const color = accent === "yellow" ? "text-neon-yellow" : "text-primary";
   const border = accent === "yellow" ? "border-neon-yellow/30" : "border-primary/30";
@@ -62,6 +68,7 @@ function Corner({
       <p className={`font-display text-[10px] tracking-widest ${color}`}>{label}</p>
       <p className="font-display text-xs tracking-wider text-foreground truncate max-w-full">{sub}</p>
 
+      <Avatar className="h-9 w-9 border border-border"><AvatarImage src={avatar} alt={sub} /><AvatarFallback className="bg-muted text-foreground">{sub.replace(/^@/, '').charAt(0).toUpperCase()}</AvatarFallback></Avatar>
       {pet?.species ? (
         <>
           <PetShowcasePod
@@ -106,6 +113,8 @@ function Corner({
  * viewer's pet (or a dormant egg for guests), with the duel stakes between them.
  */
 export default function DuelFaceoff({
+  challengerAvatar,
+  presentation = "default",
   challengerName,
   challengerPet,
   scoreToBeat,
@@ -115,6 +124,7 @@ export default function DuelFaceoff({
   wagerGems,
   action,
 }: DuelFaceoffProps) {
+  const { user } = useAuth();
   const { pet, allPets, setActivePetId } = useHomePet();
   const yourLook = usePetLook();
   const duelBonus = pet ? Math.round(getStagePerk(pet.stage).duelBonus * 100) : 0;
@@ -122,7 +132,7 @@ export default function DuelFaceoff({
   const [switching, setSwitching] = useState<string | null>(null);
   const lastTap = useRef(0);
   const eligible = (allPets ?? []).filter((p) => !p.seizedAt && !p.donatedAt);
-  const canPick = isAuthenticated && eligible.length > 1;
+  const canPick = presentation === "default" && isAuthenticated && eligible.length > 1;
 
   const handleTap = () => {
     if (!canPick) return;
@@ -156,7 +166,7 @@ export default function DuelFaceoff({
 
   return (
     <div className="rounded-2xl border border-border/40 bg-background/30 p-3 space-y-3">
-      {taunt && (
+      {presentation === "default" && taunt && (
         <div className="flex">
           <motion.div
             initial={{ opacity: 0, y: 6, scale: 0.95 }}
@@ -176,6 +186,7 @@ export default function DuelFaceoff({
       )}
       <div className="flex items-stretch gap-2">
         <Corner
+          avatar={challengerAvatar}
           label="CHALLENGER"
           sub={`@${challengerName}`}
           pet={challengerPet}
@@ -202,14 +213,15 @@ export default function DuelFaceoff({
           title={canPick ? "Double tap to pick your pet" : undefined}
         >
           <Corner
+            avatar={user?.avatarUrl}
             label="YOU"
             sub={canPick ? "Double tap to switch" : isAuthenticated ? "Your corner" : "Guest"}
             pet={yourPet}
             score={yourBest ?? null}
-            scoreLabel="YOUR BEST"
+            scoreLabel={presentation === "result" ? "YOUR SCORE" : "YOUR BEST"}
             accent="cyan"
             dormantHint={
-              isAuthenticated ? "Awaken a pet to fight alongside you" : "Win to awaken your mystery pet"
+              isAuthenticated ? "Awaken a pet to fight alongside you" : "Your guest corner"
             }
           />
         </div>
@@ -253,7 +265,7 @@ export default function DuelFaceoff({
       {action}
 
 
-      <div className="flex flex-wrap items-center justify-center gap-2 rounded-xl bg-muted/20 px-3 py-2">
+      {presentation === "default" && <div className="flex flex-wrap items-center justify-center gap-2 rounded-xl bg-muted/20 px-3 py-2">
         <span className="flex items-center gap-1 font-display text-[10px] tracking-widest text-neon-yellow">
           <Sparkles className="h-3 w-3" /> WINNER GETS {wagerGems && wagerGems > 0 ? `${wagerGems * 2} 💎 + ` : ""}{DUEL_WIN_XP} XP
         </span>
@@ -262,7 +274,7 @@ export default function DuelFaceoff({
             · PET STAGE BONUS +{duelBonus}%
           </span>
         )}
-      </div>
+      </div>}
     </div>
   );
 }
