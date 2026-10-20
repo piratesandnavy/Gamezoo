@@ -169,7 +169,7 @@ export default function GameOverScreen({ gameId, score, isWin, outcome, completi
       <div className="py-4">
         <p className="font-display text-5xl text-foreground">{score.toLocaleString()}</p>
         <p className="mt-1 text-xs text-muted-foreground">{statLine || 'Score'}</p>
-        {result?.previousPersonalBest != null && <p className="mt-2 text-xs text-muted-foreground">{record.isNewBest ? `Previous best ${result.previousPersonalBest.toLocaleString()}` : record.isTiedBest ? 'Matched your best' : `${record.gap?.toLocaleString()} points to your best · ${result.previousPersonalBest.toLocaleString()}`}</p>}
+        {verdict !== 'complete' && result?.previousPersonalBest != null && <p className="mt-2 text-xs text-muted-foreground">{record.isNewBest ? `Previous best ${result.previousPersonalBest.toLocaleString()}` : record.isTiedBest ? 'Matched your best' : `${record.gap?.toLocaleString()} points to your best · ${result.previousPersonalBest.toLocaleString()}`}</p>}
         {completionSummary && <p className="mt-3 text-sm text-neon-green">{completionSummary}</p>}
         {user && result?.saved && (result.gemsAwarded > 0 || result.xpAwarded > 0) && <p className="mt-3 flex items-center justify-center gap-4 text-xs">
           {result.gemsAwarded > 0 && <span className="flex items-center gap-1 text-neon-yellow"><Diamond /> +{result.gemsAwarded} gems</span>}

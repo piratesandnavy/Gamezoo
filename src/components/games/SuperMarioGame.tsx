@@ -382,8 +382,8 @@ export default function SuperMarioGame({ gameId, onGameOver }: GameComponentProp
 
   useEffect(() => {
     if (!gameOver || savedRef.current) return;
-    savedRef.current = true; onGameOver(final.score, Math.round((Date.now() - startRef.current) / 1000));
-  }, [gameOver, final.score, onGameOver]);
+    savedRef.current = true; onGameOver(final.score, Math.round((Date.now() - startRef.current) / 1000), final.win);
+  }, [gameOver, final.score, final.win, onGameOver]);
 
   const hold = (key: string, active: boolean) => {
     if (active) keysRef.current.add(key); else keysRef.current.delete(key);

@@ -208,7 +208,7 @@ export default function BackgammonGame({ onGameOver }: GameComponentProps) {
     if (!isOver || savedRef.current) return;
     savedRef.current = true;
     if (won) playVictory(); else playGameOver();
-    onGameOver(finalScore, Math.round((Date.now() - startRef.current) / 1000));
+    onGameOver(finalScore, Math.round((Date.now() - startRef.current) / 1000), won);
   }, [finalScore, isOver, onGameOver, won]);
 
   const rollDice = useCallback(() => {

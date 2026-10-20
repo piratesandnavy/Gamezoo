@@ -46,7 +46,7 @@ export default function CrosswordGame({gameId,onGameOver}:GameComponentProps){
     window.addEventListener("keydown",handler);return()=>window.removeEventListener("keydown",handler);
   },[started,selected,userGrid]);
 
-  useEffect(()=>{if(won&&!savedRef.current){savedRef.current=true;onGameOver(500,Math.round((Date.now()-startRef.current)/1000));}},[won,onGameOver]);
+  useEffect(()=>{if(won&&!savedRef.current){savedRef.current=true;onGameOver(500,Math.round((Date.now()-startRef.current)/1000),true);}},[won,onGameOver]);
 
   if(!started)return(<div className="text-center space-y-4 py-8"><p className="text-[11rem] leading-none animate-float">✏️</p><p className="font-display text-4xl text-foreground">CROSS PUZZLE</p><p className="text-sm text-muted-foreground">Fill in the crossword! Click a cell and type letters.</p><button onClick={()=>setStarted(true)} className="rounded-lg bg-neon-yellow px-6 py-2 font-display text-sm text-background tracking-wider hover:opacity-90">SOLVE</button></div>);
 

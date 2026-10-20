@@ -129,7 +129,7 @@ export default function ChessGame({ gameId, onGameOver }: GameComponentProps) {
       savedRef.current=true;
       const sc=winner==="White"?500+captures.white*50:captures.white*50;
       if(winner==="White") playVictory(); else playGameOver();
-      onGameOver(sc,Math.round((Date.now()-startRef.current)/1000));
+      onGameOver(sc,Math.round((Date.now()-startRef.current)/1000),winner==='White');
     }
   },[gameOver,winner,captures,onGameOver]);
 
