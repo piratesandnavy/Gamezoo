@@ -4,7 +4,7 @@
 
 - Keep `CompanionStage` responsive in one component: mobile uses a pet-first vertical card while `md` and above retain the two-column banner, preventing duplicated pet state and behavior.
 - Credit duel-victory XP/pet progress only in the `resolve_challenge` DB function (UI announces via `src/lib/duel-rewards.ts`), so whichever player wins gets it even if they did not submit last.
-- Keep Profile organized as one persistent identity/stats header plus three controlled tabs: Overview, Collection & Shop, and Duels & Quests, so the player hub stays scannable without losing feature state.
+- Keep Profile organized as one persistent identity/stats header plus three controlled tabs; synchronize route search/hash changes through useProfileNavigation so same-page deep links switch tabs and scroll after sign-in.
 - Game roster lanes live in `src/lib/games-data.ts` (DUEL_READY_IDS / VAULTED_IDS / ORIGINAL_IDS derive isDuelReady, isSolo, status, isOriginal); duel pickers use only DUEL_READY_GAMES and discovery excludes vaulted games, so curation is changed in one place.
 - Duel-loss wounds are written only by `resolve_challenge` (mutation_traits.wounded); triage heals + rolls Dragon DNA client-side in `MutationReveal` via PET_TRIAGE_EVENT, so both duel paths share one reveal.
 - Duel Elo (`home_pets.duel_rating`, K=32) changes only in `resolve_challenge`; tiers mirrored in `duel_rank_tier` SQL and `src/lib/duel-rank.ts`, so ladder rank can't be client-forged.
@@ -21,6 +21,6 @@
 - Duel difficulty lives on `challenges.difficulty`, stamped by `createChallenge` from `src/lib/duel-difficulty.ts` (last-picked level); games read it via the active challenge to lock their picker, and winners escalate one tier from ResolutionCard, so duel scores always compare at the same difficulty.
 - Pocket Zoo visitor snacks/tips go only through the tip_exhibit_pet / collect_exhibit_tips DB functions (caps enforced server-side), so tip economy limits can't be bypassed client-side.
 
-- Persist returning-player hatch assignments in `hatch_trials`; awaken through `complete_hatch_trial` only after the saved session matches the assigned game, difficulty, and goal, keeping retries stable and gem charges atomic.
+- Persist returning-player hatch assignments in `hatch_trials`; naming does not prove awakening, so named dormant pets remain eligible; awaken through `complete_hatch_trial` only after the saved session matches the assigned game, difficulty, and goal, keeping retries stable and gem charges atomic.
 
 - Prestige Breeds live in `src/lib/pixel-animals/prestige.ts` (in ALL_ANIMALS for lookup, never in ANIMALS_BY_RARITY) and are granted only via the `adopt_prestige_breed` DB function, so tier gating can't be bypassed and they never enter random drops.
