@@ -1,4 +1,4 @@
--- Integration regression. Run with psql -v ON_ERROR_STOP=1 -f this file.
+-- Integration regression. Run with a privileged database connection or query tool.
 -- Uses an existing named dormant pet, and rolls every test change back.
 BEGIN;
 DO $$

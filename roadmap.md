@@ -1,10 +1,10 @@
 # Roadmap
 
 ## Monitoring Findings
-- [ ] Allow named dormant pets to start hatch trials without bypassing the trial
+- [x] Allow named dormant pets to start hatch trials without bypassing the trial
 - [x] Verify avatars storage exists; dismiss missing-bucket report
-- [ ] Make same-page View Duels navigation switch tabs and scroll correctly
-- [ ] Run targeted regression checks for confirmed fixes
+- [x] Make same-page View Duels navigation switch tabs and scroll correctly
+- [x] Run targeted regression checks for confirmed fixes
 
 ## Mystery Hatch Trials
 - [x] Keep guest five-pipe introduction and existing egg sources
