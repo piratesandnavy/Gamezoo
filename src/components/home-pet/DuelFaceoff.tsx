@@ -103,7 +103,7 @@ function Corner({
         <p className={`font-display text-2xl font-bold ${color}`}>
           {score == null ? "—" : score}
         </p>
-      </div>}
+      </div>
     </div>
   );
 }
