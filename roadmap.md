@@ -1,5 +1,11 @@
 # Roadmap
 
+## Link-first Challenge Flow
+- [ ] Preserve avatars/pets in a three-second faceoff before automatic gameplay
+- [ ] Keep target visible and add result faceoff with X revenge sharing
+- [ ] Preserve explicit wager consent, tier gates, and challenge submission
+- [ ] Verify real challenge entry, ending, replay, and targeted tests
+
 ## Game Ending Flow
 - [x] Show accurate completion/win/loss and personal-best results
 - [x] Keep replay, eligible link challenges, and home navigation visible
