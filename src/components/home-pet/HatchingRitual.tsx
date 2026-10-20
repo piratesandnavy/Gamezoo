@@ -228,9 +228,30 @@ export default function HatchingRitual({
                 </motion.div>
               ))}
             </div>
-            <p className="text-xs text-muted-foreground">
-              Play any game and {name} levels up with you. Win duels to grow dragon traits.
-            </p>
+            <p className="pt-1 font-display text-[10px] tracking-[0.25em] text-primary">HOW YOUR DRAGON GROWS</p>
+            <div className="w-full space-y-2 text-left">
+              {[
+                ['1', 'PLAY ANY GAME', 'Every run feeds XP and energy to your dragon.'],
+                ['2', 'WIN RANKED DUELS', 'Victory leaps your dragon forward with Dragon DNA.'],
+                ['3', 'HEAL IN TRIAGE', 'Duel losses leave scars — patch them to forge the Wyrm.'],
+              ].map(([num, title, desc], i) => (
+                <motion.div
+                  key={num}
+                  initial={{ opacity: 0, x: -12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.25 + i * 0.12 }}
+                  className="flex items-center gap-3"
+                >
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-primary/50 bg-primary/10 font-display text-sm font-bold text-primary shadow-[0_0_12px_hsl(var(--primary)/0.35)]">
+                    {num}
+                  </span>
+                  <span className="leading-tight">
+                    <span className="block font-display text-sm font-bold tracking-wider text-foreground">{title}</span>
+                    <span className="block text-xs text-foreground/60">{desc}</span>
+                  </span>
+                </motion.div>
+              ))}
+            </div>
             <button
               type="button"
               onClick={enterArena}
