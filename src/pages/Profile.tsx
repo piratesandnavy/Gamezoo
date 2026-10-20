@@ -8,7 +8,8 @@ import PetStickerWidget from "@/components/home-pet/PetStickerWidget";
 import { useAuth } from "@/lib/auth-context";
 import PixelAnimal from "@/components/collectibles/PixelAnimal";
 import { getAnimalById, RARITY_CONFIG } from "@/lib/pixel-animals";
-import { Navigate, Link, useLocation } from "react-router-dom";
+import { Navigate, Link } from "react-router-dom";
+import { useProfileNavigation } from "@/hooks/use-profile-navigation";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
@@ -83,7 +84,6 @@ const tierConfig: Record<string, {label: string;icon: React.ElementType;next: st
 
 export default function Profile() {
   const { user, isAuthenticated, loading, updateProfile } = useAuth();
-  const location = useLocation();
   const [editing, setEditing] = useState(false);
   const [editUsername, setEditUsername] = useState("");
   const [referralCount, setReferralCount] = useState(0);
@@ -91,29 +91,7 @@ export default function Profile() {
   const [claimingMilestone, setClaimingMilestone] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [activeChallengeCount, setActiveChallengeCount] = useState(0);
-  const [profileTab, setProfileTab] = useState<"overview" | "collection" | "duels">(() => {
-    try {
-      const t = new URLSearchParams(window.location.search).get("tab");
-      return t === "duels" || t === "collection" ? t : "overview";
-    } catch { return "overview"; }
-  });
-  useEffect(() => {
-    const tab = new URLSearchParams(location.search).get("tab");
-    setProfileTab(tab === "duels" || tab === "collection" ? tab : "overview");
-  }, [location.search, location.key]);
-  useEffect(() => {
-    if (!location.hash || loading || !isAuthenticated) return;
-    const id = location.hash.slice(1);
-    let tries = 0;
-    const t = window.setInterval(() => {
-      const el = document.getElementById(id);
-      if (el || ++tries > 20) {
-        window.clearInterval(t);
-        el?.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    }, 150);
-    return () => window.clearInterval(t);
-  }, [location.hash, location.key, profileTab, loading, isAuthenticated]);
+  const { profileTab, setProfileTab } = useProfileNavigation(!loading && isAuthenticated);
   const [missingPet, setMissingPet] = useState<{ name: string; emoji: string; reason: 'seized' | 'donated' } | null>(null);
   const [hatchedCollectibleIds, setHatchedCollectibleIds] = useState<Set<string>>(new Set());
 
