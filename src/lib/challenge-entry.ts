@@ -14,7 +14,7 @@ export function canAutoEnterChallenge(challenge: ChallengeEntryState, userId?: s
   if (challenge.challenger_score == null || challenge.challenger_id === userId) return false;
   if (challenge.status === 'cancelled' || new Date(challenge.expires_at).getTime() <= Date.now()) return false;
   // Joining a gem wager always requires an explicit acceptance action.
-  return challenge.wager_gems === 0 || (challenge.status === 'accepted' && challenge.opponent_id === userId && challenge.opponent_score == null);
+  return !userId || challenge.wager_gems === 0 || (challenge.status === 'accepted' && challenge.opponent_id === userId && challenge.opponent_score == null);
 }
 
 export function revengePostUrl(challengerName: string, score: number, target: number, url: string) {

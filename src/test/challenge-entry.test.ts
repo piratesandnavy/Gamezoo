@@ -6,6 +6,7 @@ describe('link-first challenge rules', () => {
   it('counts down for three seconds', () => expect(CHALLENGE_COUNTDOWN_SECONDS).toBe(3));
   it('automatically enters a free scored challenge', () => expect(canAutoEnterChallenge(challenge, 'visitor')).toBe(true));
   it('never automatically accepts a wager', () => expect(canAutoEnterChallenge({ ...challenge, wager_gems: 50 }, 'visitor')).toBe(false));
+  it('lets guests play a wager link as an unpaid score attempt', () => expect(canAutoEnterChallenge({ ...challenge, wager_gems: 50 })).toBe(true));
   it('allows an already accepted wager run without charging again', () => expect(canAutoEnterChallenge({ ...challenge, status: 'accepted', wager_gems: 50, opponent_id: 'visitor' }, 'visitor')).toBe(true));
   it('does not replay an already submitted wager automatically', () => expect(canAutoEnterChallenge({ ...challenge, status: 'accepted', wager_gems: 50, opponent_id: 'visitor', opponent_score: 10 }, 'visitor')).toBe(false));
   it('does not automatically launch the host own challenge', () => expect(canAutoEnterChallenge(challenge, 'host')).toBe(false));

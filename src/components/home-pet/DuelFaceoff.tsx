@@ -221,7 +221,7 @@ export default function DuelFaceoff({
             scoreLabel={presentation === "result" ? "YOUR SCORE" : "YOUR BEST"}
             accent="cyan"
             dormantHint={
-              isAuthenticated ? "Awaken a pet to fight alongside you" : "Win to awaken your mystery pet"
+              isAuthenticated ? "Awaken a pet to fight alongside you" : "Your guest corner"
             }
           />
         </div>

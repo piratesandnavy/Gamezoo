@@ -193,6 +193,9 @@ export default function GamePage() {
     return { id: state.challengeId, target: state.scoreToBeat, challengerName: state.challengerName || 'Challenger', challengerAvatar: state.challengerAvatar, challengerPet: state.challengerPet ?? null, practice: state.challengePractice === true || state.anonymousChallenge === true, url: `https://www.gamezoo.app/challenge/${state.challengeId}` };
   }, [location.state]);
   const [countdownDone, setCountdownDone] = useState(false);
+  useEffect(() => { setCountdownDone(false); }, [location.key]);
+  const challengeSubmitted = useRef(false);
+  useEffect(() => { challengeSubmitted.current = false; }, [challengeRun?.id]);
   const finishCountdown = useCallback(() => {
     setCountdownDone(true);
     if (gameId && NO_AUTOSTART_GAMES.has(gameId)) return;
@@ -389,17 +392,19 @@ export default function GamePage() {
     }).catch(() => {});
 
     // Check if this is a challenge game
-    const activeChallengeId = challengeRun?.id ?? getActiveChallengeId();
+    const activeChallengeId = challengeRun ? (challengeSubmitted.current ? null : challengeRun.id) : getActiveChallengeId();
+    if (challengeRun && activeChallengeId) challengeSubmitted.current = true;
     if (activeChallengeId && (!user || challengeRun?.practice)) {
       // Guests: record their attempt on the challenge's public scoreboard.
       const { error } = await supabase.rpc("record_challenge_attempt" as any, {
         _challenge_id: activeChallengeId, _score: score, _display_name: user?.username || "Guest",
       });
-      if (!error) toast.success(`Your ${score} is on the challenge board!`, { description: "Sign in to duel for gems and XP." });
+      if (!error) toast.success(`Your ${score} is on the challenge board!`);
+      else toast.error('Your challenge score could not be recorded.');
       setActiveChallengeId(null);
     } else if (activeChallengeId) {
       const result = await submitChallengeScore(activeChallengeId, score);
-      if (result && !challengeRun) {
+      if (result) {
         setResolvedChallenge(result as ResolvedChallenge);
       }
     }
