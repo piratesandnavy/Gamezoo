@@ -175,7 +175,7 @@ export default function AsteroidsGame({ gameId, onGameOver }: GameComponentProps
         </div>
       )}
       {gameOver && (
-        <GameOverScreen gameId="asteroids" score={score} onRestart={restart} />
+        <GameOverScreen gameId="asteroids" score={score} onRestart={restart} skipSave />
       )}
     </div>
   );

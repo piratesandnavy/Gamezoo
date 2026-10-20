@@ -701,6 +701,7 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
       {gameOver && (
         <GameOverScreen
           gameId="snake"
+          skipSave
           score={score}
           statLine={`Length: ${snakeLen} · ${fillPct}% filled · ×${bestComboRef.current} best combo`}
           onRestart={restart}

@@ -494,6 +494,7 @@ export default function TetrisGame({ gameId, onGameOver }: GameComponentProps) {
         {gameOver && (
           <GameOverScreen
             gameId="tetris"
+            skipSave
             score={score}
             statLine={`Lines: ${lines} • Lvl ${level}`}
             onRestart={restart}
