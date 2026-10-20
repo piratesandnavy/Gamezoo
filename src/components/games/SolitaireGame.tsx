@@ -368,7 +368,7 @@ export default function SolitaireGame({ gameId, onGameOver }: GameComponentProps
       const secs = Math.round((Date.now() - startRef.current) / 1000);
       const finalScore = computeScore(52, moves, secs, true);
       setLockedScore(finalScore);
-      onGameOver(finalScore, secs);
+      onGameOver(finalScore, secs, true);
     }
   }, [won, moves, onGameOver]);
 

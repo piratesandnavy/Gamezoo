@@ -98,7 +98,7 @@ export default function SudokuGame({gameId,onGameOver}:GameComponentProps){
     window.addEventListener("keydown",handler);return()=>window.removeEventListener("keydown",handler);
   },[started,handleInput]);
 
-  useEffect(()=>{if(won&&!savedRef.current){savedRef.current=true;onGameOver(1000-errors.size*50,Math.round((Date.now()-startRef.current)/1000));}},[won,errors,onGameOver]);
+  useEffect(()=>{if(won&&!savedRef.current){savedRef.current=true;onGameOver(1000-errors.size*50,Math.round((Date.now()-startRef.current)/1000),true);}},[won,errors,onGameOver]);
 
   if(!started)return(<div className="text-center space-y-4 py-8"><p className="text-[11rem] leading-none animate-float">9️⃣</p><p className="font-display text-4xl text-foreground">SUDO GRID</p><p className="text-sm text-muted-foreground">Fill the 9×9 grid. Every row, column, and box must have 1-9.</p><button onClick={()=>setStarted(true)} className="rounded-lg bg-primary px-6 py-2 font-display text-sm text-primary-foreground tracking-wider hover:bg-primary/90 glow-cyan">SOLVE</button></div>);
 

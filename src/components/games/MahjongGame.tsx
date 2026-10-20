@@ -254,7 +254,7 @@ export default function MahjongGame({gameId,onGameOver}:GameComponentProps){
     if(won&&!savedRef.current){
       savedRef.current=true;
       playVictory();
-      onGameOver(Math.max(100,1000-moves*10),Math.round((Date.now()-startRef.current)/1000));
+      onGameOver(Math.max(100,1000-moves*10),Math.round((Date.now()-startRef.current)/1000),true);
     }
   },[won,moves,onGameOver]);
 

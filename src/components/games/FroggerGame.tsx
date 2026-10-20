@@ -337,16 +337,16 @@ export default function FroggerGame({ onGameOver }: GameComponentProps) {
     </button>
   );
 
+  if (phase === 'over') return <GameOverScreen gameId="frogger" score={hud.score} statLine={`Stage ${hud.stage} · ${hud.homes} bays filled`} onRestart={begin} skipSave />;
+
   return (
     <div className="mx-auto w-full max-w-[460px] select-none">
-      {phase !== "over" && (
         <div className="mb-2 flex items-center justify-between px-1 font-display text-[10px] tracking-widest text-muted-foreground">
           <span>STAGE <span className="text-primary">{hud.stage}</span></span>
           <span>HOME <span className="text-primary">{hud.homes}/5</span></span>
           <span>{"♥".repeat(Math.max(0, hud.lives))}</span>
           <span className="text-foreground">{hud.score}</span>
         </div>
-      )}
       <div
         className="relative w-full touch-none"
         style={{ aspectRatio: `${W}/${H}`, maxHeight: "68vh" }}
@@ -375,17 +375,6 @@ export default function FroggerGame({ onGameOver }: GameComponentProps) {
         </div>
       )}
 
-      {phase === "over" && (
-        <div className="mt-3">
-          <GameOverScreen
-            gameId="frogger"
-            score={hud.score}
-            statLine={`Reached stage ${hud.stage} · ${hud.homes} bay${hud.homes === 1 ? "" : "s"} filled`}
-            onRestart={begin}
-            skipSave
-          />
-        </div>
-      )}
     </div>
   );
 }

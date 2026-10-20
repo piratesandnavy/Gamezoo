@@ -214,6 +214,8 @@ export default function FlapDash({ onGameOver, hatchDifficulty, hatchNoUndo }: G
     return () => { cancelAnimationFrame(raf); c.removeEventListener("pointerdown", flap); window.removeEventListener("keydown", onKey); };
   }, [started, gameOver, onGameOver]);
 
+  if (gameOver) return <GameOverScreen gameId="flap-dash" score={score} statLine={`${score} pipes cleared`} onRestart={begin} skipSave />;
+
   return (
     <div className="mx-auto w-full max-w-[360px]">
       <div className="relative w-full touch-none select-none" style={{ aspectRatio: `${W}/${H}`, maxHeight: "70vh" }}>

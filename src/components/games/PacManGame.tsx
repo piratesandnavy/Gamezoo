@@ -292,7 +292,7 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
     if (gameOver && !savedRef.current) {
       savedRef.current = true;
       if (!wonLevel) playGameOver();
-      onGameOver(score, Math.round((Date.now() - startRef.current) / 1000));
+      onGameOver(score, Math.round((Date.now() - startRef.current) / 1000), wonLevel);
     }
   }, [gameOver, score, onGameOver, wonLevel]);
 
@@ -314,6 +314,8 @@ export default function PacManGame({ gameId, onGameOver }: GameComponentProps) {
   const restart = () => startLevel(level);
 
   useSpaceStart(restart, !started);
+
+  if (gameOver) return <GameOverScreen gameId={gameId || 'pacman'} score={score} isWin={wonLevel} skipSave onRestart={restart} onNext={wonLevel && level === 0 ? () => startLevel(1) : undefined} nextLabel="NEXT: THE MAZE" statLine={`Level ${level + 1} · ${ghostsEaten} ghosts eaten`} />;
 
   if (!started) {
     return (

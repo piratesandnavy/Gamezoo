@@ -257,7 +257,7 @@ export default function PixelPetGame({ gameId, onGameOver }: GameComponentProps)
 
   /* ── Game Over ── */
   if (phase === "over") {
-    return <GameOverScreen gameId={gameId} score={finalScore} durationSeconds={duration} onRestart={startGame} />;
+    return <GameOverScreen gameId={gameId} score={finalScore} durationSeconds={duration} onRestart={startGame} skipSave />;
   }
 
   /* ── Gameplay ── */

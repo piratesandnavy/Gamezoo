@@ -83,7 +83,7 @@ export default function MinesweeperGame({ gameId, onGameOver }: GameComponentPro
       savedRef.current = true;
       const revealed = board.flat().filter(c => c.revealed && !c.mine).length;
       const sc = won ? 1000 + revealed * 10 : revealed * 10;
-      onGameOver(sc, Math.round((Date.now() - startRef.current) / 1000));
+      onGameOver(sc, Math.round((Date.now() - startRef.current) / 1000), won);
     }
   }, [gameOver, won, board, onGameOver]);
 

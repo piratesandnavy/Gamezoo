@@ -29,6 +29,9 @@ interface SaveSessionParams {
  * render an accurate MotivationReceipt without re-querying.
  */
 export interface SaveSessionResult {
+  gameId?: string;
+  saved?: boolean;
+  previousPersonalBest?: number | null;
   /** Raw score the user actually achieved. */
   rawScore: number;
   hatchCompleted?: boolean;
@@ -168,7 +171,15 @@ export function useGameSession() {
 
       // Guest path — no DB write, but still return computed values for receipt
       if (!user?.id) {
+        let previousPersonalBest: number | null = null;
+        try {
+          const key = `gamezoo_guest_best_${gameId}`;
+          const old = localStorage.getItem(key);
+          previousPersonalBest = old === null ? null : Number(old);
+          localStorage.setItem(key, String(Math.max(score, previousPersonalBest ?? score)));
+        } catch { /* private browsing */ }
         return {
+          gameId, saved: false, previousPersonalBest,
           rawScore: score,
           gemsAwarded: 0,
           xpAwarded,
@@ -198,6 +209,11 @@ export function useGameSession() {
       // 3. Write the RAW score. The DB trigger now reads gems_awarded
       // straight from metadata, so we no longer normalize the score.
       // This restores accurate points/level math.
+      // Capture the old record BEFORE inserting this run, never compare against itself.
+      const { data: previousSessions, error: bestError } = await supabase.from('game_sessions')
+        .select('score').eq('user_id', user.id).eq('game_id', gameId)
+        .order('score', { ascending: false }).limit(1);
+      const previousPersonalBest = bestError ? null : previousSessions?.[0]?.score ?? null;
       const derivedWin = await computeDerivedWin(user.id, gameId, score, isWin);
 
       const enrichedMetadata: Record<string, Json> = {
@@ -225,6 +241,7 @@ export function useGameSession() {
       if (error) {
         console.error("Failed to save game session:", error.message);
         return {
+          gameId, saved: false, previousPersonalBest,
           rawScore: score,
           gemsAwarded: 0,
           xpAwarded,
@@ -299,6 +316,7 @@ export function useGameSession() {
       queryClient.invalidateQueries({ queryKey: ["quest-state", user.id] });
 
       return {
+        gameId, saved: true, previousPersonalBest,
         rawScore: score,
         hatchCompleted,
         hatchError,

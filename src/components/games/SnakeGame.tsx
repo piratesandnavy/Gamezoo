@@ -659,6 +659,8 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
   const snakeLen = snakeRef.current.length;
   const fillPct = Math.round((snakeLen / (SIZE * SIZE)) * 100);
 
+  if (gameOver) return <GameOverScreen gameId="snake" score={score} statLine={`Length ${snakeLen} · ${fillPct}% filled`} onRestart={restart} skipSave />;
+
   return (
     <div className={`flex flex-col h-full w-full gap-2 relative ${shakeClass}`}>
       {/* HUD */}
@@ -701,6 +703,7 @@ export default function SnakeGame({ gameId, onGameOver }: GameComponentProps) {
       {gameOver && (
         <GameOverScreen
           gameId="snake"
+          skipSave
           score={score}
           statLine={`Length: ${snakeLen} · ${fillPct}% filled · ×${bestComboRef.current} best combo`}
           onRestart={restart}

@@ -180,7 +180,7 @@ export default function BeatBlock({ gameId, onGameOver }: GameComponentProps) {
       won ? playVictory() : playGameOver();
       if (!savedRef.current) {
         savedRef.current = true;
-        onGameOver(sim.score, Math.round(sim.elapsed));
+        onGameOver(sim.score, Math.round(sim.elapsed), won);
       }
     };
 

@@ -22,6 +22,7 @@ import Seo from "@/components/Seo";
 import ChallengeBanner from "@/components/ChallengeBanner";
 import PetPerkPill from "@/components/home-pet/PetPerkPill";
 import CommunityGameRenderer from "@/components/games/CommunityGameRenderer";
+import GameResultBoundary from '@/components/games/GameResultBoundary';
 
 import { useGameSession } from "@/hooks/use-game-session";
 import { getActiveChallengeId, setActiveChallengeId, useChallenge } from "@/hooks/use-challenge";
@@ -396,7 +397,7 @@ export default function GamePage() {
     setTimeout(() => {
       queryClient.invalidateQueries({ queryKey: ["game-leaderboard", gameId] });
       queryClient.invalidateQueries({ queryKey: ["game-stats", gameId] });
-      scrollContainerRef.current?.scrollTo({ top: scrollContainerRef.current.scrollHeight, behavior: "smooth" });
+      // Keep the result and its next actions in view instead of jumping to unrelated statistics.
     }, 500);
   }, [gameId, user, saveSession, queryClient, submitChallengeScore, isDaily, dailyInfo, hatchTrial]);
 
@@ -804,12 +805,12 @@ export default function GamePage() {
                 <div className="flex-1 min-h-0 p-3 flex flex-col items-center justify-center">
                   {canAccess ? (
                     isCommunityGame && communityGame ? (
-                      <CommunityGameRenderer htmlCode={communityGame.html_code} onGameOver={handleGameOver} creatorUsername={creatorProfile?.username} title={communityGame.title} />
+                      <GameResultBoundary key={gameId} gameId={gameId ?? ''} onGameOver={handleGameOver}>{finish => <CommunityGameRenderer htmlCode={communityGame.html_code} onGameOver={finish} creatorUsername={creatorProfile?.username} title={communityGame.title} />}</GameResultBoundary>
                     ) : GameComponent ? (
                       <Suspense fallback={<p className="text-muted-foreground text-center py-8">Loading game…</p>}>
                         {hatchId && (hatchLoading || !hatchTrial || hatchTrial.game_id !== gameId) ? <p className="text-sm text-muted-foreground">{hatchLoading ? 'Loading hatch trial…' : 'This hatch trial is unavailable. Return to your habitat.'}</p> : <>
                           {hatchTrial && <p className="mb-2 font-display text-xs text-primary">🥚 {hatchGoal(hatchTrial)} · {hatchTrial.difficulty.toUpperCase()}</p>}
-                          <GameComponent gameId={gameId ?? ''} onGameOver={handleGameOver} hatchDifficulty={hatchTrial?.difficulty} hatchNoUndo={hatchTrial?.rarity === 'legendary'} />
+                          <GameResultBoundary key={gameId} gameId={gameId ?? ''} onGameOver={handleGameOver}>{finish => <GameComponent gameId={gameId ?? ''} onGameOver={finish} hatchDifficulty={hatchTrial?.difficulty} hatchNoUndo={hatchTrial?.rarity === 'legendary'} />}</GameResultBoundary>
                         </>}
                       </Suspense>
                     ) : (

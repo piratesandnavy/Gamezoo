@@ -189,9 +189,9 @@ export default function GalagaGame({ gameId, onGameOver }: GameComponentProps) {
   useEffect(() => {
     if (gameOver && !savedRef.current) {
       savedRef.current = true;
-      onGameOver(score, Math.round((Date.now() - startRef.current) / 1000));
+      onGameOver(score, Math.round((Date.now() - startRef.current) / 1000), won);
     }
-  }, [gameOver, score, onGameOver]);
+  }, [gameOver, score, onGameOver, won]);
 
   const restart = () => {
     savedRef.current = false; startRef.current = Date.now();

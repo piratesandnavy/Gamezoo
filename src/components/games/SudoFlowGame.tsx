@@ -150,7 +150,7 @@ export default function SudoFlowGame({ gameId, onGameOver }: GameComponentProps)
     if (won && !savedRef.current) {
       savedRef.current = true;
       const diffBonus = difficulty === "easy" ? 1 : difficulty === "medium" ? 1.5 : difficulty === "hard" ? 2 : 3;
-      onGameOver(Math.round((1000 - errors.size * 50) * diffBonus), Math.round((Date.now() - startRef.current) / 1000));
+      onGameOver(Math.round((1000 - errors.size * 50) * diffBonus), Math.round((Date.now() - startRef.current) / 1000), true);
     }
   }, [won, errors, onGameOver, difficulty]);
 
