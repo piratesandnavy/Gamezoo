@@ -183,6 +183,13 @@
       "when": 1792180995299,
       "tag": "0025_avatars_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1792464415624,
+      "tag": "0026_allow_named_dormant_hatch_trials",
+      "breakpoints": true
     }
   ]
 }
