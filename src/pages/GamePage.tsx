@@ -396,7 +396,7 @@ export default function GamePage() {
     setTimeout(() => {
       queryClient.invalidateQueries({ queryKey: ["game-leaderboard", gameId] });
       queryClient.invalidateQueries({ queryKey: ["game-stats", gameId] });
-      scrollContainerRef.current?.scrollTo({ top: scrollContainerRef.current.scrollHeight, behavior: "smooth" });
+      // Keep the result and its next actions in view instead of jumping to unrelated statistics.
     }, 500);
   }, [gameId, user, saveSession, queryClient, submitChallengeScore, isDaily, dailyInfo, hatchTrial]);
 

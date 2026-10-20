@@ -126,7 +126,7 @@ export default function PetSpaGame({ gameId, onGameOver }: GameComponentProps) {
     const dur = Math.floor((Date.now() - start.current) / 1000);
     setFinal({ score: total, dur });
     setPhase("over");
-    onGameOver(total, dur);
+    onGameOver(total, dur, true);
     if (!user || !pet) return;
     const now = new Date().toISOString();
     // Every spa visit actually washes the pet on stage.
@@ -159,7 +159,7 @@ export default function PetSpaGame({ gameId, onGameOver }: GameComponentProps) {
   };
 
   if (phase === "over") {
-    return <GameOverScreen gameId={gameId} score={final.score} durationSeconds={final.dur} onRestart={restart} skipSave statLine={`${tier.name} · ${program?.name}`} />;
+    return <GameOverScreen gameId={gameId} score={final.score} durationSeconds={final.dur} onRestart={restart} skipSave outcome="complete" statLine={`${tier.name} · ${program?.name}`} completionSummary={gift ? `${gift.title} · ${gift.perk}` : 'Spa visit complete'} />;
   }
 
   const petName = pet?.name || "Your pet";
