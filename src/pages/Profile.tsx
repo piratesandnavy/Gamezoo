@@ -8,7 +8,7 @@ import PetStickerWidget from "@/components/home-pet/PetStickerWidget";
 import { useAuth } from "@/lib/auth-context";
 import PixelAnimal from "@/components/collectibles/PixelAnimal";
 import { getAnimalById, RARITY_CONFIG } from "@/lib/pixel-animals";
-import { Navigate, Link } from "react-router-dom";
+import { Navigate, Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
@@ -83,6 +83,7 @@ const tierConfig: Record<string, {label: string;icon: React.ElementType;next: st
 
 export default function Profile() {
   const { user, isAuthenticated, loading, updateProfile } = useAuth();
+  const location = useLocation();
   const [editing, setEditing] = useState(false);
   const [editUsername, setEditUsername] = useState("");
   const [referralCount, setReferralCount] = useState(0);
@@ -97,8 +98,12 @@ export default function Profile() {
     } catch { return "overview"; }
   });
   useEffect(() => {
-    if (!window.location.hash) return;
-    const id = window.location.hash.slice(1);
+    const tab = new URLSearchParams(location.search).get("tab");
+    setProfileTab(tab === "duels" || tab === "collection" ? tab : "overview");
+  }, [location.search, location.key]);
+  useEffect(() => {
+    if (!location.hash || loading || !isAuthenticated) return;
+    const id = location.hash.slice(1);
     let tries = 0;
     const t = window.setInterval(() => {
       const el = document.getElementById(id);
@@ -108,7 +113,7 @@ export default function Profile() {
       }
     }, 150);
     return () => window.clearInterval(t);
-  }, []);
+  }, [location.hash, location.key, profileTab, loading, isAuthenticated]);
   const [missingPet, setMissingPet] = useState<{ name: string; emoji: string; reason: 'seized' | 'donated' } | null>(null);
   const [hatchedCollectibleIds, setHatchedCollectibleIds] = useState<Set<string>>(new Set());
 
