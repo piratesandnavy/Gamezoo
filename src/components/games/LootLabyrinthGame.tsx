@@ -502,6 +502,8 @@ export default function LootLabyrinthGame({ onGameOver }: GameComponentProps) {
     return () => cancelAnimationFrame(raf);
   }, [showStart]);
 
+  if (gameOver || won) return <GameOverScreen gameId="loot-labyrinth" score={score} isWin={won} statLine={`Floor ${floorReached}/${MAX_FLOORS}`} onRestart={reset} skipSave />;
+
   return (
     <div className="flex flex-col items-center gap-3">
       <div className="relative w-full max-w-[560px]">

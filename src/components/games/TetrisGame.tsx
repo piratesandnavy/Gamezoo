@@ -401,6 +401,8 @@ export default function TetrisGame({ gameId, onGameOver }: GameComponentProps) {
   // Danger zone: stack above row 4
   const dangerActive = board.slice(0, 5).some(row => row.some(c => c !== null));
 
+  if (gameOver) return <GameOverScreen gameId="tetris" score={score} statLine={`Lines ${lines} · Level ${level}`} onRestart={restart} skipSave />;
+
   return (
     <div className={`flex flex-col w-full gap-1 touch-none ${shakeClass}`}>
       {/* HUD */}

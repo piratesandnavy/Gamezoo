@@ -337,6 +337,8 @@ export default function FroggerGame({ onGameOver }: GameComponentProps) {
     </button>
   );
 
+  if (phase === 'over') return <GameOverScreen gameId="frogger" score={hud.score} statLine={`Stage ${hud.stage} · ${hud.homes} bays filled`} onRestart={begin} skipSave />;
+
   return (
     <div className="mx-auto w-full max-w-[460px] select-none">
       {phase !== "over" && (

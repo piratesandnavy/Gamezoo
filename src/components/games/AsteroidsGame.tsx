@@ -128,6 +128,7 @@ export default function AsteroidsGame({ gameId, onGameOver }: GameComponentProps
 
   const s=stateRef.current;
   const sizeMap=[0,8,16,24];
+  if(gameOver)return <GameOverScreen gameId="asteroids" score={score} onRestart={restart} skipSave />;
   return(
     <div className="flex flex-col h-full w-full gap-2">
       <div className="flex items-center justify-between rounded-lg bg-muted/50 neon-border px-4 py-2 text-sm flex-shrink-0">
