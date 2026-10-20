@@ -1,5 +1,11 @@
 # Roadmap
 
+## Game Ending Flow
+- [ ] Show accurate completion/win/loss and personal-best results
+- [ ] Keep replay, eligible link challenges, and home navigation visible
+- [ ] Move hatch, rescue, and extra statistics below actions into optional details
+- [ ] Verify Pet Spa checkout and replay/navigation on desktop and mobile
+
 ## Monitoring Findings
 - [x] Allow named dormant pets to start hatch trials without bypassing the trial
 - [x] Verify avatars storage exists; dismiss missing-bucket report
