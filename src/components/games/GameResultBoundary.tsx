@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import GameOverScreen from './GameOverScreen';
 import type { GameComponentProps } from '@/pages/GamePage';
 
@@ -15,11 +15,16 @@ export default function GameResultBoundary({ gameId, onGameOver, children }: {
   children: (finish: GameComponentProps['onGameOver']) => ReactNode;
 }) {
   const [attempt, setAttempt] = useState(0);
+  const finished = useRef(false);
   const [result, setResult] = useState<{ score: number; duration?: number; isWin?: boolean } | null>(null);
-  const finish: GameComponentProps['onGameOver'] = (score, duration, isWin) => {
-    if (!AUTHORED_RESULTS.has(gameId)) setResult({ score, duration, isWin });
+  const finish = useCallback<GameComponentProps['onGameOver']>((score, duration, isWin) => {
+    if (!AUTHORED_RESULTS.has(gameId)) {
+      if (finished.current) return;
+      finished.current = true;
+      setResult({ score, duration, isWin });
+    }
     onGameOver(score, duration, isWin);
-  };
-  if (result) return <GameOverScreen gameId={gameId} score={result.score} durationSeconds={result.duration} isWin={result.isWin} skipSave onRestart={() => { setResult(null); setAttempt(a => a + 1); }} />;
+  }, [gameId, onGameOver]);
+  if (result) return <GameOverScreen gameId={gameId} score={result.score} durationSeconds={result.duration} isWin={result.isWin} skipSave onRestart={() => { finished.current = false; setResult(null); setAttempt(a => a + 1); }} />;
   return <div key={attempt} className="contents">{children(finish)}</div>;
 }
