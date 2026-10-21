@@ -209,7 +209,9 @@ export function useGameSession() {
           previousPersonalBest = old === null ? null : Number(old);
           localStorage.setItem(key, String(Math.max(score, previousPersonalBest ?? score)));
         } catch { /* private browsing */ }
+        const guestDna = await creditPlayDna(undefined, isWin === true || (score > 0 && (previousPersonalBest === null || score > previousPersonalBest)));
         return {
+          dnaGain: guestDna.gain, dnaAfter: guestDna.after,
           gameId, saved: false, previousPersonalBest,
           rawScore: score,
           gemsAwarded: 0,
@@ -317,6 +319,9 @@ export function useGameSession() {
         } catch {/* no-op */}
       }
 
+      // 4c. Rule 1: wins and new personal bests feed Dragon DNA.
+      const dna = await creditPlayDna(user.id, derivedWin || (score > 0 && (previousPersonalBest === null || score > previousPersonalBest)));
+
       // 5. Refresh profile to pick up trigger-updated points/streak/level
       await refreshProfile();
 
@@ -348,6 +353,7 @@ export function useGameSession() {
 
       return {
         gameId, saved: true, previousPersonalBest,
+        dnaGain: dna.gain, dnaAfter: dna.after,
         rawScore: score,
         hatchCompleted,
         hatchError,

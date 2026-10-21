@@ -182,6 +182,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           naming_complete: guest.named,
           is_active: isActive,
           stage: "awake",
+          ...(guest.mutationTraits ? { mutation_traits: guest.mutationTraits } : {}),
         });
         if (!petErr) placement = isActive ? "active" : "habitat";
       }
@@ -257,7 +258,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (guestSprite && guest?.named) {
         const { ensurePetExists } = await import("@/components/home-pet/create-pet-helper");
         const pet = await ensurePetExists(userId);
-        if (pet?.id) await supabase.from("home_pets").update({ name: guest.name, naming_complete: true }).eq("id", pet.id);
+        if (pet?.id) await supabase.from("home_pets").update({ name: guest.name, naming_complete: true, ...(guest.mutationTraits ? { mutation_traits: guest.mutationTraits } : {}) }).eq("id", pet.id);
         window.dispatchEvent(new CustomEvent("gamezoo:pet-hatched"));
       } else {
         setPendingReveal(animal);
