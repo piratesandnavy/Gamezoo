@@ -51,6 +51,37 @@ export interface SaveSessionResult {
     bonusXp: number;
     labels: string[];
   } | null;
+  /** Dragon DNA % earned by this run (rule 1: play any game). */
+  dnaGain?: number;
+  dnaAfter?: number;
+}
+
+/** Rule 1: credit a small DNA trickle to the active (or guest) pet. Never throws. */
+async function creditPlayDna(userId: string | undefined, qualifies: boolean): Promise<{ gain: number; after: number }> {
+  try {
+    const { applyPlayDna } = await import("@/lib/play-dna");
+    if (!userId) {
+      const { readGuestPet, writeGuestPet } = await import("@/lib/guest-pet");
+      const g = readGuestPet();
+      if (!g) return { gain: 0, after: 0 };
+      const r = applyPlayDna(g.mutationTraits, qualifies);
+      if (r.gain > 0) {
+        writeGuestPet({ ...g, mutationTraits: r.traits });
+        window.dispatchEvent(new CustomEvent("gamezoo:pet-mutated", { detail: r.traits }));
+      }
+      return { gain: r.gain, after: r.after };
+    }
+    if (!qualifies) return { gain: 0, after: 0 };
+    const { data: pet } = await supabase.from("home_pets").select("id, mutation_traits, stage")
+      .eq("user_id", userId).eq("is_active", true).limit(1).maybeSingle();
+    if (!pet || pet.stage === "dormant") return { gain: 0, after: 0 };
+    const r = applyPlayDna(pet.mutation_traits as Record<string, any>, true);
+    if (r.gain <= 0) return { gain: 0, after: r.after };
+    const { error } = await supabase.from("home_pets").update({ mutation_traits: r.traits }).eq("id", pet.id);
+    if (error) return { gain: 0, after: r.before };
+    window.dispatchEvent(new CustomEvent("gamezoo:pet-mutated", { detail: r.traits }));
+    return { gain: r.gain, after: r.after };
+  } catch { return { gain: 0, after: 0 }; }
 }
 
 /**
@@ -178,7 +209,9 @@ export function useGameSession() {
           previousPersonalBest = old === null ? null : Number(old);
           localStorage.setItem(key, String(Math.max(score, previousPersonalBest ?? score)));
         } catch { /* private browsing */ }
+        const guestDna = await creditPlayDna(undefined, isWin === true || (score > 0 && (previousPersonalBest === null || score > previousPersonalBest)));
         return {
+          dnaGain: guestDna.gain, dnaAfter: guestDna.after,
           gameId, saved: false, previousPersonalBest,
           rawScore: score,
           gemsAwarded: 0,
@@ -286,6 +319,9 @@ export function useGameSession() {
         } catch {/* no-op */}
       }
 
+      // 4c. Rule 1: wins and new personal bests feed Dragon DNA.
+      const dna = await creditPlayDna(user.id, derivedWin || (score > 0 && (previousPersonalBest === null || score > previousPersonalBest)));
+
       // 5. Refresh profile to pick up trigger-updated points/streak/level
       await refreshProfile();
 
@@ -317,6 +353,7 @@ export function useGameSession() {
 
       return {
         gameId, saved: true, previousPersonalBest,
+        dnaGain: dna.gain, dnaAfter: dna.after,
         rawScore: score,
         hatchCompleted,
         hatchError,

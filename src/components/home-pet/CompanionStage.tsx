@@ -145,7 +145,8 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
     const sync = () => setGuestPet(readGuestPet());
     window.addEventListener('gamezoo:pet-hatched', sync);
     window.addEventListener('focus', sync);
-    return () => { window.removeEventListener('gamezoo:pet-hatched', sync); window.removeEventListener('focus', sync); };
+    window.addEventListener('gamezoo:pet-mutated', sync);
+    return () => { window.removeEventListener('gamezoo:pet-hatched', sync); window.removeEventListener('focus', sync); window.removeEventListener('gamezoo:pet-mutated', sync); };
   }, []);
   const guestSprite = guestPetSprite(guestPet);
   const { refreshProfile } = useAuth();
@@ -310,9 +311,12 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
       <div className="relative mx-auto block w-full max-w-5xl overflow-hidden rounded-2xl border border-primary/40 bg-card shadow-[0_0_30px_hsl(var(--primary)/0.2)] md:bg-card/60">
         <div className="relative flex flex-col items-center gap-3 px-4 py-6 text-center sm:py-12">
           <motion.div animate={{ y: [0, -6, 0] }} transition={{ duration: 2, repeat: Infinity }}>
-            <PixelAnimal sprite={guestSprite} scale={4} />
+            <PetShowcasePod species={guestSprite.id} rarity={guestSprite.rarity} mood="happy" size={96}
+              dragonProgress={readMutationState(guestPet.mutationTraits).ascensionProgress}
+              stats={{ nourishment: 100, happiness: 100, cleanliness: 100, rest: 100 }} />
           </motion.div>
           <p className="font-display text-2xl uppercase tracking-wide text-foreground">{guestPet.name} hatched!</p>
+          <p className="font-display text-[11px] tracking-widest text-primary">🧬 DRAGON DNA {readMutationState(guestPet.mutationTraits).ascensionProgress}% · WIN OR SET A BEST TO GROW</p>
           <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
             Saved on this device only
           </p>

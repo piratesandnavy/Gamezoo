@@ -179,6 +179,7 @@ export default function GameOverScreen({ gameId, score, isWin, outcome, completi
         <p className="mt-1 text-xs text-muted-foreground">{statLine || 'Score'}</p>
         {verdict !== 'complete' && result?.previousPersonalBest != null && <p className="mt-2 text-xs text-muted-foreground">{record.isNewBest ? `Previous best ${result.previousPersonalBest.toLocaleString()}` : record.isTiedBest ? 'Matched your best' : `${record.gap?.toLocaleString()} points to your best · ${result.previousPersonalBest.toLocaleString()}`}</p>}
         {completionSummary && <p className="mt-3 text-sm text-neon-green">{completionSummary}</p>}
+        {(result?.dnaGain ?? 0) > 0 && <p className="mx-auto mt-3 w-fit rounded-full border border-primary/40 bg-primary/10 px-3 py-1 font-display text-[10px] tracking-widest text-primary">🧬 +{result!.dnaGain}% DRAGON DNA · {result!.dnaAfter}%</p>}
         {user && result?.saved && (result.gemsAwarded > 0 || result.xpAwarded > 0) && <p className="mt-3 flex items-center justify-center gap-4 text-xs">
           {result.gemsAwarded > 0 && <span className="flex items-center gap-1 text-neon-yellow"><Diamond /> +{result.gemsAwarded} gems</span>}
           {result.xpAwarded > 0 && <span className="text-primary">+{result.xpAwarded} XP</span>}

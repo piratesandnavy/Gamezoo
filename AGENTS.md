@@ -26,3 +26,4 @@
 - Prestige Breeds: prestige.ts includes them in ALL_ANIMALS, never rarity pools; only adopt_prestige_breed grants them, enforcing tiers.
 
 - Link-entry context uses ChallengeRunProvider. Mount the countdown inside game Suspense before invoking the existing start path. Practice uses record_challenge_attempt; wagers require explicit acceptance and retain authoritative settlement.
+- Rule 1 play DNA (+1%/qualifying run, 3/day, ceiling 40%) lives only in `src/lib/play-dna.ts`, credited from useGameSession for accounts and guests, so duels/triage stay the main path to wings and the Wyrm.

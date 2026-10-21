@@ -1,7 +1,7 @@
 import { ANIMALS_BY_RARITY, getAnimalById, type PixelAnimalSprite } from '@/lib/pixel-animals';
 
 /** A guest's starter pet, kept on-device until they sign up (then migrated by grantWelcomeGift). */
-export interface GuestPet { species: string; name: string; named: boolean; earnedAt: string }
+export interface GuestPet { species: string; name: string; named: boolean; earnedAt: string; mutationTraits?: Record<string, any> }
 
 const KEY = 'gz_guest_pet';
 export const GUEST_PET_EVENT = 'gamezoo:guest-pet-awarded';
