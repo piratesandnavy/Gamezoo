@@ -1,5 +1,7 @@
 # Project Architecture Rules
 
+- Keep the development component tagger's `jsxSource` ref instrumentation disabled on React 18, because it injects unsupported refs into ordinary function components; preserve the other tagger features and the route metadata provider.
+
 - Use `DuelLadder` and its shared query cache for the profile tab and all avatar ranking dialogs; derive tier progress from `duel-rank.ts` and launch link-based duels through the existing game picker so ratings and challenge behavior stay consistent.
 
 - Keep CompanionStage in one responsive component: pet-first on mobile, two columns from md; never duplicate pet state.

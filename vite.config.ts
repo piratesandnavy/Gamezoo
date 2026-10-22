@@ -15,7 +15,9 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     react(),
-    mode === "development" && componentTagger(),
+    // React 18 cannot accept the JSX source runtime's injected refs on
+    // ordinary function components. Keep the tagger's other features.
+    mode === "development" && componentTagger({ jsxSource: false }),
     VitePWA({
       registerType: "autoUpdate",
       devOptions: {
