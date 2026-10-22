@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc: vi.fn() } }));
 import { hatchGoal, hatchTrialUrl, type HatchTrial } from '@/lib/hatch-trials';
 import { animalFromCollectibleGameId, getAnimalById } from '@/lib/pixel-animals';
-import { awardGuestPetIfFirstGame, readGuestPet } from '@/lib/guest-pet';
+import { awardGuestPetIfFirstGame, guestHatchGoal, readGuestPet } from '@/lib/guest-pet';
 
 const trial: HatchTrial = { id: 'trial', collectible_id: 'card', pet_id: null, game_id: 'flap-dash', difficulty: 'hard', target_score: 12, rarity: 'rare' };
 describe('Mystery hatch contracts', () => {
@@ -14,6 +14,12 @@ describe('Mystery hatch contracts', () => {
     expect(readGuestPet()).toBeNull();
     expect(awardGuestPetIfFirstGame('flap-dash', 5)).toBe(true);
     expect(getAnimalById(readGuestPet()?.species ?? '')?.rarity).toBe('common');
+  });
+  it('offers the starter hatch mission only for Flap Dash', () => {
+    expect(guestHatchGoal('flap-dash')).toEqual({ target: 5, unit: 'pipes' });
+    for (const game of ['snake', 'breakout', 'pacman', 'checkers', 'flap-dash-extra']) {
+      expect(guestHatchGoal(game)).toBeNull();
+    }
   });
   it('uses genre-appropriate hatch goals and stable trial links', () => {
     expect(hatchGoal(trial)).toBe('Reach 12 pipes');

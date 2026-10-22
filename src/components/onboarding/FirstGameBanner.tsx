@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Button } from '@/components/ui/button';
+import { guestHatchGoal, readGuestPet } from '@/lib/guest-pet';
 
 export const FIRST_GAME_KEY = 'gz_onboard_first_game';
 
@@ -9,24 +11,25 @@ export default function FirstGameBanner() {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const [badge, setBadge] = useState(false);
+  const gameId = pathname.split('/')[2] ?? '';
+  const goal = pathname.startsWith('/game/') ? guestHatchGoal(gameId) : null;
 
   useEffect(() => {
     const flagged = sessionStorage.getItem(FIRST_GAME_KEY) === '1';
-    const onGame = pathname.startsWith('/game/');
-    setOpen(flagged && onGame);
+    setOpen(flagged && goal !== null && !readGuestPet());
     setBadge(false);
-  }, [pathname]);
+  }, [pathname, goal]);
 
   // Hide the in-game badge once the pet is awarded.
   useEffect(() => {
-    const off = () => setBadge(false);
+    const off = () => { setBadge(false); setOpen(false); };
     window.addEventListener('gamezoo:guest-pet-awarded', off);
     return () => window.removeEventListener('gamezoo:guest-pet-awarded', off);
   }, []);
 
   const start = () => { setOpen(false); setBadge(true); };
 
-  const isFlapDash = pathname.startsWith('/game/flap-dash');
+  if (!goal) return null;
 
   return (
     <>
@@ -50,16 +53,14 @@ export default function FirstGameBanner() {
               </motion.div>
               <h2 className="font-display text-lg tracking-widest text-foreground">AWAKEN YOUR FIRST PET</h2>
               <p className="mt-3 text-sm text-muted-foreground">
-                {isFlapDash
-                  ? "Prove your skills: clear at least 5 pipes to crack the shell and awaken your companion!"
-                  : "Finish 1 run to crack the shell and awaken your companion!"}
+                Clear at least {goal.target} {goal.unit} in one Flap Dash run to crack the shell and awaken your companion!
               </p>
-              <button
+              <Button
                 onClick={start}
                 className="mt-6 min-h-12 w-full rounded-lg bg-primary px-6 py-3 font-display text-sm tracking-widest text-primary-foreground shadow-lg"
               >
                 LET'S HATCH IT!
-              </button>
+              </Button>
             </motion.div>
           </motion.div>
         )}
@@ -67,7 +68,7 @@ export default function FirstGameBanner() {
       {badge && (
         <div className="pointer-events-none fixed right-3 top-16 z-40 flex items-center gap-1 rounded-full border border-primary/50 bg-card/90 px-3 py-1 backdrop-blur">
           <motion.span animate={{ rotate: [0, -10, 10, 0] }} transition={{ duration: 1.2, repeat: Infinity }}>🥚</motion.span>
-          <span className="font-display text-[10px] tracking-widest text-foreground">{isFlapDash ? "5 PIPES TO HATCH" : "1 RUN TO HATCH"}</span>
+          <span className="font-display text-[10px] tracking-widest text-foreground">{goal.target} {goal.unit.toUpperCase()} TO HATCH</span>
         </div>
       )}
     </>
