@@ -108,74 +108,11 @@ const SORT_LABELS: Record<SortOption, string> = {
   newest: "Newest First",
 };
 
-const BANNER_TEXTS = ["Web's Weirdest Games", "異   世   界   遊   戲   檔   案"] as const;
-
-function BannerPill() {
-  const { user, isAuthenticated } = useAuth();
-  const { data: careProgress } = useQuery({
-    queryKey: ["active-pet-care-streak", user?.id],
-    enabled: !!user?.id,
-    refetchInterval: 30_000,
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("home_pets")
-        .select("current_streak, stage, interaction_day_reset")
-        .eq("user_id", user?.id ?? "")
-        .eq("is_active", true)
-        .maybeSingle();
-      return data;
-    },
-  });
-  const isAsianTz = useMemo(() => {
-    try {
-      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      return /^Asia\//.test(tz);
-    } catch {
-      return false;
-    }
-  }, []);
-
-  const texts = useMemo(() => [BANNER_TEXTS[0], BANNER_TEXTS[1]], []);
-
-  const [idx, setIdx] = useState(isAsianTz && !isAuthenticated ? 1 : 0);
-  useEffect(() => {
-    const id = setInterval(() => setIdx((i) => (i + 1) % 2), 5000);
-    return () => clearInterval(id);
-  }, []);
-  // Care streak now lives inside the companion card; signed-in players get no top pill.
-  if (isAuthenticated && careProgress) return null;
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.8 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.5 }}
-      className="inline-flex items-center gap-2 rounded-full bg-primary/10 neon-border px-4 py-1.5 text-xs font-display tracking-widest text-primary overflow-hidden"
-    >
-      <Sparkles className="h-3 w-3 shrink-0" />
-      <AnimatePresence mode="wait">
-        <motion.span
-          key={texts[idx]}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.4 }}
-        >
-          {texts[idx]}
-        </motion.span>
-      </AnimatePresence>
-    </motion.div>
-  );
-}
-
-
 const GLITCH_LINES = [
   { en: "RAISE YOUR PET.", zh: "養育你的寵物。", width: "13.5em" },
   { en: "TRAIN YOUR DRAGON.", zh: "訓練你的巨龍。", width: "16.25em" },
   { en: "IN THE GAMEZOO.", zh: "在 GAMEZOO 裡。", width: "14em" },
 ];
-
-
 
 const LINE_STYLES: React.CSSProperties[] = [
   {}, // line 1: plain foreground
@@ -716,7 +653,6 @@ function HeroAIBuilderSlide() {
 function HeroIntro() {
   return (
     <div className="text-center space-y-2 sm:space-y-3 -mx-6 px-4 sm:mx-0 sm:px-2">
-      <BannerPill />
       <GlitchHero />
     </div>
   );
