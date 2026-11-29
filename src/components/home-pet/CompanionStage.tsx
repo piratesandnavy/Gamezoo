@@ -555,7 +555,8 @@ export default function CompanionStage({ onBountyChange }: { onBountyChange?: (g
               <ZooPostcard
                 open={stagePostcardOpen}
                 onClose={() => setStagePostcardOpen(false)}
-                petName={shelterPostcard.residentName}
+                postcardId={shelterPostcard.id}
+            petName={shelterPostcard.residentName}
                 petEmoji={shelterPostcard.residentEmoji}
                 petSpecies={shelterPostcard.residentSpecies}
                 petRarity={shelterPostcard.residentRarity}

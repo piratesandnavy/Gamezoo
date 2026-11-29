@@ -106,6 +106,7 @@ export default function PetStickerWidget() {
           <ZooPostcard
             open={showPostcard}
             onClose={() => { setShowPostcard(false); setActivePostcard(null); }}
+            postcardId={activePostcard.id}
             petName={activePostcard.residentName}
             petEmoji={activePostcard.residentEmoji}
             petSpecies={activePostcard.residentSpecies}
@@ -265,7 +266,8 @@ export default function PetStickerWidget() {
         <ZooPostcard
           open={showPostcard}
           onClose={() => { setShowPostcard(false); setActivePostcard(null); }}
-          petName={activePostcard.residentName}
+          postcardId={activePostcard.id}
+            petName={activePostcard.residentName}
           petEmoji={activePostcard.residentEmoji}
           petSpecies={activePostcard.residentSpecies}
           petRarity={activePostcard.residentRarity}

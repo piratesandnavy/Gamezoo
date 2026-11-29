@@ -36,6 +36,19 @@
 
     --radius: 0.75rem;
 
+    --postcard-sky: 234 44% 16%;
+    --postcard-ink: 234 44% 9%;
+    --postcard-mountain: 224 28% 29%;
+    --postcard-sea: 202 55% 22%;
+    --postcard-water: 183 64% 55%;
+    --postcard-moon: 48 90% 81%;
+    --postcard-light: 185 35% 90%;
+    --postcard-wood: 15 23% 38%;
+    --postcard-gold: 43 93% 66%;
+    --postcard-leaf: 164 41% 25%;
+    --postcard-mint: 150 65% 62%;
+    --postcard-rose: 333 66% 66%;
+
     --neon-cyan: 185 100% 50%;
     --neon-magenta: 320 100% 60%;
     --neon-purple: 270 100% 65%;
@@ -536,3 +549,6 @@
 .missing-pet-silhouette {
   animation: missing-pet-pulse 2.4s ease-in-out infinite;
 }
+
+.postcard-scene { image-rendering: pixelated; }
+.postcard-stamp { letter-spacing: 0; }

@@ -1,5 +1,7 @@
 # Project Architecture Rules
 
+- Derive postcard scenes and cosmetic stamp editions from immutable postcard IDs in `postcard-scenes.ts`; render authored canvas dioramas with the pet sprite and query the existing owner-scoped postcard archive, so read/rescued souvenirs persist without a parallel reward economy.
+
 - Keep the development component tagger's `jsxSource` ref instrumentation disabled on React 18, because it injects unsupported refs into ordinary function components; preserve the other tagger features and the route metadata provider.
 
 - Use `DuelLadder` and its shared query cache for the profile tab and all avatar ranking dialogs; derive tier progress from `duel-rank.ts` and launch link-based duels through the existing game picker so ratings and challenge behavior stay consistent.

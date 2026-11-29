@@ -497,11 +497,20 @@ export function useHomePet() {
     setUnreadPostcardCount(unread.length);
 
     // Generate new postcards for residents that haven't had one in 7 days
-    const { getPostcardMessage } = await import('./postcard-messages');
+    const { postcardEdition } = await import('@/lib/postcard-scenes');
     const now = Date.now();
 
     for (const resident of residents) {
-      const lastCard = (existingCards || []).find(c => c.resident_id === resident.id);
+      // The inbox's ten-card window must not make older residents send again on every visit.
+      const { data: lastCard, error: lastCardError } = await supabase
+        .from('zoo_postcards')
+        .select('created_at')
+        .eq('owner_id', user.id)
+        .eq('resident_id', resident.id)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (lastCardError) continue;
       const lastCardTime = lastCard ? new Date(lastCard.created_at).getTime() : 0;
       const daysSinceCard = (now - lastCardTime) / (1000 * 60 * 60 * 24);
 
@@ -509,16 +518,17 @@ export function useHomePet() {
       const hasUnread = unread.length > 0;
       const cadenceDays = hasUnread ? 7 : 2;
       if (daysSinceCard >= cadenceDays) {
-        const cardCount = (existingCards || []).filter(c => c.resident_id === resident.id).length;
-        const message = getPostcardMessage(resident.name || 'Your pet', cardCount);
+        const id = crypto.randomUUID();
+        const message = postcardEdition(id).scene.note;
 
-        await supabase.from('zoo_postcards').insert({
+        const { error: insertError } = await supabase.from('zoo_postcards').insert({
+          id,
           resident_id: resident.id,
           owner_id: user.id,
           message,
         });
 
-        setUnreadPostcardCount(prev => prev + 1);
+        if (!insertError) setUnreadPostcardCount(prev => prev + 1);
       }
     }
 

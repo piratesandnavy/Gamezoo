@@ -1,3 +1,4 @@
+import PostcardAlbum from "@/components/home-pet/PostcardAlbum";
 import GemPurchaseDialog from "@/components/GemPurchaseDialog";
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { getRecentGamesFromStorage } from "@/hooks/use-game-session";
@@ -670,6 +671,7 @@ export default function Profile() {
           </TabsContent>
 
           <TabsContent value="collection" className="mt-0 space-y-8 focus-visible:outline-none">
+          <PostcardAlbum />
         {/* Collectibles & Shop */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}

@@ -1,5 +1,10 @@
 # Roadmap
 
+## Postcard Scene Album
+- [x] Create varied pixel-art dioramas featuring each pet and collectible rarity stamps
+- [x] Preserve read postcards in a profile album with set completion and sharing
+- [x] Verify real saved postcards, mobile/desktop viewing, and collection tests
+
 ## Link-first Challenge Flow
 - [x] Preserve avatars/pets in a three-second faceoff before automatic gameplay
 - [x] Keep target visible and add result faceoff with X revenge sharing

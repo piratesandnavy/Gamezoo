@@ -152,7 +152,8 @@ export default function ShelterRescueDock({ petId, petName, shelteredAt, service
         <ZooPostcard
           open={postcardOpen}
           onClose={() => setPostcardOpen(false)}
-          petName={postcard.residentName}
+          postcardId={postcard.id}
+            petName={postcard.residentName}
           petEmoji={postcard.residentEmoji}
           petSpecies={postcard.residentSpecies}
           petRarity={postcard.residentRarity}
