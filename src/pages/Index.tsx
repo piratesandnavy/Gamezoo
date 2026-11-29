@@ -1193,7 +1193,7 @@ export default function Index() {
                   variant="outline"
                   className="w-full px-8 font-display text-sm tracking-wider border-primary/40 text-primary hover:bg-primary/10"
                 >
-                  Already a player?
+                  Already have a pet?
                 </Button>
               </Link>
               <Link to="/subscribe" className="w-full sm:w-auto">
