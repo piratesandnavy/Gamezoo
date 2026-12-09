@@ -150,7 +150,7 @@ check("public URL serves the file", fileRes.status === 200 && Buffer.from(await 
 
 // ---------------- functions
 r = await supabase.functions.invoke("spark-idea", { body: { idea: "chess but in space" } });
-check("functions.invoke error surfaces message", r.error && /not configured/.test(r.error.message), r);
+check("functions.invoke error surfaces message", r.error && /temporarily unavailable/.test(r.error.message), r);
 
 // ---------------- sign out
 await supabase.auth.signOut();
