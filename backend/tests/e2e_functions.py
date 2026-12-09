@@ -77,9 +77,9 @@ check("spark-idea requires sign-in", s == 401 and j(b).get("error") == "Sign in 
 s, h, b = call("POST", "/api/gz/fn/spark-idea", {"idea": "hi"}, A)
 check("spark-idea validates idea", s == 400 and j(b).get("error") == "Idea too short", (s, b))
 s, h, b = call("POST", "/api/gz/fn/spark-idea", {"idea": "chess on the moon"}, A)
-check("spark-idea reports AI not configured", s == 500 and "not configured" in j(b).get("error", ""), (s, b))
+check("spark-idea reports AI switched off (503)", s == 503 and "temporarily unavailable" in j(b).get("error", ""), (s, b))
 s, h, b = call("POST", "/api/gz/fn/generate-quiz", {"count": 5}, A)
-check("generate-quiz reports AI not configured", s == 500 and "not configured" in j(b).get("error", ""), (s, b))
+check("generate-quiz reports AI switched off (503)", s == 503 and "temporarily unavailable" in j(b).get("error", ""), (s, b))
 s, h, b = call("POST", "/api/gz/fn/generate-game", {"prompt": "a long enough game prompt"}, A)
 check("generate-game needs Pro/Ultra", s == 403 and j(b).get("error") == "Pro or Ultra subscription required", (s, b))
 
