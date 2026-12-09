@@ -16,8 +16,8 @@ GitHub-hosted frontend + self-hosted PocketBase.
 | 1. Audit & backup | ✅ Audit done · ⏳ DB export at cutover | Live data confirmed (55 users) |
 | 2. Source to GitHub | ✅ Done | Lovable GitHub sync → `piratesandnavy/Gamezoo` `main`, 3,621 commits, 499 files |
 | 3. Preserve design | ⏳ Not started | Needs build environment |
-| 4. PocketBase backend | ⏳ Not started | Scope below; largest phase |
-| 5. Hosting / infra | 🔒 Blocked | Needs Oracle Cloud (or other) account + approval |
+| 4. PocketBase backend | 🟡 In progress | Schema, access rules, guards, triggers done and tested (41/41); RPC functions + edge functions next |
+| 5. Hosting / infra | 🟡 Config ready · 🔒 server blocked | Docker/Caddy/backup config in `backend/`; needs a VM |
 | 6. Remove Lovable/Supabase | ⏳ After Phase 4 | |
 | 7. Repo config | 🟡 Partial | Migration branch pushed |
 | 8. Frontend deploy | ⏳ | GitHub Pages viable (static Vite SPA) |
@@ -93,6 +93,28 @@ Expect several working sessions plus full regression testing of all games before
 | 6 | SMTP | Owner | Free SMTP provider for verification/reset emails (e.g. Brevo free tier) |
 | 7 | AI replacement | Owner | Deferred — decide later (Gemini API free tier or disable) |
 | 8 | DNS | Owner | Registrar/DNS access for `gamezoo.app`; production cutover approval |
+
+## 7a. Phase 4 progress (2026-12-09)
+
+Built from the **live** database catalog (read-only queries in Lovable's SQL editor), not the repo's older migration files.
+
+| Deliverable | File | Status |
+|---|---|---|
+| 33 collections, 15 relations, 29 indexes, CHECK constraints | `backend/pb_migrations/1765310000_initial_schema.js` (generated) | ✅ applies cleanly on PocketBase v0.40.6 |
+| 74 RLS policies → API rules | generator `rules(...)` | ✅ |
+| Column defaults (31 tables) | `backend/pb_hooks/defaults.pb.js` | ✅ |
+| Guard triggers (profile economy, duels, cards, pets, community games, cosmetics) | `backend/pb_hooks/guards.pb.js` | ✅ |
+| Signup → profile, session → points/streak/capped gems, admin role sync | `backend/pb_hooks/triggers.pb.js` | ✅ |
+| Backups, rate limits, proxy, logs | `backend/pb_migrations/1765310001_settings.js` | ✅ |
+| Docker + Caddy (HTTPS, dashboard blocked publicly, CORS restricted) | `backend/Dockerfile`, `docker-compose.yml`, `Caddyfile` | ✅ written · not yet deployed |
+| Off-server backup copy | `backend/scripts/backup.sh` | ✅ written · not yet deployed |
+| 45 RPC functions → custom routes | `backend/pb_hooks/rpc_*.pb.js` | ⏳ next |
+| 8 edge functions → routes (Stripe, push, AI, OG image) | | ⏳ |
+| Frontend: supabase-js → PocketBase SDK (~396 call sites) | `src/` | ⏳ needs package installs |
+
+**Test evidence:** `backend/tests/e2e_rules.py` was run against a fresh PocketBase v0.40.6 instance: **41/41 checks passed**. Covered: signup defaults; gem/plan tamper blocks; per-user visibility; scoring and the 100-gems-per-game cap; card and pet rarity guards; cosmetics ownership; duel score posting and locking; duel chat access; admin role; UUID preservation; field validation. Data persisted across a server restart.
+
+**Known weakness carried over unchanged:** players can still write bonus points, pet progress and duel rating from the browser (Lovable flagged this on 2026-12-09). Fixing it means moving that logic server-side, which is a functional change and needs owner sign-off.
 
 ## 8. Rollback
 
