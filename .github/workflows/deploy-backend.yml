@@ -1,0 +1,45 @@
+name: Deploy backend (PocketBase server)
+
+# On changes to backend/ in main: back up the database, update the code on the server,
+# rebuild the containers and check health. Disabled until the server exists:
+# set repository variable DEPLOY_BACKEND=true and the secrets listed below.
+#   secrets.SSH_HOST, secrets.SSH_USER, secrets.SSH_PRIVATE_KEY,
+#   secrets.SSH_KNOWN_HOSTS  (output of: ssh-keyscan -t ed25519 <host>)
+on:
+  push:
+    branches: [main]
+    paths: ["backend/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: vars.DEPLOY_BACKEND == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure SSH (host key pinned)
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+      - name: Backup, update, restart, health check
+        run: |
+          ssh -o StrictHostKeyChecking=yes "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" 'bash -s' <<'REMOTE'
+          set -euo pipefail
+          cd /opt/gamezoo
+          # 1) consistent backup before any schema change (PocketBase built-in backup)
+          bash backend/scripts/predeploy_backup.sh
+          # 2) update code (pb_data and .env are untracked and never touched)
+          git fetch --quiet origin main && git reset --hard origin/main
+          # 3) rebuild and restart; migrations run automatically on start
+          cd backend && docker compose up -d --build
+          # 4) health check
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8090/api/health && exit 0; sleep 2; done
+          echo "health check failed" >&2; docker compose logs --tail 100 pocketbase; exit 1
+          REMOTE
