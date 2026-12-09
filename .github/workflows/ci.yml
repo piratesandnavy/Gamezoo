@@ -45,8 +45,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci
+      # Lovable maintains bun.lock; package-lock.json in the export is stale.
+      - uses: oven-sh/setup-bun@v2
+      - name: Install dependencies
+        run: bun install --frozen-lockfile || bun install
       - name: Build
         run: npm run build
         env:
