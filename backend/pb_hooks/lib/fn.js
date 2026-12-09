@@ -123,6 +123,8 @@ function stripeWebhook(e) {
 
 // ------------------------------------------------------------------ AI (any OpenAI-compatible provider)
 // AI_BASE_URL examples: https://generativelanguage.googleapis.com/v1beta/openai  (Google Gemini)
+// Shown to players when AI_API_KEY is empty (AI switched off).
+const AI_OFF = "AI features are temporarily unavailable. Please try again later.";
 function aiChat(body, timeout) {
   const key = env("AI_API_KEY");
   if (!key) return { notConfigured: true };
@@ -154,7 +156,7 @@ Wildness level: ${wildness}/5 (1=subtle polish on flavor, 5=bonkers flavor) — 
 Return ONLY the modified idea text — no quotes, no labels, no explanation.`;
     const r = aiChat({ model: env("AI_MODEL_TEXT", "gemini-2.5-flash"),
       messages: [{ role: "system", content: systemPrompt }, { role: "user", content: idea }] });
-    if (r.notConfigured) throw new Error("AI_API_KEY not configured");
+    if (r.notConfigured) return jsonResp(e, 503, { error: AI_OFF });
     if (r.status === 429) return jsonResp(e, 429, { error: "Rate limited, try again shortly" });
     if (r.status === 402) return jsonResp(e, 402, { error: "AI credits exhausted" });
     if (r.status >= 400) { console.error("AI error:", r.status, r.raw); return jsonResp(e, 500, { error: "AI error" }); }
@@ -189,7 +191,7 @@ function generateQuiz(e) {
           required: ["questions"], additionalProperties: false } } }],
       tool_choice: { type: "function", function: { name: "return_questions" } },
     });
-    if (r.notConfigured) throw new Error("AI_API_KEY is not configured");
+    if (r.notConfigured) return jsonResp(e, 503, { error: AI_OFF });
     if (r.status === 429) return jsonResp(e, 429, { error: "Rate limited, please try again shortly." });
     if (r.status === 402) return jsonResp(e, 402, { error: "AI usage limit reached." });
     if (r.status >= 400) throw new Error(`AI gateway error: ${r.status}`);
@@ -254,7 +256,7 @@ function generateGame(e) {
     if (prompt.length > 1000) return jsonResp(e, 400, { error: "Description too long (max 1000 characters)" });
     const r = aiChat({ model: env("AI_MODEL_GAME", "gemini-2.5-pro"),
       messages: [{ role: "system", content: GAME_SYSTEM_PROMPT }, { role: "user", content: `Create this game: ${prompt.trim().slice(0, 1000)}` }] }, 240);
-    if (r.notConfigured) return jsonResp(e, 500, { error: "AI service not configured" });
+    if (r.notConfigured) return jsonResp(e, 503, { error: AI_OFF });
     if (r.status === 429) return jsonResp(e, 429, { error: "AI rate limited, try again in a minute" });
     if (r.status === 402) return jsonResp(e, 402, { error: "AI credits exhausted" });
     if (r.status >= 400) { console.error("AI error:", r.status, r.raw); return jsonResp(e, 500, { error: "Failed to generate game" }); }
