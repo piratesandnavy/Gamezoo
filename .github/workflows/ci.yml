@@ -1,0 +1,56 @@
+name: CI
+
+# Runs on the migration branch and on pull requests. Does not deploy anything.
+on:
+  push:
+    branches: [migration/lovable-to-github]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend tests (PocketBase)
+    runs-on: ubuntu-latest
+    env:
+      PB_VERSION: 0.40.6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install PocketBase (checksum verified)
+        run: |
+          cd /tmp
+          curl -fsSL -o pb.zip "https://github.com/pocketbase/pocketbase/releases/download/v${PB_VERSION}/pocketbase_${PB_VERSION}_linux_amd64.zip"
+          curl -fsSL -o checksums.txt "https://github.com/pocketbase/pocketbase/releases/download/v${PB_VERSION}/checksums.txt"
+          grep "pocketbase_${PB_VERSION}_linux_amd64.zip" checksums.txt | sed "s#pocketbase_.*zip#pb.zip#" | sha256sum -c -
+          unzip -q pb.zip -d /tmp/pb
+      - name: Schema generator is in sync
+        run: |
+          python3 backend/schema/generate_pb_migration.py
+          git diff --exit-code -- backend/pb_migrations backend/pb_hooks/lib src/integrations/pocketbase/schema.ts
+      - name: Syntax check hooks and migrations
+        run: for f in backend/pb_hooks/*.js backend/pb_hooks/lib/*.js backend/pb_migrations/*.js backend/push/*.mjs; do node --check "$f"; done
+      - name: Run all backend suites
+        run: PB_BIN=/tmp/pb/pocketbase bash backend/tests/run_all.sh
+
+  frontend:
+    name: Frontend build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build
+        run: npm run build
+        env:
+          VITE_POCKETBASE_URL: https://api.gamezoo.app
+      - name: Lint (informational)
+        run: npm run lint
+        continue-on-error: true
