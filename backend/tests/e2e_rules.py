@@ -1,6 +1,6 @@
 """End-to-end checks of GameZoo access rules and hooks against a running PocketBase.
 
-ONLY run against a scratch/staging instance: it creates test users and records.
+ONLY run against a FRESH scratch instance (expects an empty database): it creates test users and records.
   PB_URL=http://127.0.0.1:8090 PB_SU_EMAIL=... PB_SU_PASSWORD=... python3 backend/tests/e2e_rules.py
 Last run: 2026-12-09, PocketBase v0.40.6, fresh database -> 41/41 passed.
 """
@@ -32,8 +32,10 @@ def login(email, pw, coll="users"):
 su, _ = login(os.environ["PB_SU_EMAIL"], os.environ["PB_SU_PASSWORD"], "_superusers")
 
 def signup(email):
+    # public sign-up, then confirm the email (as the verification link would)
     s, j = req("POST", "/collections/users/records",
                {"email": email, "password": "Player-Pass-1", "passwordConfirm": "Player-Pass-1"})
+    req("PATCH", f"/collections/users/records/{j['id']}", {"verified": True}, su)
     return login(email, "Player-Pass-1")
 
 A, aid = signup("alice@example.test")
@@ -176,7 +178,55 @@ check("community game starts pending", s == 200 and j.get("status") == "pending"
 s, _ = req("POST", "/collections/community_games/records", {"creator_id": aid, "title": "G", "prompt": "p", "html_code": "<p>", "status": "approved"}, A)
 check("cannot self-approve a community game", s in (400, 403), s)
 
+# email confirmation required before password sign-in
+s, j = req("POST", "/collections/users/records", {"email": "unconfirmed@example.test", "password": "Player-Pass-1", "passwordConfirm": "Player-Pass-1"})
+tok, _ = login("unconfirmed@example.test", "Player-Pass-1")
+check("unconfirmed email cannot sign in", tok is None, tok)
+
+# storage: own folder only, public URL
+import base64, uuid as _uuid
+png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABpfZFQAAAAABJRU5ErkJggg==")
+def upload(token, owner, path):
+    b = _uuid.uuid4().hex
+    body = (f"--{b}\r\nContent-Disposition: form-data; name=\"bucket\"\r\n\r\navatars\r\n"
+            f"--{b}\r\nContent-Disposition: form-data; name=\"path\"\r\n\r\n{path}\r\n"
+            f"--{b}\r\nContent-Disposition: form-data; name=\"owner\"\r\n\r\n{owner}\r\n"
+            f"--{b}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"avatar.png\"\r\nContent-Type: image/png\r\n\r\n").encode() + png + f"\r\n--{b}--\r\n".encode()
+    r = urllib.request.Request(BASE + "/collections/storage_objects/records", data=body, method="POST")
+    r.add_header("Content-Type", f"multipart/form-data; boundary={b}")
+    r.add_header("Authorization", token)
+    try:
+        with urllib.request.urlopen(r) as resp: return resp.status
+    except urllib.error.HTTPError as e: return e.code
+check("upload into own folder", upload(A, aid, f"{aid}/avatar.png") == 200)
+check("upload into someone else's folder refused", upload(A, aid, f"{bid}/avatar.png") in (400, 403))
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k): return None
+op = urllib.request.build_opener(NoRedirect)
+try:
+    op.open(BASE + f"/gz/storage/avatars/{aid}/avatar.png"); st = 200; loc = ""
+except urllib.error.HTTPError as e:
+    st, loc = e.code, e.headers.get("Location", "")
+check("public storage URL redirects to the file", st == 302 and "/api/files/" in loc, (st, loc))
+with urllib.request.urlopen(BASE.replace("/api", "") + loc) as resp:
+    check("file is publicly readable", resp.status == 200 and resp.read() == png)
+
+# OAuth callback bounces code+state back to the site (allow-listed origin only)
+import json as _json
+def b64u(o): return base64.urlsafe_b64encode(_json.dumps(o).encode()).decode().rstrip("=")
+for origin, expect in [("https://www.gamezoo.app", "https://www.gamezoo.app/vip-club?oauth_code=abc"),
+                       ("https://evil.example.test", "https://www.gamezoo.app/vip-club?oauth_code=abc")]:
+    stt = b64u({"n": "1", "o": origin, "p": "/vip-club"})
+    try:
+        op.open(BASE + f"/gz/oauth2-callback?code=abc&state={stt}"); loc = ""
+    except urllib.error.HTTPError as e:
+        loc = e.headers.get("Location", "")
+    check(f"oauth callback redirect for {origin}", loc.startswith(expect), loc)
+
 ok = sum(1 for r in results if r[1])
 for n, p, d in results:
     print(("PASS " if p else "FAIL ") + n + ("" if p else f"  -> {d}"))
 print(f"\n{ok}/{len(results)} passed")
+
+import sys
+sys.exit(0 if ok == len(results) else 1)
