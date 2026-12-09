@@ -11,6 +11,9 @@ import { lovable } from "@/integrations/lovable/index";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
+// Sign in with Apple needs a paid Apple Developer membership; off until VITE_ENABLE_APPLE_LOGIN="true".
+const APPLE_LOGIN_ENABLED = import.meta.env.VITE_ENABLE_APPLE_LOGIN === "true";
+
 const PLAYER_NAME_RE = /^[a-zA-Z0-9_-]{2,20}$/;
 
 export default function Login() {
@@ -178,7 +181,7 @@ export default function Login() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className={`grid ${APPLE_LOGIN_ENABLED ? "grid-cols-2" : "grid-cols-1"} gap-3`}>
           <Button
             type="button"
             variant="outline"
@@ -201,6 +204,7 @@ export default function Login() {
             )}
           </Button>
 
+          {APPLE_LOGIN_ENABLED && (
           <Button
             type="button"
             variant="outline"
@@ -219,6 +223,7 @@ export default function Login() {
               </>
             )}
           </Button>
+          )}
         </div>
 
 

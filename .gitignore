@@ -22,3 +22,14 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# PocketBase / migration (never commit production data or secrets)
+pb_data/
+backend/pb_data/
+backups/
+*.db
+*.db-shm
+*.db-wal
+backend/.env
+.env.production
+.env.*.local

@@ -1,0 +1,25 @@
+{
+	email {$ACME_EMAIL}
+}
+
+# Automatic HTTPS (Let's Encrypt) for the API subdomain.
+{$API_DOMAIN} {
+	encode zstd gzip
+
+	# The PocketBase admin dashboard is never exposed publicly.
+	# Reach it with: ssh -L 8090:127.0.0.1:8090 <server>  then open http://localhost:8090/_/
+	@dashboard path /_ /_/*
+	respond @dashboard 404
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	reverse_proxy pocketbase:8090 {
+		# Realtime (SSE) connections must not be buffered.
+		flush_interval -1
+	}
+}

@@ -1,0 +1,41 @@
+#cloud-config
+# GameZoo backend server bootstrap for an Oracle Cloud Always Free VM
+# (Ubuntu 24.04, VM.Standard.A1.Flex, 1 OCPU / 6 GB).
+#
+# Paste this whole file into "Show advanced options -> Management ->
+# Initialization script (cloud-init)" when creating the instance.
+#
+# It opens ports 80/443 in the VM firewall, installs Docker, downloads the
+# code to /opt/gamezoo and creates backend/.env from the template with a fresh
+# PUSH_SHARED_SECRET. It does NOT start the services: fill in backend/.env
+# first (see docs/DEPLOYMENT.md), then run `docker compose up -d --build`.
+# No secrets are stored in this file.
+
+package_update: true
+packages:
+  - git
+  - curl
+  - sqlite3
+  - netfilter-persistent
+  - iptables-persistent
+
+runcmd:
+  # Oracle's Ubuntu images block everything except SSH in iptables by default.
+  - iptables -I INPUT 6 -p tcp -m multiport --dports 80,443 -j ACCEPT
+  - netfilter-persistent save
+  # Docker Engine + Compose plugin
+  - curl -fsSL https://get.docker.com | sh
+  - usermod -aG docker ubuntu
+  # Code. Until pull request #1 is merged, the backend lives on the migration
+  # branch; after merging, `git checkout main` (the deploy workflow uses main).
+  - mkdir -p /opt/gamezoo
+  - git clone --branch migration/lovable-to-github https://github.com/piratesandnavy/Gamezoo /opt/gamezoo
+  - chown -R ubuntu:ubuntu /opt/gamezoo
+  # Config file from the template, readable only by the ubuntu user.
+  - cp /opt/gamezoo/backend/.env.example /opt/gamezoo/backend/.env
+  - sed -i "s/^PUSH_SHARED_SECRET=.*/PUSH_SHARED_SECRET=$(openssl rand -hex 32)/" /opt/gamezoo/backend/.env
+  - chown ubuntu:ubuntu /opt/gamezoo/backend/.env
+  - chmod 600 /opt/gamezoo/backend/.env
+  - echo "GameZoo bootstrap finished. Next: edit /opt/gamezoo/backend/.env, then docker compose up -d --build" > /etc/motd
+
+final_message: "GameZoo bootstrap complete after $UPTIME seconds"
