@@ -1,0 +1,52 @@
+# GameZoo production backend.
+#   cp .env.example .env   # fill in values (never commit .env)
+#   docker compose up -d --build
+services:
+  pocketbase:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    command:
+      - /pb/pocketbase
+      - serve
+      - --http=0.0.0.0:8090
+      - --dir=/pb/pb_data
+      - --migrationsDir=/pb/pb_migrations
+      - --hooksDir=/pb/pb_hooks
+      - --origins=${PB_ALLOWED_ORIGINS}
+    volumes:
+      - ./pb_data:/pb/pb_data          # persistent: database, uploads, built-in backups
+    ports:
+      # Admin dashboard reachable ONLY from the server itself (use an SSH tunnel).
+      - "127.0.0.1:8090:8090"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8090/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }   # log rotation
+
+  caddy:
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    depends_on: [pocketbase]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      - API_DOMAIN=${API_DOMAIN}
+      - ACME_EMAIL=${ACME_EMAIL}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+volumes:
+  caddy_data:
+  caddy_config:
