@@ -146,8 +146,7 @@ export default function PetSpaGame({ gameId, onGameOver }: GameComponentProps) {
       }
     }
     if (gift?.kind === "portrait") {
-      const date = new Date().toLocaleDateString();
-      await supabase.from("collectibles").insert({ user_id: user.id, name: `${pet.name}'s Spa Portrait · ${date}`, icon: "🖼️", rarity: "rare", game_id: `spa-portrait-${pet.id}-${Date.now()}` });
+      await supabase.rpc("grant_collectible", { _source: "spa-portrait", _pet_id: pet.id });
       refreshProfile();
     }
     window.dispatchEvent(new Event("gamezoo:pet-refresh"));

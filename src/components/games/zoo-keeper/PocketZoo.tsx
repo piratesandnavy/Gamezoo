@@ -236,18 +236,18 @@ export default function PocketZoo({ joy, setJoy, isPro, isUltra, skinId = "defau
 
     try {
       // 1. Mint a collectible row to seed the pet.
-      const { data: col, error: colErr } = await supabase
-        .from("collectibles")
-        .insert({
-          user_id: user.id,
-          game_id: `zoo-keeper-reborn-${a.speciesId}`,
-          name: a.speciesId,
-          icon: a.emoji,
-          rarity: a.rarity,
-        })
-        .select("id")
-        .single();
+      const { data: grant, error: colErr } = await supabase.rpc("grant_collectible", {
+        _source: "zoo-take-home",
+        _species: a.speciesId,
+      });
+      const col = grant as { ok?: boolean; id?: string; rarity?: string; error?: string } | null;
       if (colErr || !col) return { ok: false, error: colErr?.message ?? "Could not mint card" };
+      if (!col.ok || !col.id) {
+        const reason = col.error === "daily_limit" ? "Daily limit reached — come back tomorrow"
+          : col.error === "tier_required" ? "This animal is for Ultra keepers"
+          : "Could not mint card";
+        return { ok: false, error: reason };
+      }
 
       // 2. Insert a fully awake home_pet row linked to that collectible.
       const { error: petErr } = await supabase
@@ -256,7 +256,7 @@ export default function PocketZoo({ joy, setJoy, isPro, isUltra, skinId = "defau
           user_id: user.id,
           species: a.speciesId,
           emoji: a.emoji,
-          rarity: a.rarity,
+          rarity: col.rarity ?? a.rarity,
           collectible_id: col.id,
           naming_complete: false,
           is_active: false,
@@ -290,15 +290,13 @@ export default function PocketZoo({ joy, setJoy, isPro, isUltra, skinId = "defau
     setJoy(j => j + 10);
     // Mint an uncommon collectible
     const animal = ZOO_ANIMAL_POOL.filter(a => a.rarity === "uncommon")[0] ?? ZOO_ANIMAL_POOL[0];
-    await supabase.from("collectibles").insert({
-      user_id: user.id,
-      game_id: `zoo-keeper-reborn-star-${animal.id}`,
-      name: animal.id,
-      icon: animal.emoji,
-      rarity: "uncommon",
-    });
+    const { data: grant } = await supabase.rpc("grant_collectible", { _source: "zoo-star" });
     playScore();
-    toast.success(`🌟 Caught it! ${animal.emoji} added to your cards.`);
+    if ((grant as { ok?: boolean } | null)?.ok) {
+      toast.success(`🌟 Caught it! ${animal.emoji} added to your cards.`);
+    } else {
+      toast.success("🌟 Caught it! +10 Joy");
+    }
   }, [event, user, setJoy]);
 
   const sceneWidth = sceneRef.current?.clientWidth ?? 360;

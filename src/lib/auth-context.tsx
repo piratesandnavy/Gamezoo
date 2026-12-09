@@ -3,7 +3,7 @@ import { createContext, useContext, useState, useEffect, useRef, useCallback, Re
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import type { User } from "@supabase/supabase-js";
-import { rollRandomAnimal, type PixelAnimalSprite } from "@/lib/pixel-animals";
+import { getAnimalById, type PixelAnimalSprite } from "@/lib/pixel-animals";
 
 export interface Collectible {
   id: string;
@@ -150,14 +150,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     clearGuestPet: () => void,
   ) => {
     const petName = guest.named ? guest.name : sprite.name;
-    const { data: col, error } = await supabase.from("collectibles").insert({
-      user_id: userId,
-      name: petName,
-      icon: sprite.emoji,
-      rarity: sprite.rarity,
-      game_id: `guest-hatch-${sprite.id}`,
-    }).select("id").single();
+    // The server grants the card and decides its rarity.
+    const { data: grant, error } = await supabase.rpc("grant_collectible", {
+      _source: "guest-hatch",
+      _species: sprite.id,
+      _name: guest.named ? guest.name : undefined,
+    });
+    const col = grant as { ok?: boolean; id?: string; error?: string } | null;
     if (error || !col) return;
+    if (!col.ok || !col.id) {
+      // A pet the server will never accept shouldn't be retried on every load.
+      if (col.error === "invalid_species") clearGuestPet();
+      return;
+    }
     clearGuestPet();
 
     // Try to place the pet into the habitat (free — it was earned in play).
@@ -205,64 +210,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const grantWelcomeGift = async (userId: string) => {
-    // Hardened idempotency: check the dedicated audit log first.
-    // Even if the collectibles table was somehow cleared, the log
-    // ensures we never grant twice.
-    const { data: logRow } = await supabase
-      .from("welcome_gift_log" as any)
-      .select("user_id")
-      .eq("user_id", userId)
-      .maybeSingle();
-
-    if (logRow) { await migrateGuestPetToExisting(userId); return; }
-
-    // Belt-and-suspenders: skip if any collectible already exists.
-    const { data: existing } = await supabase
-      .from("collectibles")
-      .select("id")
-      .eq("user_id", userId)
-      .limit(1);
-
-    if (existing && existing.length > 0) {
-      // Backfill log so we never re-check.
-      await supabase
-        .from("welcome_gift_log" as any)
-        .insert({ user_id: userId, collectible_id: (existing[0] as any).id });
-      await migrateGuestPetToExisting(userId);
-      return;
-    }
-
     // A guest who already earned a starter pet keeps it on sign-up.
     const { readGuestPet, guestPetSprite, clearGuestPet } = await import("@/lib/guest-pet");
     const guest = readGuestPet();
     const guestSprite = guestPetSprite(guest);
-    const animal = guestSprite ?? rollRandomAnimal();
-    const { data: insertedCol, error } = await supabase
-      .from("collectibles")
-      .insert({
-        user_id: userId,
-        name: guest?.named ? guest.name : animal.name,
-        icon: animal.emoji,
-        rarity: animal.rarity,
-        game_id: `welcome-gift-${animal.id}`,
-      })
-      .select("id")
-      .single();
+    // The server grants the gift exactly once per account and rolls its rarity.
+    const { data, error } = await supabase.rpc("grant_collectible", {
+      _source: "welcome",
+      _species: guestSprite?.id,
+      _name: guest?.named ? guest.name : undefined,
+    });
+    const grant = data as { ok?: boolean; species?: string; error?: string } | null;
+    if (error || !grant) return;
+    if (!grant.ok) {
+      if (grant.error === "already_granted") await migrateGuestPetToExisting(userId);
+      return;
+    }
+    const animal = getAnimalById(grant.species ?? "");
+    const keptGuestPet = !!guestSprite && animal?.id === guestSprite.id;
 
-    if (!error && insertedCol) {
-      // Record exactly-once grant in the audit log.
-      await supabase
-        .from("welcome_gift_log" as any)
-        .insert({ user_id: userId, collectible_id: insertedCol.id });
-      clearGuestPet();
-      if (guestSprite && guest?.named) {
-        const { ensurePetExists } = await import("@/components/home-pet/create-pet-helper");
-        const pet = await ensurePetExists(userId);
-        if (pet?.id) await supabase.from("home_pets").update({ name: guest.name, naming_complete: true, ...(guest.mutationTraits ? { mutation_traits: guest.mutationTraits } : {}) }).eq("id", pet.id);
-        window.dispatchEvent(new CustomEvent("gamezoo:pet-hatched"));
-      } else {
-        setPendingReveal(animal);
-      }
+    clearGuestPet();
+    if (keptGuestPet && guest?.named) {
+      const { ensurePetExists } = await import("@/components/home-pet/create-pet-helper");
+      const pet = await ensurePetExists(userId);
+      if (pet?.id) await supabase.from("home_pets").update({ name: guest.name, naming_complete: true, ...(guest.mutationTraits ? { mutation_traits: guest.mutationTraits } : {}) }).eq("id", pet.id);
+      window.dispatchEvent(new CustomEvent("gamezoo:pet-hatched"));
+    } else if (animal) {
+      setPendingReveal(animal);
     }
   };
 

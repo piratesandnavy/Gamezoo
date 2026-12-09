@@ -164,6 +164,37 @@ export type Database = {
         }
         Relationships: []
       }
+      collectible_catalog: {
+        Row: {
+          emoji: string
+          name: string | null
+          rarity: string | null
+          species: string
+          zoo_emoji: string | null
+          zoo_rarity: string | null
+          zoo_tier: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          emoji: string
+          name?: string | null
+          rarity?: string | null
+          species: string
+          zoo_emoji?: string | null
+          zoo_rarity?: string | null
+          zoo_tier?: string | null
+        }
+        Update: {
+          emoji?: string
+          name?: string | null
+          rarity?: string | null
+          species?: string
+          zoo_emoji?: string | null
+          zoo_rarity?: string | null
+          zoo_tier?: string | null
+        }
+        Relationships: []
+      }
       collectibles: {
         Row: {
           earned_at: string
@@ -1418,6 +1449,15 @@ export type Database = {
       }
       get_score_context: {
         Args: { _game_id: string; _score: number; _user_id: string }
+        Returns: Json
+      }
+      grant_collectible: {
+        Args: {
+          _name?: string
+          _pet_id?: string
+          _source: string
+          _species?: string
+        }
         Returns: Json
       }
       has_role: {
