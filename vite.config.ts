@@ -1,7 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
-import { componentTagger } from "lovable-tagger";
 import { VitePWA } from "vite-plugin-pwa";
 
 // https://vitejs.dev/config/
@@ -15,9 +14,6 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     react(),
-    // React 18 cannot accept the JSX source runtime's injected refs on
-    // ordinary function components. Keep the tagger's other features.
-    mode === "development" && componentTagger({ jsxSource: false }),
     VitePWA({
       registerType: "autoUpdate",
       devOptions: {
@@ -31,6 +27,11 @@ export default defineConfig(({ mode }) => ({
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         importScripts: ["/sw-push.js"],
         runtimeCaching: [
+          {
+            // PocketBase API (data, auth, realtime, files) is never cached.
+            urlPattern: /\/api\//,
+            handler: "NetworkOnly",
+          },
           {
             urlPattern: /\/auth\/v1\//,
             handler: "NetworkOnly",
