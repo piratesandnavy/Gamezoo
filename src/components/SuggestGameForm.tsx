@@ -68,7 +68,14 @@ export default function SuggestGameForm() {
   const handleClaimGems = async () => {
     if (!isAuthenticated || !user?.id) return;
     setClaiming(true);
-    await supabase.from("profiles").update({ gems: (user.gems || 0) + SUGGESTION_GEMS_REWARD }).eq("user_id", user.id);
+    const { data, error } = await supabase.rpc("claim_suggestion_reward" as any);
+    const res = data as { claimed?: boolean; reason?: string } | null;
+    if (error || !res?.claimed) {
+      setClaiming(false);
+      toast.error(res?.reason === "daily_limit" ? "Daily bounty limit reached — come back tomorrow" : "No bounty to collect");
+      setSubmitted(false);
+      return;
+    }
     await refreshProfile?.();
     setGemsClaimed(true);
     toast.success(`+${SUGGESTION_GEMS_REWARD} 💎 bounty collected`);

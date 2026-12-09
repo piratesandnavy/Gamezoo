@@ -31,3 +31,6 @@
 
 - Link-entry context uses ChallengeRunProvider. Mount the countdown inside game Suspense before invoking the existing start path. Practice uses record_challenge_attempt; wagers require explicit acceptance and retain authoritative settlement.
 - Rule 1 play DNA (+1%/qualifying run, 3/day, ceiling 40%) lives only in `src/lib/play-dna.ts`, credited from useGameSession for accounts and guests, so duels/triage stay the main path to wings and the Wyrm.
+
+- Economy writes are server-authoritative: plan fields and gem increases on `profiles` change only through SECURITY DEFINER functions or the service role (guard triggers reject direct client writes; direct spends remain allowed). Duel creation/settlement, store purchases, referral/suggestion/bug rewards go through their RPCs (`create_challenge`, `purchase_store_item`, `claim_*`), so new reward or purchase flows must add an RPC rather than a client `profiles`/`user_purchases` write.
+- `send-daily-reminder` accepts only the managed schedule via `_shared/cron-auth.ts`; AI edge functions (`spark-idea`, `generate-quiz`) require a signed-in user, so guests fall back to static content.

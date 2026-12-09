@@ -21,29 +21,33 @@ Deno.serve(async (req) => {
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const supabase = createClient(supabaseUrl, serviceKey);
 
-  // Check cache first
-  const cachedPath = `${slug}.png`;
-  const { data: existing } = await supabase.storage
-    .from("challenge-og")
-    .createSignedUrl(cachedPath, 86400);
-
-  if (existing?.signedUrl) {
-    // Redirect to cached image
-    return new Response(null, {
-      status: 302,
-      headers: { ...corsHeaders, Location: existing.signedUrl, "Cache-Control": "public, max-age=86400" },
-    });
+  if (slug.length > 160) {
+    return new Response("Challenge not found", { status: 404, headers: corsHeaders });
   }
 
-  // Fetch challenge data
+  // The challenge must still exist before anything is served or generated.
   const { data: challenge } = await supabase
     .from("challenges")
     .select("*")
     .eq("challenge_slug", slug)
     .maybeSingle();
 
+  const cachedPath = `${slug}.png`;
   if (!challenge) {
+    // Deleted challenge: drop any cached scorecard so it stops being served.
+    await supabase.storage.from("challenge-og").remove([cachedPath]).catch(() => {});
     return new Response("Challenge not found", { status: 404, headers: corsHeaders });
+  }
+
+  const { data: existing } = await supabase.storage
+    .from("challenge-og")
+    .createSignedUrl(cachedPath, 86400);
+
+  if (existing?.signedUrl) {
+    return new Response(null, {
+      status: 302,
+      headers: { ...corsHeaders, Location: existing.signedUrl, "Cache-Control": "public, max-age=86400" },
+    });
   }
 
   const { data: profile } = await supabase
@@ -60,7 +64,9 @@ Deno.serve(async (req) => {
 
   // Generate OG image using Lovable AI
   const lovableApiKey = Deno.env.get("LOVABLE_API_KEY");
-  if (!lovableApiKey) {
+  // Artwork is generated once per live duel; settled or expired duels get the plain card.
+  const live = ["open", "accepted"].includes(challenge.status) && new Date(challenge.expires_at).getTime() > Date.now();
+  if (!lovableApiKey || !live) {
     return generateFallbackImage(username, score, gameId, wagerLabel, wagerGems, corsHeaders);
   }
 

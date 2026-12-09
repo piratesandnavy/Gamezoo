@@ -190,6 +190,13 @@
       "when": 1792464415624,
       "tag": "0026_allow_named_dormant_hatch_trials",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796842808163,
+      "tag": "0027_harden_economy_and_duels",
+      "breakpoints": true
     }
   ]
 }

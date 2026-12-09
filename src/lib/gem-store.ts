@@ -95,37 +95,11 @@ export async function purchaseItem(
     return { success: false, error: "Not enough gems" };
   }
 
-  // For cosmetics, check if already owned
-  if (item.category === "cosmetic") {
-    const { data: existing } = await supabase
-      .from("user_purchases")
-      .select("id")
-      .eq("user_id", userId)
-      .eq("item_id", item.id)
-      .is("session_id", null)
-      .limit(1);
-    if (existing && existing.length > 0) {
-      return { success: false, error: "Already owned" };
-    }
-  }
-
-  // Deduct gems
-  const { error: gemError } = await supabase
-    .from("profiles")
-    .update({ gems: currentGems - item.cost })
-    .eq("user_id", userId);
-  if (gemError) return { success: false, error: "Failed to deduct gems" };
-
-  // Record purchase
-  const { error: purchaseError } = await supabase
-    .from("user_purchases")
-    .insert({ user_id: userId, item_id: item.id, gems_spent: item.cost });
-  if (purchaseError) {
-    // Refund on failure
-    await supabase.from("profiles").update({ gems: currentGems }).eq("user_id", userId);
-    return { success: false, error: "Purchase failed" };
-  }
-
+  // The server checks ownership, takes the gems and records the purchase in one step.
+  const { data, error } = await supabase.rpc("purchase_store_item" as any, { _item_id: item.id });
+  if (error) return { success: false, error: "Purchase failed" };
+  const result = data as { success?: boolean; error?: string } | null;
+  if (!result?.success) return { success: false, error: result?.error || "Purchase failed" };
   return { success: true };
 }
 

@@ -168,10 +168,14 @@ export default function BugReportForm({ externalOpen, defaultGameName, screensho
   const handleClaimGems = async () => {
     if (!isAuthenticated || !user?.id) return;
     setClaiming(true);
-    await supabase.
-    from("profiles").
-    update({ gems: (user.gems || 0) + BUG_REPORT_GEMS_REWARD }).
-    eq("user_id", user.id);
+    const { data, error } = await supabase.rpc("claim_bug_report_reward" as any);
+    const res = data as { claimed?: boolean; reason?: string } | null;
+    if (error || !res?.claimed) {
+      setClaiming(false);
+      toast.error(res?.reason === "daily_limit" ? "Daily reward limit reached — come back tomorrow" : "No reward to collect");
+      setOpen(false);
+      return;
+    }
     await refreshProfile?.();
     setGemsClaimed(true);
     fireConfetti();

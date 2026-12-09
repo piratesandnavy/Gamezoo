@@ -1,6 +1,10 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import webpush from "npm:web-push@3.6.7";
+import { authenticateCronRequest } from "../_shared/cron-auth.ts";
+
+// Only real browser push services may receive notifications.
+const PUSH_HOSTS = /^https:\/\/([a-z0-9-]+\.)*(googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com|push\.apple\.com)\//;
 
 // Must match the applicationServerKey used in src/hooks/use-push-notifications.ts
 const CLIENT_VAPID_PUBLIC_KEY =
@@ -14,6 +18,10 @@ const json = (body: unknown, status = 200) =>
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+
+  // Only the scheduled job may trigger a broadcast.
+  const denied = authenticateCronRequest(req);
+  if (denied) return denied;
 
   try {
     const vapidPrivateKey = Deno.env.get("VAPID_PRIVATE_KEY")?.trim();
@@ -51,6 +59,11 @@ Deno.serve(async (req) => {
     const staleIds: string[] = [];
 
     for (const sub of subscriptions) {
+      if (typeof sub.endpoint !== "string" || !PUSH_HOSTS.test(sub.endpoint)) {
+        failed++;
+        staleIds.push(sub.id);
+        continue;
+      }
       try {
         await webpush.sendNotification(
           { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },

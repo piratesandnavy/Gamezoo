@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -6,14 +7,36 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+async function requireUser(req: Request): Promise<string | null> {
+  const authHeader = req.headers.get("Authorization");
+  if (!authHeader?.startsWith("Bearer ")) return null;
+  const client = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+    global: { headers: { Authorization: authHeader } },
+  });
+  const { data, error } = await client.auth.getClaims(authHeader.replace("Bearer ", ""));
+  if (error || !data?.claims?.sub || data.claims.role !== "authenticated") return null;
+  return data.claims.sub as string;
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
+    // AI generation costs credits, so it is reserved for signed-in players.
+    if (!(await requireUser(req))) {
+      return new Response(JSON.stringify({ error: "Sign in required" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 
-    const { count = 10, categories } = await req.json().catch(() => ({}));
+    const body = await req.json().catch(() => ({}));
+    const count = Math.min(10, Math.max(1, Math.floor(Number(body?.count) || 10)));
+    const categories: string[] = Array.isArray(body?.categories)
+      ? body.categories.filter((c: unknown) => typeof c === "string").slice(0, 10).map((c: string) => c.replace(/[^\p{L}\p{N} &-]/gu, "").slice(0, 40)).filter(Boolean)
+      : [];
 
     const categoryHint = categories?.length
       ? `Focus on these categories: ${categories.join(", ")}.`

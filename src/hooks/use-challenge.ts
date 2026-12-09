@@ -56,33 +56,22 @@ export function useChallenge() {
       return null;
     }
 
-    const { error: gemErr } = await supabase
-      .from("profiles")
-      .update({ gems: (user.gems ?? 0) - wagerGems })
-      .eq("user_id", user.id);
-    if (gemErr) { toast.error("Failed to deduct gems"); return null; }
-
     const slug = generateSlug(user.username || "player", gameId);
-
-    const insertPayload: any = {
-      challenger_id: user.id,
-      game_id: gameId,
-      wager_gems: wagerGems,
-      challenge_slug: slug,
-    };
-    if (score != null) insertPayload.challenger_score = score;
-    if (message) insertPayload.challenger_message = message;
-    if (wagerLabel) insertPayload.wager_label = wagerLabel;
     const lockedDifficulty = difficulty ?? getLastDifficulty(gameId);
-    if (lockedDifficulty) insertPayload.difficulty = lockedDifficulty;
 
-    const { data, error } = await supabase
-      .from("challenges")
-      .insert(insertPayload)
-      .select("id")
-      .single();
+    // The server takes the wager and creates the duel in one step.
+    const { data: newId, error } = await supabase.rpc("create_challenge" as any, {
+      _game_id: gameId,
+      _wager: wagerGems,
+      _slug: slug,
+      _score: score ?? null,
+      _message: message || null,
+      _wager_label: wagerLabel || null,
+      _difficulty: lockedDifficulty || null,
+    });
 
-    if (error || !data) { toast.error("Failed to create challenge"); return null; }
+    if (error || !newId) { toast.error("Failed to create challenge"); return null; }
+    const data = { id: newId as unknown as string };
 
     await refreshProfile();
     return { id: data.id, slug };

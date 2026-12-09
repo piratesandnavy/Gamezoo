@@ -137,10 +137,9 @@ export default function PetSpaGame({ gameId, onGameOver }: GameComponentProps) {
     }
     await supabase.from("home_pets").update(wash as any).eq("id", pet.id).eq("user_id", user.id);
     if (gift?.kind === "ribbon") {
-      const { data: item } = await supabase.from("gem_store_items").select("id").eq("metadata->>overlay", "ribbon").maybeSingle();
+      const { data: ribbonId } = await supabase.rpc("claim_spa_ribbon" as any);
+      const item = ribbonId ? { id: ribbonId as unknown as string } : null;
       if (item) {
-        const { data: owned } = await supabase.from("user_purchases").select("id").eq("user_id", user.id).eq("item_id", item.id).maybeSingle();
-        if (!owned) await supabase.from("user_purchases").insert({ user_id: user.id, item_id: item.id, gems_spent: 0 });
         await supabase.from("user_active_cosmetics").delete().eq("user_id", user.id).eq("slot", "pet_head").is("game_id", null);
         await supabase.from("user_active_cosmetics").insert({ user_id: user.id, slot: "pet_head", item_id: item.id, game_id: null });
         window.dispatchEvent(new Event(PET_COSMETICS_EVENT));

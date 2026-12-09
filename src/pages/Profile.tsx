@@ -262,17 +262,13 @@ export default function Profile() {
     if (!user || claimingMilestone !== null) return;
     setClaimingMilestone(milestoneCount);
     try {
-      const { error } = await supabase.
-      from("referral_milestone_claims").
-      insert({ user_id: user.id, milestone_count: milestoneCount, reward_text: reward });
+      // The server verifies the referral count and awards the gems.
+      const { data, error } = await supabase.rpc("claim_referral_milestone" as any, {
+        _milestone: milestoneCount, _reward_text: reward,
+      });
       if (error) throw error;
-      // Award gems
-      if (gemAmount > 0) {
-        await supabase.
-        from("profiles").
-        update({ gems: (user.gems ?? 0) + gemAmount }).
-        eq("user_id", user.id);
-      }
+      if (!(data as { claimed?: boolean } | null)?.claimed) throw new Error("already claimed");
+      void gemAmount;
       setClaimedMilestones((prev) => new Set([...prev, milestoneCount]));
       toast.success(`🎉 Claimed: ${reward}!`);
     } catch {

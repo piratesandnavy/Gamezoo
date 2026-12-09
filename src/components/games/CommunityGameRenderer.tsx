@@ -13,7 +13,9 @@ export default function CommunityGameRenderer({ htmlCode, onGameOver, creatorUse
   const [showCredit, setShowCredit] = useState(!!creatorUsername);
 
   const handleMessage = useCallback((event: MessageEvent) => {
-    if (event.data?.type === "GAME_OVER" && typeof event.data.score === "number") {
+    // Only accept results from the game frame this component mounted.
+    if (!iframeRef.current || event.source !== iframeRef.current.contentWindow) return;
+    if (event.data?.type === "GAME_OVER" && typeof event.data.score === "number" && Number.isFinite(event.data.score)) {
       onGameOver(event.data.score);
     }
   }, [onGameOver]);

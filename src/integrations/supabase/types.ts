@@ -38,6 +38,7 @@ export type Database = {
           description: string
           game_name: string
           id: string
+          reward_claimed_at: string | null
           screenshot_url: string | null
           status: string
           updated_at: string
@@ -51,6 +52,7 @@ export type Database = {
           description: string
           game_name: string
           id?: string
+          reward_claimed_at?: string | null
           screenshot_url?: string | null
           status?: string
           updated_at?: string
@@ -63,6 +65,7 @@ export type Database = {
           description?: string
           game_name?: string
           id?: string
+          reward_claimed_at?: string | null
           screenshot_url?: string | null
           status?: string
           updated_at?: string
@@ -503,6 +506,8 @@ export type Database = {
           id: string
           idea: string
           name: string
+          reward_claimed_at: string | null
+          user_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -511,6 +516,8 @@ export type Database = {
           id?: string
           idea: string
           name: string
+          reward_claimed_at?: string | null
+          user_id?: string | null
         }
         Update: {
           created_at?: string
@@ -518,6 +525,8 @@ export type Database = {
           id?: string
           idea?: string
           name?: string
+          reward_claimed_at?: string | null
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -1264,7 +1273,20 @@ export type Database = {
       buy_pet_treat_pack: { Args: { _pet_id: string }; Returns: Json }
       cancel_challenge: { Args: { challenge_id: string }; Returns: undefined }
       claim_avatar_quest: { Args: Record<PropertyKey, never>; Returns: Json }
+      claim_bug_report_reward: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       claim_pet_scavenge: { Args: { _pet_id: string }; Returns: Json }
+      claim_referral_milestone: {
+        Args: { _milestone: number; _reward_text?: string }
+        Returns: Json
+      }
+      claim_spa_ribbon: { Args: Record<PropertyKey, never>; Returns: string }
+      claim_suggestion_reward: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       collect_exhibit_tips: { Args: { _pet_id: string }; Returns: number }
       collect_pet_exhibit: {
         Args: { _end?: boolean; _pet_id: string }
@@ -1272,6 +1294,18 @@ export type Database = {
       }
       complete_hatch_trial: { Args: { _session_id: string }; Returns: Json }
       conjure_card_for_ultra: { Args: { _user_id: string }; Returns: Json }
+      create_challenge: {
+        Args: {
+          _difficulty?: string
+          _game_id: string
+          _message?: string
+          _score?: number
+          _slug: string
+          _wager: number
+          _wager_label?: string
+        }
+        Returns: string
+      }
       duel_rank_tier: { Args: { _rating: number }; Returns: string }
       get_admin_metrics: { Args: { days?: number }; Returns: Json }
       get_admin_pending_counts: {
@@ -1399,6 +1433,7 @@ export type Database = {
       }
       pet_stage_duel_bonus: { Args: { _user_id: string }; Returns: number }
       pet_stage_exhibit_rate: { Args: { _stage: string }; Returns: number }
+      purchase_store_item: { Args: { _item_id: string }; Returns: Json }
       record_challenge_attempt: {
         Args: { _challenge_id: string; _display_name: string; _score: number }
         Returns: string

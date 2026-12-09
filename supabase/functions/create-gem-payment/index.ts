@@ -40,7 +40,11 @@ Deno.serve(async (req) => {
       customerId = customers.data[0].id;
     }
 
-    const origin = req.headers.get("origin");
+    // Checkout may only return to this app's own addresses.
+    const requested = req.headers.get("origin") ?? "";
+    const allowed = /^https:\/\/((www\.)?gamezoo\.app|[a-z0-9-]+\.lovable\.app|[a-z0-9-]+\.lovableproject\.com)$/.test(requested)
+      || /^http:\/\/localhost(:\d+)?$/.test(requested);
+    const origin = allowed ? requested : "https://www.gamezoo.app";
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
       customer_email: customerId ? undefined : user.email,
