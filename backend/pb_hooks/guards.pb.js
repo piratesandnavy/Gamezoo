@@ -47,6 +47,7 @@ onRecordUpdateRequest((e) => {
     for (const f of fields) {
       const n = f.name;
       if (n === "challenger_score" || n === "opponent_score") continue;
+      if ((n === "challenger_scored" || n === "opponent_scored") && r.getBool(n) === o.getBool(n)) continue;
       if (r.getString(n) !== o.getString(n)) u.deny("Only your own duel score can be changed");
     }
     const okScore = (v) => v >= 0 && v <= 100000000;
@@ -58,19 +59,23 @@ onRecordUpdateRequest((e) => {
       if (uid !== o.getString("opponent_id") || o.getString("status") !== "accepted" ||
           !okScore(r.getInt("opponent_score"))) u.deny("You cannot set this duel score");
     }
+    // A client posting its score (even 0) marks it as played.
+    const body = e.requestInfo().body || {};
+    if (body.challenger_score !== undefined) r.set("challenger_scored", true);
+    if (body.opponent_score !== undefined) r.set("opponent_scored", true);
   }
   e.next();
 }, "challenges");
 
 // ---- challenges: lock_challenge_scores (applies to everyone, incl. server code) ----
-// Note: PocketBase stores an unset number as 0, so "already played" is tracked by a
-// non-zero score. A genuine score of 0 is therefore not locked; acceptable because a
-// zero score cannot improve a duel result.
+// Postgres used NULL for "not played yet"; PocketBase uses the challenger_scored /
+// opponent_scored flags, so a genuine score of 0 locks too.
 onRecordUpdate((e) => {
   const o = e.record.original();
   const r = e.record;
-  for (const f of ["challenger_score", "opponent_score"]) {
-    if (o.getInt(f) !== 0 && r.getInt(f) !== o.getInt(f)) {
+  const pairs = [["challenger_score", "challenger_scored"], ["opponent_score", "opponent_scored"]];
+  for (const [score, flag] of pairs) {
+    if (o.getBool(flag) && (r.getInt(score) !== o.getInt(score) || !r.getBool(flag))) {
       throw new BadRequestError("This duel score was already played and locked");
     }
   }
