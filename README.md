@@ -1,73 +1,77 @@
-# Welcome to your Lovable project
+# GameZoo
 
-## Project info
+create a Central Portal for the games factory. target: teenagers especially in asia nad north america
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+factory portal Handles:
 
-## How can I edit this code?
+login auth
 
-There are several ways of editing your application.
+subscription and stripe payment
 
-**Use Lovable**
+user profile and points, streaks, collectibles from different games.
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+Then each game (my other lovable projects) checks the portal session.
 
-Changes made via Lovable will be committed automatically to this repo.
+Example structure: (names are illustrative in the example)
 
-**Use your preferred IDE**
+portal.gamezoo.com
+gamezoo.com/game1
+gamezoo.com/game2
+gamezoo.com/game3
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
 
-Follow these steps:
+Access control
+
+Check Stripe status → unlock games
+
+Flow
+
+User logs in
+
+Stripe subscription verified
+
+Access token issued
+
+All games read that token
+
+Example pseudo-flow:
+
+User login
+↓
+Auth session
+↓
+Check Stripe subscription
+↓
+Grant access to premium games
+
+Each game simply checks:
+
+if (user.isSubscribed) {
+  allow access
+}
+
+build it so that i just need to add this last user.issubscribed to all my other and future games to add them to this factory
+
+This project was built with [Lovable](https://lovable.dev).
+
+**Live app**: https://gamezoo.lovable.app
+
+## Build with Lovable
+
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/cd00e42d-038b-4e54-be94-6f2b7b48ec86).
+
+- **Ship faster**: describe what you want to build and Lovable handles the code.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+
+## Development
+
+Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
+git clone <this-repository-url>
+cd <repository-name>
 npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
 npm run dev
 ```
-
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
