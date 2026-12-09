@@ -10,6 +10,25 @@ Browser ──► www.gamezoo.app  (GitHub Pages, static React build from main)
                                                └─► push service (Node, internal only)
 ```
 
+## 0. Go-live decisions (December 2026)
+
+- **Sign in with Apple: hidden.** It needs a paid Apple Developer membership. To bring it
+  back later, configure Apple in PocketBase and add the repository variable
+  `VITE_ENABLE_APPLE_LOGIN=true` (passed to the Pages build).
+- **AI features: off.** `AI_API_KEY` stays empty. The quiz falls back to its built-in questions;
+  the game builder and Spark button show "AI features are temporarily unavailable".
+  Note that the AI game builder is a Pro/Ultra perk. To turn AI on, put a free Gemini key from
+  Google AI Studio in `AI_API_KEY` and restart.
+- **Email: Brevo free plan** (`smtp-relay.brevo.com:587`).
+- **Do not merge pull request #1 until cutover day.** Lovable syncs the `main` branch; if `main`
+  changes and someone republishes in Lovable, the live site would start calling the new backend
+  before it holds the data.
+
+**Shortcut for steps 1–4:** when creating the Oracle VM, paste
+`backend/scripts/oracle-cloud-init.yaml` into *Advanced options → Management → Initialization
+script*. It opens the firewall, installs Docker, downloads the code and creates `.env`
+(with a generated `PUSH_SHARED_SECRET`). Then continue at step 4's `nano .env`.
+
 ## 1. Server (one-time, about 45 minutes)
 
 **Oracle Cloud Always Free** (or any Ubuntu 22.04/24.04 VM with 1 GB+ RAM and persistent disk):
