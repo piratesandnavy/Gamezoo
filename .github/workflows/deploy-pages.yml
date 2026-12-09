@@ -32,6 +32,7 @@ jobs:
       - run: npm run build
         env:
           VITE_POCKETBASE_URL: ${{ vars.POCKETBASE_URL || 'https://api.gamezoo.app' }}
+          VITE_ENABLE_APPLE_LOGIN: ${{ vars.VITE_ENABLE_APPLE_LOGIN }}
       - name: SPA routing + custom domain
         run: |
           cp dist/index.html dist/404.html
