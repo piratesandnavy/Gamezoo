@@ -5,7 +5,7 @@ FROM alpine:3.20
 ARG PB_VERSION=0.40.6
 ARG TARGETARCH
 
-RUN apk add --no-cache ca-certificates unzip wget tzdata \
+RUN apk add --no-cache ca-certificates unzip wget tzdata sqlite \
  && wget -q "https://github.com/pocketbase/pocketbase/releases/download/v${PB_VERSION}/pocketbase_${PB_VERSION}_linux_${TARGETARCH}.zip" -O /tmp/pb.zip \
  && wget -q "https://github.com/pocketbase/pocketbase/releases/download/v${PB_VERSION}/checksums.txt" -O /tmp/checksums.txt \
  && cd /tmp && grep "pocketbase_${PB_VERSION}_linux_${TARGETARCH}.zip" checksums.txt | sed "s#pocketbase_.*zip#pb.zip#" | sha256sum -c - \
