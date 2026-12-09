@@ -4,7 +4,7 @@
 # newest ones somewhere else so losing the VM does not lose the data.
 #
 # Cron (on the server, as the deploy user):
-#   30 10 * * * /opt/gamezoo/backend/scripts/backup.sh >> /var/log/gamezoo-backup.log 2>&1
+#   30 10 * * * bash /opt/gamezoo/backend/scripts/backup.sh >> /var/log/gamezoo-backup.log 2>&1
 #
 # BACKUP_REMOTE examples (set in backend/.env):
 #   rclone remote:   gdrive:gamezoo-backups      (rclone configured once, free Google Drive)
