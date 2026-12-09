@@ -52,15 +52,21 @@ python3 backend/schema/generate_pb_migration.py
 - Update rules also stop owners from reassigning the owner field, replacing RLS `WITH CHECK`.
 - Column-level protections (gems can't increase, plan can't change, only card name editable, duel scores only, etc.) are enforced in `guards.pb.js`. Superuser and server-side code bypass them, like `SECURITY DEFINER` did.
 
-## Still to port (Phase 4 continued)
+## Server functions
 
-The 45 Postgres RPC functions the app calls (economy, duels, hatch trials, leaderboards, admin metrics) become PocketBase custom routes under `/api/gz/<function>` in `pb_hooks/rpc_*.pb.js`. The 8 edge functions become routes as well. See MIGRATION.md.
+The 46 Postgres RPC functions (45 called by the app, plus one admin helper) are ported 1:1 to `backend/pb_hooks/lib/rpc.js`, exposed at
+`POST /api/gz/rpc/<name>` with the same named arguments, result shapes and error messages. Each call
+runs in one database transaction (SQLite serialises writes, giving the same isolation as `FOR UPDATE`).
+
+## Storage
+
+Supabase buckets `avatars` and `bug-screenshots` become the `storage_objects` collection (bucket + path +
+file). Public URLs: `https://api.gamezoo.app/api/gz/storage/<bucket>/<path>` (same path layout). Uploads
+must go into the uploader's own folder, as before.
 
 ## Data import (at cutover)
 
-1. Export each table and `auth.users` (id, email, email_confirmed_at, raw_user_meta_data, created_at) from Lovable Cloud → Database → SQL editor → Export CSV. **Do not commit exports.**
-2. Start PocketBase with `GAMEZOO_IMPORT=1`.
-3. Import `users` first (same ids, `verified = true`, random password), then collections in the order listed in the migration file.
-4. Rebuild `users.is_admin` from `user_roles`.
-5. Compare row counts against the live counts recorded in MIGRATION.md, then set `GAMEZOO_IMPORT=0` and restart.
-6. Email/password users get a password-reset email. Google and Apple users sign in again with the same email.
+Run `backend/scripts/export_supabase.sql` (one JSON document) and import it with
+`backend/scripts/import_supabase.py` (see DEPLOYMENT.md §2). The script keeps all ids, copies stored
+files, rewrites storage URLs, rebuilds admin flags and verifies every row count. Email/password users
+reset their password once; Google and Apple users simply sign in again. **Never commit the dump.**
